@@ -2,6 +2,13 @@
 
 TabForge is actively developed; please report anything odd on the Issues page.
 
+## 0.9.13
+
+### Fixed
+
+- Band view draws a keyboard with a real piano's proportions instead of stretching its keys to the card's height, and sizes the keyboard card to fit its keys.
+- In Band view the fretboard and keyboard legend ends under its colour tiles, without the empty row left for buttons that only the main window shows.
+
 ## 0.9.12
 
 ### Added

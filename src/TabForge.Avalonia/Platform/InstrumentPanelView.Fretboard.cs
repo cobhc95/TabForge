@@ -247,7 +247,7 @@ public sealed partial class InstrumentPanelView
 
     private LegendBox LegendFrame(UiRect board)
     {
-        var design = LegendTitleHeight + LegendRowsHeight + LegendScalesGap + LegendTileHeight + 2 * LegendCardPad;
+        var design = LegendTitleHeight + LegendRowsHeight + (ShowsLegendActions ? LegendScalesGap + LegendTileHeight : 0) + 2 * LegendCardPad;
         var unit = Math.Clamp(board.Height / design, LegendMinUnit, 1);
         var stretch = Math.Max(0, board.Height - design * unit) / 2;   // the board's spare height, shared by the two tile rows
         var height = design * unit + 2 * stretch;
@@ -328,6 +328,9 @@ public sealed partial class InstrumentPanelView
 
     /// <summary>The neck's whole visible extent (wood and binding), which the legend matches in height.</summary>
     internal UiRect LegendBoard() => _kind == InstrumentPanelKind.Keyboard ? KeysArea() : FretboardArtist.Frame(FretboardLayout(), FretInput.Bass, _look.Style);
+
+    /// <summary>False where no Scales and Modify buttons are laid over the legend (Band view): the card then ends under the colour tiles, with no empty row.</summary>
+    internal bool ShowsLegendActions { get; set; } = true;
 
     /// <summary>True when the panel shows the legend card: the fretboard and the keyboard share one legend (the same card, tiles, settings and buttons).</summary>
     internal bool HasLegend => _kind is InstrumentPanelKind.Fretboard or InstrumentPanelKind.Keyboard;

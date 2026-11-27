@@ -230,8 +230,12 @@ public sealed partial class InstrumentPanelView : Control
     {
         var (lowest, highest) = KeyRange();
         var available = Math.Max(0, Bounds.Width - CloseButtonReserve - KeyboardLegendColumn);   // the legend card sits to the right of the keys, as on the fretboard
-        var width = Math.Min(available, KeyboardGeometryRules.WhiteKeysIn(lowest, highest) * KeyboardPaneSizeRules.MaxWhiteKeyWidth);
-        return new UiRect((available - width) / 2, KeyboardPaneSizeRules.KeyInset, width, Math.Max(0, Bounds.Height - 2 * KeyboardPaneSizeRules.KeyInset));
+        var whites = KeyboardGeometryRules.WhiteKeysIn(lowest, highest);
+        var width = Math.Min(available, whites * KeyboardPaneSizeRules.MaxWhiteKeyWidth);
+        // The keys keep a real piano's shape: never taller than their width allows (a tall pane, as in Band view, centres them).
+        var natural = KeyboardPaneSizeRules.MaxPaneHeight(width, whites) - 2 * KeyboardPaneSizeRules.KeyInset;
+        var height = Math.Max(0, Math.Min(Bounds.Height - 2 * KeyboardPaneSizeRules.KeyInset, natural));
+        return new UiRect((available - width) / 2, (Bounds.Height - height) / 2, width, height);
     }
 
     private (int Lowest, int Highest) KeyRange()

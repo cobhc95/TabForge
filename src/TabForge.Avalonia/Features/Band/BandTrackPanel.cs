@@ -65,7 +65,7 @@ public sealed partial class BandTrackPanel : Border
     /// <summary>The staff's page margin in a card, and the room left of its first bar for the clef and the T-A-B letters (the main score keeps 44 and 46).</summary>
     private const double StaffPagePadding = 0, StaffLabelGutter = 26;
 
-    /// <summary>The height and width of a card's keyboard or drum map: fixed, centred above the staff. A fretboard takes its size from <see cref="InstrumentHeight"/>.</summary>
+    /// <summary>The height and width of a card's drum map: fixed, centred above the staff. A fretboard and a keyboard take their size from <see cref="InstrumentHeight"/>.</summary>
     private const double FixedInstrumentHeight = InstrumentPanelView.PanelHeight, FixedInstrumentWidth = 760;
 
     // The card's track is read from the document each time (by index): an undo or redo replaces the TrackModel objects. A track that left the song is null (the card hides).
@@ -149,6 +149,7 @@ public sealed partial class BandTrackPanel : Border
         // The fretboard paints no backdrop of its own in a card, so the card's fill shows round it.
         Instrument.TransparentBackdrop = true;
         Instrument.MinDrawingScale = BandFretboardSize.MinScale;
+        Instrument.ShowsLegendActions = false;   // a card has no Scales and Modify buttons over its legend
         _autoHeight = InstrumentAutoMaxHeight;
         _grip = new BandFretboardGrip(Instrument) { IsVisible = false };
         _grip.Dragged += height => InstrumentResized?.Invoke(height);
@@ -262,19 +263,28 @@ public sealed partial class BandTrackPanel : Border
     private const int DefaultStrings = 6;
 
     /// <summary>The smallest height of the card's instrument.</summary>
-    public double InstrumentMinHeight => InstrumentResizable ? BandFretboardSize.MinHeight(InstrumentStrings) : FixedInstrumentHeight;
+    public double InstrumentMinHeight => InstrumentResizable ? BandFretboardSize.MinHeight(InstrumentStrings) : FixedHeight;
 
     /// <summary>The height the automatic size never passes.</summary>
-    public double InstrumentAutoMaxHeight => InstrumentResizable ? BandFretboardSize.AutoMaxHeight : FixedInstrumentHeight;
+    public double InstrumentAutoMaxHeight => InstrumentResizable ? BandFretboardSize.AutoMaxHeight : FixedHeight;
 
     /// <summary>The largest height the user can drag the fretboard to.</summary>
-    internal double InstrumentMaxHeight => InstrumentResizable ? BandFretboardSize.MaxHeight(InstrumentStrings) : FixedInstrumentHeight;
+    internal double InstrumentMaxHeight => InstrumentResizable ? BandFretboardSize.MaxHeight(InstrumentStrings) : FixedHeight;
 
     /// <summary>True while the fretboard shows at the automatic size (the user has chosen none).</summary>
     public bool InstrumentIsAuto => _fretboardShown && InstrumentResizable && _chosenHeight is null;
 
     /// <summary>The height the card's instrument has now: the user's, else the automatic one.</summary>
-    public double InstrumentHeight => InstrumentResizable ? Math.Clamp(_chosenHeight ?? _autoHeight, InstrumentMinHeight, InstrumentMaxHeight) : FixedInstrumentHeight;
+    public double InstrumentHeight => InstrumentResizable ? Math.Clamp(_chosenHeight ?? _autoHeight, InstrumentMinHeight, InstrumentMaxHeight) : FixedHeight;
+
+    private bool IsKeyboard => Instrument.Kind == InstrumentPanelKind.Keyboard;
+
+    /// <summary>The height of a keyboard or drum map, which the user does not resize.</summary>
+    private double FixedHeight => IsKeyboard ? KeyboardHeight : FixedInstrumentHeight;
+
+    // A keyboard card is as tall as its keys at their widest (a real piano's shape) and as wide as those keys and the legend beside them.
+    private static double KeyboardHeight => KeyboardPaneSizeRules.MaxPaneHeight(double.PositiveInfinity, 1);
+    private double KeyboardWidth => Instrument.WhiteKeyCount * KeyboardPaneSizeRules.MaxWhiteKeyWidth + Instrument.KeysSideReserve;
 
     /// <summary>Sets the size the user chose (null = automatic) and the automatic size, then lays the instrument out at the one in force.</summary>
     public void SetInstrumentSize(double? chosen, double auto)
@@ -465,7 +475,7 @@ public sealed partial class BandTrackPanel : Border
         var height = InstrumentHeight;
         Instrument.Height = height;
         // Stretched but capped at the width that keeps the board's proportions: a narrow card squeezes the drawing, a wide one centres it.
-        Instrument.MaxWidth = beside ? double.PositiveInfinity : InstrumentResizable ? BandFretboardSize.WidthFor(height, InstrumentShape) : FixedInstrumentWidth;
+        Instrument.MaxWidth = beside ? double.PositiveInfinity : InstrumentResizable ? BandFretboardSize.WidthFor(height, InstrumentShape) : IsKeyboard ? KeyboardWidth : FixedInstrumentWidth;
         Instrument.HorizontalAlignment = HorizontalAlignment.Stretch;
         _grip.IsVisible = _fretboardShown && InstrumentResizable;
         _grip.MaxWidth = Instrument.MaxWidth;
