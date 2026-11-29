@@ -66,11 +66,11 @@ if [ -z "$TFPORTABLE_DIR" ]; then
   cmake --install "$WORK/tfportable-build" --config Release --prefix "$TFPORTABLE_DIR"
 fi
 TFPORTABLE_LIB="$TFPORTABLE_DIR/libtfportable.dylib"
-if [ ! -f "$TFPORTABLE_LIB" ] || ! lipo -verify_arch arm64 "$TFPORTABLE_LIB"; then
+if [ ! -f "$TFPORTABLE_LIB" ] || ! lipo "$TFPORTABLE_LIB" -verify_arch arm64; then
   echo "Missing arm64 audio/MIDI library: $TFPORTABLE_LIB" >&2
   exit 1
 fi
-lipo -verify_arch arm64 "$PUBLISH/TabForge"
+lipo "$PUBLISH/TabForge" -verify_arch arm64
 
 # 2c. libmp3lame (LAME, LGPL-2.1+): a separate, replaceable shared library next to the program, never linked in. Give it with --lame <file> or TABFORGE_LAME,
 #     else the system copy is used (brew install lame). Its licence text is in THIRD_PARTY.md; the source is at https://lame.sourceforge.io/.
