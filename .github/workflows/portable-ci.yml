@@ -1,6 +1,6 @@
 # Non-shipping portability check (cross-platform Stages 1 and 5): the portable (net10.0) Contracts, Core and AudioEngine build, the
 # source-scanning guard tests, the Stage 5 tests (video encoder port with a real ffmpeg, Unix path rules, process guard) and an attempt at the
-# self-contained app publish, on Linux and macOS. Informational only (continue-on-error): Windows stays the only shipped platform.
+# self-contained Linux app publish. The macOS packaging job also builds and uploads an experimental Apple Silicon package.
 name: portable-ci
 
 on:
@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths-ignore: ['docs/**', '**.md']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -98,10 +99,6 @@ jobs:
         if: runner.os == 'Linux'
         continue-on-error: true
         run: sudo apt-get install -y libasound2-dev libmp3lame0 && cmake -S native/tfportable -B build-tfportable -DCMAKE_BUILD_TYPE=Release && cmake --build build-tfportable
-      - name: Build libtfportable (macOS)
-        if: runner.os == 'macOS'
-        continue-on-error: true
-        run: brew install lame && cmake -S native/tfportable -B build-tfportable -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 && cmake --build build-tfportable
 
       # The self-contained app publish for this OS. Not expected to pass until the Stage 7 trial; the log shows what still blocks it.
       # RestoreLockedMode=false: the lock files belong to the Windows build.
@@ -109,7 +106,6 @@ jobs:
         if: runner.os == 'Linux'
         continue-on-error: true
         run: dotnet publish src/TabForge.Avalonia/TabForge.Avalonia.csproj -c Release -r linux-x64 --self-contained true -p:EnableWindowsTargeting=true -p:RestoreLockedMode=false -p:PublishReadyToRun=false -o publish/linux-x64
-      - name: Publish the app (osx-arm64)
-        if: runner.os == 'macOS'
-        continue-on-error: true
-        run: dotnet publish src/TabForge.Avalonia/TabForge.Avalonia.csproj -c Release -r osx-arm64 --self-contained true -p:EnableWindowsTargeting=true -p:RestoreLockedMode=false -p:PublishReadyToRun=false -o publish/osx-arm64
+
+  package-macos:
+    uses: ./.github/workflows/package-macos.yml
