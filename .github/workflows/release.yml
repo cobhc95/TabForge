@@ -1,6 +1,6 @@
 name: release
 
-# Pushing a v* tag builds the Windows and Linux packages and publishes the GitHub release, marked Latest (target: under 4 minutes).
+# Pushing a v* tag builds the Windows, Linux and macOS packages and publishes the GitHub release, marked Latest.
 # Start it with tools/SHIP.cmd; see docs/guides/RELEASING.md. A manual run builds the files only and publishes nothing.
 on:
   push:
@@ -172,8 +172,11 @@ jobs:
             package/linux/MIN_GLIBC.txt
           if-no-files-found: error
 
+  macos-release-build:
+    uses: ./.github/workflows/package-macos.yml
+
   publish:
-    needs: [release-build, linux-release-build]
+    needs: [release-build, linux-release-build, macos-release-build]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -192,4 +195,6 @@ jobs:
           VERSION="${TAG#v}"
           mkdir upload
           find artifacts/release-files artifacts/linux-release-files -type f \( -name '*.zip' -o -name '*-setup.exe' -o -name '*.tar.gz' -o -name '*.AppImage' \) -exec cp {} upload/ \;
+          cp "artifacts/tabforge-osx-arm64/TabForge-$VERSION-osx-arm64.zip" \
+             "artifacts/tabforge-osx-arm64/TabForge-$VERSION-osx-arm64.dmg" upload/
           gh release create "$TAG" upload/* --repo "$GITHUB_REPOSITORY" --title "TabForge $VERSION" --notes-file "docs/releases/$VERSION.md" --latest

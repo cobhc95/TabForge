@@ -1,17 +1,16 @@
 # Releasing
 
-A release takes under 4 minutes from one command.
-
 1. Set `<Version>` in `Directory.Build.props`.
 2. Write the release notes in `docs/releases/<version>.md` and add a section to `docs/CHANGELOG.md`.
 3. Commit to `main`.
 4. Run `tools\SHIP.cmd`.
 
-The command pushes `main` and the `v<version>` tag to the public repository. The `release` workflow then builds the Windows and Linux packages and publishes the GitHub release, marked Latest, using those notes.
+The command pushes `main` and the `v<version>` tag to the public repository. The `release` workflow then builds the Windows, Linux and macOS packages and publishes the GitHub release, marked Latest, using those notes.
 
 ## What is checked
 
 - The basic self-test (about 5 seconds) runs on the exact Windows folder that gets packaged.
+- The macOS packager runs a headless Guitar Pro import and export smoke test from the app bundle before creating the ZIP and DMG.
 - Packaging refuses to continue if native helper hashes, licence files or the demo song are wrong or missing.
 - `tools\SHIP.cmd` refuses to push if you are not on `main`, there are uncommitted changes, the notes are missing, the tag already exists, the version is lower than an existing tag or private files are tracked. The update check compares each part of a version as a whole number (0.8.75 is higher than 0.8.8), so a lower number would never be offered to anyone on the higher one.
 
@@ -31,14 +30,16 @@ These apply to every release. The `release` workflow publishes `docs/releases/<v
 - Then `## 🎸 New since <previous major>` with bold-labelled bullets, the screenshots, and `## 🛠️ Fixes and performance`.
 - Screenshots go in a pipe table with an emoji caption in the header row and `<img>` tags at `width="400"` (560 for a very wide image). Use absolute `raw.githubusercontent.com` URLs pinned to the tag, for example `https://raw.githubusercontent.com/cobhc95/TabForge/v<version>/docs/media/screenshots/<version>/name.jpg`. Never use `../` relative links: they break on the GitHub release page.
 - No Downloads table. The release's Assets list shows the files.
-- End with the unsigned-build and Linux-experimental note, then the complete-changelog and compatibility-notes links, both absolute at the tag.
+- End with a note on unsigned builds and experimental Linux and macOS packages, then the complete-changelog and compatibility-notes links, both absolute at the tag. The macOS packages are for Apple Silicon and have no Developer ID signature or notarization.
 
 **Assets**
 
-Use exactly these names, so GitHub's alphabetical list keeps Linux and Windows files together:
+Use these names to group assets by platform in GitHub's alphabetical list.
 
 - `TabForge-<version>-linux-x64.tar.gz`
 - `TabForge-<version>-linux-x86_64.AppImage`
+- `TabForge-<version>-osx-arm64.dmg`
+- `TabForge-<version>-osx-arm64.zip`
 - `TabForge-<version>-win-setup.exe`
 - `TabForge-<version>-win-x64-portable.zip`
 
