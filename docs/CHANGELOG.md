@@ -2,6 +2,12 @@
 
 TabForge is actively developed; please report anything odd on the Issues page.
 
+## 0.9.13
+
+### Added
+
+- GitHub releases include experimental ZIP and DMG packages for Apple Silicon Macs. The packages bundle the .NET runtime, native audio and MIDI libraries, and GeneralUser GS SoundFont.
+
 ## 0.9.12
 
 ### Added
