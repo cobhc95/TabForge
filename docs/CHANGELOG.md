@@ -4,6 +4,10 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ## 0.9.13
 
+### Added
+
+- GitHub releases include experimental ZIP and DMG packages for Apple Silicon Macs. The packages bundle the .NET runtime, native audio and MIDI libraries, and GeneralUser GS SoundFont. They have no Apple Developer ID signature or notarization. Contributed by @converge.
+
 ### Fixed
 
 - Band view draws a keyboard with a real piano's proportions instead of stretching its keys to the card's height, and sizes the keyboard card to fit its keys.
