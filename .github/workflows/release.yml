@@ -177,7 +177,8 @@ jobs:
 
   publish:
     needs: [release-build, linux-release-build, macos-release-build]
-    if: startsWith(github.ref, 'refs/tags/v')
+    # The macOS package is experimental: if its build fails, the release still ships with the Windows and Linux files.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.release-build.result == 'success' && needs.linux-release-build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -195,6 +196,10 @@ jobs:
           VERSION="${TAG#v}"
           mkdir upload
           find artifacts/release-files artifacts/linux-release-files -type f \( -name '*.zip' -o -name '*-setup.exe' -o -name '*.tar.gz' -o -name '*.AppImage' \) -exec cp {} upload/ \;
-          cp "artifacts/tabforge-osx-arm64/TabForge-$VERSION-osx-arm64.zip" \
-             "artifacts/tabforge-osx-arm64/TabForge-$VERSION-osx-arm64.dmg" upload/
+          if [ -f "artifacts/tabforge-osx-arm64/TabForge-$VERSION-osx-arm64.zip" ]; then
+            cp "artifacts/tabforge-osx-arm64/TabForge-$VERSION-osx-arm64.zip" \
+               "artifacts/tabforge-osx-arm64/TabForge-$VERSION-osx-arm64.dmg" upload/
+          else
+            echo "::warning::macOS build failed; publishing without the macOS packages."
+          fi
           gh release create "$TAG" upload/* --repo "$GITHUB_REPOSITORY" --title "TabForge $VERSION" --notes-file "docs/releases/$VERSION.md" --latest
