@@ -1,21 +1,21 @@
-# TabForge 0.9.10
+# TabForge 0.9.13
 
-**A keyboard-driven tablature and notation editor for Windows, with experimental Linux packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
+**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
 
 [![TabForge with a drum plug-in](docs/media/screenshots/github-main.jpg)](docs/media/screenshots/github-main.jpg)
 
 ## Download
 
 > [!TIP]
-> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.10/TabForge-0.9.10-win-setup.exe)** · no administrator rights needed
+> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-win-setup.exe)** · no administrator rights needed
 >
-> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.10/TabForge-0.9.10-win-x64-portable.zip)** · extract and run `TabForge.exe`
+> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-win-x64-portable.zip)** · extract and run `TabForge.exe`
 
 Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify your download](#verify-your-download). Older versions: [Releases](https://github.com/cobhc95/TabForge/releases).
 
 ### Linux packages (experimental)
 
-The main Linux download is the AppImage ([`TabForge-0.9.10-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.10/TabForge-0.9.10-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.10-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.10/TabForge-0.9.10-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
+The main Linux download is the AppImage ([`TabForge-0.9.13-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.13-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
 
 ```bash
 chmod +x TabForge-*-linux-x86_64.AppImage
@@ -25,6 +25,13 @@ chmod +x TabForge-*-linux-x86_64.AppImage
 - **If FUSE 2 is missing:** add `--appimage-extract-and-run`, or install `libfuse2` (`libfuse2t64` on Ubuntu 24.04).
 - **What it needs:** 64-bit x86, a glibc as new as Ubuntu 22.04's or newer, and the usual desktop libraries (X11, ALSA, fontconfig, OpenGL). The full list is in the header of `tools/package-linux.sh`.
 - **How far it has been tested:** Linux has run in a Hyper-V Ubuntu virtual machine and on automated test machines, not on real hardware. Checks on other distributions are incomplete, and rendering, microphone input and CLAP plug-ins are not yet confirmed. See [Plug-ins](#plug-ins) for Wine's limits, and please report what you find.
+
+### macOS packages (experimental)
+
+For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`TabForge-0.9.13-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.13-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont.
+
+- **First launch:** the app is not signed or notarized by Apple, so macOS blocks it the first time. Open System Settings > Privacy & Security and choose *Open Anyway*.
+- **How far it has been tested:** each release is built and checked by opening and saving a Guitar Pro file on automated Apple Silicon machines. It has not been tested by hand on a real Mac, plug-in support is not confirmed and Intel Macs are not supported. Please report what you find.
 
 ### See it in action
 
@@ -239,7 +246,7 @@ Each plug-in or container can be set to play only for a chosen driver type (ASIO
 - **MIDI processing before every plug-in:** arpeggiator, step sequencer, humaniser, drum trigger and more, with articulation maps for sample libraries.
 - **Yours to arrange:** remappable shortcuts with a command palette, dockable panes, and songs as tabs that move between windows.
 - **Plug-in safety:** plug-ins outside Program Files load only once approved, and all run outside the editor; one that crashes is switched off.
-- **Windows first, Linux coming:** experimental Linux packages include Wine, so Windows plug-ins can load there too.
+- **Windows first, Linux and macOS coming:** experimental Linux packages include Wine, so Windows plug-ins can load there too. Experimental macOS packages run on Apple Silicon.
 
 ## Writing tab and notation
 
@@ -596,6 +603,8 @@ Add instruments and effects from the Add plug-in window. Plug-in folders are add
 
 Turn CLAP on with *Also list CLAP plug-ins (new)* in Settings > Audio & Plug-ins.
 
+On macOS (experimental) the built-in effects are included; third-party plug-ins have not been confirmed there yet.
+
 - **32-bit plug-ins:** they load through a small helper process beside `TabForge.exe`, with audio, MIDI input, parameters, state and their own editor. If one crashes, TabForge writes a short report and switches it off. The rest of your session carries on.
 - **Crash protection:** plug-ins run in an audio engine process that starts only when a track uses them. *Run each plug-in separately* in Settings isolates each one, at a little more CPU and memory. The exception is a faulty native 64-bit VST2 plug-in, which can still end the audio engine.
 - **Approval:** plug-ins under Program Files load without asking by default, and others need your approval. *Approve all* and *Approve selected* show their progress and can be stopped.
@@ -898,7 +907,7 @@ Every command can be found in the menus, the command palette and the shortcut se
 
 #### Plug-ins and audio engine
 - **Built-in effects** (IR Loader, EQ, Compressor, Limiter, Delay, Noise Gate); **VST2 / VST3** instruments and effects, with 32-bit plug-ins through a helper process and optional **CLAP** ([details](#plug-ins)); serial chains, wiring window, MIDI processing (many processors, presets, search), **articulation maps**, **group bus FX**, **master FX** and **Monitor FX** chains, plug-in trust and *Review* prompts, crash isolation with a per-plug-in process option, automatic pitch matching, startup tracks.
-- **Audio output**: WASAPI, ASIO, DirectSound (ALSA, PulseAudio, PipeWire or JACK on Linux); Windows MIDI latency (a typed delay in ms); every song plays through the audio engine by default (a Settings toggle).
+- **Audio output**: WASAPI, ASIO, DirectSound (ALSA, PulseAudio, PipeWire or JACK on Linux; Core Audio on macOS); Windows MIDI latency (a typed delay in ms); every song plays through the audio engine by default (a Settings toggle).
 
 - **Render window**: range, stems checklist, tail length, file names, WAV / MP3, progress and cancel.
 
@@ -978,7 +987,7 @@ them. Releases built by the GitHub Actions release workflow from the tagged sour
 (`gh attestation verify <file> --repo cobhc95/TabForge`), so you can verify that a
 download matches that build.
 
-Each release attaches the Windows installer (`TabForge-<version>-win-setup.exe`), the portable ZIP (`TabForge-<version>-win-x64-portable.zip`) and the two Linux packages. The installer offers a Start menu entry, an optional desktop icon and an optional *"Open .gp and .tforge files with TabForge"* association, for your Windows account only. Songs double-clicked in Explorer open as a new tab in the running TabForge (or a new window; see Settings > General).
+Each release attaches the Windows installer (`TabForge-<version>-win-setup.exe`), the portable ZIP (`TabForge-<version>-win-x64-portable.zip`) the two Linux packages and the two macOS packages (`.dmg` and `.zip`). The installer offers a Start menu entry, an optional desktop icon and an optional *"Open .gp and .tforge files with TabForge"* association, for your Windows account only. Songs double-clicked in Explorer open as a new tab in the running TabForge (or a new window; see Settings > General).
 
 A `licenses/` folder beside `TabForge.exe` (portable zip and installer) holds the full licence texts of every bundled component. SoundTouch.Net (LGPL-2.1) ships as a separate, replaceable `SoundTouch.Net.dll`; its source is linked in [THIRD_PARTY.md](docs/THIRD_PARTY.md).
 ## Building from source
