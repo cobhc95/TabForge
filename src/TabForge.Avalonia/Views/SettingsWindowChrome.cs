@@ -31,14 +31,12 @@ internal static class SettingsWindowChrome
         {
             Text = subtitle,
             FontSize = 11.5,
-            Margin = new Thickness(0, 2, 0, 0),
-        };
+        }.WithMargin(DialogMetrics.PrefsHeaderSubtitleGap);
         sub[!TextBlock.ForegroundProperty] = new DynamicResourceExtension("MutedTextBrush");
         var panel = new StackPanel
         {
             Children = { heading, sub },
-            Margin = new Thickness(ChromeMetrics.SettingsRailRowInset, 14, 12, 10),
-        };
+        }.WithMargin(DialogMetrics.PrefsHeaderInset);
         var border = new Border
         {
             Child = panel,
@@ -54,9 +52,8 @@ internal static class SettingsWindowChrome
         {
             Width = ChromeMetrics.SettingsRailWidth,
             Background = null,
-            Padding = new Thickness(0, 0, rightPadding, 0),
             BorderThickness = DialogMetrics.PrefsRailBorder,
-        };
+        }.WithPadding(DialogMetrics.PrefsRailPadding(rightPadding));
         rail[!TemplatedControl.BorderBrushProperty] = new DynamicResourceExtension("BorderSoftBrush");
         return rail;
     }
@@ -74,9 +71,8 @@ internal static class SettingsWindowChrome
             Text = label,
             FontSize = ChromeMetrics.SettingsRailLabelFontSize,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(ChromeMetrics.SettingsRailLabelGap, 0, 0, 0),
             TextWrapping = TextWrapping.Wrap,
-        };
+        }.WithMargin(DialogMetrics.PrefsRailLabelGap);
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions($"{ChromeMetrics.SettingsRailIconSize},*") };
         row.Children.Add(icon);
         Grid.SetColumn(text, 1);
@@ -120,9 +116,7 @@ internal static class SettingsWindowChrome
             IsEnabled = false,
             FontSize = ChromeMetrics.SettingsRailCaptionFontSize,
             FontWeight = FontWeight.Bold,
-            Margin = default,
-            Padding = new Thickness(ChromeMetrics.SettingsRailCaptionIndent, ChromeMetrics.SettingsRailCaptionTop, 0, ChromeMetrics.SettingsRailCaptionBottom),
-        };
+        }.WithMargin(DialogMetrics.PrefsRailItemMargin).WithPadding(DialogMetrics.PrefsRailCaptionPadding);
         header[!TemplatedControl.ForegroundProperty] = new DynamicResourceExtension("MutedTextBrush");
         return header;
     }

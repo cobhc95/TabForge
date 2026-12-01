@@ -7,6 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using TabForge.Platform.Theme;
 
 namespace TabForge.Avalonia.Views.Dialogs;
 
@@ -132,6 +133,14 @@ internal static class DialogMetrics
         TextStyleInheritGap = new(6, 0, 0, 0), TextStyleResetGap = new(0, 8, 0, 0), TextStyleRowGap = new(0, 3, 0, 3), TextStyleButtonsGap = new(0, 12, 0, 0);
 
     /// <summary>Preferences window: the rail's right border, the page cards' margin, a row group's gap above and the "More options" toggle's pull to the left.</summary>
+    /// <summary>The settings rail: the header's subtitle gap and inset, a rail item with no margin and the inset of a band caption.</summary>
+    public static readonly Thickness PrefsHeaderSubtitleGap = new(0, 2, 0, 0), PrefsHeaderInset = new(ChromeMetrics.SettingsRailRowInset, 14, 12, 10),
+        PrefsRailItemMargin = default, PrefsRailLabelGap = new(ChromeMetrics.SettingsRailLabelGap, 0, 0, 0),
+        PrefsRailCaptionPadding = new(ChromeMetrics.SettingsRailCaptionIndent, ChromeMetrics.SettingsRailCaptionTop, 0, ChromeMetrics.SettingsRailCaptionBottom);
+
+    /// <summary>The settings rail's padding, with room on the right when the window asks for it.</summary>
+    public static Thickness PrefsRailPadding(double right) => new(0, 0, right, 0);
+
     public static readonly Thickness PrefsRailBorder = new(0, 0, 1, 0), PrefsCardsMargin = new(16, 8, 16, 16), PrefsRowsGap = new(0, 4, 0, 0), PrefsMoreToggleMargin = new(-6, 0, 0, 0);
 
     /// <summary>The media windows (copy question, copy progress, find missing media): widths, list heights, bar and button height, small text, corner.</summary>

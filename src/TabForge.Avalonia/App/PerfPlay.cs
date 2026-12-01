@@ -28,8 +28,7 @@ internal static class PerfPlay
     /// <summary>Keeps the benchmark window off every screen and out of the taskbar.</summary>
     public static void Prepare(MainWindow window)
     {
-        window.WindowStartupLocation = global::Avalonia.Controls.WindowStartupLocation.Manual;
-        window.Position = new global::Avalonia.PixelPoint(-32000, -32000);
+        WindowMetrics.PlaceOffScreen(window);
         window.ShowActivated = false;
         window.ShowInTaskbar = false;
     }

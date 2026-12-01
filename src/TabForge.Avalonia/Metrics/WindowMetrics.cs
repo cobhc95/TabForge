@@ -89,6 +89,13 @@ public static class WindowMetrics
         window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
     }
 
+    /// <summary>Places the window far off every screen (the internal playback benchmark); call before showing the window.</summary>
+    public static void PlaceOffScreen(Window window)
+    {
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Position = new PixelPoint(-32000, -32000);
+    }
+
     /// <summary>The owner screen working area in DIPs, or null when the window has no screen yet.</summary>
     public static Size? WorkingArea(Window window) => WindowUiScale.WorkingArea(window);
 
