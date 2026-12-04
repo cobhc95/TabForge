@@ -2,6 +2,13 @@
 
 TabForge is actively developed; please report anything odd on the Issues page.
 
+## 0.9.14
+
+### Fixed
+
+- Fret numbers sit centred on their string in the TAB. They were centred by the font's line height, which left the digits slightly below the line.
+- With View > Highlight playing bar on, the fret numbers of the playing bar no longer show a dark patch behind them; the patch takes the highlight's colour.
+
 ## 0.9.13
 
 ### Added

@@ -87,6 +87,12 @@ internal static class ScoreText
     internal static UiText MakeText(IDrawContext d, string text, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily)
         => MakeTextIn(d, ScoreTextArea.General, text, size, colour, weight, font);
 
+    /// <summary>The em size <paramref name="area"/> text of nominal <paramref name="size"/> is laid out at (the user's text size and the area's scale applied).</summary>
+    internal static double SizeIn(ScoreTextArea area, double size) { var look = _look; return size * (look.TextSize / 12.0) * look.Areas[(int)area].Scale; }
+
+    /// <summary>The top that puts the digits of one-line <paramref name="text"/> (em <paramref name="em"/>) centred on <paramref name="y"/>: by baseline and digit height, since a font's line box is not centred on its digits.</summary>
+    internal static double DigitTop(in UiText text, double em, double y) => y - text.Baseline + em * 0.35;
+
     /// <param name="weight">OpenType weight; null is normal.</param>
     internal static UiText MakeTextIn(IDrawContext d, ScoreTextArea area, string text, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily)
     {
@@ -95,7 +101,7 @@ internal static class ScoreText
         var bold = style.Bold ?? look.Bold;
         var italic = style.Italic ?? look.Italic;
         var effectiveWeight = bold ? 700 : style.Bold == false ? 400 : weight ?? 400;
-        var effectiveSize = size * (look.TextSize / 12.0) * style.Scale;
+        var effectiveSize = SizeIn(area, size);
         // A colour override replaces the normal text colour; highlight colours (playing / selected notes) are kept.
         if (style.Colour is { } overrideColour && (area != ScoreTextArea.Fret || colour == look.Ink)) colour = overrideColour;
         return d.Text(text, style.Font ?? look.FontFamily, effectiveSize, colour, d.PixelsPerDip, weight: effectiveWeight, italic: italic,

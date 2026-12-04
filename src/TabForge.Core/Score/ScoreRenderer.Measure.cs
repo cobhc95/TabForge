@@ -249,7 +249,8 @@ internal sealed partial class ScoreRenderer
                 if (note.Ghost && !note.Dead) label = "(" + label + ")"; // The reference: a ghost note is the fret in brackets
                 var isGraceNote = note.IsGraceNote && cell.Notes.Any(other => !other.IsGraceNote);
                 var brush = ink;
-                var ft = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, label, isGraceNote ? _host.FretFontSize - 3 : label.Contains('\n') ? _host.FretFontSize - 4 : _host.FretFontSize, brush, 400, "Consolas");
+                var fretSize = isGraceNote ? _host.FretFontSize - 3 : label.Contains('\n') ? _host.FretFontSize - 4 : _host.FretFontSize;
+                var ft = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, label, fretSize, brush, 400, "Consolas");
                 // a grace fret sits small, just before the main fret: clear of the widest main fret number (two digits, brackets) by a gap of at least 2.4 px
                 var mainChars = isGraceNote ? cell.Notes.Where(o => !o.IsGraceNote).Max(o => Math.Max(1, o.Fret.ToString().Length) + (o.Ghost && !o.Dead ? 2 : 0)) : 0;
                 var gx = isGraceNote ? cx - Math.Max(13, mainChars * _host.FretFontSize * 0.55 / 2 + ft.Width / 2 + 3.6 + (ScoreMarkText.GraceTransitionShown(track, cell, note) ? 6 : 0)) : cx;   // room for the line / arc to the main note
@@ -271,9 +272,10 @@ internal sealed partial class ScoreRenderer
                 {
                     var chip = new UiRect(gx - chipWidth / 2, sy - chipHeight / 2, chipWidth, chipHeight);
                     d.Rect(bg, null, chip.X, chip.Y, chip.Width, chip.Height);
+                    if (_barBand is { } band) d.Rect(band, null, chip.X, chip.Y, chip.Width, chip.Height);   // the chip hides the string, not the playing-bar band
                     if (ScoreCursorBox.Selected(_host, measureIndex, i, note.StringIndex)) d.Rect(ScoreCursorBox.Highlight(_host), null, chip.X, chip.Y, chip.Width, chip.Height);
                 }
-                ScoreText.DrawFormatted(d, ft, gx - ft.Width / 2, sy - ft.Height / 2);
+                ScoreText.DrawFormatted(d, ft, gx - ft.Width / 2, label.Contains('\n') ? sy - ft.Height / 2 : ScoreText.DigitTop(ft, ScoreText.SizeIn(ScoreTextArea.Fret, fretSize), sy));
                 var soundingFret = ScoreMarkText.ArtificialFretText(note);   // an artificial harmonic's sounding fret "<27>" beside its number
                 if (soundingFret.Length > 0 && showTab)
                 {

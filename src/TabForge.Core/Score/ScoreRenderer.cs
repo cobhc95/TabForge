@@ -182,6 +182,8 @@ internal sealed partial class ScoreRenderer
         }
     }
 
+    private UiColor? _barBand;   // the playing-bar band colour of the bar being drawn, null without a band
+
     /// <summary>One bar of a system: its marks, repeat signs, overlays (playing band, loop, selection, playback, hover), cursor, both voices and bar labels.</summary>
     private void DrawSystemMeasure(IDrawContext d, TrackModel track, ScoreSystemPosition systemLayout, ScoreMeasurePosition measurePosition, double staffTop, double tabTop, int strings, bool showStaff, bool showTab,
         UiColor ink, UiColor faint, UiColor line, UiColor accent, UiColor playColor, List<VoltaSpan> voltas)
@@ -203,7 +205,9 @@ internal sealed partial class ScoreRenderer
         DrawRepeatSigns(d, measure, x, measureWidth, staffTop, tabTop, strings, showStaff, showTab, ink);
 
         // Opt-in playing-bar band: behind everything that follows (selection, notes, marks).
-        if (_host.PlayingBarBand(track, systemLayout, measurePosition) is { } playingBar)
+        var playingBand = _host.PlayingBarBand(track, systemLayout, measurePosition);
+        _barBand = playingBand?.Colour;
+        if (playingBand is { } playingBar)
             d.Rect(playingBar.Colour, null, playingBar.Rect.X, playingBar.Rect.Y, playingBar.Rect.Width, playingBar.Rect.Height);
 
         DrawRangeOverlays(d, measureIndex, editingCells, x, measureWidth, warp, slots, staffTop, tabTop, strings, showTab);
