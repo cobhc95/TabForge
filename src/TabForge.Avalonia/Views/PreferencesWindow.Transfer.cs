@@ -10,7 +10,8 @@ namespace TabForge.Avalonia.Views;
 
 // Owns: Import settings… and Export settings… in the Settings window's Manage settings menu: the file pickers, and the staging of an
 //       imported file as the window's working settings (Apply or OK keeps it) or the write of the working settings to a file.
-// Does not own: the file format, bounds and validation (SettingsFileService, SettingsValidator), or the saving of the live settings (Apply and OK).
+// Does not own: the file format, bounds and validation (SettingsFileService, SettingsValidator), the slots a file never carries (SettingsTransfer),
+//       or the saving of the live settings (Apply and OK).
 // Tests: TabForge.Avalonia.Tests.PreferencesSettingsTransferTests.
 public sealed partial class PreferencesWindow
 {
@@ -40,7 +41,7 @@ public sealed partial class PreferencesWindow
             _status.Text = "Import failed: " + ex.Message;
             return false;
         }
-        Working = loaded;
+        Working = SettingsTransfer.KeepLocal(loaded, Working);   // approvals and the plug-in library stay this computer's own
         DropRows();
         MarkChanged();
         Rebuild();
@@ -63,7 +64,8 @@ public sealed partial class PreferencesWindow
     {
         try
         {
-            SettingsFileService.SaveAtomic(path, Working);
+            // A copy without this computer's approvals and plug-in library: the working settings keep theirs.
+            SettingsFileService.SaveAtomic(path, SettingsTransfer.KeepLocal(PreferencesCatalog.Copy(Working), new AppSettings()));
             _status.Text = $"Settings exported to {Path.GetFileName(path)}";
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidDataException or IOException or UnauthorizedAccessException)

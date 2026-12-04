@@ -4,6 +4,10 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ## 0.9.14
 
+### Changed
+
+- Settings > Import settings no longer brings plug-in approvals, approved linked-audio folders, the plug-in list or the list of plug-ins switched off after a crash from the file; yours stay as they are, so a settings file from someone else cannot approve a plug-in on your computer. Export settings no longer writes them, so an exported file holds your preferences only.
+
 ### Fixed
 
 - During playback the string lines no longer run across the fret numbers of the row being played; the numbers stay on top of the lines, as they are when stopped.
