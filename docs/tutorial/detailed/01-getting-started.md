@@ -31,7 +31,7 @@ The download is not signed with a publisher certificate. On the first run, Windo
 
 There are two ways to get it. Pick one.
 
-- **The installer** is a single setup file. It adds a Start menu entry, offers an optional desktop icon, and offers to make TabForge the program that opens your `.gp`, `.gp5` and `.tforge` song files. It does not need administrator rights.
+- **The installer** is a single setup file. It adds a Start menu entry, offers an optional desktop icon, and offers to make TabForge the program that opens your `.gp`, `.gp5` and `.tforge` song files. It installs TabForge for every user of the PC, so Windows asks once for administrator approval.
 - **The portable zip** needs no setup. Extract it to any folder, then run `TabForge.exe` from inside.
 
 In both cases the demo song sits in a `Samples` folder beside `TabForge.exe`. It is called `TabForge Demo - Ashen Meridian.gp`, and this guide calls it Ashen Meridian. You will open it in a moment.

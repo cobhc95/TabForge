@@ -7,7 +7,7 @@
 ## Download
 
 > [!TIP]
-> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-win-setup.exe)** · no administrator rights needed
+> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-win-setup.exe)** · installs for all users, one administrator prompt
 >
 > **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-win-x64-portable.zip)** · extract and run `TabForge.exe`
 
@@ -987,7 +987,7 @@ them. Releases built by the GitHub Actions release workflow from the tagged sour
 (`gh attestation verify <file> --repo cobhc95/TabForge`), so you can verify that a
 download matches that build.
 
-Each release attaches the Windows installer (`TabForge-<version>-win-setup.exe`), the portable ZIP (`TabForge-<version>-win-x64-portable.zip`) the two Linux packages and the two macOS packages (`.dmg` and `.zip`). The installer offers a Start menu entry, an optional desktop icon and an optional *"Open .gp and .tforge files with TabForge"* association, for your Windows account only. Songs double-clicked in Explorer open as a new tab in the running TabForge (or a new window; see Settings > General).
+Each release attaches the Windows installer (`TabForge-<version>-win-setup.exe`), the portable ZIP (`TabForge-<version>-win-x64-portable.zip`) the two Linux packages and the two macOS packages (`.dmg` and `.zip`). The installer offers a Start menu entry, an optional desktop icon and an optional *"Open .gp and .tforge files with TabForge"* association, for every user of the PC. Songs double-clicked in Explorer open as a new tab in the running TabForge (or a new window; see Settings > General).
 
 A `licenses/` folder beside `TabForge.exe` (portable zip and installer) holds the full licence texts of every bundled component. SoundTouch.Net (LGPL-2.1) ships as a separate, replaceable `SoundTouch.Net.dll`; its source is linked in [THIRD_PARTY.md](docs/THIRD_PARTY.md).
 ## Building from source
