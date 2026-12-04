@@ -15,6 +15,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Plugins;
 using TabForge.Presenters;
+using TabForge.Services;
 
 // Owns: the organisable rows of a preset ComboBox (or list): a "Built-in" and a "Yours" group, the pencil and bin of a user's row (shown on hover and on
 //   the selected row only, PresetRowIcons), the drag grip that reorders (PresetRows.Drag), the inline rename box with the name rules, the replace

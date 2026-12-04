@@ -2,7 +2,6 @@ using TabForge.Platform.Contracts;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using TabForge.Audio.Contracts;
-using TabForge.Playback;
 using TabForge.Services;
 
 namespace TabForge.Platform.Windows;

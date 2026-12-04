@@ -99,7 +99,7 @@ internal sealed class StaffNotationBeat
     public bool IsDrum { get; init; }
     public double StaffTop { get; init; }
     /// <summary>Drum tracks: staff position / notehead per GM percussion note (the track's drum preset).</summary>
-    public Func<int, TabForge.Services.DrumMapEntry>? DrumMap { get; init; }
+    public Func<int, TabForge.Models.DrumMapEntry>? DrumMap { get; init; }
     public bool AutoStemInvert { get; init; }
     /// <summary>The bar has a second voice: voice 1 stems always go up and voice 2 stems down.</summary>
     public bool TwoVoices { get; init; }

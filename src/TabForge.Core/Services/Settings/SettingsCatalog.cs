@@ -5,11 +5,11 @@ namespace TabForge.Services;
 public enum SettingKind { Bool, Choice, Number, Text, Colour, Button, FolderList }
 
 /// <summary>A searchable, grouped setting descriptor bound to a live settings model.</summary>
-public sealed class SettingDescriptor : Presenters.IPreferenceRow
+public sealed class SettingDescriptor : IPreferenceRow
 {
-    bool Presenters.IPreferenceRow.IsSwitch => Kind == SettingKind.Bool;
-    bool Presenters.IPreferenceRow.IsColour => Kind == SettingKind.Colour;
-    object? Presenters.IPreferenceRow.Value => Get();
+    bool IPreferenceRow.IsSwitch => Kind == SettingKind.Bool;
+    bool IPreferenceRow.IsColour => Kind == SettingKind.Colour;
+    object? IPreferenceRow.Value => Get();
 
     public required string Key { get; init; }
     public required string Category { get; set; }

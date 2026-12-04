@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace TabForge.Platform.Theme;
+namespace TabForge.Models;
 
 // Owns: the named track and section colour lists, and the default track and section colours, as "#RRGGBB" text (the form the song model stores).
 // Does not own: the theme palette (Palette: #AARRGGBB keys with dark and light values), the pickers that show these lists, or the colour a mixer group gets (TrackColouring).

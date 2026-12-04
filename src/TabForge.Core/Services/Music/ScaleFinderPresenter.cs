@@ -1,6 +1,4 @@
-using TabForge.Services;
-
-namespace TabForge.Presenters;
+namespace TabForge.Services;
 
 /// <summary>
 /// The "Root Scale" highlight text the fretboard and keyboard scale highlight stores, and the root and scale choices of the fretboard's Scale menu.

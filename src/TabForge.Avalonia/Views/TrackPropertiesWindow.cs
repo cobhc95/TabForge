@@ -285,7 +285,7 @@ public sealed partial class TrackPropertiesWindow : Window
             list.Add($"Partial capos: {PartialCapoRules.Describe(_original.PartialCapos)} → {PartialCapoRules.Describe(CurrentPartialModels())}");
         Diff("Volume", _original.Volume.ToString(), ((int)_volumeKnob!.Value).ToString());
         Diff("Pan", _original.Pan.ToString(), ((int)_panKnob!.Value).ToString());
-        Diff("Colour", TabForge.Platform.Theme.NamedColourSwatches.LabelOf(_original.ColorHex), TabForge.Platform.Theme.NamedColourSwatches.LabelOf(_colour.Value));
+        Diff("Colour", TabForge.Models.NamedColourSwatches.LabelOf(_original.ColorHex), TabForge.Models.NamedColourSwatches.LabelOf(_colour.Value));
         if (_original.TintRow != (_tint.IsChecked == true))
             list.Add($"Tint: {(_original.TintRow ? "On" : "Off")} → {(_tint.IsChecked == true ? "On" : "Off")}");
         if (!string.Equals(_original.InstrumentName, _track.InstrumentName, System.StringComparison.OrdinalIgnoreCase))

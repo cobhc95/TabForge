@@ -27,7 +27,7 @@ public class NewTrackFactoryTests
     public void NewTrackTakesItsInstrumentGroupColour(TrackKind kind, string swatch)
     {
         var track = NewTrackFactory.CreateTrack(new SongProject(), kind);
-        Assert.Equal(TabForge.Platform.Theme.NamedColourSwatches.HexOf(swatch), track.ColorHex);
+        Assert.Equal(TabForge.Models.NamedColourSwatches.HexOf(swatch), track.ColorHex);
         Assert.True(track.ColorFollowsInstrument);
     }
 
@@ -76,7 +76,7 @@ public class NewTrackFactoryTests
         var track = NewTrackFactory.CreateTrack(project, TrackKind.Guitar);
         project.Tracks.Add(track);
         Assert.True(AudioToInstrumentConversion.ApplyInstrument(project, track, "Drum Kit (Standard)"));
-        Assert.Equal(TabForge.Platform.Theme.NamedColourSwatches.HexOf("Blue"), track.ColorHex);
+        Assert.Equal(TabForge.Models.NamedColourSwatches.HexOf("Blue"), track.ColorHex);
         TrackColouring.SetColour(track, "#123456");
         Assert.False(track.ColorFollowsInstrument);
         AudioToInstrumentConversion.ApplyInstrument(project, track, "Electric Guitar");

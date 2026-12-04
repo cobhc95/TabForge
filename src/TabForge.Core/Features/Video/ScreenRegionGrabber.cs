@@ -2,9 +2,6 @@ using TabForge.Platform;
 
 namespace TabForge.Features.Video;
 
-/// <summary>A rectangle in screen pixels.</summary>
-public sealed record ScreenRect(int X, int Y, int Width, int Height);
-
 // Owns: copying a screen rectangle into a top-down BGRA buffer of a fixed size (scaled to fit, black bars for the aspect difference), through IScreenCapture.
 // Does not own: choosing the rectangle, timing, encoding, the native calls (the platform adapter). Any thread may call Grab (one at a time); the frame belongs to the instance.
 // Tests: LiveVideoRecordTests.

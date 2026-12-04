@@ -15,8 +15,10 @@ public class TabTitleTests
         return song;
     }
 
+    private static string Name(SongDocument song) => TabLabelPresenter.Name(song.LabelPath, song.Project.Title);
+
     [Fact]
-    public void TabTextIsTheFileNameWithExtension() => Assert.Equal("aces_high_2.gp5", Song("Aces High", @"C:\Songs\aces_high_2.gp5").DisplayName);
+    public void TabTextIsTheFileNameWithExtension() => Assert.Equal("aces_high_2.gp5", Name(Song("Aces High", @"C:\Songs\aces_high_2.gp5")));
 
     [Fact]
     public void TooltipIsFullPathThenTheTitleWhenItDiffers()
@@ -27,16 +29,16 @@ public class TabTitleTests
     }
 
     [Fact]
-    public void UnsavedSongKeepsItsTitle() => Assert.Equal("Aces High", Song("Aces High", null).DisplayName);
+    public void UnsavedSongKeepsItsTitle() => Assert.Equal("Aces High", Name(Song("Aces High", null)));
 
     [Fact]
     public void ImportedFileNamesTheTabUntilSaveAsRenamesIt()
     {
         var song = Song("Aces High", null);
         song.ImportSourcePath = @"C:\In\aces_high.gp5";
-        Assert.Equal("aces_high.gp5", song.DisplayName);
+        Assert.Equal("aces_high.gp5", Name(song));
         song.Path = @"C:\Out\aces_high_v2.tforge";
-        Assert.Equal("aces_high_v2.tforge", song.DisplayName);
+        Assert.Equal("aces_high_v2.tforge", Name(song));
         Assert.Null(song.ImportSourcePath);
     }
 }

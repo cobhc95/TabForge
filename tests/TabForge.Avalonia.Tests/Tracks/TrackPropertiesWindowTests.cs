@@ -21,6 +21,7 @@ using TabForge.Presenters;
 using TabForge.Presets;
 using TabForge.Views.Score;
 using Xunit;
+using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -67,7 +68,7 @@ public class TrackPropertiesWindowTests
         var cancel = Named<Button>(window, "CancelButton");
         Assert.Equal((true, false, DialogMetrics.DialogButtonMinWidth), (ok.IsDefault, ok.IsCancel, ok.MinWidth));
         Assert.Equal((false, true, DialogMetrics.DialogButtonMinWidth), (cancel.IsDefault, cancel.IsCancel, cancel.MinWidth));
-        Assert.Equal(track.StringTunings.Count - TrackPropertiesPresenter.FewestStrings, Named<ComboBox>(window, "StringCountBox").SelectedIndex);
+        Assert.Equal(track.StringTunings.Count - TuningUserRules.FewestStrings, Named<ComboBox>(window, "StringCountBox").SelectedIndex);
         window.Close();
     }
 

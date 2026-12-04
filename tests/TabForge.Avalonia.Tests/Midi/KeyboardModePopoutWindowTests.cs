@@ -10,6 +10,7 @@ using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
 using Xunit;
+using TabForge.Features.KeyboardMode;
 
 namespace TabForge.Avalonia.Tests;
 

@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Models;
 
 // Owns: one drum-map row (GM note, TAB line, label, staff step, notehead) and its copy.
 // Does not own: the presets and default rows (DrumMaps, in the app) and drum playback.

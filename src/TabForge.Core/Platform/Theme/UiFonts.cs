@@ -1,8 +1,7 @@
-// Owns: the shared font entry point: the interface, score and mono typefaces from the appearance and the score style.
-// Does not own: the appearance values (AppearanceSettings) or the configured score style (ScoreText).
+// Owns: the shared font entry point: the interface and mono typefaces from the appearance.
+// Does not own: the appearance values (AppearanceSettings) or the configured score style (ScoreText.Font).
 // Tests: UiFontsTests.
 using TabForge.Services;
-using TabForge.Views.Score;
 
 namespace TabForge.Platform.Theme;
 
@@ -10,18 +9,14 @@ namespace TabForge.Platform.Theme;
 public readonly record struct UiFont(string Family, double Size, int Weight = 400, bool Italic = false);
 
 /// <summary>
-/// The shared font entry point. The interface and icon sizes read the appearance live; the score style reads the configured
-/// ScoreText; the mono family is the one fixed tab-digits family, owned here so every site names it.
+/// The shared font entry point. The interface and icon sizes read the appearance live; the mono family is the one fixed
+/// tab-digits family, owned here so every site names it.
 /// </summary>
 public static class UiFonts
 {
     /// <summary>The interface typeface from the appearance.</summary>
     public static UiFont Ui(AppearanceSettings appearance) =>
         new UiFont(appearance.FontFamily, appearance.FontSize);
-
-    /// <summary>The configured score typeface: the ScoreText family, size, bold and italic. ScoreText keeps its own clamp and per-area scale.</summary>
-    public static UiFont Score() =>
-        new UiFont(ScoreText.FontFamily, ScoreText.TextSize, ScoreText.TextBold ? 700 : 400, ScoreText.TextItalic);
 
     /// <summary>The fixed-width family for tab digits and log text: Consolas, or JetBrains Mono with the bundled fonts (see FontProvider).</summary>
     public static string MonoFamily(FontProvider fonts) => fonts.Mono;

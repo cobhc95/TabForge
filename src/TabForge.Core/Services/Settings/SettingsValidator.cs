@@ -59,15 +59,15 @@ public static class SettingsValidator
         {
             if (entry is null) continue;
             var name = (entry.Name ?? "").Trim();
-            if (TabForge.Presenters.PresetRules.Error(name) is not null) continue;
+            if (PresetRules.Error(name) is not null) continue;
             var tuning = entry.HighToLow;
             if (tuning is null) continue;
-            if (tuning.Count is < TabForge.Presenters.TrackPropertiesPresenter.FewestStrings or > TabForge.Presenters.TrackPropertiesPresenter.MostStrings) continue;
-            if (tuning.Any(m => m is < TabForge.Presenters.TrackPropertiesPresenter.LowestNote or > TabForge.Presenters.TrackPropertiesPresenter.HighestNote)) continue;
+            if (tuning.Count is < TuningUserRules.FewestStrings or > TuningUserRules.MostStrings) continue;
+            if (tuning.Any(m => m is < TuningUserRules.LowestNote or > TuningUserRules.HighestNote)) continue;
             if (builtIn.Contains(name)) continue;
             if (!seen.Add(name)) continue;
             kept.Add(new TuningUserPresetEntry { Name = name, HighToLow = tuning.ToList() });
-            if (kept.Count >= TabForge.Presenters.TuningUserRules.MaxPresets) break;
+            if (kept.Count >= TuningUserRules.MaxPresets) break;
         }
         settings.TuningUserPresets = kept;
     }
@@ -83,7 +83,7 @@ public static class SettingsValidator
         plugins.AsioInputLastChannel = Math.Clamp(plugins.AsioInputLastChannel, 0, 63);   // last <= first is read as one channel
         plugins.HiddenInputs ??= new();
         plugins.FxListWidth = InputLimits.ClampFinite(plugins.FxListWidth, 180, 2_000, 290);
-        plugins.FxPresetLoad = TabForge.Presenters.FxPresetLoadChoice.Normalize(plugins.FxPresetLoad);
+        plugins.FxPresetLoad = FxPresetLoadChoice.Normalize(plugins.FxPresetLoad);
         plugins.AsioOutputChannel = Math.Clamp(plugins.AsioOutputChannel, 0, 62);
         plugins.AsioOutputLastChannel = Math.Clamp(plugins.AsioOutputLastChannel, 0, 63);
         plugins.SampleRate = plugins.SampleRate == 0 || AudioDrivers.SampleRates.Contains(plugins.SampleRate) ? plugins.SampleRate : 48000;

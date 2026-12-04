@@ -9,6 +9,7 @@ using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Presenters;
 using Xunit;
+using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 

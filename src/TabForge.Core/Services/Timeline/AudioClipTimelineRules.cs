@@ -1,7 +1,6 @@
 using TabForge.Models;
-using TabForge.Services;
 
-namespace TabForge.Presenters;
+namespace TabForge.Services;
 
 // Owns: the place of a song time in seconds on the bar grid the timeline draws (the bar that holds it, and how far through that bar),
 //       so an audio clip's start and end can be placed with the bar geometry. Song time is the performed clock: repeats and jumps are applied,

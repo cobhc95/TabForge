@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using TabForge.Platform.Theme;
 using TabForge.Plugins;
 
 namespace TabForge.Models;
@@ -171,7 +170,7 @@ public sealed class TrackModel
     public string DrumMapPreset { get; set; } = "Guitar Pro 5";
     /// <summary>Drum tracks: user overrides used by the "Custom" preset.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public List<TabForge.Services.DrumMapEntry>? CustomDrumMap { get; set; }
+    public List<DrumMapEntry>? CustomDrumMap { get; set; }
     /// <summary>Musician who normally plays this part (display only).</summary>
     public string Performer { get; set; } = "";
     /// <summary>Free-form notes about the part, gear or sound.</summary>

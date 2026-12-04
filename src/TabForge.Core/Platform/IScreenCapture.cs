@@ -1,6 +1,7 @@
-using TabForge.Features.Video;
-
 namespace TabForge.Platform;
+
+/// <summary>A rectangle in screen pixels.</summary>
+public sealed record ScreenRect(int X, int Y, int Width, int Height);
 
 // Owns: the screen pixel questions the app asks the operating system: open a frame of a fixed size, copy a screen rectangle into it, clear it, read its pixels.
 // Does not own: choosing the region, fitting it into the frame (ScreenRegionGrabber.Fit), timing, encoding, or the native handles (the platform adapter).

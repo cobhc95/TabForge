@@ -158,7 +158,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
         {
             var song = _project();
             var slots = Math.Max(1, Services.MusicTime.BarSlots(song, Math.Max(0, bar)));
-            AnchorSeek(Presenters.AudioClipTimelineRules.SecondsAtBar(song, Math.Max(0, bar), Math.Clamp(cell, 0, slots) / (double)slots));
+            AnchorSeek(Services.AudioClipTimelineRules.SecondsAtBar(song, Math.Max(0, bar), Math.Clamp(cell, 0, slots) / (double)slots));
         }
     }
 
@@ -183,7 +183,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
         var cell = Math.Clamp((int)Math.Round(position.Fraction * slots), 0, slots - 1);
         var looping = _transport.Loop;   // T1: a loop compiles whole passes and enters by bar/cell, so the pass is not used
         var startSec = looping
-            ? Presenters.AudioClipTimelineRules.SecondsAtBar(song, Math.Max(0, position.WrittenBar), position.Fraction)
+            ? Services.AudioClipTimelineRules.SecondsAtBar(song, Math.Max(0, position.WrittenBar), position.Fraction)
             : performedSec;
         _afterCountIn = null;   // a moved start invalidates the take second a waiting recording was given
         _performedSeekSec = looping ? null : performedSec;

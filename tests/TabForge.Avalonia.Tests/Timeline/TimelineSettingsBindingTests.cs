@@ -124,7 +124,7 @@ public class TimelineSettingsBindingTests
     public void CellsUseTheTamedTrackColourAndTheWpfMuteAndTintValues()
     {
         var raw = TabForge.Models.ColourHex.TryParse("#FF0000", out var parsed) ? parsed : default;
-        var tamed = TabForge.Presenters.SectionColourPresenter.Tame(raw);
+        var tamed = TabForge.Services.SectionColourPresenter.Tame(raw);
         var shown = TimelineView.TamedTrackColour("#FF0000", default);
         Assert.NotEqual(raw.R, tamed.R);
         Assert.Equal((tamed.R, tamed.G, tamed.B), (shown.R, shown.G, shown.B));

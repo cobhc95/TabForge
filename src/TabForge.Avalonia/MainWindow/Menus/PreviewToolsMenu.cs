@@ -20,6 +20,7 @@ using TabForge.Presets;
 using TabForge.Rendering;
 using TabForge.Services;
 using TabForge.Features.Video;
+using TabForge.Features.KeyboardMode;
 
 namespace TabForge.Avalonia;
 

@@ -40,6 +40,9 @@ internal static class ScoreText
     internal static bool TextBold => _look.Bold;
     internal static bool TextItalic => _look.Italic;
 
+    /// <summary>The configured score typeface: the family, size, bold and italic. The clamp and the per-area scale stay here.</summary>
+    internal static UiFont Font() => new UiFont(FontFamily, TextSize, TextBold ? 700 : 400, TextItalic);
+
     /// <summary>The ink of the page being drawn: a coloured area style leaves highlight colours (playing, selected) alone.</summary>
     // Key: none; ceiling: one colour, held in the look snapshot; set by the editor and the geometry probe before a draw pass.
     internal static UiColor NormalInk

@@ -7,6 +7,7 @@ using TabForge.Platform.Theme;
 using TabForge.Presenters;
 using TabForge.Avalonia.Platform;
 using Xunit;
+using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 

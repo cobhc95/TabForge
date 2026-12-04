@@ -1,5 +1,5 @@
-// Owns: the shared font entry point: the interface typeface and icon size from the appearance, the score style from
-//   ScoreText, and the fixed mono family.
+// Owns: the shared font entry point: the interface typeface and icon size from the appearance, the fixed mono family,
+//   and the score typeface ScoreText gives.
 // Does not own: the appearance values (AppearanceSettings) or the configured score style (ScoreText).
 // Tests: UiFontsTests.
 using TabForge.Platform.Theme;
@@ -40,9 +40,9 @@ public sealed class UiFontsTests
         try
         {
             ScoreText.ConfigureStyle("Arial", 16, bold: true, italic: false);
-            Assert.Equal(new UiFont("Arial", 16, 700, false), UiFonts.Score());
+            Assert.Equal(new UiFont("Arial", 16, 700, false), ScoreText.Font());
             ScoreText.ConfigureStyle(null, 13.5, bold: false, italic: true);
-            Assert.Equal(new UiFont("Segoe UI", 13.5, 400, true), UiFonts.Score());
+            Assert.Equal(new UiFont("Segoe UI", 13.5, 400, true), ScoreText.Font());
         }
         finally
         {

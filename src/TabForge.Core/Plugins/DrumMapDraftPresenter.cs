@@ -1,11 +1,12 @@
 using System.Globalization;
+using TabForge.Services;
 
 // Owns: the drum map editor's checks without UI types: the draft of one map from the editor's rows (the note-to-piece table and the
 //       remap rows) or the message that says why it cannot be saved, and the pairing of a note by piece name.
 // Does not own: the editor's rows and messages (Views/NoteMaps/DrumMapEditorWindow), the file (DrumMapDraft.Save), or the built-in maps
 //       (the caller passes their names).
 // Tests: no dedicated test class.
-namespace TabForge.Presenters;
+namespace TabForge.Plugins;
 
 /// <summary>A checked draft of one drum map: the name, the pieces by note and the remap of notes that are not sent as they arrive.</summary>
 public sealed record DrumMapDraftPlan(string Name, SortedDictionary<int, string> Pieces, SortedDictionary<int, int> Remap);

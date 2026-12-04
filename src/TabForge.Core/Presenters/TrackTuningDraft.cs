@@ -48,14 +48,14 @@ public sealed class TrackTuningDraft
         return clone;
     }
 
-    public bool CanAdd => Count < TrackPropertiesPresenter.MostStrings;
-    public bool CanRemove => Count > TrackPropertiesPresenter.FewestStrings;
+    public bool CanAdd => Count < TuningUserRules.MostStrings;
+    public bool CanRemove => Count > TuningUserRules.FewestStrings;
 
     /// <summary>Adds a thicker string a fourth below the lowest.</summary>
     public void AddLow()
     {
         if (!CanAdd) return;
-        _tunings.Add(Math.Max(TrackPropertiesPresenter.LowestNote, _tunings.Count == 0 ? 40 : _tunings[^1] - 5));
+        _tunings.Add(Math.Max(TuningUserRules.LowestNote, _tunings.Count == 0 ? 40 : _tunings[^1] - 5));
         _origin.Add(-1);
     }
 
@@ -63,7 +63,7 @@ public sealed class TrackTuningDraft
     public void AddHigh()
     {
         if (!CanAdd) return;
-        _tunings.Insert(0, Math.Min(TrackPropertiesPresenter.HighestNote, _tunings.Count == 0 ? 64 : _tunings[0] + 5));
+        _tunings.Insert(0, Math.Min(TuningUserRules.HighestNote, _tunings.Count == 0 ? 64 : _tunings[0] + 5));
         _origin.Insert(0, -1);
     }
 
@@ -84,7 +84,7 @@ public sealed class TrackTuningDraft
     /// <summary>Grows or shrinks to <paramref name="count"/> (3 to 10) at the low end.</summary>
     public void ResizeTo(int count)
     {
-        count = Math.Clamp(count, TrackPropertiesPresenter.FewestStrings, TrackPropertiesPresenter.MostStrings);
+        count = Math.Clamp(count, TuningUserRules.FewestStrings, TuningUserRules.MostStrings);
         while (Count < count) AddLow();
         while (Count > count) RemoveLow();
     }
@@ -99,7 +99,7 @@ public sealed class TrackTuningDraft
         for (var i = 0; i < _tunings.Count; i++) Step(i, delta);
     }
 
-    public void Set(int index, int midi) => _tunings[index] = Math.Clamp(midi, TrackPropertiesPresenter.LowestNote, TrackPropertiesPresenter.HighestNote);
+    public void Set(int index, int midi) => _tunings[index] = Math.Clamp(midi, TuningUserRules.LowestNote, TuningUserRules.HighestNote);
 
     /// <summary>Takes a preset's strings; a preset with another string count resizes at the low end first.</summary>
     public void Apply(IReadOnlyList<int> highToLow)

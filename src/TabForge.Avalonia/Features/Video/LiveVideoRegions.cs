@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using TabForge.Features.Video;
+using TabForge.Platform;
 
 namespace TabForge.Avalonia.Features.Video;
 

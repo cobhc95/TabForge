@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TabForge.Platform.Theme;
 using Xunit;
+using TabForge.Models;
 
 namespace TabForge.Avalonia.Tests;
 

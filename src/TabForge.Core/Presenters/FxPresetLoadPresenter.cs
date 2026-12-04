@@ -1,33 +1,17 @@
 using System;
 using System.Collections.Generic;
 using TabForge.Plugins;
+using TabForge.Services;
 
 namespace TabForge.Presenters;
 
 // Owns: the words of the "Load an FX preset" question (title, text, the two choice cards, the remember box, the two-instrument note and the
-//   buttons), the stored choice (Ask / Always replace / Always add) and the answer it gives.
-// Does not own: the merge of the chains (FxChainMerge), showing the window (Views/Fx/FxPresetLoadPromptWindow) or the Settings row (SettingsCatalog).
+//   buttons) and the answer the stored choice gives.
+// Does not own: the stored choice's values (FxPresetLoadChoice), the merge of the chains (FxChainMerge), showing the window (Views/Fx/FxPresetLoadPromptWindow) or the Settings row (SettingsCatalog).
 // Tests: FxPresetLoadTests.
 
 /// <summary>The answer of the FX preset load question: replace or add, and whether to remember the choice.</summary>
 public readonly record struct FxPresetLoadAnswer(FxPresetLoadMode Mode, bool Remember);
-
-/// <summary>The stored setting for the "Ask / Always replace / Always add" row on Settings &gt; Audio &amp; Plug-ins.</summary>
-public static class FxPresetLoadChoice
-{
-    public const string Ask = "Ask", Replace = "Always replace", Add = "Always add";
-    public static string[] Labels => new[] { Ask, Replace, Add };
-
-    /// <summary>The stored text as one of the three labels; anything else is Ask.</summary>
-    public static string Normalize(string? stored) =>
-        string.Equals(stored, Replace, StringComparison.OrdinalIgnoreCase) ? Replace
-        : string.Equals(stored, Add, StringComparison.OrdinalIgnoreCase) ? Add
-        : Ask;
-
-    public static string FromLabel(string? label) => Normalize(label);
-
-    public static string ToLabel(string? stored) => Normalize(stored);
-}
 
 public static class FxPresetLoadPresenter
 {

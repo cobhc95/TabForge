@@ -28,7 +28,7 @@ public class EnginePositionAnchorTests
 
         // A start from bar 1 reports the performed second of that bar (the song clock), not the timeline's own clock that begins at 0 there.
         var timeline = MidiTimelineBuilder.Build(project, new PlaybackOptions { StartBar = 1, RepeatExpansion = true, RespectMuteSolo = false, SkipClips = true });
-        var first = Presenters.AudioClipTimelineRules.SecondsAtBar(project, 1, 0);
+        var first = Services.AudioClipTimelineRules.SecondsAtBar(project, 1, 0);
         Assert.True(first > 0.5);
         engine.RaiseTimelineChanged(timeline);
         engine.Report(new PlaybackPosition { Bar = 0, Cell = 0, BarFraction = 0, ElapsedMs = timeline.PlayFromMs });
@@ -73,7 +73,7 @@ public class EnginePositionAnchorTests
 
         session.Seek(1, 0);
 
-        var expected = Presenters.AudioClipTimelineRules.SecondsAtBar(project, 1, 0);
+        var expected = Services.AudioClipTimelineRules.SecondsAtBar(project, 1, 0);
         Assert.Equal(2, anchors.Count);
         Assert.True(anchors[1].Playing);
         Assert.Equal(expected, anchors[1].Sec, 6);

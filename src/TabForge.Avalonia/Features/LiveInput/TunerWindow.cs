@@ -13,6 +13,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presenters;
+using TabForge.Features.LiveInput;
 
 namespace TabForge.Avalonia.Features.LiveInput;
 

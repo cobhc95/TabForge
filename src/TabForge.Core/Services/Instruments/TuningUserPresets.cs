@@ -1,6 +1,4 @@
-using TabForge.Services;
-
-namespace TabForge.Presenters;
+namespace TabForge.Services;
 
 // Owns: the minimal user tuning-preset rules (no storage of its own): the checks of a typed
 //     name and tuning, and saving, renaming and deleting in a caller-owned list; the thin settings
@@ -18,16 +16,18 @@ public sealed record TuningUserPreset(string Name, int[] HighToLow);
 public static class TuningUserRules
 {
     public const int MaxPresets = 24;
+    /// <summary>What a string tuning may hold: the MIDI note range of a string and the string count.</summary>
+    public const int LowestNote = 12, HighestNote = 100, FewestStrings = 3, MostStrings = 10;
 
     /// <summary>Why the name and tuning cannot be saved; null when they can. <paramref name="ignoreName"/> is the preset being replaced, so saving over it is allowed.</summary>
     public static string? Error(string name, IReadOnlyList<int>? highToLow, IEnumerable<TuningUserPreset> existing, string? ignoreName = null)
     {
         if (PresetRules.Error(name) is { } nameError) return nameError;
         if (highToLow is null) return "Pick a tuning first.";
-        if (highToLow.Count is < TrackPropertiesPresenter.FewestStrings or > TrackPropertiesPresenter.MostStrings)
-            return $"A tuning has {TrackPropertiesPresenter.FewestStrings}–{TrackPropertiesPresenter.MostStrings} strings.";
-        if (highToLow.Any(m => m is < TrackPropertiesPresenter.LowestNote or > TrackPropertiesPresenter.HighestNote))
-            return $"Each string is {TrackPropertiesPresenter.LowestNote}–{TrackPropertiesPresenter.HighestNote}.";
+        if (highToLow.Count is < FewestStrings or > MostStrings)
+            return $"A tuning has {FewestStrings}–{MostStrings} strings.";
+        if (highToLow.Any(m => m is < LowestNote or > HighestNote))
+            return $"Each string is {LowestNote}–{HighestNote}.";
         var trimmed = name.Trim();
         if (TuningPresets.Catalog.Any(p => string.Equals(p.Preset.Name, trimmed, StringComparison.OrdinalIgnoreCase)))
             return "A preset that comes with the app has that name.";

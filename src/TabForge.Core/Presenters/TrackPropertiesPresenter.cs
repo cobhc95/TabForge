@@ -1,3 +1,5 @@
+using TabForge.Services;
+
 namespace TabForge.Presenters;
 
 /// <summary>
@@ -10,7 +12,7 @@ namespace TabForge.Presenters;
 /// </summary>
 public static class TrackPropertiesPresenter
 {
-    public const int LowestNote = 12, HighestNote = 100, FewestStrings = 3, MostStrings = 10, MaxCapo = 12;
+    public const int MaxCapo = 12;
 
     public static string Title(string trackName, bool adding) => adding ? "Add track" : $"Track properties — {trackName}";
 
@@ -35,7 +37,7 @@ public static class TrackPropertiesPresenter
     /// <summary>A blank name keeps the track's name; a typed one is trimmed.</summary>
     public static string ResolvedName(string typed, string current) => string.IsNullOrWhiteSpace(typed) ? current : typed.Trim();
 
-    public static int Step(int midi, int delta) => Math.Clamp(midi + delta, LowestNote, HighestNote);
+    public static int Step(int midi, int delta) => Math.Clamp(midi + delta, TuningUserRules.LowestNote, TuningUserRules.HighestNote);
 
     /// <summary>The capo stepper's text: "Off" at fret 0, else "Fret N".</summary>
     public static string CapoText(int capo) => capo <= 0 ? "Off" : $"Fret {capo}";

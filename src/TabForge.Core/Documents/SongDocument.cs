@@ -1,6 +1,5 @@
 ﻿using System.Security.Cryptography;
 using TabForge.Models;
-using TabForge.Presenters;
 using TabForge.Presets;
 using TabForge.Services;
 
@@ -356,8 +355,6 @@ public class SongDocument : IEditableDocument, IUndoMemory
 
     /// <summary>The file the tab names: the save file, else the imported file, else null (an unsaved new song).</summary>
     public string? LabelPath => Path ?? ImportSourcePath;
-
-    public string DisplayName => TabLabelPresenter.Name(LabelPath, Project.Title);
 
     /// <summary>How many empty bars a new file starts with.</summary>
     public const int NewSongBars = 4;

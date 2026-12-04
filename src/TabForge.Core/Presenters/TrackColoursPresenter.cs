@@ -4,6 +4,7 @@
 //       on the rows it is given), and the undo stack.
 // Tests: no dedicated test class.
 using TabForge.Platform.Theme;
+using TabForge.Models;
 
 namespace TabForge.Presenters;
 

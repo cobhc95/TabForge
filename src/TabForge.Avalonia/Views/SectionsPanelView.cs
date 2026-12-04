@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
+using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
 

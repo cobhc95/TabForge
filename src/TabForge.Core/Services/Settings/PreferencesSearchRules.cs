@@ -1,6 +1,4 @@
-using TabForge.Services;
-
-namespace TabForge.Presenters;
+namespace TabForge.Services;
 
 /// <summary>
 /// The Preferences search bar's sizes and category rule without UI types.

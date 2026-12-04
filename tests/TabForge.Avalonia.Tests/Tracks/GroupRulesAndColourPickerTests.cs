@@ -12,6 +12,7 @@ using TabForge.Platform.Theme;
 using TabForge.Presenters;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
+using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 

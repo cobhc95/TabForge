@@ -134,7 +134,7 @@ public sealed class PluginSettings
     /// </summary>
     public List<PluginFingerprint> TrustRecords { get; set; } = new();
     /// <summary>Loading an FX preset into a chain that has plug-ins: "Ask" (default, the Replace / Add question), "Always replace" or "Always add".</summary>
-    public string FxPresetLoad { get; set; } = TabForge.Presenters.FxPresetLoadChoice.Ask;
+    public string FxPresetLoad { get; set; } = FxPresetLoadChoice.Ask;
     /// <summary>Show the plug-in's window inside the FX chain window (on) or floating on its own.</summary>
     public bool DockPluginWindows { get; set; } = true;
     /// <summary>Width of the plug-in list in the FX chain window (the divider beside it is dragged).</summary>

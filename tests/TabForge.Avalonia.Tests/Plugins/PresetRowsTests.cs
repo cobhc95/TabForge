@@ -21,6 +21,7 @@ using TabForge.Avalonia.Views.Presets;
 using TabForge.Plugins;
 using TabForge.Presenters;
 using Xunit;
+using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 

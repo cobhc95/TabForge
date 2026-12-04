@@ -7,7 +7,7 @@ using System.Globalization;
 using TabForge.Models;
 using TabForge.Services;
 
-namespace TabForge.Presenters;
+namespace TabForge.Features.LiveInput;
 
 /// <summary>Colour rule of the cents needle: in tune (within 5 cents), close (within 20), far, or none when nothing is heard.</summary>
 public enum TunerTone { None, InTune, Close, Far }

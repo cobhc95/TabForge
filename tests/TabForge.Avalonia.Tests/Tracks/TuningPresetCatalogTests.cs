@@ -192,8 +192,8 @@ public class TuningPresetCatalogTests
     {
         foreach (var (_, preset) in TuningPresets.Catalog)
         {
-            Assert.InRange(preset.HighToLow.Length, TrackPropertiesPresenter.FewestStrings, TrackPropertiesPresenter.MostStrings);
-            Assert.All(preset.HighToLow, m => Assert.InRange(m, TrackPropertiesPresenter.LowestNote, TrackPropertiesPresenter.HighestNote));
+            Assert.InRange(preset.HighToLow.Length, TuningUserRules.FewestStrings, TuningUserRules.MostStrings);
+            Assert.All(preset.HighToLow, m => Assert.InRange(m, TuningUserRules.LowestNote, TuningUserRules.HighestNote));
         }
     }
 

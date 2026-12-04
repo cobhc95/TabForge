@@ -1,6 +1,4 @@
 using System.Text.Json.Serialization;
-using TabForge.Platform.Theme;
-using TabForge.Plugins;
 
 namespace TabForge.Models;
 

@@ -8,8 +8,9 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the Phase 1 architecture seams guard: no new static mutable state or static events, no new
-//   TabForge namespace cycle, no Core to Avalonia reference, no engine to Core reference, no engine name in editor code, no new Debug.WriteLine
-//   outside the log facade and no new untagged empty catch block. Each rule is a shrink-only per-file baseline or allows nothing.
+//   TabForge namespace cycle, no Core to Avalonia reference, no Core folder naming a layer above its own, no engine to Core reference, no engine
+//   name in editor code, no new Debug.WriteLine outside the log facade and no new untagged empty catch block. Each rule is a shrink-only
+//   per-file baseline or allows nothing.
 // Does not own: product code, the theme/drawing/layout token rules (their own test files) or docs truth.
 // Tests: ArchitectureGuardTests (this file).
 public sealed class ArchitectureGuardTests
@@ -45,6 +46,15 @@ public sealed class ArchitectureGuardTests
         // The bundled Wine's first-run setup runs in the editor process before bridged plug-ins are identified; this file is its only door.
         AppSource + "Views/Fx/WineSetup.cs",
     };
+    // Core's layers, lowest first: Models, Platform (the ports and Theme), the domain folders, then Presenters and Score. A folder names no layer above its own.
+    private const string CoreSource = "Source/src/TabForge.Core/";
+    private const string ContractsSource = "Source/src/TabForge.Audio.Contracts/";
+    private static readonly string[] DomainLayer = { "Audio", "Documents", "Features", "Playback", "Plugins", "Services" };   // folders, and the namespaces under TabForge they hold
+    private static readonly string[] PresentationLayer = { "Presenters", "Views", "ScoreEditing" };
+    private static readonly Regex TabForgeNamespacePattern = new(@"^\s*namespace\s+TabForge\.([A-Za-z_][\w\.]*)", RegexOptions.Compiled | RegexOptions.Multiline);
+    // A using, an alias, a namespace line or a qualified name: everything written after "TabForge.".
+    private static readonly Regex TabForgeNamePattern = new(@"(?<![\w.])(?:global::\s*)?TabForge\s*\.\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*)", RegexOptions.Compiled);
+    private static readonly Regex WhitespacePattern = new(@"\s+", RegexOptions.Compiled);
     private static readonly Regex XmlCommentPattern = new(@"<!--.*?-->", RegexOptions.Compiled | RegexOptions.Singleline);
 
     private static readonly Regex DebugWriteLinePattern = new(@"Debug\.WriteLine", RegexOptions.Compiled);
@@ -327,6 +337,88 @@ public sealed class ArchitectureGuardTests
         }
         hits.Sort(StringComparer.Ordinal);
         Assert.True(hits.Count == 0, "Core references Avalonia, which is never allowed:\n" + string.Join("\n", hits.Take(20)) + (hits.Count > 20 ? $"\n... and {hits.Count - 20} more" : string.Empty));
+    }
+
+    // Inside Core a folder names only its own layer and the ones below; Audio.Contracts names only the namespaces its own files declare.
+    [Fact]
+    public void CoreLayersOnlyNameLowerLayers()
+    {
+        var repo = ArchitectureScan.RepoRoot();
+        var texts = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var file in ScannedSources(repo, "CoreLayers"))
+        {
+            var rel = ArchitectureScan.Relative(repo, file);
+            if (!rel.StartsWith(CoreSource, StringComparison.Ordinal) && !rel.StartsWith(ContractsSource, StringComparison.Ordinal))
+                continue;
+            try
+            {
+                texts[rel] = ArchitectureScan.Strip(ArchitectureScan.ReadText(file), stripStrings: true);
+            }
+            catch (IOException)
+            {
+                continue;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                continue;
+            }
+        }
+        Assert.True(texts.Count > 100, $"CoreLayers guard scanned no Core source files from {repo}");
+        var contractsOwn = DeclaredNamespaces(texts, ContractsSource).ToHashSet(StringComparer.Ordinal);
+        // Inside the TabForge namespace a name also starts at a Core namespace root: Services.Trace is TabForge.Services.Trace.
+        var roots = DeclaredNamespaces(texts, CoreSource).Select(ns => ns.Split('.')[0]).Distinct(StringComparer.Ordinal);
+        var shortNamePattern = new Regex(@"(?<![\w.])((?:" + string.Join("|", roots) + @")(?:\s*\.\s*[A-Za-z_]\w*)+)");
+        var hits = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (rel, text) in texts)
+        {
+            bool contracts = rel.StartsWith(ContractsSource, StringComparison.Ordinal);
+            var folder = contracts ? string.Empty : rel.Substring(CoreSource.Length).Split('/')[0];
+            var names = TabForgeNamePattern.Matches(text).Select(m => m.Groups[1].Value);
+            if (!contracts)
+                names = names.Concat(shortNamePattern.Matches(text).Select(m => m.Groups[1].Value));
+            foreach (var name in names.Select(n => WhitespacePattern.Replace(n, string.Empty)))
+            {
+                var root = name.Split('.')[0];
+                bool allowed = contracts
+                    ? contractsOwn.Any(ns => IsUnder(name, ns))
+                    : IsUnder(name, "Audio.Contracts") || !IsLayerAbove(folder, root);
+                if (!allowed)
+                    hits.Add($"{rel}|TabForge.{root}");
+            }
+        }
+        ArchitectureScan.AssertSetRatchet(hits, BaselinePath(repo, "LayerBaseline.txt"), WriteBaselineEnvVar, "CoreLayers");
+    }
+
+    private static IEnumerable<string> DeclaredNamespaces(SortedDictionary<string, string> texts, string under) =>
+        texts.Where(t => t.Key.StartsWith(under, StringComparison.Ordinal)).SelectMany(t => TabForgeNamespacePattern.Matches(t.Value).Select(m => m.Groups[1].Value));
+
+    private static bool IsUnder(string name, string ns) =>
+        name.Equals(ns, StringComparison.Ordinal) || name.StartsWith(ns + ".", StringComparison.Ordinal);
+
+    // Folders outside the four layers (Docking, Menus, Presets and the like) are not placed yet and are not checked.
+    private static bool IsLayerAbove(string folder, string namespaceRoot) => folder switch
+    {
+        "Models" => namespaceRoot != "Models",
+        "Platform" => DomainLayer.Contains(namespaceRoot) || PresentationLayer.Contains(namespaceRoot),
+        _ => DomainLayer.Contains(folder) && PresentationLayer.Contains(namespaceRoot),
+    };
+
+    [Theory]
+    [InlineData("Models", "Platform", true)]
+    [InlineData("Models", "Plugins", true)]
+    [InlineData("Models", "Models", false)]
+    [InlineData("Platform", "Models", false)]
+    [InlineData("Platform", "Services", true)]
+    [InlineData("Platform", "Views", true)]
+    [InlineData("Services", "Platform", false)]
+    [InlineData("Services", "Plugins", false)]
+    [InlineData("Features", "Presenters", true)]
+    [InlineData("Documents", "ScoreEditing", true)]
+    [InlineData("Presenters", "Views", false)]
+    [InlineData("Score", "Presenters", false)]
+    public void CoreLayerRuleClassifiesFolders(string folder, string namespaceRoot, bool expectedAbove)
+    {
+        Assert.Equal(expectedAbove, IsLayerAbove(folder, namespaceRoot));
     }
 
     // The engine sees the app only through Audio.Contracts, and Contracts stands alone: checked in the project files and in the built assemblies.

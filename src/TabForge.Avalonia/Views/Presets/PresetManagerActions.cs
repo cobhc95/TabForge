@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using TabForge.Plugins;
 using TabForge.Presenters;
+using TabForge.Services;
 
 // Owns: the changes the preset manager can make (rename, duplicate, delete with an undo, move, drop on a row, import and export), each through an
 //   IPresetStore and the shared Core rules (PresetManagePresenter, PresetRules, PresetBuiltInCopy).

@@ -1,3 +1,5 @@
+using TabForge.Services;
+
 namespace TabForge.Presenters;
 
 /// <summary>One line of the discard question: its text, and for a colour change the two colours shown as swatches (the text then ends at the colon).</summary>

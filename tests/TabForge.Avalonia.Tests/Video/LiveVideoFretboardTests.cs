@@ -9,6 +9,7 @@ using TabForge.Presenters;
 using TabForge.Presets;
 using TabForge.Features.Video;
 using Xunit;
+using TabForge.Platform;
 
 namespace TabForge.Avalonia.Tests;
 

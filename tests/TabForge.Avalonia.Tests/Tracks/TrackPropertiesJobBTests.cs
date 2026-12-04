@@ -154,13 +154,13 @@ public class TrackPropertiesJobBTests
     {
         var catalog = TuningPresets.Catalog.ToList();
         Assert.True(catalog.Count(e => e.Group == TuningPresets.GuitarGroup && e.Preset.HighToLow.Length == 6) >= 20);
-        for (var strings = TrackPropertiesPresenter.FewestStrings; strings <= TrackPropertiesPresenter.MostStrings; strings++)
+        for (var strings = TuningUserRules.FewestStrings; strings <= TuningUserRules.MostStrings; strings++)
             Assert.Contains(catalog, e => e.Preset.HighToLow.Length == strings);
         foreach (var (_, preset) in catalog)
         {
-            Assert.InRange(preset.HighToLow.Length, TrackPropertiesPresenter.FewestStrings, TrackPropertiesPresenter.MostStrings);
+            Assert.InRange(preset.HighToLow.Length, TuningUserRules.FewestStrings, TuningUserRules.MostStrings);
             Assert.All(preset.HighToLow, m => Assert.InRange(m, 0, 127));
-            Assert.All(preset.HighToLow, m => Assert.InRange(m, TrackPropertiesPresenter.LowestNote, TrackPropertiesPresenter.HighestNote));
+            Assert.All(preset.HighToLow, m => Assert.InRange(m, TuningUserRules.LowestNote, TuningUserRules.HighestNote));
         }
         var keys = catalog.GroupBy(e => (e.Group, Count: e.Preset.HighToLow.Length, e.Preset.Name));
         Assert.All(keys, g => Assert.Single(g));

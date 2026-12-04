@@ -113,7 +113,6 @@
     "Source/src/TabForge.Core/Presenters/FretboardSizeRules.cs": 1,
     "Source/src/TabForge.Core/Presenters/KeyboardPaneSizeRules.cs": 3,
     "Source/src/TabForge.Core/Presenters/PercussionKeyMapRules.cs": 2,
-    "Source/src/TabForge.Core/Presenters/PreferencesSearchRules.cs": 2,
     "Source/src/TabForge.Core/Presenters/VideoExportPresenter.cs": 4,
     "Source/src/TabForge.Core/Score/ScoreClefKey.cs": 1,
     "Source/src/TabForge.Core/Score/ScoreGeometryProbe.cs": 1,
@@ -122,6 +121,7 @@
     "Source/src/TabForge.Core/Score/ScoreRenderer.Dynamics.cs": 1,
     "Source/src/TabForge.Core/Score/ScoreZoomRules.cs": 1,
     "Source/src/TabForge.Core/Services/Settings/BandSettings.cs": 2,
+    "Source/src/TabForge.Core/Services/Settings/PreferencesSearchRules.cs": 2,
     "Source/src/TabForge.Core/Services/Tracks/AddTrackLane.cs": 1
   },
   "layout": {
@@ -326,7 +326,7 @@
     "Source/src/TabForge.Avalonia/Platform/ScoreSettingsApplier.cs": 3,
     "Source/src/TabForge.Avalonia/Platform/SectionDragVisual.cs": 4,
     "Source/src/TabForge.Avalonia/Settings/ScoreSettingsBinding.cs": 10,
-    "Source/src/TabForge.Core/Platform/Theme/NamedColourSwatches.cs": 48,
+    "Source/src/TabForge.Core/Models/NamedColourSwatches.cs": 48,
     "Source/src/TabForge.Core/Platform/Theme/SvgIcon.cs": 4,
     "Source/src/TabForge.Core/Presets/DemoSongFactory.cs": 14,
     "Source/src/TabForge.Core/Presets/FullDemoSong/FullDemoSongFactory.Skeleton.cs": 30,

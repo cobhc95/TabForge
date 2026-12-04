@@ -5,11 +5,7 @@ namespace TabForge.Models;
 // Tests: no dedicated test class.
 
 /// <summary>One colour as 8-bit channels; framework-neutral so models, services and file formats can hold colours.</summary>
-public readonly record struct Rgba(byte R, byte G, byte B, byte A = 255)
-{
-    /// <summary>The same colour as a drawing-port value; the one Rgba-to-UiColor conversion.</summary>
-    public TabForge.Platform.UiColor ToUi() => new(A, R, G, B);
-}
+public readonly record struct Rgba(byte R, byte G, byte B, byte A = 255);
 
 /// <summary>
 /// Hex colour text, without any UI framework: parses "#RGB", "#ARGB", "#RRGGBB" and "#AARRGGBB" (the same digit

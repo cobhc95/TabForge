@@ -41,7 +41,7 @@ public class AudioDropPreviewTests
         var song = DemoSongFactory.Create();
         var track = NewTrackFactory.CreateTrack(song, TrackKind.Audio);
         song.Tracks.Add(track);
-        var barLen = Presenters.AudioClipTimelineRules.SecondsAtBar(song, 1, 0) - Presenters.AudioClipTimelineRules.SecondsAtBar(song, 0, 0);
+        var barLen = Services.AudioClipTimelineRules.SecondsAtBar(song, 1, 0) - Services.AudioClipTimelineRules.SecondsAtBar(song, 0, 0);
 
         var preview = AudioDropPreviewPlanner.Plan(song, AudioDropTarget.On(track), 0,
             new List<(string File, double LengthSec)> { (@"C:\a\one.wav", 0) });

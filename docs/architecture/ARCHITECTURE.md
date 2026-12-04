@@ -4,6 +4,11 @@
 
 - **Audio.Contracts** owns engine and render IPC records, message limits and shared memory, plus the small kernel both processes run: the MIDI processor chain, the plug-in instance contract, plug-in file classification and the app folder layout. It references no TabForge project.
 - **Core** references Audio.Contracts and owns models, editing, playback, formats, validation, and framework-neutral platform ports. It never references Avalonia.
+- Inside Core the folders form four layers, lowest first. A folder names only namespaces of its own layer and of the layers below it (ArchitectureGuardTests; the exceptions left are in LayerBaseline.txt and only shrink):
+  1. Models: plain data. It names only Models and Audio.Contracts.
+  2. Platform: the ports and Theme. It may name Models.
+  3. Domain: Audio, Documents, Features, Playback, Plugins and Services. They may name each other.
+  4. Presentation: Presenters and Score (the Presenters, Views and ScoreEditing namespaces). They may name everything below.
 - **AudioEngine** references Audio.Contracts only, never Core. The app starts it for audio work. Its device callback, native VST bridge and optional plug-in hosts have separate lifetimes.
 - **Avalonia** references Core and AudioEngine. Program selects the process mode. Only Program, Diagnostics and SelfTests name the engine; editor code shares pure code with it through Audio.Contracts, and WineSetup is its one door to the Wine first-run setup (ArchitectureGuardTests). App owns shared services. MainWindow composes per-window UI. Keep drawing and views out of musical timing and serialization.
 - **Tests** include a separate xUnit project and an in-app headless suite. Read [Testing](../guides/TESTING.md) before running either.

@@ -1,0 +1,22 @@
+# Core layer order (ArchitectureGuardTests.CoreLayersOnlyNameLowerLayers): a file and the higher layer's namespace it still names. Shrink only.
+# The plug-in chain data a song saves (RigPreset, PluginSlot, PluginSlotType, with ActiveOnRule and ChainContainer) lives in Plugins; moving it to Models touches over 40 files.
+Source/src/TabForge.Core/Models/MixerModel.cs|TabForge.Plugins
+Source/src/TabForge.Core/Models/SongProject.cs|TabForge.Plugins
+Source/src/TabForge.Core/Models/SongRigs.cs|TabForge.Plugins
+# The bundled SVG readers use InputLimits (the one registry of input bounds, named by about 100 files) and the Trace log facade.
+Source/src/TabForge.Core/Platform/Theme/InstrumentBadge.cs|TabForge.Services
+Source/src/TabForge.Core/Platform/Theme/SvgIcon.cs|TabForge.Services
+# The theme is built from AppearanceSettings, which itself needs other settings types of Services (and 30 files would need its new namespace).
+Source/src/TabForge.Core/Platform/Theme/ThemeColours.cs|TabForge.Services
+Source/src/TabForge.Core/Platform/Theme/UiDensity.cs|TabForge.Services
+Source/src/TabForge.Core/Platform/Theme/UiFonts.cs|TabForge.Services
+Source/src/TabForge.Core/Platform/Theme/UiTokens.cs|TabForge.Services
+# Video's Windows COM declarations: this folder is what keeps them out of the portable build, their namespace is still Features.Video.
+Source/src/TabForge.Core/Platform/Windows/DxgiCom.cs|TabForge.Features
+Source/src/TabForge.Core/Platform/Windows/MediaFoundationInterop.cs|TabForge.Features
+# Logs through the Trace facade of Services.
+Source/src/TabForge.Core/Platform/Windows/WinMmMidiInput.cs|TabForge.Services
+# Asks OutputRates.Supported, which filters the rate list of the audio settings (AudioDrivers).
+Source/src/TabForge.Core/Platform/Windows/WindowsAudioDevices.cs|TabForge.Services
+# The Export MIDI dialog's bounds and typed-number rules call RenderDialogPresenter; they need to move up to a presenter of their own.
+Source/src/TabForge.Core/Services/Export/MidiExportRange.cs|TabForge.Presenters

@@ -40,7 +40,7 @@ public static class RepeatMap
 
     /// <summary>
     /// The inverse of <see cref="ToPerformed"/>: the written bar and fraction holding <paramref name="seconds"/>
-    /// (same probe as <see cref="Presenters.AudioClipTimelineRules.BarAtSeconds"/>) plus the pass, the 1-based
+    /// (same probe as <see cref="Services.AudioClipTimelineRules.BarAtSeconds"/>) plus the pass, the 1-based
     /// occurrence of that bar up to the found position. Times outside the song clamp to the first/last bar.
     /// </summary>
     public static RepeatPosition FromPerformed(PerformedBar[]? performed, double seconds)

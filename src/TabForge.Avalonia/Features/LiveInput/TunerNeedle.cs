@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using TabForge.Platform;
 using TabForge.Presenters;
+using TabForge.Features.LiveInput;
 
 namespace TabForge.Avalonia.Features.LiveInput;
 

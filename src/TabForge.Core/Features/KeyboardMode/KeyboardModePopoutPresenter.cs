@@ -1,4 +1,4 @@
-namespace TabForge.Presenters;
+namespace TabForge.Features.KeyboardMode;
 
 /// <summary>
 /// The logic of the Keyboard mode pop-out: when it may open, its texts and the keys that toggle or leave full screen.

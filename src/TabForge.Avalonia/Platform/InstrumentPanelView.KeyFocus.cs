@@ -1,6 +1,7 @@
 using Avalonia.Input;
 using TabForge.Platform;
 using TabForge.Presenters;
+using TabForge.Services;
 
 namespace TabForge.Avalonia.Platform;
 

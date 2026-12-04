@@ -63,7 +63,7 @@ public class TimelineClickSeekTests
         Assert.Equal(clip, v.SelectedClip!.Clip);
         var expected = Enumerable.Range(0, v.BarCount).Last(b => v.BarX(b) <= press.X);
         Assert.Equal(new[] { expected }, seeks);
-        Assert.NotEqual(TabForge.Presenters.AudioClipTimelineRules.BarAtSeconds(v.Song, clip.StartSec).Bar, expected);
+        Assert.NotEqual(TabForge.Services.AudioClipTimelineRules.BarAtSeconds(v.Song, clip.StartSec).Bar, expected);
     }
 
     [AvaloniaFact]

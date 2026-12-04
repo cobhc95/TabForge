@@ -1,9 +1,17 @@
+using TabForge.Models;
+
 namespace TabForge.Platform;
 
 /// <summary>A colour as four bytes; a value type, so passing one allocates nothing.</summary>
 public readonly record struct UiColor(byte A, byte R, byte G, byte B)
 {
     public uint Argb => (uint)(A << 24 | R << 16 | G << 8 | B);
+}
+
+public static class UiColorExtensions
+{
+    /// <summary>The same colour as a drawing-port value; the one Rgba-to-UiColor conversion.</summary>
+    public static UiColor ToUi(this Rgba colour) => new(colour.A, colour.R, colour.G, colour.B);
 }
 
 /// <summary>An outline: colour and width in DIPs; <c>RoundCaps</c> rounds both line ends; <c>RoundJoins</c> rounds the corners between segments; <c>Dash</c> above 0 dashes it with <c>Dash</c> on and <c>Gap</c> off, in widths.</summary>
