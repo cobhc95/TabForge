@@ -19,9 +19,7 @@ Source: `Source/src/TabForge.AudioEngine/packages.lock.json`
 
 | Package | Version | Kind | Content hash (SHA-512, base64) |
 | --- | --- | --- | --- |
-| AlphaSkia | 3.4.135 | Transitive | `fc2/epiLLLlPsxXQD4f564oEBrwf0ZZgLJOupH1pd2PtyPcgCp5RwHS7j5iGTN28vteFXblQWTz4WmglT6Wf0w==` |
 | MeltySynth | 2.4.1 | Direct | `5Rzqh2H8bSZ+bna5hMbsQwEdqdaCEIkBaWzCSyKa5VV5oDZ9Zfi53dkGrUqdkQGT45Ltmv1WSzFlgmI9cD1I1w==` |
-| Microsoft.Win32.SystemEvents | 9.0.8 | Transitive | `64oQBN8I8EOcyHGNt6+rlcqm4tlcKfqOpswtBCJZnpzBQ15L6IFKqjnbjbOWBpG9wKq9A/aC2LFSmSqplbwTYA==` |
 | NAudio | 2.2.1 | Direct | `c0DzwiyyklM0TP39Y7RObwO3QkWecgM6H60ikiEnsV/aEAJPbj5MFCLaD8BSfKuZe0HGuh9GRGWWlJmSxDc9MA==` |
 | NAudio.Asio | 2.2.1 | Transitive | `hQglyOT5iT3XuGpBP8ZG0+aoqwRfidHjTNehpoWwX0g6KJEgtH2VaqM2nuJ2mheKZa/IBqB4YQTZVvrIapzfOA==` |
 | NAudio.Core | 2.2.1 | Transitive | `GgkdP6K/7FqXFo7uHvoqGZTJvW4z8g2IffhOO4JHaLzKCdDOUEzVKtveoZkCuUX8eV2HAINqi7VFqlFndrnz/g==` |
@@ -32,8 +30,6 @@ Source: `Source/src/TabForge.AudioEngine/packages.lock.json`
 | NLayer | 3.0.0 | Transitive | `aQrCT93NjIrJNXA7wiTSHMp9OUhGNb8YTJAwnsx2FtaNdAe74vwfguFExf6QFNU72XhNPb/bLAcdMbxvaNZgWg==` |
 | NVorbis | 0.10.5 | Transitive | `o+IptCG4Avze39HrGeztC+xIp6fOOwGVAwkoa1J++4Ji1WmZ+KIKlFl5wsgxsXqBkmdpfs/vFSUproiLKYa2bw==` |
 | SoundTouch.Net | 2.3.2 | Direct | `5A29Pll/n4kEEPvCD5DFot3MJG+VgiaRG6LbNQVkF94VerC1b5iZtJKfdLQXZPFrl3LiVbKm3txKBe5/pbv5rw==` |
-| System.Drawing.Common | 9.0.8 | Transitive | `ineIJmF+yuBEHGft9R153J9kmBFaeEfFL5Put5nzENneRcGGPUb3MvM8zrZ5pERQ0jPPSE3Wqw/clXvOq2F/Kw==` |
-| TabForge.AlphaTab | 1.8.4-tabforge.4 | Transitive | `AInxu4W9CdfGl1WTJPSbYPXTsdW9hzri9fd7JA0lpNgpBQdlXDdDKTdDnhY2zSL89yKCBynm37bd+/UpfkeN4w==` |
 
 ## Managed packages: TabForge.Avalonia
 

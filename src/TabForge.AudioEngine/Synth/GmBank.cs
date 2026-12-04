@@ -85,7 +85,7 @@ public sealed class GmBank
         var old = _current;
         if (string.Equals(old.Path, path, StringComparison.OrdinalIgnoreCase)) return true;
         if (path.Length == 0) { Publish(Fallback(old.Version + 1)); return true; }
-        if (string.Equals(path, TabForge.Services.SoundEngines.None, StringComparison.Ordinal)) { Publish(new Choice(null, path, 0, old.Version + 1, _windowsHost, Silent: true)); return true; }
+        if (string.Equals(path, SetSoundBankMessage.Silence, StringComparison.Ordinal)) { Publish(new Choice(null, path, 0, old.Version + 1, _windowsHost, Silent: true)); return true; }
         var font = TryLoad(path, out error);
         if (font is null) return false;
         Publish(new Choice(font, path, SoundFontMasterVolume, old.Version + 1, _windowsHost));

@@ -11,6 +11,8 @@ namespace TabForge.Plugins;
 public static class WineBridgeSupport
 {
     public const string Variable = "TABFORGE_WINE";
+    /// <summary>The probe ceiling for Wine-bridged plug-ins on Linux: long enough for first-run Wine setup (prefix creation) plus a slow plug-in load.</summary>
+    public const int ProbeTimeoutMs = 180000;
     public const string MissingText =
         "This is a Windows 32-bit VST2 plug-in. TabForge's Windows plug-in bridge (Wine) is not included in this build, so it cannot be loaded here.";
     public const string Missing64Text =

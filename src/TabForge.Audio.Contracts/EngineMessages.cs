@@ -52,6 +52,8 @@ public readonly record struct SetLiveLimiterMessage(bool On)
 /// <summary><see cref="EngineCommand.SetSoundBank"/>: the SoundFont 2 file path (empty: Windows GM; "None": silence, the synths render nothing).</summary>
 public readonly record struct SetSoundBankMessage(string Path)
 {
+    /// <summary>The path value that means silence.</summary>
+    public const string Silence = "None";
     public void Write(BinaryWriter w) => w.Write(Path);
     public static SetSoundBankMessage Read(BinaryReader r) => new(r.ReadBoundedString(Frames.MaxPathChars));
 }

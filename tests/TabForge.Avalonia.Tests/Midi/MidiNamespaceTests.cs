@@ -5,7 +5,7 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 /// <summary>
-/// Owns: the namespace of the MIDI types that live in the Core assembly (they must not claim the engine's namespace).
+/// Owns: the namespace of the MIDI types shared through Audio.Contracts (they keep the Core namespace and must not claim the engine's).
 /// Does not own: the processor behaviour (the MIDI tests).
 /// Tests: this class.
 /// </summary>

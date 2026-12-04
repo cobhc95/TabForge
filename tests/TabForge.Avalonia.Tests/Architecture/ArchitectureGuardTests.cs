@@ -8,7 +8,7 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the Phase 1 architecture seams guard: no new static mutable state or static events, no new
-//   TabForge namespace cycle, no Core to Avalonia reference, no new Debug.WriteLine outside the log
+//   TabForge namespace cycle, no Core to Avalonia reference, no engine to Core reference, no new Debug.WriteLine outside the log
 //   facade and no new untagged empty catch block. Each rule is a shrink-only per-file baseline.
 // Does not own: product code, the theme/drawing/layout token rules (their own test files) or docs truth.
 // Tests: ArchitectureGuardTests (this file).
@@ -34,6 +34,7 @@ public sealed class ArchitectureGuardTests
 
     private static readonly Regex AvaloniaUsingPattern = new(@"^\s*(?:global\s+)?using\s+(?:static\s+)?(?:[A-Za-z_]\w*\s*=\s*)?(Avalonia(?=\s*;|\.)|TabForge\.Avalonia(?=\s*;|\.))", RegexOptions.Compiled | RegexOptions.Multiline);
     private static readonly Regex AvaloniaReferencePattern = new(@"<(ProjectReference|PackageReference)\s[^>]*Include=""[^""]*Avalonia", RegexOptions.Compiled);   // a real reference, not InternalsVisibleTo
+    private static readonly Regex ProjectReferencePattern = new(@"<ProjectReference\s[^>]*Include=""([^""]+)""", RegexOptions.Compiled);
     private static readonly Regex XmlCommentPattern = new(@"<!--.*?-->", RegexOptions.Compiled | RegexOptions.Singleline);
 
     private static readonly Regex DebugWriteLinePattern = new(@"Debug\.WriteLine", RegexOptions.Compiled);
@@ -316,6 +317,20 @@ public sealed class ArchitectureGuardTests
         }
         hits.Sort(StringComparer.Ordinal);
         Assert.True(hits.Count == 0, "Core references Avalonia, which is never allowed:\n" + string.Join("\n", hits.Take(20)) + (hits.Count > 20 ? $"\n... and {hits.Count - 20} more" : string.Empty));
+    }
+
+    // The engine sees the app only through Audio.Contracts, and Contracts stands alone: checked in the project files and in the built assemblies.
+    [Theory]
+    [InlineData("TabForge.AudioEngine", typeof(TabForge.AudioEngine.Isolation.PluginInfoProbe), "TabForge.Core")]
+    [InlineData("TabForge.Audio.Contracts", typeof(TabForge.Audio.Contracts.EngineCommand), "TabForge")]
+    public void EngineNeverReferencesCoreAndContractsReferencesNoTabForgeProject(string project, Type inAssembly, string banned)
+    {
+        var csproj = XmlCommentPattern.Replace(File.ReadAllText(Path.Combine(ArchitectureScan.RepoRoot(), "Source", "src", project, project + ".csproj")), " ");
+        var hits = ProjectReferencePattern.Matches(csproj).Select(m => Path.GetFileNameWithoutExtension(m.Groups[1].Value.Replace('\\', '/')))
+            .Concat(inAssembly.Assembly.GetReferencedAssemblies().Select(a => a.Name ?? string.Empty))
+            .Where(name => name.Equals(banned, StringComparison.OrdinalIgnoreCase) || name.StartsWith(banned + ".", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        Assert.True(hits.Count == 0, $"{project} must not reference {banned}*: " + string.Join(", ", hits));
     }
 
     [Fact]

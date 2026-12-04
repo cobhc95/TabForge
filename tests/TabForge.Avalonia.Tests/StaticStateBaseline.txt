@@ -1,6 +1,8 @@
 Source/src/TabForge.Audio.Contracts/ClipPathGuard.cs|2
 Source/src/TabForge.Audio.Contracts/EngineFrames.cs|1
 Source/src/TabForge.Audio.Contracts/EngineProtocol.cs|1
+Source/src/TabForge.Audio.Contracts/Midi/Processors/GeneratorProcessors.cs|1
+Source/src/TabForge.Audio.Contracts/Midi/Processors/ScaleProcessors.cs|1
 Source/src/TabForge.Audio.Contracts/NativeTimer.cs|2
 Source/src/TabForge.Audio.Contracts/NoteNames.cs|2
 Source/src/TabForge.AudioEngine/Audio/ClipPlayer.cs|6
@@ -73,8 +75,6 @@ Source/src/TabForge.Core/Features/KeyboardMode/KeyboardModeSettings.cs|2
 Source/src/TabForge.Core/Features/KeyboardMode/KeyboardNoteSource.cs|1
 Source/src/TabForge.Core/Features/KeyboardMode/KeyboardStripGeometry.cs|1
 Source/src/TabForge.Core/Features/LiveInput/LiveInputSettings.cs|1
-Source/src/TabForge.Core/Midi/Processors/GeneratorProcessors.cs|1
-Source/src/TabForge.Core/Midi/Processors/ScaleProcessors.cs|1
 Source/src/TabForge.Core/Models/AudioInputs.cs|2
 Source/src/TabForge.Core/Models/Dynamics.cs|2
 Source/src/TabForge.Core/Models/MixerModel.cs|4

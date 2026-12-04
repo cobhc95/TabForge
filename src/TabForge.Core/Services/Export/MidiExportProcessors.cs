@@ -9,7 +9,7 @@ namespace TabForge.Services;
 
 // Owns: applying each track's MIDI processors during MIDI file export (the same chain the live engine
 //   runs, not a copy of it), so an exported file plays what TabForge plays.
-// Does not own: the chain itself (TabForge.Core/Midi), the timeline compile or the file encoding (MidiExportService).
+// Does not own: the chain itself (TabForge.Audio.Contracts/Midi), the timeline compile or the file encoding (MidiExportService).
 // Tests: TabForge.Avalonia.Tests.MidiExportProcessorsTests.
 
 /// <summary>

@@ -2,9 +2,9 @@
 
 ## Layers and processes
 
-- **Audio.Contracts** owns engine and render IPC records, message limits and shared memory. It has no app project dependency.
+- **Audio.Contracts** owns engine and render IPC records, message limits and shared memory, plus the small kernel both processes run: the MIDI processor chain, the plug-in instance contract, plug-in file classification and the app folder layout. It references no TabForge project.
 - **Core** references Audio.Contracts and owns models, editing, playback, formats, validation, and framework-neutral platform ports. It never references Avalonia.
-- **AudioEngine** references Core and Audio.Contracts. The app starts it for audio work. Its device callback, native VST bridge and optional plug-in hosts have separate lifetimes.
+- **AudioEngine** references Audio.Contracts only, never Core. The app starts it for audio work. Its device callback, native VST bridge and optional plug-in hosts have separate lifetimes.
 - **Avalonia** references Core and AudioEngine. Program selects the process mode. App owns shared services. MainWindow composes per-window UI. Keep drawing and views out of musical timing and serialization.
 - **Tests** include a separate xUnit project and an in-app headless suite. Read [Testing](../guides/TESTING.md) before running either.
 
@@ -18,9 +18,13 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 | --- | --- |
 | `Source/src/TabForge.Audio.Contracts/` | Engine and render messages, frame and shared-block layouts |
 | `Source/src/TabForge.Audio.Contracts/Builtin/` | Parameter IDs shared between engine DSP and UI |
+| `Source/src/TabForge.Audio.Contracts/Midi/` | MIDI buffers, the processor chain and the plug-in instance contract |
+| `Source/src/TabForge.Audio.Contracts/Midi/Processors/` | Processor catalogue, payloads and pure processing |
+| `Source/src/TabForge.Audio.Contracts/Platform/` | Host OS family and the app folder layout |
 | `Source/src/TabForge.Audio.Contracts/Platform/Linux/` | Linux process and IPC support |
 | `Source/src/TabForge.Audio.Contracts/Platform/Portable/` | Portable fallbacks |
 | `Source/src/TabForge.Audio.Contracts/Platform/Windows/` | Windows identity and timer support |
+| `Source/src/TabForge.Audio.Contracts/Plugins/` | Plug-in format names, PE and VST3 layout checks, Wine bridge presence |
 
 ### TabForge.AudioEngine
 
@@ -142,8 +146,6 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 | `Source/src/TabForge.Core/Features/TuxGuitar/` | TuxGuitar format import and export |
 | `Source/src/TabForge.Core/Features/Video/` | Capture, timing, encoding, export and settings |
 | `Source/src/TabForge.Core/Menus/` | Framework-neutral menu rows and command IDs |
-| `Source/src/TabForge.Core/Midi/` | MIDI inputs, messages and routing rules |
-| `Source/src/TabForge.Core/Midi/Processors/` | Processor catalogue, payloads and pure processing |
 | `Source/src/TabForge.Core/Models/` | Song, notation, clips, settings values and mixer data |
 | `Source/src/TabForge.Core/Platform/` | UI, drawing and OS abstraction ports |
 | `Source/src/TabForge.Core/Platform/Contracts/` | Platform-facing service contracts |

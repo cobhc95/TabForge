@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The only code shared by TabForge and its audio engine process: message layouts and shared memory. -->
+  <!-- The only code shared by TabForge and its audio engine process: message layouts, shared memory and the small kernel both run
+       (MIDI processor chain, plug-in instance contract, plug-in file classification, app folder layout). References no TabForge project. -->
   <PropertyGroup>
     <!-- net10.0 is the portable build; net10.0-windows adds the Windows-only pieces excluded below. -->
     <TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>

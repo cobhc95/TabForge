@@ -261,7 +261,7 @@
     "Source/src/TabForge.Avalonia/Views/ViewTempoBarView.cs": 12,
     "Source/src/TabForge.Avalonia/Views/ViewTempoPopups.cs": 11,
     "Source/src/TabForge.Avalonia/Views/WiringWindow.cs": 16,
-    "Source/src/TabForge.Core/Plugins/PeExports.cs": 4
+    "Source/src/TabForge.Audio.Contracts/Plugins/PeExports.cs": 4
   },
   "shape": {
     "Source/src/TabForge.Avalonia/Features/LeftStrip/FocusTrackSettingsWindow.cs": 1,

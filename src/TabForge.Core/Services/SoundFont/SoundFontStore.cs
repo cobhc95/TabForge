@@ -62,7 +62,7 @@ public static class SoundFontStore
 
     public static string ActivePath(PluginSettings settings, bool windowsHost) => SoundEngines.Resolve(settings.SoundEngine, windowsHost) switch
     {
-        SoundEngines.None => SoundEngines.None,
+        SoundEngines.None => TabForge.Audio.Contracts.SetSoundBankMessage.Silence,
         SoundEngines.WindowsGm => "",
         SoundEngines.OwnFile => UserPath(settings),
         var engine when SoundBankCatalog.ForEngine(engine) is { } bank => BankPath(bank, windowsHost),

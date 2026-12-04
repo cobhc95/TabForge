@@ -16,8 +16,8 @@ public static class PluginCatalog
 {
     /// <summary>The throwaway probe ceiling for native plug-ins (see P1-03: one shared constant).</summary>
     public const int DefaultProbeTimeoutMs = 15000;
-    /// <summary>The probe ceiling for Wine-bridged plug-ins on Linux: long enough for first-run Wine setup (prefix creation) plus a slow plug-in load. Callers pass <see cref="DefaultProbeTimeoutMs"/>; bridged paths are raised to this.</summary>
-    public const int BridgedProbeTimeoutMs = 180000;
+    /// <summary>The probe ceiling for Wine-bridged plug-ins on Linux (shared with the engine's probe wrapper). Callers pass <see cref="DefaultProbeTimeoutMs"/>; bridged paths are raised to this.</summary>
+    public const int BridgedProbeTimeoutMs = WineBridgeSupport.ProbeTimeoutMs;
 
     /// <summary>The detected role ("Instrument" / "Effect") and vendor; probes the plug-in when not known yet.</summary>
     public static (string Role, string Vendor, string Name) Describe(string path, PluginSettings settings, PluginTrust trust, IPluginFileTrust files, int timeoutMs = DefaultProbeTimeoutMs)

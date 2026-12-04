@@ -24,7 +24,7 @@ public static class PluginInfoProbe
     internal const int BridgeProbeTimeoutMs = 15000;
 
     /// <summary>The wrapper's bound for the current OS (Linux bridged probes get the long ceiling).</summary>
-    internal static int BridgeTimeoutForCurrentOs => OperatingSystem.IsLinux() ? PluginCatalog.BridgedProbeTimeoutMs : BridgeProbeTimeoutMs;
+    internal static int BridgeTimeoutForCurrentOs => OperatingSystem.IsLinux() ? WineBridgeSupport.ProbeTimeoutMs : BridgeProbeTimeoutMs;
 
     /// <param name="create">Test seam only: replaces the real load (a counter proves an unapproved file is never executed).</param>
     public static int Run(string[] args, Func<string, IPluginInstance>? create = null)
