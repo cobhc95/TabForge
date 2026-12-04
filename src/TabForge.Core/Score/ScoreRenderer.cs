@@ -89,9 +89,16 @@ internal sealed partial class ScoreRenderer
         var thick = new UiStroke(ink, 1.4);
         var systemRight = systemLayout.X + systemLayout.Width;
 
-        DrawSystemLinesAndClef(d, track, systemLayout, staffTop, tabTop, strings, showStaff, showTab, thin, ink, faint);
-        DrawBarlines(d, track, systemLayout, staffTop, tabTop, strings, showStaff, showTab, thick, errorColor);
-        DrawFinalBarline(d, track, systemLayout, systemRight, staffTop, tabTop, strings, showStaff, showTab, ink, thick);
+        // Only inside the lit bars (plus their barlines): this layer sits over the retained page, so a line drawn across the other bars would cross their fret numbers.
+        foreach (var measurePosition in systemLayout.Measures)
+        {
+            if (!measures.Contains(measurePosition.MeasureIndex) || !_host.InHorizontalBand(measurePosition)) continue;
+            d.PushClip(measurePosition.X - 1, staffTop - 4096, measurePosition.Width + 4, 8192);
+            DrawSystemLinesAndClef(d, track, systemLayout, staffTop, tabTop, strings, showStaff, showTab, thin, ink, faint);
+            DrawBarlines(d, track, systemLayout, staffTop, tabTop, strings, showStaff, showTab, thick, errorColor);
+            DrawFinalBarline(d, track, systemLayout, systemRight, staffTop, tabTop, strings, showStaff, showTab, ink, thick);
+            d.Pop();
+        }
 
         var voltas = new List<VoltaSpan>();
         _textSpill.Clear();
