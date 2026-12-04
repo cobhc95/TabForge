@@ -5,7 +5,8 @@
 // Tests: TabForge.Avalonia.Tests.PluginApprovalPresenterTests.
 using TabForge.Platform;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Log;
+using TabForge.Services.Settings;
 
 namespace TabForge.Presenters;
 

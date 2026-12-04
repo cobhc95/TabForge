@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Media;
 
 namespace TabForge.Avalonia;
 

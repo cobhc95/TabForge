@@ -10,10 +10,10 @@ using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Presenters;
-using TabForge.Services;
-using Trace = TabForge.Services.Trace;
+using Trace = TabForge.Services.Log.Trace;
 using TabForge.Platform.Theme;
 using TabForge.Text;
+using TabForge.Services.App;
 
 namespace TabForge.Avalonia;
 
@@ -70,7 +70,7 @@ public static class MainWindowHelpMenu
 
     /// <summary>True for a target the About dialog may open: the fixed web copy, or a file or folder inside <paramref name="baseDir"/> (the app folder).</summary>
     internal static bool IsAllowedLicencesTarget(string target, string baseDir) =>
-        target == LicencesUrl || Services.MediaPathPolicy.IsInside(target, baseDir);
+        target == LicencesUrl || Services.Media.MediaPathPolicy.IsInside(target, baseDir);
 
     /// <summary>Shows the licences file inside TabForge (many PCs have no app for .md); the folder or web copy opens through the launcher.</summary>
     private static async Task OpenThirdPartyLicencesAsync(Window owner)

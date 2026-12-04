@@ -1,6 +1,6 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Playback.Models;
 namespace TabForge.Playback;
 // Owns: the per-note output for the score: mutes, grace notes, tremolo picking, trills, bends, slides, vibrato, whammy, expression events and fade-in envelopes.
 // Does not own: the bar and cell walk that calls it (ScoreToMidiCompiler.cs) or the scheduler's timing (PlaybackEngine.Scheduler.cs).

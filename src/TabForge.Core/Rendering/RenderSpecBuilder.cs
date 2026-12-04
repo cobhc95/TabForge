@@ -2,7 +2,7 @@ using TabForge.Audio;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Music;
 
 namespace TabForge.Rendering;
 

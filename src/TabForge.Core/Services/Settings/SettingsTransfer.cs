@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the settings slots that belong to this computer and never travel in an imported or exported settings file.
 // Does not own: reading and writing the file (SettingsFileService) or the Import and Export commands (PreferencesWindow).

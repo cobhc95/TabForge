@@ -1,7 +1,8 @@
 ﻿using System.Text.Json;
-using TabForge.Services.Instruments;
+using TabForge.Services.Log;
+using TabForge.Services.Midi;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Instruments;
 
 /// <summary>One selectable sound: a General MIDI program (0-127) or a GM drum kit (channel 10).</summary>
 public sealed record InstrumentEntry(string Name, string Category, int Program, bool IsDrumKit, string? SvgPath, string Background)

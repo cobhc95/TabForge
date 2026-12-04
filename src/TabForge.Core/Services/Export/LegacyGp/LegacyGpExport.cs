@@ -1,7 +1,9 @@
 using AlphaTab.Model;
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: saving a copy of a song as .gp3, .gp4 or .gp5: the score is built exactly as for the current format (same rules for transposition, drums, ties and bends) and written by LegacyGpWriter.
 // Does not own: the bytes (LegacyGpWriter), the list of what is lost (LegacyGpPreflight) or the dialog and the save flow around them.
@@ -37,7 +39,7 @@ public static class LegacyGpExport
 public static partial class GuitarProExporter
 {
     /// <summary>Builds the finished score model of the song (as the current-format export does) and hands it to <paramref name="use"/> while alphaTab's model lock is held.</summary>
-    internal static T WithScore<T>(SongProject project, Func<Score, T> use) =>
+    internal static T WithScore<T>(SongProject project, Func<AlphaTab.Model.Score, T> use) =>
         AlphaTabBoundary.WithModelLock(() =>
         {
             var built = Build(project, new List<GpifAutomationWriter.MixPoint>());

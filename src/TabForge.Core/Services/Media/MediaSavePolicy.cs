@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using TabForge.Documents;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 /// <summary>The "External media when saving" setting.</summary>
 public enum ExternalMediaChoice { Ask, AlwaysCopy, NeverCopy }

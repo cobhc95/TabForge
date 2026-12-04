@@ -1,7 +1,10 @@
 using TabForge.Models;
 using TabForge.Ports;
+using TabForge.Services.Clips;
+using TabForge.Services.Files;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 // Owns: the bar-structure edits of a whole song: delete a bar, repeat a bar range (model steps on a SongProject), and each of those plus insert
 //   (BarInsert) and duplicate as one logical edit of an explicit document (one undo step through IEditTarget.Run).

@@ -7,11 +7,12 @@ using AlphaTab.Importer;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
-using static TabForge.Services.GuitarProBarConverter;
-using static TabForge.Services.GuitarProImporter;
-using static TabForge.Services.GuitarProReflection;
+using TabForge.Services.Files;
+using static TabForge.Services.Import.GuitarProBarConverter;
+using static TabForge.Services.Import.GuitarProImporter;
+using static TabForge.Services.Import.GuitarProReflection;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: converting one imported beat's annotations, cell marks and note techniques into the song model.
 // Does not own: bar structure and the file reading.

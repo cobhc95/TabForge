@@ -5,7 +5,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Menus;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Sections;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -102,7 +102,7 @@ public sealed class TimelineSectionMenuTests
     [Fact]
     public void DemoSongSectionsKeepTheirColoursWhenOneMovesBeforeAnother()
     {
-        var project = TabForge.Presets.FullDemoSongFactory.Create();
+        var project = TabForge.Presets.FullDemoSong.FullDemoSongFactory.Create();
         Dictionary<string, Rgba> ColourByTitle() =>
             SectionListPresenter.InBarOrder(project.Markers).Select((marker, i) => (marker.Title, i))
                 .ToDictionary(pair => pair.Title, pair => TabForge.Avalonia.Platform.SectionDisplayColours.Resolve(SectionListPresenter.InBarOrder(project.Markers))[pair.i]);

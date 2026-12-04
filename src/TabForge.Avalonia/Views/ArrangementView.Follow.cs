@@ -1,4 +1,5 @@
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia.Views;
 

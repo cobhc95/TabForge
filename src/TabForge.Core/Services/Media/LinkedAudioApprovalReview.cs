@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 // Owns: the data of the "Linked audio" review for one song: the folders waiting for approval, the stored approvals split into this song,
 //     other songs and older unsaved-song approvals, and the notice text that opens the Linked audio window. Allow and Revoke change the song's media context.

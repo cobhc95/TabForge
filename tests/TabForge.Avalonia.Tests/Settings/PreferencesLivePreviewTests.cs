@@ -134,13 +134,13 @@ public class PreferencesLivePreviewTests : IDisposable
     [AvaloniaFact]
     public void CopyIntoKeepsTheIdentityOfEverySection()
     {
-        var live = new TabForge.Services.AppSettings();
-        var sections = typeof(TabForge.Services.AppSettings).GetProperties()
+        var live = new TabForge.Services.Settings.AppSettings();
+        var sections = typeof(TabForge.Services.Settings.AppSettings).GetProperties()
             .Where(p => p.CanRead && p.CanWrite && p.PropertyType.IsClass && p.PropertyType != typeof(string) && p.Name != "Workspace" && p.GetValue(live) is not null
                 && !typeof(System.Collections.IEnumerable).IsAssignableFrom(p.PropertyType)).ToList();
         Assert.NotEmpty(sections);
         var held = sections.ToDictionary(p => p.Name, p => p.GetValue(live));
-        PreferencesCatalog.CopyInto(new TabForge.Services.AppSettings(), live, includeWorkspace: false);
+        PreferencesCatalog.CopyInto(new TabForge.Services.Settings.AppSettings(), live, includeWorkspace: false);
         foreach (var section in sections) Assert.Same(held[section.Name], section.GetValue(live));
     }
 

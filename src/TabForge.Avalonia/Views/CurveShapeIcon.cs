@@ -7,7 +7,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
 
 namespace TabForge.Avalonia.Views;
 

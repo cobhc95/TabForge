@@ -11,8 +11,8 @@ public static class EngineSongSync
 {
     /// <param name="liveSolo">False (a render): the live input's solo does not gate the song; it is for monitoring only.</param>
     /// <param name="owner">The document that owns the engine now; null: the project itself.</param>
-    public static void Apply(SongProject project, AudioEngineClient engine, Services.PluginSettings settings, int masterPercent, object? owner = null,
-        Services.MediaContext? media = null, ICollection<string>? skippedPlugins = null, bool liveSolo = true)
+    public static void Apply(SongProject project, AudioEngineClient engine, Services.Settings.PluginSettings settings, int masterPercent, object? owner = null,
+        Services.Media.MediaContext? media = null, ICollection<string>? skippedPlugins = null, bool liveSolo = true)
     {
         engine.RefreshAvailability(project.Tracks.Append(engine.LiveInput.Track), settings, skippedPlugins);   // instruments the engine cannot play (quarantined, untrusted, missing, failed to load) count as not playing
         foreach (var t in project.Tracks) MixerGroups.ApplyAutoGm(t, engine.Mixer);   // GM sound follows whether a VST instrument plays

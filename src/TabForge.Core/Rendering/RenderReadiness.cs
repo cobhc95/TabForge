@@ -84,7 +84,7 @@ public static class RenderStaging
         var name = Path.GetFileName(finalPath);
         for (var attempt = 0; attempt < 100; attempt++)
         {
-            var target = Path.Combine(dir, Services.RenderNaming.Unique(dir, name));
+            var target = Path.Combine(dir, Services.Export.RenderNaming.Unique(dir, name));
             try { File.Move(tempPath, target, overwrite: false); return target; }
             catch (IOException) when (File.Exists(target)) { /* lost the race: pick the next free name */ } // Not logged: name collision: the next free name is tried.
         }

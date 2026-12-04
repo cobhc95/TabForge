@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using TabForge.Avalonia.Transport;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Playback;
 

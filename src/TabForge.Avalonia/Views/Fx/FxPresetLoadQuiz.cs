@@ -2,7 +2,7 @@ using System;
 using Avalonia.Controls;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Fx;
 

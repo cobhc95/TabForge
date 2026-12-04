@@ -1,6 +1,9 @@
 using TabForge.Models;
+using TabForge.Services.Audio;
+using TabForge.Services.Editing;
+using TabForge.Services.SoundFont;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the Audio part of the settings catalogue (rows in Preferences order).
 // Does not own: page layout (SettingsCatalog.Layout) or the stored values (AppSettings).

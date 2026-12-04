@@ -1,62 +1,8 @@
 # Namespace follows folder (ArchitectureGuardTests.NamespaceFollowsFolder): project/folder|declared namespace|files that still differ from the rule. Shrink only.
-# The Core Score tree: a TabForge.Score namespace would hide AlphaTab's Score type from the Guitar Pro code, so its name waits for a decision.
-TabForge.Core/Score/Editing|TabForge.ScoreEditing|16
-TabForge.Core/Score/Effects|TabForge.Models|1
-TabForge.Core/Score/Effects|TabForge.Views.EffectEditors|6
-TabForge.Core/Score|TabForge.Views|17
-TabForge.Core/Score|TabForge.Views.Score|45
-# The engine: EngineHost and EngineSession are partial types with parts in Host, Session and Mixing, and a Host namespace would close a cycle with the folders that log through it.
-TabForge.AudioEngine/Host|TabForge.AudioEngine|8
-TabForge.AudioEngine/Mixing|TabForge.AudioEngine|2
-TabForge.AudioEngine/Session|TabForge.AudioEngine|6
-# The folder's own namespace would make it join a namespace cycle (NamespaceGraphHasNoNewCycle); Features/Band also holds a SettingsCatalog part.
-TabForge.AudioEngine/Plugins|TabForge.AudioEngine.Isolation|1
-TabForge.Core/Audio/Metering|TabForge.Services.Features|1
-TabForge.Core/Features/Band|TabForge.Services|2
-TabForge.Core/Menus|TabForge.Commands|1
+# The engine's log writer and thread setup, beside the EngineHost parts (those are an exception in the test): a Host namespace is not decided yet.
+TabForge.AudioEngine/Host|TabForge.AudioEngine|3
+# Video's Windows COM declarations: the portable build leaves this folder out, and VideoEncoderFactory names them in code only the Windows build compiles.
 TabForge.Core/Platform/Windows|TabForge.Features.Video|2
-# Partial parts of SettingsCatalog: they take the namespace of Services/Settings once that folder has its own.
-TabForge.Core/Audio/Metering|TabForge.Services|1
-TabForge.Core/Features/KeyboardMode|TabForge.Services|1
-TabForge.Core/Features/LiveInput|TabForge.Services|1
-TabForge.Core/Features/Video|TabForge.Services|1
-# Three folder levels in the namespace; the rule stops at two.
-TabForge.Avalonia/Features/Recording/Presenter|TabForge.Avalonia.Features.Recording.Presenter|4
-TabForge.Avalonia/Features/Recording/View|TabForge.Avalonia.Features.Recording.View|5
-TabForge.Core/Features/KeyboardMode/Hands|TabForge.Features.KeyboardMode.Hands|2
-TabForge.Core/Features/Recording/Model|TabForge.Features.Recording.Model|2
-TabForge.Core/Features/Recording/Rules|TabForge.Features.Recording.Rules|15
-# Core sub-folders that still use their parent's namespace.
-TabForge.Core/Audio/ActiveOn|TabForge.Audio|1
-TabForge.Core/Audio/Metering|TabForge.Audio|1
-TabForge.Core/Platform/Controls|TabForge.Platform|2
-TabForge.Core/Playback/Articulations|TabForge.Playback|7
-TabForge.Core/Playback/Models|TabForge.Playback|2
-TabForge.Core/Plugins/ActiveOn|TabForge.Plugins|1
-TabForge.Core/Presenters/PianoRoll|TabForge.Presenters|22
-TabForge.Core/Presets/FullDemoSong|TabForge.Presets|8
-TabForge.Core/Services/App|TabForge.Services|8
-TabForge.Core/Services/Audio|TabForge.Services|4
-TabForge.Core/Services/Bars|TabForge.Services|13
-TabForge.Core/Services/Clips|TabForge.Services|8
-TabForge.Core/Services/Composer|TabForge.Services|2
-TabForge.Core/Services/Editing|TabForge.Services|22
-TabForge.Core/Services/Export/LegacyGp|TabForge.Services|11
-TabForge.Core/Services/Export|TabForge.Services|17
-TabForge.Core/Services/Files|TabForge.Services|13
-TabForge.Core/Services/Hotkeys|TabForge.Services|9
-TabForge.Core/Services/Import|TabForge.Services|25
-TabForge.Core/Services/Instruments|TabForge.Services|10
-TabForge.Core/Services/Log|TabForge.Services|3
-TabForge.Core/Services/Media|TabForge.Services|15
-TabForge.Core/Services/Midi|TabForge.Services|10
-TabForge.Core/Services/Music|TabForge.Services|9
-TabForge.Core/Services/Project|TabForge.Services|10
-TabForge.Core/Services/Sections|TabForge.Services|9
-TabForge.Core/Services/Settings|TabForge.Services|46
-TabForge.Core/Services/SoundFont|TabForge.Services|6
-TabForge.Core/Services/Timeline|TabForge.Services|7
-TabForge.Core/Services/Tracks|TabForge.Services|7
 # The app.
 TabForge.Avalonia/App|TabForge.Avalonia|3
 TabForge.Avalonia/Autosave|TabForge.Avalonia|2

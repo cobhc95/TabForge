@@ -1,7 +1,9 @@
 using System.Xml;
 using TabForge.Models;
+using TabForge.Services.Import;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: MusicXML part encoding: score-part elements, backup, tempo, clefs and whole-bar rests.
 public static partial class MusicXmlExportService

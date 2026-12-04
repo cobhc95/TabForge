@@ -1,8 +1,8 @@
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
-namespace TabForge.Views.EffectEditors;
+namespace TabForge.Score.Effects;
 
 // Owns: the named curve types of the bend and tremolo-bar editors (Bend, Release, Dive, Dip ...), the curve each one sets and when each one is available.
 // Does not own: the type list control (CurveSidePanel), the user's presets (EffectPresetStore) or the point rules (EffectCurve).

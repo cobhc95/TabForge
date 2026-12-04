@@ -193,7 +193,7 @@ public static partial class MidiProcessorCatalog
     {
         JsonObject? o = null;
         try { if (processor.Params.Length is > 0 and <= PluginMidiProcessor.MaxParamsChars) o = JsonNode.Parse(processor.Params) as JsonObject; }
-        catch (JsonException ex) { Services.Trace.Error(Services.Trace.Engine, "MIDI processor: parse parameters: " + ex.Message); }
+        catch (JsonException ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "MIDI processor: parse parameters: " + ex.Message); }
         o ??= new JsonObject();
         foreach (var p in info.Params)
         {

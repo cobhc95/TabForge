@@ -3,7 +3,8 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

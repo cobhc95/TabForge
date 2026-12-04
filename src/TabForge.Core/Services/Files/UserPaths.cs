@@ -1,7 +1,8 @@
 using TabForge.Audio.Contracts.Platform;
 using TabForge.Platform;
+using TabForge.Services.App;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: the one place that resolves every per-user folder.
 // Does not own: what is stored in them, or where each operating system keeps the defaults (IAppFolders).

@@ -1,7 +1,9 @@
 using TabForge.Models;
 using TabForge.Platform.Theme;
+using TabForge.Services.Bars;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Sections;
 
 /// <summary>What stretching a section's start back past the previous one does (the answers of the prompt and, but for Ask, the stored values of EditingSettings.SectionStretchBack). NewSection is asked each time and never stored: it adds empty bars as a section of their own.</summary>
 public enum SectionStretchBackMode { AddEmpty, RepeatFirst, TakeFromPrevious, Stop, NewSection }

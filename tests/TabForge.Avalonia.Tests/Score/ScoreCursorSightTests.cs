@@ -6,7 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using TabForge.Avalonia.Platform;
-using TabForge.Views.Score;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

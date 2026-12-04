@@ -2,7 +2,7 @@
 // Does not own: the edit (SectionStretch), the stored setting (EditingSettings.SectionStretch) or the window (Views/SectionStretchPromptWindow).
 // Tests: TabForge.Avalonia.Tests.SectionStretchTests.
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Sections;
 using TabForge.Text;
 
 namespace TabForge.Presenters;

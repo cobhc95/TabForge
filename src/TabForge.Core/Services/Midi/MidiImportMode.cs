@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: how a MIDI file becomes tracks: the two import modes (tab and notation tracks, or MIDI tracks), the stored setting values, the look at a file
 //   before the question (track count, which mode fits), and the import's report line.

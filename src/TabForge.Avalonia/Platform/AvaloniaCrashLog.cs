@@ -1,6 +1,8 @@
 using System;
 using System.IO;
-using TabForge.Services;
+using TabForge.Services.App;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Platform;
 

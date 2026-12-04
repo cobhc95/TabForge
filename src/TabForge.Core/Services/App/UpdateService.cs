@@ -5,7 +5,7 @@ using System.Security.Authentication;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace TabForge.Services;
+namespace TabForge.Services.App;
 
 /// <summary>A newer TabForge release: its version and the release page built for it (never taken from the reply).</summary>
 public sealed record ReleaseInfo(string Version, Uri Page);

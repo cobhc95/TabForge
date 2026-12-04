@@ -1,6 +1,6 @@
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Bars;
 
 namespace TabForge.Playback;
 

@@ -2,8 +2,13 @@ using System;
 using System.Collections.Generic;
 using TabForge.Models;
 using TabForge.Ports;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Midi;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Composer;
 
 /// <summary>Which lane of the drop target a Composer drum sample lands on.</summary>
 public enum DrumSampleLane

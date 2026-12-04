@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -4,8 +4,11 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 /// <summary>What a clip holds, decided at copy time.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ScoreClipKind>))]

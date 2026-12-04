@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.SoundFont;
 
 /// <summary>What a Sound bank row shows: its badge and which buttons it offers.</summary>
 public enum SoundBankStatus { NotDownloaded, BuiltIn, Downloaded, InUse }

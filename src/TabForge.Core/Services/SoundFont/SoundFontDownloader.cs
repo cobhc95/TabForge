@@ -1,7 +1,7 @@
 using System.Net.Http;
 using System.Security.Cryptography;
 
-namespace TabForge.Services;
+namespace TabForge.Services.SoundFont;
 
 // Owns: fetching a Sound bank over HTTPS with progress and cancel: size limit, exact size and SHA-256 check, atomic save.
 //   One shared code path serves every catalog bank and the app's long-standing GeneralUser GS download.

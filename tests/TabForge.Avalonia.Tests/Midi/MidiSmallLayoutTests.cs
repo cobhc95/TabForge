@@ -59,7 +59,7 @@ public sealed class MidiSmallLayoutTests
     }
 
     private static void SetDensity(string density) =>
-        UiDensityResources.Publish(global::Avalonia.Application.Current!.Resources, new TabForge.Services.AppearanceSettings { Density = density });
+        UiDensityResources.Publish(global::Avalonia.Application.Current!.Resources, new TabForge.Services.Settings.AppearanceSettings { Density = density });
 
     private static MidiProcessingWindow Open(string type, double width, Look look = Look.Default)
     {

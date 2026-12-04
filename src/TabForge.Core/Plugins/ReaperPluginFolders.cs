@@ -1,5 +1,6 @@
 using TabForge.Audio.Contracts.Platform;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
 
 namespace TabForge.Plugins;
 

@@ -1,5 +1,8 @@
 
-namespace TabForge.Services;
+using TabForge.Services.Log;
+using TabForge.Services.Project;
+
+namespace TabForge.Services.Media;
 
 /// <summary>Where a collect puts a song's outside audio: with the song in its own folder, or in a "&lt;song&gt; Media" folder beside the song.</summary>
 public enum MediaCollectLayout { SongFolder, MediaBeside }

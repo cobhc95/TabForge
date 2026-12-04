@@ -36,7 +36,7 @@ public static class MainWindowArrangementModes
         // Named (not a lambda) so the window's close can unsubscribe it.
         if (settings is not null)
         {
-            void OnSettingsChanged(TabForge.Services.AppSettings _) { if (panes.Arrangement is { } shown) Restore(shown.Timeline, owner, settings); }
+            void OnSettingsChanged(TabForge.Services.Settings.AppSettings _) { if (panes.Arrangement is { } shown) Restore(shown.Timeline, owner, settings); }
             settings.SettingsChanged += OnSettingsChanged;
             owner.Closed += (_, _) => settings.SettingsChanged -= OnSettingsChanged;
         }

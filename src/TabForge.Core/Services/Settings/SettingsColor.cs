@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: parsing and formatting the colour values stored in settings.
 // Does not own: applying the colours (AvaloniaPalette).

@@ -1,3 +1,5 @@
+using TabForge.Plugins.ActiveOn;
+
 namespace TabForge.Plugins;
 
 // Owns: the per-track plug-in rig file shape (RigPreset/PluginSlot; property names frozen as format).

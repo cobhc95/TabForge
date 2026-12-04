@@ -1,6 +1,6 @@
 using TabForge.Audio.Contracts.Platform;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the live side of the remembered dialog folders: reads the folder a key starts in from the live settings, and stores a pick there with a quiet save.
 // The settings are read on the calling (UI) thread; only the existence checks run on a worker, under a short timeout.

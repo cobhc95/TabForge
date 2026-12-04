@@ -3,7 +3,8 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
 
 namespace TabForge.Platform.Theme;
 

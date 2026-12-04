@@ -6,8 +6,8 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Builtin;
+using TabForge.Services.Settings;
 using IrLoaderEffect = TabForge.Audio.Contracts.Builtin.IrLoaderParameters;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Views.Fx;
 

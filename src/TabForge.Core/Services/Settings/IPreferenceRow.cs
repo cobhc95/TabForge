@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 /// <summary>What the Preferences page rules read from one settings row; the app's catalogue row provides it.</summary>
 public interface IPreferenceRow

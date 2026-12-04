@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 /// <summary>One note of the take being recorded, in piano roll beats; <paramref name="Held"/> is a key still down (its end follows the front).</summary>
 public readonly record struct LiveRollNote(double StartBeat, double EndBeat, int Pitch, int Velocity, bool Held);

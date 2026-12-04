@@ -1,10 +1,10 @@
 using System.Globalization;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Services.Editing;
+using TabForge.Services.Music;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the per-beat marks, ties, techniques, beat and bar operations and their tool-state queries: octave shift, beam mode, sound duration and secondary beam break.
 // Does not own: the duration entry (ScoreEditCommands.Entry.cs) or the rest fill (ScoreEditCommands.Rests.cs). Tests: no dedicated test class.
@@ -191,14 +191,14 @@ public sealed partial class ScoreEditCommands
 
     public void ToggleStaccato()
     {
-        if (ApplyToolSelection(Services.EditCommands.ToggleStaccato)) return;
+        if (ApplyToolSelection(Services.Editing.EditCommands.ToggleStaccato)) return;
         if (BeatWithNotes() is not { } cell) return;   // as GP5: a mark on an empty spot does nothing (nothing is kept for the next note)
         RunEdit(() => { cell.Staccato = !cell.Staccato; return true; });
     }
 
     public void ToggleTenuto()
     {
-        if (ApplyToolSelection(Services.EditCommands.ToggleTenuto)) return;
+        if (ApplyToolSelection(Services.Editing.EditCommands.ToggleTenuto)) return;
         var cell = CurrentCell(create: true); if (cell is null) return;
         RunEdit(() => { cell.Tenuto = !cell.Tenuto; return true; });
     }
@@ -211,7 +211,7 @@ public sealed partial class ScoreEditCommands
             if (notes.Count == 0) return;
             RunEdit(() =>
             {
-                Services.EditCommands.ToggleTechnique(notes, technique);   // on when any note lacks it, otherwise off for all
+                Services.Editing.EditCommands.ToggleTechnique(notes, technique);   // on when any note lacks it, otherwise off for all
                 return true;
             });
             return;
@@ -219,7 +219,7 @@ public sealed partial class ScoreEditCommands
         var note = CurrentCell()?.Notes.FirstOrDefault(n => n.StringIndex == _c.SelectedString);
         if (note is null) return;
         if (TiedSkips(note, technique)) return;
-        RunEdit(() => { Services.EditCommands.ToggleTechnique(new[] { note }, technique); return true; });
+        RunEdit(() => { Services.Editing.EditCommands.ToggleTechnique(new[] { note }, technique); return true; });
     }
 
     // As GP5 (quiet run j05), palm mute on a tied note adds nothing: the tie carries on the origin's sound (one already there can still go).
@@ -289,7 +289,7 @@ public sealed partial class ScoreEditCommands
         void Clear(IReadOnlyList<TabCell> cells)
         {
             var restOnly = NoNotes(cells);
-            Services.EditCommands.ClearBeats(cells, _c.Tools.FillBarsWithRests);
+            Services.Editing.EditCommands.ClearBeats(cells, _c.Tools.FillBarsWithRests);
             if (_c.Tools.FillBarsWithRests && (restOnly || _c.Tools.MergeRestsOnDeleteActive)) NormaliseRests(cells, wholeRuns: !restOnly);
         }
         // A selection: its beats are removed and the following beats move left (GP5); beats with text or markers are cleared instead.
@@ -304,7 +304,7 @@ public sealed partial class ScoreEditCommands
         if (cell.Notes.Count > 0 && cell.Notes.All(n => n.StringIndex != _c.SelectedString)) return;
         // Cursor on an empty beat or rest: the beat itself is removed and the following beats move left.
         if (NoNotes(new[] { cell }) && !cell.HasAnnotation && CurrentMeasure() is { } bar)
-        { var cells = _c.CellsFor(bar, create: true); var slots = _c.SlotsFor(_c.SelectedMeasure); RunEdit(() => { Services.EditCommands.DeleteBeatsAt(cells, _c.SelectedCell, _c.SelectedCell, slots); if (_c.Tools.FillBarsWithRests) NormaliseRests(cells.Skip(_c.SelectedCell).ToList()); return true; }); return; }
+        { var cells = _c.CellsFor(bar, create: true); var slots = _c.SlotsFor(_c.SelectedMeasure); RunEdit(() => { Services.Editing.EditCommands.DeleteBeatsAt(cells, _c.SelectedCell, _c.SelectedCell, slots); if (_c.Tools.FillBarsWithRests) NormaliseRests(cells.Skip(_c.SelectedCell).ToList()); return true; }); return; }
         RunEdit(() => { Clear(new[] { cell }); return true; });
     }
 
@@ -324,8 +324,8 @@ public sealed partial class ScoreEditCommands
         var slots = _c.SlotsFor(bar);
         RunEdit(() =>
         {
-            if (_c.Tools.FillBarsWithRests) Services.BarFill.InsertBeat(cells, at, slots, NewBeat());   // consumes following rests, never drops a note
-            else Services.EditCommands.InsertBeatAt(cells, at, slots, NewBeat());
+            if (_c.Tools.FillBarsWithRests) Services.Bars.BarFill.InsertBeat(cells, at, slots, NewBeat());   // consumes following rests, never drops a note
+            else Services.Editing.EditCommands.InsertBeatAt(cells, at, slots, NewBeat());
             return true;
         });
     }
@@ -339,12 +339,12 @@ public sealed partial class ScoreEditCommands
     /// <summary>Delete the beat(s) at the cursor, or the selected beats of every selected bar, shifting the rest of each bar left.</summary>
     public void DeleteBeats()
     {
-        if (_c.HasSelection) { EditSelectedBars((cells, first, last, slots) => { var hadNotes = cells.Skip(first).Take(last - first + 1).Any(c => c.Notes.Count > 0); Services.EditCommands.DeleteBeatsAt(cells, first, last, slots); if (hadNotes) Services.EditCommands.TidyAfterRemoval(cells, slots, wholeRest: _c.ActiveVoiceIndex != 1); }); return; }
+        if (_c.HasSelection) { EditSelectedBars((cells, first, last, slots) => { var hadNotes = cells.Skip(first).Take(last - first + 1).Any(c => c.Notes.Count > 0); Services.Editing.EditCommands.DeleteBeatsAt(cells, first, last, slots); if (hadNotes) Services.Editing.EditCommands.TidyAfterRemoval(cells, slots, wholeRest: _c.ActiveVoiceIndex != 1); }); return; }
         var measure = CurrentMeasure(); if (measure is null) return;
         var cells = _c.CellsFor(measure, create: true);
         var slots = _c.SlotsFor(_c.SelectedMeasure);
         var wasBeat = _c.SelectedCell < cells.Count && !Placeholder(cells[_c.SelectedCell]);
-        RunEdit(() => { Services.EditCommands.DeleteBeatsAt(cells, _c.SelectedCell, _c.SelectedCell, slots); return true; });
+        RunEdit(() => { Services.Editing.EditCommands.DeleteBeatsAt(cells, _c.SelectedCell, _c.SelectedCell, slots); return true; });
         // As GP5 (quiet l6b t03 vs t05): a deleted beat takes its length with it; the empty spot left writes like the beat before it.
         if (wasBeat && (CurrentCell() is not { } here || Placeholder(here))) WriteLikeBeatBefore(_c.SelectedMeasure, _c.SelectedCell);
     }
@@ -374,8 +374,8 @@ public sealed partial class ScoreEditCommands
         var track = _c.Track; var measure = CurrentMeasure();
         if (track is null || measure is null) return;
         var cells = _c.CellsFor(measure);
-        if (!Services.EditCommands.CanCopyLastBeat(cells, _c.SelectedCell)) return;
-        RunEdit(() => { Services.EditCommands.CopyLastBeat(cells, _c.SelectedCell); return true; });
+        if (!Services.Editing.EditCommands.CanCopyLastBeat(cells, _c.SelectedCell)) return;
+        RunEdit(() => { Services.Editing.EditCommands.CopyLastBeat(cells, _c.SelectedCell); return true; });
         _c.MoveForwardBeat(track);
     }
 
@@ -385,7 +385,7 @@ public sealed partial class ScoreEditCommands
         var measure = CurrentMeasure(); if (measure is null) return;
         var cells = _c.CellsFor(measure);
         if (!cells.Any(c => c.Notes.Count > 0 || c.IsRest || c.IsTied)) return;
-        RunEdit(() => { Services.EditCommands.EmptyBar(cells); return true; });
+        RunEdit(() => { Services.Editing.EditCommands.EmptyBar(cells); return true; });
     }
 
 

@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.SoundFont;
 
 // Owns: the Sound banks TabForge offers, each with its official HTTPS address, verified SHA-256 and byte size, and its licence
 //   (the text ships as an embedded resource; a licence file next to a downloaded bank is used instead when one is there).

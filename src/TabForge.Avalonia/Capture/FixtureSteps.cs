@@ -12,7 +12,11 @@ using TabForge.Capture;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Clips;
+using TabForge.Services.Files;
+using TabForge.Services.Media;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia.Capture;
 

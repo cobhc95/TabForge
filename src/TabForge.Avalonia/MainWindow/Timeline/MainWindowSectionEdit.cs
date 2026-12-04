@@ -5,7 +5,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Documents;
-using TabForge.ScoreEditing;
+using TabForge.Score.Editing;
 
 namespace TabForge.Avalonia;
 

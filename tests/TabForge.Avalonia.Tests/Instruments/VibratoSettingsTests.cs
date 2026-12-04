@@ -6,8 +6,8 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
+using TabForge.Services.Project;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

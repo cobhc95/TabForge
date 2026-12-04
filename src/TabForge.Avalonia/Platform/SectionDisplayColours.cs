@@ -7,7 +7,7 @@ using System.Linq;
 using TabForge.Models;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Sections;
 
 namespace TabForge.Avalonia.Platform;
 

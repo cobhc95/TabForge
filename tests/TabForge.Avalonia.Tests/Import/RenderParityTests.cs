@@ -8,7 +8,8 @@ using TabForge.Audio;
 using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Rendering;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Settings;
 using Xunit;
 using Xunit.Abstractions;
 

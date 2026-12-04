@@ -16,7 +16,8 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Features.Band;
+using TabForge.Services.Project;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

@@ -14,8 +14,9 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Bars;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

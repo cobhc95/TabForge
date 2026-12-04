@@ -13,7 +13,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

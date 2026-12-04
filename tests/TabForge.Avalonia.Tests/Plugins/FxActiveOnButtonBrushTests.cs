@@ -8,7 +8,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Plugins;
+using TabForge.Plugins.ActiveOn;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

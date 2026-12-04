@@ -8,7 +8,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Presets;
-using TabForge.Views.Score;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -73,7 +73,7 @@ public class TrackListWidthTests
     public void TheListMeetsTheTimelineAtAOnePixelDividerAndTheRowBarSitsAtTheTimelinesRightEdge()
     {
         var song = DemoSongFactory.Create();
-        while (song.Tracks.Count < 16) song.Tracks.Add(TabForge.Services.NewTrackFactory.CreateTrack(song, TabForge.Models.TrackKind.Audio));
+        while (song.Tracks.Count < 16) song.Tracks.Add(TabForge.Services.Tracks.NewTrackFactory.CreateTrack(song, TabForge.Models.TrackKind.Audio));
         var view = new ArrangementView(song, new ScorePreviewEditor.PreviewDocument(song))
         {
             HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top,

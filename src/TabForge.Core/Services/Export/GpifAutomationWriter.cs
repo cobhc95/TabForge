@@ -2,8 +2,9 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using TabForge.Models;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: writing a song's volume and pan mix changes into the gpif of a clean .gp (alphaTab's writer emits none).
 // Does not own: reading them back (GpifAutomationReader) and the scale (GpMixerScale).

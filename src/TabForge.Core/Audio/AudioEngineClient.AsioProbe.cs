@@ -41,7 +41,7 @@ public sealed partial class AudioEngineClient
     }
 
     /// <summary>The driver the running engine has open as its ASIO output (empty: the first installed); null when the engine is not running or outputs through another driver.</summary>
-    public string? RunningAsioDevice => IsRunning && _config is { } config && config.Driver == TabForge.Services.AudioDrivers.Asio ? config.Device : null;
+    public string? RunningAsioDevice => IsRunning && _config is { } config && config.Driver == TabForge.Services.Settings.AudioDrivers.Asio ? config.Device : null;
 
     /// <summary>What ASIO driver <paramref name="driver"/> offered when it was last asked; null when not asked yet or unreadable.</summary>
     public AsioCapabilities? KnownAsio(string driver)

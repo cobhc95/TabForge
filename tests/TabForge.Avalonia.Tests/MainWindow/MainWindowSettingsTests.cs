@@ -9,7 +9,7 @@ using Avalonia.LogicalTree;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -98,7 +98,7 @@ public sealed class MainWindowSettingsTests : IDisposable
         var broadcasts = 0;
         var openAtBroadcast = true;
         settings.SettingsChanged += _ => { broadcasts++; openAtBroadcast &= window.IsVisible; };
-        window.RunFooterAction(TabForge.Services.SettingsCatalog.ActionOk);
+        window.RunFooterAction(TabForge.Services.Settings.SettingsCatalog.ActionOk);
         Assert.False(window.IsVisible);
         Assert.Equal(0, broadcasts);   // nothing ran in the click's frame
         global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();

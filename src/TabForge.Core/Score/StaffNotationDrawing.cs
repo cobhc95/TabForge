@@ -2,12 +2,10 @@ using System.Globalization;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Services;
-using TabForge.Views.Score;
-using static TabForge.Views.StaffNotationGeometry;
-using static TabForge.Views.StaffNotationLayoutBuilder;
+using static TabForge.Score.StaffNotationGeometry;
+using static TabForge.Score.StaffNotationLayoutBuilder;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the staff drawing of one measure: DrawMeasure and the stacked text, octave, beat, tremolo, stem, flag, beam and tuplet marks.
 // Does not own: the note heads (StaffNotationDrawing.Noteheads.cs), the layout (StaffNotationLayoutBuilder) or the geometry (StaffNotationGeometry).

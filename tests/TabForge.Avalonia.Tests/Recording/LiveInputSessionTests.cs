@@ -4,7 +4,7 @@ using TabForge.Audio;
 using TabForge.Avalonia.Playback;
 using TabForge.Features.LiveInput;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

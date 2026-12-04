@@ -1,5 +1,5 @@
 
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: the two-file pair save (staged writes, the pending marker, crash recovery of an interrupted pair).
 // Does not own: single-file atomic writes, staging and commit (FilePathPolicy.cs) or the contents of the files written.
@@ -63,7 +63,7 @@ public static partial class FilePathPolicy
                 PairOutcome outcome;
                 try { outcome = ResolvePair(directory, first, second, marker, info, "restore:"); }
                 catch (Exception restoreError) when (restoreError is IOException or UnauthorizedAccessException)
-                { Services.Trace.Error(Services.Trace.Ui, "pair restore: " + restoreError.Message); outcome = PairOutcome.Unresolved(restoreError.Message); }
+                { Services.Log.Trace.Error(Services.Log.Trace.Ui, "pair restore: " + restoreError.Message); outcome = PairOutcome.Unresolved(restoreError.Message); }
                 if (!outcome.Resolved)
                 {
                     keep = true;
@@ -246,7 +246,7 @@ public static partial class FilePathPolicy
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or System.Security.SecurityException)
         {
-            Services.Trace.Error(Services.Trace.Ui, "interrupted save: recover: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "interrupted save: recover: " + ex.Message);
             return null;
         }
     }
@@ -286,7 +286,7 @@ public static partial class FilePathPolicy
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or System.Security.SecurityException)
         {
-            Services.Trace.Error(Services.Trace.Ui, "interrupted save: report: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "interrupted save: report: " + ex.Message);
             return $"An interrupted save of '{first}' could not be resolved now ({ex.Message}). Nothing further was changed; the recovery marker '{marker}' was kept and the next open retries.";
         }
     }

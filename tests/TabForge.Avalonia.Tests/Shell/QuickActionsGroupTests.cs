@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

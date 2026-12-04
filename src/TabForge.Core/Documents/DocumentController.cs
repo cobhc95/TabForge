@@ -1,7 +1,12 @@
 using TabForge.Audio;
 using TabForge.Features.TuxGuitar;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Clips;
+using TabForge.Services.Export;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
+using TabForge.Services.Media;
+using TabForge.Services.Project;
 
 namespace TabForge.Documents;
 
@@ -89,7 +94,7 @@ public sealed class DocumentController
             if (path.EndsWith(".gp", StringComparison.OrdinalIgnoreCase)) return FilePathPolicy.RecoverInterruptedPair(path);
             if (path.EndsWith(FileTypes.Project, StringComparison.OrdinalIgnoreCase)) return FilePathPolicy.RecoverInterruptedPair(Path.ChangeExtension(path, ".gp"));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { Services.Trace.Error(Services.Trace.Import, "document open: recover interrupted save: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "document open: recover interrupted save: " + ex.Message); }
         return null;
     }
 
@@ -239,7 +244,7 @@ public sealed class DocumentController
     private void RaiseSavingChanged()
     {
         try { SavingChanged?.Invoke(); }
-        catch (Exception ex) { Services.Trace.Error(Services.Trace.Ui, "saving state handler: " + ex.Message); }
+        catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "saving state handler: " + ex.Message); }
     }
 
     private readonly object _idleGate = new();

@@ -1,9 +1,7 @@
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views;
-using TabForge.Views.Score;
+using TabForge.Services.Bars;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the rest fill of the score editor: merging the rest runs of touched bars into the fewest standard rests, refilling a selection of rests with a new duration, and keeping the selection over the result.
 // Does not own: the duration entry (ScoreEditCommands.Entry.cs) or the marks (ScoreEditCommands.Marks.cs).
@@ -60,7 +58,7 @@ public sealed partial class ScoreEditCommands
     /// <summary>Inside an edit: dots on a selection, then the fill rests of the touched bars follow the new lengths as after +/- (session 12 step 20, quiet l6 f01).</summary>
     private void DotSelection(IReadOnlyList<TabCell> cells)
     {
-        Services.EditCommands.ApplyDots(cells, _c.Tools.Dots);
+        Services.Editing.EditCommands.ApplyDots(cells, _c.Tools.Dots);
         if (!CloseUpSelection(cells)) NormaliseRests(cells, resize: true);
     }
 

@@ -1,7 +1,7 @@
 using TabForge.Models;
 using TabForge.Platform;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the staff engraver entry points: CreateLayout and DrawMeasure for one bar, and the arc and flag helpers the score renderer calls.
 // Does not own: the layout rules (StaffNotationLayoutBuilder) or the geometry constants (StaffNotationGeometry).

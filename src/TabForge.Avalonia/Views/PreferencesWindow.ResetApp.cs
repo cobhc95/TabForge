@@ -44,7 +44,7 @@ public sealed partial class PreferencesWindow
         void WriteMarker()
         {
             try { PendingAppWipe.Write(AppFolders.Current, dialog.SelectedKinds, dialog.BackupWritten); }
-            catch (Exception ex) { TabForge.Services.Trace.Error(TabForge.Services.Trace.Ui, "reset app: write marker: " + ex.Message); }
+            catch (Exception ex) { TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, "reset app: write marker: " + ex.Message); }
         }
         // The main window may hold the close for the unsaved-song question: write only after it is approved, so keeping a
         // song (a cancelled close) leaves no marker to wipe on a later normal close.

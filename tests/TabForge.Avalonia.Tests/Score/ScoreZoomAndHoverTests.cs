@@ -12,9 +12,9 @@ using TabForge.Avalonia;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Transport;
 using TabForge.Playback;
-using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Hotkeys;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

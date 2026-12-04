@@ -40,7 +40,7 @@ public class TimelineSelectedRowTests
     [AvaloniaFact]
     public void TheSelectedTrackShadeIsDrawnInTheTrackListOnlyAndTheLanesStayUntouched()
     {
-        Assert.False(new TabForge.Services.TimelineSettings().ShadeSelectedTrack);
+        Assert.False(new TabForge.Services.Settings.TimelineSettings().ShadeSelectedTrack);
         var view = new TimelineView(DemoSongFactory.Create()) { Width = 600, Height = 300 };
         Assert.False(view.ShadeSelectedTrack);
         var window = new global::Avalonia.Controls.Window { Width = 600, Height = 300, Content = view };

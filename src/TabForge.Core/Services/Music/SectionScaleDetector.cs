@@ -1,7 +1,8 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Timeline;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Music;
 
 /// <summary>One scale (root pitch class and scale name) and how likely it is the one a passage is in.</summary>
 /// <param name="Root">The root pitch class, 0 (C) to 11 (B).</param>

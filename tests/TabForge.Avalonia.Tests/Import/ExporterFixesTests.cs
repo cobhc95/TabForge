@@ -4,7 +4,8 @@ using System.IO;
 using System.Linq;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
 using Xunit;
 using Xunit.Abstractions;
 

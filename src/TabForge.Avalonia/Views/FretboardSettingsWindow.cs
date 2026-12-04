@@ -11,7 +11,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Models;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

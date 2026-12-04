@@ -1,8 +1,9 @@
 using System.Text.Json;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
 
-namespace TabForge.Playback;
+namespace TabForge.Playback.Articulations;
 
 // Owns: the articulation presets: the two built in, the JSON file form (read with limits, written atomically), and the folder of the user presets.
 // Does not own: the map itself (ArticulationMap), the editor (Views/Articulations) or the file dialogs.
@@ -52,10 +53,10 @@ public static class ArticulationPresets
         var map = new ArticulationMap();
         void Key(string id, int note) => map.Rules[id] = new ArticulationRule(ArticulationAction.Keyswitch, note, 0, ArticulationMode.Latched);
         Key(ArticulationTechniques.Normal, 24);
-        Key(Models.TechniqueNames.Harmonic, 25);
-        Key(Models.TechniqueNames.PalmMute, 26);
+        Key(TabForge.Models.TechniqueNames.Harmonic, 25);
+        Key(TabForge.Models.TechniqueNames.PalmMute, 26);
         Key("Slide", 27);
-        Key(Models.TechniqueNames.LegatoSlide, 28);
+        Key(TabForge.Models.TechniqueNames.LegatoSlide, 28);
         Key("HammerPull", 29);
         return ArticulationPreset.From(AmpleName,
             "Keyswitches (octave numbering with C0 = MIDI 24, to be verified against the instrument): C0 normal / sustain, C#0 natural harmonic, D0 palm mute, D#0 slide in / out, E0 legato slide, F0 hammer-on / pull-off.", map);

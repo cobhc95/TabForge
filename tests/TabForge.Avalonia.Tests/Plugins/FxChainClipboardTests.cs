@@ -10,8 +10,8 @@ using TabForge.Avalonia.Views.Fx;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
 using TabForge.Services.Features;
+using TabForge.Services.Files;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

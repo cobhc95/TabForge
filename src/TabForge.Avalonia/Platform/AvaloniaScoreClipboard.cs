@@ -2,7 +2,7 @@ using System;
 using System.Text;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
-using TabForge.Services;
+using TabForge.Services.Editing;
 
 namespace TabForge.Avalonia.Platform;
 

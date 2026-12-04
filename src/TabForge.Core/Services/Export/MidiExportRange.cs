@@ -2,8 +2,9 @@ using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Presenters;
 using TabForge.Rendering;
+using TabForge.Services.Bars;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: resolving the Export MIDI dialog's choices to a track set and a song range, with the same
 //   performed-order mapping Render uses (RenderSpecBuilder.Bounds, RenderSnip for the white selection).

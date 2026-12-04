@@ -11,7 +11,7 @@ using TabForge.Documents;
 using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Timeline;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

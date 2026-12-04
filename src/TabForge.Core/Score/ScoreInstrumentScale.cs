@@ -1,6 +1,6 @@
 using TabForge.Presenters;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the score's text scale as the instrument pane reads it: the score's zoom times its spacing (the score sets the pane's ContentScale to
 //   that on every zoom and page layout), and the drawing scale the pane takes from it: the fitted scale times the text scale, kept within the

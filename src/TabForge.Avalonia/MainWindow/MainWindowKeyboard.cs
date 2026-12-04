@@ -4,7 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Editing;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia;
 

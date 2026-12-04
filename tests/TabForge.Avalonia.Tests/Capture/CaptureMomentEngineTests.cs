@@ -1,7 +1,7 @@
 using TabForge.Avalonia.Capture;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Presets;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -8,11 +8,11 @@
   1. Models: plain data. It names only Models and Audio.Contracts.
   2. Platform: the ports and Theme. It may name Models.
   3. Domain: Audio, Documents, Features, Playback, Plugins and Services. They may name each other.
-  4. Presentation: Presenters and Score (the Presenters, Views and ScoreEditing namespaces). They may name everything below.
+  4. Presentation: Presenters and Score (the namespaces of the same names). They may name everything below.
 - **AudioEngine** references Audio.Contracts only, never Core. The app starts it for audio work. Its device callback, native VST bridge and optional plug-in hosts have separate lifetimes.
 - **Avalonia** references Core and AudioEngine. Program selects the process mode. Only Program, Diagnostics and SelfTests name the engine; editor code shares pure code with it through Audio.Contracts, and WineSetup is its one door to the Wine first-run setup (ArchitectureGuardTests). App owns shared services. MainWindow composes per-window UI. Keep drawing and views out of musical timing and serialization.
 - **Tests** include a separate xUnit project and an in-app headless suite. Read [Testing](../guides/TESTING.md) before running either.
-- **Namespaces** follow folders: a file's namespace is its project's root namespace (TabForge for Core, the project's own name for the others) plus its folder path, to two folder levels; deeper folders share the second level's namespace. ArchitectureGuardTests lists the few forced exceptions; the files that still differ are in NamespaceBaseline.txt and only shrink.
+- **Namespaces** follow folders: a file's namespace is its project's root namespace (TabForge for Core, the project's own name for the others) plus its folder path: the whole path, or its first two folder levels where deeper folders share the second level's namespace. ArchitectureGuardTests lists the few forced exceptions; the files that still differ are in NamespaceBaseline.txt and only shrink.
 
 ## Folder owners
 
@@ -200,7 +200,6 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 | `Source/src/TabForge.Core/Services/Tracks/` | Track creation, conversion and track edits |
 | `Source/src/TabForge.Core/Shell/` | Host-independent lifecycle and command-line rules |
 | `Source/src/TabForge.Core/Text/` | Shared text and language resources |
-| `Source/src/TabForge.Core/Views/EffectEditors/` | Framework-neutral effect editor logic |
 
 ## Master lists and extension points
 

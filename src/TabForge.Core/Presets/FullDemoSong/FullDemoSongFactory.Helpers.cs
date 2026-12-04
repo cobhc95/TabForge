@@ -4,9 +4,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Presets;
+namespace TabForge.Presets.FullDemoSong;
 
 // Owns: the shared helpers of the full demo song: the section and hit-kind enums, the bar, slot and string conventions, the riff grammar (Riff),
 //   the structure helpers and the finalise helpers. Note helpers and Hv: FullDemoSongFactory.Notes.cs; drum helpers: FullDemoSongFactory.DrumHelpers.cs.

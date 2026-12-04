@@ -15,7 +15,10 @@ using TabForge.Menus;
 using TabForge.Models;
 using TabForge.Presets;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

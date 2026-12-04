@@ -16,11 +16,12 @@ using TabForge.Platform;
 using TabForge.Playback;
 using TabForge.Presenters;
 using TabForge.Rendering;
-using TabForge.Services;
 using TabForge.Features.Video;
 using TabForge.Avalonia.Views.Dialogs;
 
 using TabForge.Avalonia.Views;
+using TabForge.Services.Bars;
+using TabForge.Services.Sections;
 
 namespace TabForge.Avalonia.Features.Video;
 
@@ -202,7 +203,7 @@ public sealed class VideoExportWindow : Window
         if (VideoExportPresenter.EmptyRangeProblemFor(start, end) is { } empty) { _status.Text = empty; return; }
         var chosen = await _saveFile(new FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.ExportVideo, Title = VideoExportPresenter.SaveDialogTitle, Filter = VideoExportPresenter.SaveDialogFilter, DefaultExt = VideoExportPresenter.DefaultExtension,
+            Key = TabForge.Services.Settings.DialogKeys.ExportVideo, Title = VideoExportPresenter.SaveDialogTitle, Filter = VideoExportPresenter.SaveDialogFilter, DefaultExt = VideoExportPresenter.DefaultExtension,
             AddExtension = true, OverwritePrompt = true, FileName = VideoExportPresenter.SuggestedFileName(_project.Title),
             InitialDirectory = VideoExportPresenter.InitialDirectory(_settings.Directory, Directory.Exists(_settings.Directory), TabForge.Audio.Contracts.Platform.AppFolders.Current.Videos),
         });

@@ -11,8 +11,8 @@ using Avalonia.Media;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Platform;
-using TabForge.Services;
 using TabForge.Platform.Theme;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Platform.Controls;
 

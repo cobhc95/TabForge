@@ -1,6 +1,6 @@
 ﻿using System;
 using TabForge.Avalonia.Views.Docking;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

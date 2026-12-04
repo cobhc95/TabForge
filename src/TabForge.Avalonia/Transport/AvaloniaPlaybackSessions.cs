@@ -7,7 +7,6 @@ using TabForge.Audio.Contracts;
 using TabForge.Documents;
 using TabForge.Platform;
 using TabForge.Playback;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Transport;
 
@@ -29,7 +28,7 @@ public sealed class AvaloniaPlaybackSessions : IDisposable
     private IPlaybackEngine? _testNoteEngine;   // made on the first test note, disposed with the sessions
     private bool _metronomeOn;                  // the choice a session starts with; read on the UI thread only
     private bool _countInOn;                    // the count-in choice a session starts with; read on the UI thread only
-    private TabForge.Services.AudioSettings? _clickAudio; // the click settings a session starts with (the shared settings object); UI thread only
+    private TabForge.Services.Settings.AudioSettings? _clickAudio; // the click settings a session starts with (the shared settings object); UI thread only
 
     /// <param name="createEngine">Makes one engine per document; null when no engine is available, so every <see cref="For"/> is null.</param>
     public AvaloniaPlaybackSessions(IUiThread ui, Func<IPlaybackEngine>? createEngine)
@@ -56,10 +55,10 @@ public sealed class AvaloniaPlaybackSessions : IDisposable
     public int MasterPercent => _routing.MasterPercent;
 
     /// <summary>Attaches the shared audio and plug-in settings: every engine sync reads the master percent and plug-ins from them.</summary>
-    public void AttachSettings(TabForge.Services.AudioSettings audio, TabForge.Services.PluginSettings plugins) => _routing.Attach(audio, plugins);
+    public void AttachSettings(TabForge.Services.Settings.AudioSettings audio, TabForge.Services.Settings.PluginSettings plugins) => _routing.Attach(audio, plugins);
 
     /// <summary>Brings the document's engine in line with its tracks (arm state, chains, levels, MIDI routes, transport); nothing without an engine.</summary>
-    public void SyncEngine(SongDocument document, TabForge.Services.PluginSettings plugins)
+    public void SyncEngine(SongDocument document, TabForge.Services.Settings.PluginSettings plugins)
     {
         if (Engine is null) return;
         AvaloniaEngineRouting.Apply(document.Project, Existing(document)?.Routing, Engine, plugins, _routing.MasterPercent, document, PluginsSkippedNow(document), Focus);
@@ -67,7 +66,7 @@ public sealed class AvaloniaPlaybackSessions : IDisposable
     }
 
     /// <summary>The song needs its held plug-ins now (its FX chain opened, an export): loads them; nothing when none are held.</summary>
-    public void ReleaseHeldPlugins(SongDocument document, TabForge.Services.PluginSettings plugins)
+    public void ReleaseHeldPlugins(SongDocument document, TabForge.Services.Settings.PluginSettings plugins)
     {
         if (!document.HoldPluginsUntilNeeded) return;
         document.HoldPluginsUntilNeeded = false;
@@ -90,11 +89,11 @@ public sealed class AvaloniaPlaybackSessions : IDisposable
     /// its slot frees; a track added at the end has nothing to stop and is synced by its first play or arm) and a playing song takes the new track list
     /// from the next bar, so the playing schedule never names a track that is gone or in another place.
     /// </summary>
-    public void TracksChanged(SongDocument document, TabForge.Services.PluginSettings plugins, bool syncEngine, IReadOnlyCollection<Guid>? removed = null)
+    public void TracksChanged(SongDocument document, TabForge.Services.Settings.PluginSettings plugins, bool syncEngine, IReadOnlyCollection<Guid>? removed = null)
     {
         if (removed is { Count: > 0 }) Existing(document)?.SilenceTracks(removed);   // a deleted track falls silent at once, not at the bar line
         if (syncEngine) SyncEngine(document, plugins);
-        var bars = Enumerable.Range(0, TabForge.Services.BarRangeEditor.MaxMeasures(document.Project)).ToArray();   // no bar moved: each plays on at its own place
+        var bars = Enumerable.Range(0, TabForge.Services.Bars.BarRangeEditor.MaxMeasures(document.Project)).ToArray();   // no bar moved: each plays on at its own place
         Existing(document)?.RefreshArrangementLive(document.Project, bars);
     }
 
@@ -165,7 +164,7 @@ public sealed class AvaloniaPlaybackSessions : IDisposable
     }
 
     /// <summary>Sets the click settings: every open session's engine takes them now, and sessions made later take them on creation.</summary>
-    public void SetClickOptions(TabForge.Services.AudioSettings audio)
+    public void SetClickOptions(TabForge.Services.Settings.AudioSettings audio)
     {
         _clickAudio = audio;
         foreach (var session in _sessions.Values) session.ApplyClickOptions(audio);

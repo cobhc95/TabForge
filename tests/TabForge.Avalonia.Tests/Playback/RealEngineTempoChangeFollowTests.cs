@@ -11,8 +11,8 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
 using TabForge.Playback;
-using TabForge.Presets;
-using TabForge.Views.Score;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Score;
 using Xunit;
 using Xunit.Abstractions;
 

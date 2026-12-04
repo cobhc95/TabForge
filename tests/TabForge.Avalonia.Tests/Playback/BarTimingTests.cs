@@ -4,8 +4,8 @@ using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Bars;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

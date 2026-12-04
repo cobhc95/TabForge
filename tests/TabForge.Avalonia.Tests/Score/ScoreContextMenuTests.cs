@@ -8,9 +8,9 @@ using Avalonia.Input;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Menus;
-using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Score;
+using TabForge.Services.Editing;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

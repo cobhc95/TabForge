@@ -1,8 +1,13 @@
 using AlphaTab.Model;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
+using TabForge.Services.Music;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: saving a song as a Guitar Pro 7/8 (.gp) file.
 // Does not own: reading files (GuitarProImporter), the embedded project and zip reads (GuitarProExporter.Embed.cs) and the export questions (GpExportPreflight).
@@ -117,9 +122,9 @@ public static partial class GuitarProExporter
         bar.TempoAutomations.Add(new Automation { Type = AutomationType.Tempo, Value = bpm, RatioPosition = ratio, Text = "", IsLinear = linear });
     }
 
-    private static Score Build(SongProject project, List<GpifAutomationWriter.MixPoint> mixPoints)
+    private static AlphaTab.Model.Score Build(SongProject project, List<GpifAutomationWriter.MixPoint> mixPoints)
     {
-        var score = new Score
+        var score = new AlphaTab.Model.Score
         {
             Title = project.Title ?? "", SubTitle = project.Subtitle ?? "", Artist = project.Artist ?? "", Album = project.Album ?? "",
             Music = project.MusicAuthor ?? "", Words = project.LyricsAuthor ?? "", Copyright = project.Copyright ?? "",
@@ -141,7 +146,7 @@ public static partial class GuitarProExporter
     }
 
     /// <summary>One master bar per bar: time signature, repeats, endings, directions, section, triplet feel and tempo automations. Returns the key of each bar.</summary>
-    private static List<(int Key, bool Minor)> BuildMasterBars(SongProject project, Score score, int barCount, Dictionary<int, string> markers)
+    private static List<(int Key, bool Minor)> BuildMasterBars(SongProject project, AlphaTab.Model.Score score, int barCount, Dictionary<int, string> markers)
     {
         var keys = new List<(int Key, bool Minor)>();
         var pendingTempo = new Dictionary<int, int>();   // a tempo ramp that ends on a bar line: its target, written at the start of the next bar
@@ -226,7 +231,7 @@ public static partial class GuitarProExporter
     }
 
     /// <summary>One track: its playback information, staff and tuning, and every bar with its voices and beats.</summary>
-    private static Track BuildTrack(SongProject project, Score score, TrackModel source, int barCount, List<GpifAutomationWriter.MixPoint> mixPoints)
+    private static Track BuildTrack(SongProject project, AlphaTab.Model.Score score, TrackModel source, int barCount, List<GpifAutomationWriter.MixPoint> mixPoints)
     {
         var drums = source.Kind == TrackKind.Drums || source.MidiChannel == 9;
         // Guitar Pro keeps pitch in tuning + fret and has no playback transposition: the gpif Track <Transpose> is a display-only
@@ -270,7 +275,7 @@ public static partial class GuitarProExporter
     }
 
     /// <summary>What the bars of one track share while it is written.</summary>
-    private sealed record TrackExportState(SongProject Project, Score Score, TrackModel Source, Staff Staff, Track Track, bool Drums, bool HasVoice2, List<GpifAutomationWriter.MixPoint> MixPoints,
+    private sealed record TrackExportState(SongProject Project, AlphaTab.Model.Score Score, TrackModel Source, Staff Staff, Track Track, bool Drums, bool HasVoice2, List<GpifAutomationWriter.MixPoint> MixPoints,
         Dictionary<int, int> Articulations, Dictionary<string, string> ChordIds, Dictionary<string, bool> CustomByCurve, int Transpose, int Bake);
 
     /// <summary>One bar of a track: clef, simile mark and its voices (a bar past the end of the track is a rest).</summary>

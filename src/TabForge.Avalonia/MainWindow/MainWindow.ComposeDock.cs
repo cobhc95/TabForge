@@ -19,7 +19,8 @@ using TabForge.Avalonia.Features.Video;
 using TabForge.Docking;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 
@@ -261,7 +262,7 @@ public sealed partial class MainWindow
         var structure = d.Structure;
         var rhythm = d.Rhythm;
         var layout = d.Layout;
-        var fretboardDefaults = new TabForge.Services.AppSettings();
+        var fretboardDefaults = new TabForge.Services.Settings.AppSettings();
         // One Fretboard settings window (the Customize button and the right-click row both open it); its link goes on to Preferences.
         void OpenFretboardSettings()
         {
@@ -269,11 +270,11 @@ public sealed partial class MainWindow
             settings.OpenFretboardSettings(this, () =>
             {
                 var window = new Views.FretboardSettingsWindow(settings.Settings, () => settings.SaveSettings(),
-                    () => MainWindowSettings.ShowPreferencesPage(settings, this, TabForge.Services.SettingsCatalog.Fretboard));
+                    () => MainWindowSettings.ShowPreferencesPage(settings, this, TabForge.Services.Settings.SettingsCatalog.Fretboard));
                 // A colour picked on the fretboard's legend shows on the open window's Note colours card too.
-                void ShowNoteColours(TabForge.Services.AppSettings _) => window.ShowNoteColours();
+                void ShowNoteColours(TabForge.Services.Settings.AppSettings _) => window.ShowNoteColours();
                 // A colour picked in the Scales popup shows on the open window's Scale highlight page too.
-                void ShowScaleColour(TabForge.Services.AppSettings _) => window.ShowScaleColour();
+                void ShowScaleColour(TabForge.Services.Settings.AppSettings _) => window.ShowScaleColour();
                 settings.SettingsChanged += ShowNoteColours;
                 settings.SettingsChanged += ShowScaleColour;
                 window.Closed += (_, _) =>
@@ -310,7 +311,7 @@ public sealed partial class MainWindow
         setup.Register("learn", () => panes.NewKeyboardMode(() => compose.LeaveLearn?.Invoke()));
         setup.Register("band", panes.NewBand);
         setup.Register("timeline", panes.NewArrangement);
-        _ = new NotePreviewSound(scorePreview.Editor, () => playback, () => settings?.Settings.Audio ?? new TabForge.Services.AudioSettings(), showStatus,
+        _ = new NotePreviewSound(scorePreview.Editor, () => playback, () => settings?.Settings.Audio ?? new TabForge.Services.Settings.AudioSettings(), showStatus,
             () => songs.Songs.Count == 0 ? null : playback?.For(songs.Active)?.Routing);
         var sectionLinks = new SectionLinks(songs, scorePreview, playback, () => panes.Arrangement);
         panes.ArrangementCreated += sectionLinks.Follow;

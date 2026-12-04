@@ -9,8 +9,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presets;
-using TabForge.Views;
-using TabForge.Views.Score;
+using TabForge.Score;
 using Xunit;
 using Xunit.Abstractions;
 

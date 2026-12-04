@@ -5,7 +5,7 @@ using Avalonia.VisualTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Presets;
-using TabForge.Views.Score;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

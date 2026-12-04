@@ -10,7 +10,10 @@ using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Composer;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 

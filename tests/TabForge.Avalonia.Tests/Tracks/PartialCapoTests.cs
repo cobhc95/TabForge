@@ -6,7 +6,9 @@ using System.Linq;
 using System.Text;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Editing;
+using TabForge.Services.Project;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

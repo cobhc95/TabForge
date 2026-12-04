@@ -1,4 +1,6 @@
-namespace TabForge.Services;
+using TabForge.Services.Composer;
+
+namespace TabForge.Services.Settings;
 
 // Owns: the stored values of EditingSettings.ComposerDrumDropLane (where a Composer drum sample lands: ask each time, the tab lane, or the MIDI lane) and their Preferences labels.
 // Does not own: the lane prompt (DrumSampleLanePromptWindow) or the drop itself (DrumSampleDrop).

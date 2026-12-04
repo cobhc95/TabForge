@@ -1,6 +1,6 @@
 using TabForge.Platform;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Instruments;
 
 // Owns: the keyboard view's key range per size, the octave shift that keeps sounding notes in view, which keys are white, and the
 //   white and black key rectangles with the click-to-key hit test. Plain ints and doubles over UiRect and UiPoint.

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: the load-time migrations of old take groups: loop-record pass groups to separate takes (takes v2) and stamped repeat takes (the T2
 //   build) to one ordinary clip (repeat view, RV7).

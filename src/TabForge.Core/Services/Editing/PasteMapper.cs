@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: mapping the tracks of a RangeSnapshot onto the target song's tracks: source k -> target start + k, in order, tab onto tab and audio onto audio; what cannot map is skipped and counted.
 // Does not own: placing the content (the paste), the snapshot (RangeSnapshot) or showing the notice (the caller).

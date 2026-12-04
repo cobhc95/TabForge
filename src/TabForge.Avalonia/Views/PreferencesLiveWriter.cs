@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

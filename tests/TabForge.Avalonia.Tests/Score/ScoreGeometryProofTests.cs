@@ -11,7 +11,7 @@ using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform.Testing;
 using TabForge.Presets;
-using TabForge.Views.Score;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -5,13 +5,13 @@ using Avalonia.Headless.XUnit;
 using TabForge.Audio;
 using TabForge.Audio.Contracts;
 using TabForge.AudioEngine;
-using TabForge.Services;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.AudioEngine.Isolation;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Audio.Contracts.Plugins;
+using TabForge.Services.Settings;
 using Xunit;
 using EH = TabForge.AudioEngine.EngineHost.Headless;
 

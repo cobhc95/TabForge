@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the Band view preferences and the names of their choices.
 // Does not own: the Preferences rows (SettingsCatalog.Timeline) or applying them (BandViewController).

@@ -7,7 +7,9 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia;
 

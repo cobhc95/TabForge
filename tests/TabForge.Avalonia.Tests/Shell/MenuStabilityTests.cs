@@ -93,7 +93,7 @@ public class MenuStabilityTests
     {
         Assert.IsType<MenuStability>(HandlerOf(MenuStability.CreateContextMenu()));
         Assert.IsType<MenuStability>(HandlerOf(MenuStability.CreateMenu()));
-        var fretboard = new FretboardContextMenu(() => new TabForge.Services.AppSettings(), () => { }, () => { }, () => null);
+        var fretboard = new FretboardContextMenu(() => new TabForge.Services.Settings.AppSettings(), () => { }, () => { }, () => null);
         var menu = TabForge.Avalonia.Views.ContextMenuBuilder.Build(fretboard.RowsFor(default), fretboard);
         Assert.IsType<MenuStability>(HandlerOf(menu));
     }

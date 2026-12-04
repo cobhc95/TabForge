@@ -2,9 +2,9 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using TabForge.Documents;
-using TabForge.Services;
 using TabForge.Presenters;
 using TabForge.Presets;
+using TabForge.Services.Hotkeys;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

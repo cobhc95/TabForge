@@ -6,7 +6,7 @@ using Avalonia.Threading;
 using TabForge.Avalonia;
 using TabForge.Avalonia.Views;
 using TabForge.Menus;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

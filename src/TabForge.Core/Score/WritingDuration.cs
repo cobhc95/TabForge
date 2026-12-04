@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the rule for which duration a beat under the cursor stands for: the remembered writing duration (the editor's current duration, last
 //     picked or written) on an empty slot or a placeholder rest (a rest with no note after it in its bar: the rest fill's stand-in for an empty

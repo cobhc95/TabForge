@@ -3,8 +3,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using TabForge.Models;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: saving and loading the .tforge project file, including its bounded read.
 // Does not own: the exports, autosave and plug-in state files.

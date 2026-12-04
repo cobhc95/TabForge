@@ -8,7 +8,6 @@ using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Platform;
 
@@ -195,13 +194,13 @@ internal static partial class TimelineAudioClips
         var proxy = proxies[index];
         var speed = Math.Clamp(clip.Speed, MinClipSpeed, MaxClipSpeed);
         var into = Math.Max(0, slice.StartSec - clip.StartSec) * speed;
-        var looped = TabForge.Services.ClipLoop.Loops(clip);
+        var looped = TabForge.Services.Clips.ClipLoop.Loops(clip);
         proxy.File = clip.File;
         proxy.FileLengthSec = clip.FileLengthSec;
         proxy.GainDb = clip.GainDb;
         proxy.Speed = 1;
         proxy.StartSec = slice.StartSec;
-        proxy.OffsetSec = clip.OffsetSec + (looped ? into % TabForge.Services.ClipLoop.PeriodSec(clip) : into);
+        proxy.OffsetSec = clip.OffsetSec + (looped ? into % TabForge.Services.Clips.ClipLoop.PeriodSec(clip) : into);
         proxy.SourceLengthSec = Math.Max(0, (slice.EndSec - slice.StartSec) * speed);
         return proxy;
     }

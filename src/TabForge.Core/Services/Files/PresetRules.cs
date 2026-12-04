@@ -2,7 +2,7 @@
 // Owns: the naming rules every preset kind shares: the check of a typed name, and the copy name ("name copy", "name copy 2").
 // Does not own: the files of the presets (PresetFolderStore, DrumMapStore) or the list that shows them (PresetManagePanel).
 // Tests: PresetManagerWindowTests.
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 /// <summary>The naming rules every preset kind shares.</summary>
 public static class PresetRules

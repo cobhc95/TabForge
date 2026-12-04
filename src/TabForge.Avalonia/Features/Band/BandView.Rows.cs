@@ -2,7 +2,7 @@ using TabForge.Avalonia.Platform;
 using System;
 using System.Linq;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Features.Band;
 
 namespace TabForge.Avalonia.Features.Band;
 

@@ -1,7 +1,7 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: stems and beams of a percussion staff. A bar written in one voice stems every beat up, all its sounds on one shared stem
 //   (a kick and a snare in one cell are a chord). A bar written in two voices splits by instrument: hands (snare, toms, cymbals,

@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: the note rules of the score editor as pure model code: the MIDI value of a fret, string moves that keep the pitch (all or nothing), pitch steps and effect toggles.
 // Does not own: the undo and refresh events (the score editor brackets its edits with them) or any UI control.

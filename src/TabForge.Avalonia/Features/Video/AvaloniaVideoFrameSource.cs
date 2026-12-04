@@ -9,9 +9,9 @@ using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Playback;
-using TabForge.Services;
 using TabForge.Features.Video;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.Video;
 

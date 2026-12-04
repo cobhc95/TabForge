@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Tracks;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Instruments;
 
 // Owns: which tracks get a TAB staff (fretted instruments) and the repair of a non-fretted instrument stored as a guitar or bass (octave-spaced "strings").
 // Does not own: the instrument panel choice (InstrumentViewRules) or the drawing of the staff.

@@ -19,9 +19,9 @@ using TabForge.Models;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Instruments;
 using Xunit;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -430,17 +430,17 @@ public class TrackPropertiesWindowTests
     [AvaloniaFact]
     public void PickingBassOnEmptyTrackTakesBassStrings()
     {
-        var track = new TrackModel { Name = "Empty", Kind = TrackKind.Guitar, InstrumentName = "Distortion Guitar", StringTunings = TabForge.Services.TrackSetup.DefaultStrings(TrackKind.Guitar)! };
+        var track = new TrackModel { Name = "Empty", Kind = TrackKind.Guitar, InstrumentName = "Distortion Guitar", StringTunings = TabForge.Services.Tracks.TrackSetup.DefaultStrings(TrackKind.Guitar)! };
         var window = Open(track);
         InstrumentPickerRunTests.PickThroughTheChooser(window, "Electric Bass (Pick)");
-        Assert.Equal(TabForge.Services.TrackSetup.DefaultStrings(TrackKind.Bass)!.Count, Named<StackPanel>(window, "StringRows").Children.Count);
+        Assert.Equal(TabForge.Services.Tracks.TrackSetup.DefaultStrings(TrackKind.Bass)!.Count, Named<StackPanel>(window, "StringRows").Children.Count);
     }
 
     [AvaloniaFact]
     public void PickingBassOnTrackWithNotesKeepsItsStrings()
     {
         var track = DemoTrack();
-        Assert.True(TabForge.Services.TrackSetup.HasNotes(track));
+        Assert.True(TabForge.Services.Tracks.TrackSetup.HasNotes(track));
         var window = Open(track);
         var rows = Named<StackPanel>(window, "StringRows").Children.Count;
         InstrumentPickerRunTests.PickThroughTheChooser(window, "Electric Bass (Pick)");

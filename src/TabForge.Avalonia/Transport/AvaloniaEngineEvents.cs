@@ -9,7 +9,8 @@ using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.SoundFont;
 
 namespace TabForge.Avalonia.Transport;
 

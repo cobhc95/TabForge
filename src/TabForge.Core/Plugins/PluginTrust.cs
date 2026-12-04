@@ -5,7 +5,8 @@ using System.Security.Cryptography.X509Certificates;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
 
 namespace TabForge.Plugins;
 
@@ -101,7 +102,7 @@ public sealed class PluginTrust
             catch (Exception ex)
             {
                 // Cached per root, so one line per drive: remote (needs approval) is the safe default.
-                TabForge.Services.Trace.Error(TabForge.Services.Trace.Engine, $"plug-in trust: drive type of {r} could not be read, treated as remote: {ex.Message}");
+                TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Engine, $"plug-in trust: drive type of {r} could not be read, treated as remote: {ex.Message}");
                 return true;
             }
         });
@@ -186,7 +187,7 @@ public sealed class PluginTrust
         var bin = BinaryOf(PluginPath.Normalize(path));
         if (bin is null) return "";
         try { return TabForge.Audio.Contracts.PeImports.DependencyHash(bin); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Engine, "plug-in dependencies: " + ex.Message); return ""; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in dependencies: " + ex.Message); return ""; }
     }
 
     /// <summary>
@@ -205,7 +206,7 @@ public sealed class PluginTrust
             using var stream = new FileStream(bin, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan);
             return PluginIdentity.Sha256Hex(stream);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Engine, "plug-in hash: " + ex.Message); return ""; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in hash: " + ex.Message); return ""; }
     }
 
     /// <summary>Approves a path and records the fingerprint of the file as it is now: the new baseline, taken only on this explicit action.</summary>
@@ -461,7 +462,7 @@ public sealed class PluginTrust
             var norm = PluginPath.Normalize(final);
             return !IsRemote(norm) && ProtectedBases.Any(b => norm.StartsWith(b, StringComparison.OrdinalIgnoreCase));
         }
-        catch (Exception ex) { Services.Trace.Error(Services.Trace.Engine, "folder trust check: " + ex.Message); return false; } // Any adapter failure denies: fail closed
+        catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "folder trust check: " + ex.Message); return false; } // Any adapter failure denies: fail closed
     }
 
     private (long Size, long Ticks)? Stat(string bin)
@@ -472,7 +473,7 @@ public sealed class PluginTrust
             if (info.LinkTarget is not null && info.ResolveLinkTarget(returnFinalTarget: true) is FileInfo target) info = target;
             return info.Exists ? (info.Length, info.LastWriteTimeUtc.Ticks) : null;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { Services.Trace.Error(Services.Trace.Engine, "plug-in file info: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in file info: " + ex.Message); return null; }
     }
 
     /// <summary>SHA-256 and valid Authenticode signer of a binary, cached by (path, size, last-write); null when unreadable. <paramref name="fresh"/> (approve and scan, the moments a baseline is taken) ignores the cache: a file replaced with the same size and time must not inherit an older hash.</summary>
@@ -494,7 +495,7 @@ public sealed class PluginTrust
             Fingerprints[bin] = fp;
             return fp;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Engine, "plug-in fingerprint: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in fingerprint: " + ex.Message); return null; }
     }
 
     private const string KeyPrefix = "spki-sha256:";
@@ -509,7 +510,7 @@ public sealed class PluginTrust
     {
         if (files is null) return ""; // No file-trust port composed: unsigned
         try { if (!files.HasValidEmbeddedSignature(bin)) return ""; }
-        catch (Exception ex) { Services.Trace.Error(Services.Trace.Engine, "plug-in signature check: " + ex.Message); return ""; } // Any adapter failure reads as unsigned: fail closed
+        catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in signature check: " + ex.Message); return ""; } // Any adapter failure reads as unsigned: fail closed
         try
         {
 #pragma warning disable SYSLIB0057 // .NET 10 marks it obsolete, but X509CertificateLoader cannot read an Authenticode signer from a binary; same call as before.
@@ -520,7 +521,7 @@ public sealed class PluginTrust
             var text = KeyPrefix + key + "; " + subject;
             return text.Length > 512 ? text[..512] : text;
         }
-        catch (CryptographicException ex) { Services.Trace.Error(Services.Trace.Engine, "plug-in signer: " + ex.Message); return ""; }
+        catch (CryptographicException ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in signer: " + ex.Message); return ""; }
     }
 
     /// <summary>The comparable part of a recorded signer ("" for none, unsigned, or the older subject-only format, which never matches).</summary>

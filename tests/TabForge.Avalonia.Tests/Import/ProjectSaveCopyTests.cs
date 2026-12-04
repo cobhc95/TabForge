@@ -2,7 +2,8 @@ using System.Diagnostics;
 using System.IO;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Services.Project;
 using Xunit;
 using Xunit.Abstractions;
 

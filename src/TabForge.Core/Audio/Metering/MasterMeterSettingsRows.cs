@@ -1,6 +1,6 @@
 using TabForge.Audio.Metering;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the Master meter group of the settings catalogue (Audio & Plug-ins page) and its settings bounds.
 // Does not own: page layout (SettingsCatalog.Layout) or the stored values (AppSettings.MasterMeter).

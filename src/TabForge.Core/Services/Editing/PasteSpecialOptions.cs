@@ -1,4 +1,6 @@
-namespace TabForge.Services;
+using TabForge.Services.Bars;
+
+namespace TabForge.Services.Editing;
 
 // Owns: the Paste Special choices (explicit answers, repeat count and octave shift, normalised to their ranges) for a score clip (beats or bars) or for a copied timeline range (Range).
 // Does not own: the dialog (PasteSpecialPresenter) or the pastes themselves (PasteCommands.PasteSpecial, RangePaste).

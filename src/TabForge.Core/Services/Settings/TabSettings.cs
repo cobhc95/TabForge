@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
+using TabForge.Services.Midi;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: title-bar tab-strip behaviour and styling (app-settings serialized, safe defaults).
 // Does not own: the tab strip control or the settings store.

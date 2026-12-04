@@ -1,7 +1,7 @@
 using TabForge.Diagnostics;
 using TabForge.Models;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the incremental page layout: the captured measure range, invalidation of measures after an edit, the natural bar widths, and the widths kept for unchanged warps.
 // Does not own: the full layout pass (ScoreLayoutEngine.cs) or the key, time and tempo widths (ScoreLayoutEngine.Signatures.cs).

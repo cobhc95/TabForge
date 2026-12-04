@@ -1,8 +1,7 @@
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: clef shapes and octave marks, the clef in force for a bar, clef-change detection, and the key-signature glyph counts between two keys.
 // Does not own: drawing the glyphs.

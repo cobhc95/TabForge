@@ -8,7 +8,7 @@ using Avalonia.Threading;
 using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Instruments;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

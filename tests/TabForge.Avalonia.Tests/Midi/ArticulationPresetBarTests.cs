@@ -11,7 +11,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Articulations;
 using TabForge.Avalonia.Views.Presets;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Plugins;
 using TabForge.Presenters;
 using TabForge.Rendering;

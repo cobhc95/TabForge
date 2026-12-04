@@ -12,7 +12,7 @@ internal static class TuxGuitarContainer
     private const long MaxXmlBytes = 64L * 1024 * 1024;
     private const int MaxZipEntries = 1024;
 
-    internal static XDocument Read(byte[] raw, Services.ImportContext context)
+    internal static XDocument Read(byte[] raw, Services.Import.ImportContext context)
     {
         var xmlBytes = Unpack(raw, context);
         context.Check();
@@ -36,7 +36,7 @@ internal static class TuxGuitarContainer
         return doc;
     }
 
-    private static byte[] Unpack(byte[] raw, Services.ImportContext context)
+    private static byte[] Unpack(byte[] raw, Services.Import.ImportContext context)
     {
         if (raw.Length < 4 || raw[0] != (byte)'P' || raw[1] != (byte)'K' || raw[2] != 3 || raw[3] != 4)
             throw new InvalidDataException(Invalid);
@@ -57,7 +57,7 @@ internal static class TuxGuitarContainer
             foreach (var entry in zip.Entries)
             {
                 context.Check();
-                if (!Services.FilePathPolicy.IsSafeArchiveEntryName(entry.FullName)) continue;
+                if (!Services.Files.FilePathPolicy.IsSafeArchiveEntryName(entry.FullName)) continue;
                 if (entry.FullName.Equals("content.xml", StringComparison.OrdinalIgnoreCase)) content = entry;
             }
             if (content is null) throw new InvalidDataException(Invalid);

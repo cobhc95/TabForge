@@ -20,8 +20,8 @@ using TabForge.Avalonia.Views.Midi;
 using TabForge.Avalonia.Views.Presets;
 using TabForge.Plugins;
 using TabForge.Presenters;
+using TabForge.Services.Files;
 using Xunit;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 

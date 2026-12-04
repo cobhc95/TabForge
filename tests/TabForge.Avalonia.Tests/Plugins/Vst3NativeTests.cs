@@ -7,7 +7,7 @@ using TabForge.Audio.Contracts.Midi;
 using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Isolation;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 using Xunit.Abstractions;
 

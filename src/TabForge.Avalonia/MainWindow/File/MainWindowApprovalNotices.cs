@@ -7,7 +7,8 @@ using TabForge.Avalonia.Views;
 using TabForge.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Media;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

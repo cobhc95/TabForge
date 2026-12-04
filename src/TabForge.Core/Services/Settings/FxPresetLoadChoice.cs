@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 /// <summary>The stored setting for the "Ask / Always replace / Always add" row on Settings &gt; Audio &amp; Plug-ins.</summary>
 public static class FxPresetLoadChoice

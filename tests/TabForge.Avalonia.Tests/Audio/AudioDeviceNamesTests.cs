@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using TabForge.Avalonia.Views;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

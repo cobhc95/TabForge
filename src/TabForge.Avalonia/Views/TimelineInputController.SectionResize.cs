@@ -3,7 +3,7 @@ using Avalonia;
 using Avalonia.Input;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Sections;
 
 namespace TabForge.Avalonia.Views;
 

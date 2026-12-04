@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Files;
 
 namespace TabForge.Avalonia.Views;
 

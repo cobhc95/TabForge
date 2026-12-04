@@ -10,7 +10,9 @@ using TabForge.Platform;
 using TabForge.Platform.Testing;
 using TabForge.Presets;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

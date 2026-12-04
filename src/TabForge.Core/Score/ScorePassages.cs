@@ -1,8 +1,8 @@
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: passages derived once per score: palm-mute spans, fade spans and the dynamic marking of each cell.
 // Does not own: drawing them (ScoreRenderer.Passages.cs).

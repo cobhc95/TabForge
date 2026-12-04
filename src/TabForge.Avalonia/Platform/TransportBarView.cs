@@ -12,12 +12,12 @@ using TabForge.Avalonia;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
-using TabForge.Commands;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Menus;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 

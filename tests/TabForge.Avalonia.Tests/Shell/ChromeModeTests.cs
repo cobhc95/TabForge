@@ -35,7 +35,7 @@ public class ChromeModeTests
     private static (Window Window, TitleBarView Bar, FakeChrome Chrome) Open(ChromeOs os, bool light = false)
     {
         var chrome = new FakeChrome();
-        var tabs = new TabStripView(new TabForge.Services.TabSettings());
+        var tabs = new TabStripView(new TabForge.Services.Settings.TabSettings());
         var bar = new TitleBarView(tabs, chrome, () => { }, () => { }, os);
         DockPanel.SetDock(bar, Dock.Top);
         var body = new DockPanel { LastChildFill = false, Children = { bar } };

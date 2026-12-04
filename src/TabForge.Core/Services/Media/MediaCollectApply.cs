@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 // Owns: the one model change a collect, a relink or a Save As makes to clip paths (changed together, so the caller makes it one undo step).
 // Does not own: the undo step and the refresh (the window), what is copied (MediaCollector), how paths are written (MediaStoredPaths).

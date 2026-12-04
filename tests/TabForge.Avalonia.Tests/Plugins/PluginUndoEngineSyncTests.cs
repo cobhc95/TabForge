@@ -11,7 +11,7 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

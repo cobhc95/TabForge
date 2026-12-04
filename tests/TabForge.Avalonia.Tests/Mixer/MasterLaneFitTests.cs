@@ -5,7 +5,6 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Menus;
 using TabForge.Presenters;
-using TabForge.Views.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

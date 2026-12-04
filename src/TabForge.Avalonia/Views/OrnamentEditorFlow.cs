@@ -4,9 +4,8 @@ using System.Linq;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
-using TabForge.ScoreEditing;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

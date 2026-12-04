@@ -1,8 +1,9 @@
+using TabForge.Menus;
+
 // Owns: the table of bindable commands (id, category, name, default keys, description), built once in five slices (the feature rows last).
 // Does not own: lookup, gestures and presets (HotkeyCatalog.cs).
 // Tests: no dedicated test class.
-using TabForge.Commands;
-namespace TabForge.Services;
+namespace TabForge.Services.Hotkeys;
 
 public static partial class HotkeyCatalog
 {

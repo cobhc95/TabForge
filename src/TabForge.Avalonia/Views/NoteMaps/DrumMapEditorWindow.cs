@@ -14,11 +14,12 @@ using Avalonia.Threading;
 using TabForge.Avalonia.Views.Presets;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Platform.Theme;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Audio.Contracts;
 using TabForge.Text;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
 
 namespace TabForge.Avalonia.Views.NoteMaps;
 

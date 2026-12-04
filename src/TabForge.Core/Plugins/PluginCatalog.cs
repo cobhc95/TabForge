@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using TabForge.Audio.Contracts.Plugins;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Plugins;
 
@@ -122,7 +122,7 @@ public static class PluginCatalog
             var stderr = process.StandardError.ReadToEndAsync();
             if (!process.WaitForExit(timeoutMs))
             {
-                try { process.Kill(); } catch (InvalidOperationException ex) { Services.Trace.Error(Services.Trace.Engine, "plug-in scan: stop timed-out probe: " + ex.Message); }
+                try { process.Kill(); } catch (InvalidOperationException ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in scan: stop timed-out probe: " + ex.Message); }
                 try { process.Kill(entireProcessTree: true); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { }
                 return (null, ProbeRefusal.ForTimeout(timeoutMs));
             }
@@ -136,7 +136,7 @@ public static class PluginCatalog
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            Services.Trace.Error(Services.Trace.Engine, "plug-in probe failed to start: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in probe failed to start: " + ex.Message);
             return (null, ProbeRefusal.HelperCrashText);
         }
     }

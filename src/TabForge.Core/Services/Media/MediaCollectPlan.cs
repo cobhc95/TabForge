@@ -1,7 +1,8 @@
 using System.Security.Cryptography;
 using TabForge.Models;
+using TabForge.Services.Log;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 /// <summary>One external file the collect copies (or reuses): <paramref name="Reuse"/> means a byte-identical file already sits at <paramref name="Target"/>.</summary>
 public sealed record MediaCollectItem(string Source, long Bytes, string Target, bool Reuse);

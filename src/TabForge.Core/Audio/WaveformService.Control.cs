@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using TabForge.Services;
+using TabForge.Services.Media;
 
 namespace TabForge.Audio;
 

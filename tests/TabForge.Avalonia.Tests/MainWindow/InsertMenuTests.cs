@@ -13,7 +13,10 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Media;
+using TabForge.Services.Timeline;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

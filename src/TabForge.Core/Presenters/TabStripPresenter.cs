@@ -3,7 +3,8 @@
 // Does not own: the tab names and tooltips (TabLabelPresenter), the tab order itself (DocumentManager), drawing or mouse input
 //       (BrowserTabBar and its Avalonia twin).
 // Tests: TabForge.Avalonia.Tests.PanelBarsTests.
-using TabForge.Services;
+
+using TabForge.Services.Settings;
 
 namespace TabForge.Presenters;
 

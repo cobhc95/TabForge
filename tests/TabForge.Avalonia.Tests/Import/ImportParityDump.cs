@@ -6,7 +6,8 @@ using System.Linq;
 using System.Text.Json;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Import;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

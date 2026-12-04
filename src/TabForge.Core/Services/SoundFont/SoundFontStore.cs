@@ -1,5 +1,8 @@
 
-namespace TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
+
+namespace TabForge.Services.SoundFont;
 
 // Owns: where each downloaded Sound bank lives, which file (if any) the sound engine setting asks the audio engine to play, and
 //   deleting a bank's file safely (inside the SoundFonts data folder only, after switching the engine away when it is in use).

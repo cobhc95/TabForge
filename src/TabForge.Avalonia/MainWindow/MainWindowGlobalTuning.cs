@@ -7,8 +7,8 @@ using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Avalonia;
 

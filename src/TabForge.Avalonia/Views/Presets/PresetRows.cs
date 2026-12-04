@@ -15,7 +15,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Files;
 
 // Owns: the organisable rows of a preset ComboBox (or list): a "Built-in" and a "Yours" group, the pencil and bin of a user's row (shown on hover and on
 //   the selected row only, PresetRowIcons), the drag grip that reorders (PresetRows.Drag), the inline rename box with the name rules, the replace
@@ -220,7 +220,7 @@ public sealed partial class PresetRows
             {
                 case PresetFolderStore files: files.RaiseChanged(); break;
                 case DrumMapStore maps: maps.RaiseChanged(); break;
-                case TabForge.Views.EffectEditors.EffectPresetListStore effects: effects.RaiseChanged(); break;
+                case TabForge.Score.Effects.EffectPresetListStore effects: effects.RaiseChanged(); break;
             }
             _changed?.Invoke();
         };
@@ -236,7 +236,7 @@ public sealed partial class PresetRows
         try { change(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            Services.Trace.Error(Services.Trace.Ui, "presets: change: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "presets: change: " + ex.Message);
             ShowMessage(ChangeFailed + ex.Message);
             _changed?.Invoke();
             return false;

@@ -1,5 +1,5 @@
 using System;
-using TabForge.Services;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Presenters;
 

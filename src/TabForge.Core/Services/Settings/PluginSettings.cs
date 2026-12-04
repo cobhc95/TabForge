@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the audio output, recording input and plug-in hosting preferences data, the known-plug-in records and the driver names.
 // Does not own: loading, saving and validating (AppSettingsStore, SettingsValidator) or the Preferences rows (SettingsCatalog).
@@ -189,16 +189,16 @@ public sealed class PluginFingerprint
 
 public static class AudioDrivers
 {
-    public const string WasapiShared = Audio.Contracts.AudioDriverNames.WasapiShared;
-    public const string WasapiExclusive = Audio.Contracts.AudioDriverNames.WasapiExclusive;
-    public const string Asio = Audio.Contracts.AudioDriverNames.Asio;
-    public const string DirectSound = Audio.Contracts.AudioDriverNames.DirectSound;
-    public const string Miniaudio = Audio.Contracts.AudioDriverNames.Miniaudio;
+    public const string WasapiShared = TabForge.Audio.Contracts.AudioDriverNames.WasapiShared;
+    public const string WasapiExclusive = TabForge.Audio.Contracts.AudioDriverNames.WasapiExclusive;
+    public const string Asio = TabForge.Audio.Contracts.AudioDriverNames.Asio;
+    public const string DirectSound = TabForge.Audio.Contracts.AudioDriverNames.DirectSound;
+    public const string Miniaudio = TabForge.Audio.Contracts.AudioDriverNames.Miniaudio;
     /// <summary>The driver a new setup starts with: WASAPI shared on Windows, miniaudio elsewhere.</summary>
-    public static string Default => Audio.Contracts.AudioDriverNames.Default;
-    public static readonly string[] All = Audio.Contracts.AudioDriverNames.All;
+    public static string Default => TabForge.Audio.Contracts.AudioDriverNames.Default;
+    public static readonly string[] All = TabForge.Audio.Contracts.AudioDriverNames.All;
     /// <summary>The rates a driver is asked about (see <see cref="OutputRates"/>); only the ones it supports are offered.</summary>
-    public static readonly int[] SampleRates = Audio.Contracts.AudioDriverNames.SampleRates.ToArray();
+    public static readonly int[] SampleRates = TabForge.Audio.Contracts.AudioDriverNames.SampleRates.ToArray();
     /// <summary>The buffer size a new output starts with (an ASIO driver starts with its own preferred size).</summary>
     public const int DefaultBuffer = 256;
     /// <summary>Common buffer sizes offered in the list; any value from <see cref="MinBuffer"/> to <see cref="MaxBuffer"/> can be typed.</summary>

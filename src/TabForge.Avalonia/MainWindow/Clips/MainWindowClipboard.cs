@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

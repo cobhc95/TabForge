@@ -1,5 +1,6 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Playback.Articulations;
 using TabForge.Plugins;
 
 namespace TabForge.Playback;

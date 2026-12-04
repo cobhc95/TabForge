@@ -12,7 +12,7 @@ using TabForge.Avalonia.Transport;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Features.Band;
 
 namespace TabForge.Avalonia.Features.Band;
 
@@ -143,7 +143,7 @@ public sealed partial class BandTrackPanel : Border
         Staff.Probe.LabelGutter = StaffLabelGutter;
         Staff.ShowTrack(trackIndex);
         // The Band view slides the card's window to the playing system (ShowSystemsAround); the staff's own follow would scroll it again.
-        Staff.Follow = new TabForge.Services.FollowSettings { FollowPlayback = false };
+        Staff.Follow = new TabForge.Services.Settings.FollowSettings { FollowPlayback = false };
         Instrument.Show(document.Project.Tracks[trackIndex], Array.Empty<InstrumentLitNotes.Lit>());
         Instrument.IsVisible = false;
         // The fretboard paints no backdrop of its own in a card, so the card's fill shows round it.

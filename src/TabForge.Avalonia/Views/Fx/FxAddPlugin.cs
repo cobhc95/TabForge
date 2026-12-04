@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Views.Fx;
 

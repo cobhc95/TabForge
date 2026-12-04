@@ -3,13 +3,12 @@ using System.IO;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
-using TabForge.Services;
-using Trace = TabForge.Services.Trace;
+using Trace = TabForge.Services.Log.Trace;
 
 namespace TabForge.Avalonia.Platform;
 
 // Owns: opening a folder in the system file manager from the Avalonia windows: Windows through the window's own launcher, other systems through IShellLauncher (open / xdg-open).
-// Does not own: choosing or creating the folder (the live-video and render windows), tracing (TabForge.Services.Trace).
+// Does not own: choosing or creating the folder (the live-video and render windows), tracing (TabForge.Services.Log.Trace).
 // Tests: TabForge.Avalonia.Tests.FolderLauncherTests.
 public static class FolderLauncher
 {

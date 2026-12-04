@@ -1,4 +1,4 @@
-using TabForge.Services;
+using TabForge.Services.Composer;
 using TabForge.Text;
 
 namespace TabForge.Presenters;

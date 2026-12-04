@@ -1,6 +1,11 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Clips;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: pasting a RangeSnapshot into a song (pure model code, the caller wraps it in one undo step): where each track goes (PasteMapper), Overwrite / Merge / Insert, which parts
 //   (tabs, clips, both), what happens to clips that overlap (trim them away, or a new take lane), the repeat count, growing the song (ClipAutoBars) and the notices

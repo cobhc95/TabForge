@@ -1,6 +1,6 @@
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Features.KeyboardMode;
 

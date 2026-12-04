@@ -7,7 +7,7 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

@@ -12,7 +12,7 @@ using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Views.Midi;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia.Views;
 

@@ -1,6 +1,6 @@
 using TabForge.Audio.Contracts;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the scale between mixer values and the fractions a Guitar Pro 7/8 file stores for a track.
 // Does not own: the mixer and the file writing.

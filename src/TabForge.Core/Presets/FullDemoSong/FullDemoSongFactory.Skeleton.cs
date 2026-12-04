@@ -1,8 +1,9 @@
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Midi;
+using TabForge.Services.Music;
 
-namespace TabForge.Presets;
+namespace TabForge.Presets.FullDemoSong;
 
 // Owns: everything in the demo song that is not a note: the performed bar order, time signatures, tempo, keys, repeats, directions, section markers, line breaks and bar flags, written on every track.
 // Does not own: any note (FullDemoSongFactory.Drums.cs, FullDemoSongFactory.LeadKeys.cs, FullDemoSongFactory.Rhythm.cs).

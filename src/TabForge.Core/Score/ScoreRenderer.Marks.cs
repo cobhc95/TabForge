@@ -2,9 +2,8 @@ using System.Globalization;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Playback;
-using TabForge.Services;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the marks the score renderer draws over the tab: bend arrows and labels, whammy, harmonics, grace notes, fingering and let-ring spans.
 // Does not own: the bar furniture (ScoreRenderer.Bars.cs) or the note heads and stems (ScoreRenderer.cs).

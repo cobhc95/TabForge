@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Views.EffectEditors;
+namespace TabForge.Score.Effects;
 
 // Owns: writing an edited curve into notes (bend) or beats (tremolo bar) and removing the effect (pure model changes).
 // Does not own: the undo step (callers run these inside the editor's RunEdit, which is DocumentEdits.Run), selection, or the dialog.

@@ -9,8 +9,8 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Services.Features;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Views.Fx;
 
@@ -67,7 +67,7 @@ public sealed class FxChainFiles
         // Awaited, not the synchronous OpenFile: that runs a nested dispatcher frame inside this menu/hotkey handler, which froze the app.
         var picked = await _dialogs().Files.OpenFilesAsync(new FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.FxChainLoad, Title = LoadCaption, Filter = LoadFilter, InitialDirectory = useReaper ? reaper : PluginLibrary.ChainsFolder,
+            Key = TabForge.Services.Settings.DialogKeys.FxChainLoad, Title = LoadCaption, Filter = LoadFilter, InitialDirectory = useReaper ? reaper : PluginLibrary.ChainsFolder,
             Multiselect = false,
         }, _owner);
         var file = picked?.FirstOrDefault();
@@ -146,7 +146,7 @@ public sealed class FxChainFiles
         Directory.CreateDirectory(PluginLibrary.ChainsFolder);
         var chosen = await _dialogs().Files.SaveFileAsync(new FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.FxChainSave, Title = SaveCaption, Filter = ChainFilter, DefaultExt = ChainFileApply.FileExtension,
+            Key = TabForge.Services.Settings.DialogKeys.FxChainSave, Title = SaveCaption, Filter = ChainFilter, DefaultExt = ChainFileApply.FileExtension,
             InitialDirectory = PluginLibrary.ChainsFolder, FileName = _track.Name,
         }, _owner);
         if (chosen is null) return;

@@ -3,7 +3,9 @@
 //       and its text, whether the octave steps are on, the two check boxes, and the PasteSpecialOptions they make.
 // Does not own: the window, or the pastes (PasteCommands.PasteSpecial, RangePaste, through DocumentEdits).
 // Tests: TimelinePasteTests.
-using TabForge.Services;
+
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
 
 namespace TabForge.Presenters;
 

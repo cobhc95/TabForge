@@ -12,7 +12,7 @@ using TabForge.Menus;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Timeline;
 using TabForge.Shell;
 
 namespace TabForge.Avalonia.Views;

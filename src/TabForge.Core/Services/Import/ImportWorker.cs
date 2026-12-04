@@ -6,8 +6,11 @@ using System.Text;
 using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Platform;
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Midi;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 /// <summary>Settings of one out-of-process score import; <see cref="Default"/> is what the app uses.</summary>
 public sealed class ImportWorkerOptions
@@ -125,7 +128,7 @@ public static class ImportWorker
                 var accept = PipeAuth.AcceptAsync(pipe, pipeToken, (int)Math.Min(int.MaxValue, options.ConnectTimeout.TotalMilliseconds));
                 var exited = process.WaitForExitAsync(token);
                 try { Task.WaitAny(new Task[] { accept, exited }, token); }
-                catch (ObjectDisposedException ex) { Services.Trace.Error(Services.Trace.Import, "import worker: wait for connection: " + ex.Message); }
+                catch (ObjectDisposedException ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "import worker: wait for connection: " + ex.Message); }
                 token.ThrowIfCancellationRequested();
                 if (!accept.IsCompletedSuccessfully || !accept.Result)   // both waits are over (WaitAny returned): a completed task's Result never blocks
                     throw new ImportWorkerUnavailableException(process.HasExited ? "it ended at start" : "it did not answer with the launch token");
@@ -251,7 +254,7 @@ public static class ImportWorker
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                Services.Trace.Error(Services.Trace.Import, "import worker: damage notice: " + ex.Message);
+                Services.Log.Trace.Error(Services.Log.Trace.Import, "import worker: damage notice: " + ex.Message);
                 var message = ex is InvalidDataException ? ex.Message : "This score file is invalid, truncated, or unsupported.";
                 if (message.Length > 2_000) message = message[..2_000];
                 reply = Encoding.UTF8.GetBytes(message);
@@ -263,7 +266,7 @@ public static class ImportWorker
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or ObjectDisposedException)
         {
-            Services.Trace.Error(Services.Trace.Import, "import worker: pipe: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Import, "import worker: pipe: " + ex.Message);
             return 1;
         }
     }

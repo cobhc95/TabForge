@@ -3,8 +3,11 @@ using System.Text;
 using System.Xml;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: uncompressed MusicXML export of a song.
 // Does not own: the other export formats.

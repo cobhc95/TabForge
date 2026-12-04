@@ -15,8 +15,8 @@ using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Services.Instruments;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 

@@ -3,9 +3,9 @@
 // Does not own: the ids (FeatureHotkeyIds, FxChainIds), the commands and handlers (the feature modules, MainWindow.Commands.cs), the presets.
 // Tests: no dedicated test class.
 using TabForge.Services.Features;
-using TabForge.Commands;
+using TabForge.Menus;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Hotkeys;
 
 public static partial class HotkeyCatalog
 {

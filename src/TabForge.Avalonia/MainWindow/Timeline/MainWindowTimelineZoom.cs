@@ -1,6 +1,7 @@
 using TabForge.Avalonia.Views;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 

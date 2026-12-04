@@ -1,4 +1,4 @@
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the duration-weighted horizontal spacing of one bar: rhythm slots to bar fractions and back, and the width a set of gaps needs.
 // Does not own: the natural bar width or the packing of bars into systems (ScorePageLayout).

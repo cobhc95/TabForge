@@ -1,5 +1,6 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Music;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Presenters;
 

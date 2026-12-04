@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Commands;
+using TabForge.Menus;
 
 namespace TabForge.Avalonia;
 
@@ -49,7 +49,7 @@ public static class MainWindowMixer
     {
         SongDocument document = songs.Active;
         // The Audio & Plug-ins button opens the Settings window on that page, as the other places that open it do; the size is kept as the Settings window keeps its own.
-        Action openAudio = () => MainWindowSettings.ShowPreferencesPage(settings, owner, TabForge.Services.SettingsCatalog.AudioVst);
+        Action openAudio = () => MainWindowSettings.ShowPreferencesPage(settings, owner, TabForge.Services.Settings.SettingsCatalog.AudioVst);
         return tools.OpenOrActivate("Mixer", document, () => playback is null
             ? new MixerWindow(document, openAudioSettings: openAudio, sizing: settings?.Settings, saveSettings: () => settings?.SaveWindowPlacement())
             : new MixerWindow(document, () => playback.PushLiveMix(document), () => playback.MasterPercent, percent =>

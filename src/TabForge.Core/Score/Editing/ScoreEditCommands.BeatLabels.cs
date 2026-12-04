@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the chord name and the text of the cursor beat, read for the Note menu prompts and written as one undo step.
 // Does not own: the prompts (Avalonia MainWindowNoteDialogs), the undo pipeline (RunEdit, DocumentEdits).

@@ -13,7 +13,6 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Menus;
 using TabForge.Presenters;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Platform;
 

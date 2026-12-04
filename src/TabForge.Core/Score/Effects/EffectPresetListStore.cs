@@ -1,10 +1,11 @@
 using System.Text.Json;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
 using TabForge.Presenters;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
 
-namespace TabForge.Views.EffectEditors;
+namespace TabForge.Score.Effects;
 
 // Owns: the user presets of one note-effect editor kind (AppSettings.EffectPresets filtered by kind) as an IPresetStore the preset manager and
 //   the editors' preset lists share: names in the saved order, rename, duplicate, delete, move, and the bytes a delete can be undone from.

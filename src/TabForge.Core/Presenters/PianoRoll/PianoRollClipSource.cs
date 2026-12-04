@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: a MIDI track's notes in the piano roll: the notes of its MIDI clips on one chosen lane (every clip on it) or on the playing lanes (every MIDI clip when none plays), placed on
 //       the performed clock as the clips play them (start, trim and speed applied, the clip's pitch shift added), and the write back: each note

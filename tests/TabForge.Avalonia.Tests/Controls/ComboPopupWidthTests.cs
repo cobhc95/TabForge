@@ -5,8 +5,8 @@ using Avalonia.Threading;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
+using TabForge.Services.Settings;
 using Xunit;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -83,9 +83,9 @@ public class ComboPopupWidthTests
     public void ThePreferencesCategoryFilterListsOnlyThePagesAndKeepsItsWidthWhenScrolled()
     {
         var bar = new PreferencesSearchBar();
-        Assert.Equal(new[] { PreferencesSearchRules.AllCategoriesText }.Concat(TabForge.Services.SettingsCatalog.Categories), bar.Category.Items.Cast<string>());
+        Assert.Equal(new[] { PreferencesSearchRules.AllCategoriesText }.Concat(TabForge.Services.Settings.SettingsCatalog.Categories), bar.Category.Items.Cast<string>());
         var window = new Window { Width = 600, Height = 400 };
-        try { OpenScrollAndMeasure(bar.Category, window, TabForge.Services.SettingsCatalog.Categories[^1], bar); }
+        try { OpenScrollAndMeasure(bar.Category, window, TabForge.Services.Settings.SettingsCatalog.Categories[^1], bar); }
         finally { window.Close(); }
     }
 }

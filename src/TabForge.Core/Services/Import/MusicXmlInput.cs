@@ -1,7 +1,8 @@
 using System.IO.Compression;
 using System.Xml;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: turning a MusicXML file's bytes (.musicxml / .xml / compressed .mxl) into the score XML alphaTab reads, and refusing anything else.
 // Does not own: parsing the score (alphaTab) or the conversion (GuitarProImporter, the same one Guitar Pro uses).

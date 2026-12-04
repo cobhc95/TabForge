@@ -2,7 +2,7 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Models;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the appearance change kinds (layout or repaint) and the host interface that reacts to them.
 // Does not own: the settings themselves (Services) or the drawing they change.

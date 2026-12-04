@@ -1,7 +1,8 @@
 using System.Xml;
 using TabForge.Models;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: MusicXML measure encoding: one voice of one bar on one staff, and the note-to-note link state.
 public static partial class MusicXmlExportService

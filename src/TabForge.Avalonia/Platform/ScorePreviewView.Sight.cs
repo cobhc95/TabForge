@@ -2,7 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using TabForge.Views.Score;
+using TabForge.Score;
 
 namespace TabForge.Avalonia.Platform;
 

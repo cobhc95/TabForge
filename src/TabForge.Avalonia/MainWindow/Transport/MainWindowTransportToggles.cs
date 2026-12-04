@@ -7,8 +7,8 @@ using Avalonia.VisualTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views.TransportPopups;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

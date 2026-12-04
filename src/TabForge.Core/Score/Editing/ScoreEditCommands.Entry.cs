@@ -1,9 +1,8 @@
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views;
-using TabForge.Views.Score;
+using TabForge.Services.Bars;
+using TabForge.Services.Music;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the duration that note and rest entry writes: the writing duration of an empty slot or placeholder rest, the duration keys, and the base duration for steps.
 // Does not own: the rest-run merge (ScoreEditCommands.Rests.cs) or the marks, ties and beams (ScoreEditCommands.Marks.cs).
@@ -100,7 +99,7 @@ public sealed partial class ScoreEditCommands
         var bars = Enumerable.Range(m1, Math.Max(0, m2 - m1 + 1)).Select(m => (M: m, Cells: _c.CellsFor(track.Measures[m], create: _c.ActiveVoiceIndex == 1))).ToList();
         if (bars.Count == 0 || !bars.All(b => BarFill.IsPlain(b.Cells) || ShortNoteFill.Packed(b.Cells))) return false;
         var keep = selected.ToHashSet();
-        foreach (var (m, cells) in bars) Services.EditCommands.CloseUp(cells, _c.SlotsFor(m), keep);
+        foreach (var (m, cells) in bars) Services.Editing.EditCommands.CloseUp(cells, _c.SlotsFor(m), keep);
         if (!_c.HasSelection) { _c.SelectedCell = Math.Max(0, bars[0].Cells.IndexOf(selected[0])); return true; }   // the cursor stays on its beat
         _restSelection = (m1, Math.Max(0, bars[0].Cells.IndexOf(selected[0])), m2, Math.Max(0, bars[^1].Cells.IndexOf(selected[^1])));
         return true;

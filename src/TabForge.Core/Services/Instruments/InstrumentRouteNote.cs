@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Instruments;
 
 // Owns: the one sentence the instrument picker shows when the chosen General MIDI sound is not what the track plays through (a VST instrument
 //   plays it, or its GM sound is off).

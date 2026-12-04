@@ -5,7 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Views.Midi;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 
 namespace TabForge.Avalonia.Views.Articulations;
 

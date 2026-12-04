@@ -12,7 +12,8 @@ using TabForge.Avalonia.Views.Fx;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

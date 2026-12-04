@@ -12,8 +12,8 @@ using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Platform.Theme;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia.Views.Fx;
 

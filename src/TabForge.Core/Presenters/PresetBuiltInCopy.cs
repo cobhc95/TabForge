@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.Json;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Plugins;
 
 // Owns: the bytes of a preset that comes with the app, written as the user's own copy: a built-in articulation, MIDI chain, MIDI processor or

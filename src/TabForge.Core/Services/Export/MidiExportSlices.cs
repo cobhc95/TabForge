@@ -1,8 +1,9 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Playback;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the range-limited Standard MIDI File chunks (a conductor and track slice starting at tick 0).
 // Does not own: the range math (MidiExportRange), the tick map or the whole-song encoding (MidiExportService),

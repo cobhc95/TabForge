@@ -2,7 +2,7 @@ using System;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Music;
 
 namespace TabForge.Avalonia.Views;
 

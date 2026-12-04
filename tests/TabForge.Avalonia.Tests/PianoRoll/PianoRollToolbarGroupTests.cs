@@ -8,8 +8,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
-using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Music;
+using TabForge.Presenters.PianoRoll;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

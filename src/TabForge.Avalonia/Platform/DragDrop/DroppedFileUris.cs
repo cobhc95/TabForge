@@ -5,7 +5,9 @@ using System.Linq;
 using System.Text;
 using Avalonia.Input;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia;
 

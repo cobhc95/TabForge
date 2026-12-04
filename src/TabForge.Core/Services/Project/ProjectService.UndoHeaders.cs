@@ -3,8 +3,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using TabForge.Models;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: the compact undo-state headers of a song and a track.
 // Does not own: the rest of the class (see the main file).

@@ -1,4 +1,6 @@
-namespace TabForge.Services;
+using TabForge.Services.Music;
+
+namespace TabForge.Services.Settings;
 
 // Owns: the Scale readout rows of the settings catalogue (the status bar scale: where it reads, which tracks it listens to, the families, the common-scale
 //   preference and the fretboard link). The scale popup in the status bar edits the same stored values.

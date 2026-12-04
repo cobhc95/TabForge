@@ -1,7 +1,7 @@
 using System;
 using TabForge.Avalonia.Transport;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 

@@ -79,7 +79,7 @@ public sealed class GlobalTuningPresenter
     }
 
     /// <summary>The note name of a string, such as "E2".</summary>
-    public string NoteOf(int index) => Services.MusicTheoryService.NoteName(_tuning[index]);
+    public string NoteOf(int index) => Services.Music.MusicTheoryService.NoteName(_tuning[index]);
 
     /// <summary>The drawn thickness of a string: thicker for lower pitches, between 1 and 5.</summary>
     public double StringThickness(int index) => Math.Clamp(1 + (70 - _tuning[index]) / 9.0, 1, 5);

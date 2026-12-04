@@ -54,10 +54,10 @@ internal sealed class TestWindowJanitorAttribute : BeforeAfterTestAttribute
             }
             Open.Remove(window);
         }
-        WindowUiScale.CurrentAppearance = new TabForge.Services.AppearanceSettings();
+        WindowUiScale.CurrentAppearance = new TabForge.Services.Settings.AppearanceSettings();
         if (global::Avalonia.Application.Current is { } app)
         {
-            UiDensityResources.Publish(app.Resources, new TabForge.Services.AppearanceSettings { Density = "Comfortable" });
+            UiDensityResources.Publish(app.Resources, new TabForge.Services.Settings.AppearanceSettings { Density = "Comfortable" });
             app.RequestedThemeVariant = ThemeVariant.Default;
         }
         if (++_tests % 100 == 0)

@@ -7,7 +7,7 @@ using TabForge.Audio;
 using TabForge.Audio.Contracts;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Output;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -351,7 +351,7 @@ public class AsioProbeTests
     public void AChoiceListShowsCheckingUntilTheAnswerIsKnownThenKeepsIt()
     {
         IReadOnlyList<string>? answer = null;
-        var choices = new TabForge.Services.PendingChoices(() => answer, () => Task.CompletedTask);
+        var choices = new TabForge.Services.Editing.PendingChoices(() => answer, () => Task.CompletedTask);
         Assert.True(choices.IsPending);
         Assert.Equal(new[] { "Checking…" }, choices);
         answer = new[] { "Device default", "48 kHz" };

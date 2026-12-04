@@ -1,7 +1,7 @@
 using TabForge.Models;
 using TabForge.Platform;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the page header of a score: the title, the artist and the words-by and music-by lines.
 // Does not own: the tuning block (ScoreRenderer.DrawTuningBlock), the system drawing (ScoreRenderer.cs) or the text layout (ScoreText).

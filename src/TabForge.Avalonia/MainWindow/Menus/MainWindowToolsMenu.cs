@@ -5,7 +5,7 @@ using Avalonia.LogicalTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
-using TabForge.Services;
+using TabForge.Services.Music;
 
 namespace TabForge.Avalonia;
 

@@ -1,7 +1,9 @@
 using System.Runtime.CompilerServices;
 using TabForge.Audio;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Files;
+using TabForge.Services.Project;
 
 namespace TabForge.Documents;
 

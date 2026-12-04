@@ -9,9 +9,9 @@ using TabForge.Audio.Contracts;
 using TabForge.Audio.Metering;
 using TabForge.Avalonia.Transport;
 using TabForge.Playback;
-using TabForge.Presets;
+using TabForge.Presets.FullDemoSong;
 using TabForge.Rendering;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 using Xunit.Abstractions;
 

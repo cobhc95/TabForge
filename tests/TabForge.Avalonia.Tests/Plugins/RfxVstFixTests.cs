@@ -7,7 +7,7 @@ using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Plugins;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

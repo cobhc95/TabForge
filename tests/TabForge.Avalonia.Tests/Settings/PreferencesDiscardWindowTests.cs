@@ -7,8 +7,8 @@ using Avalonia.Threading;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
+using TabForge.Services.Settings;
 using Xunit;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -24,7 +24,7 @@ public class PreferencesDiscardWindowTests
         var asked = new List<PreferencesDiscardWindow>();
         questions = asked;
         var host = new AvaloniaDialogHost { Capture = dialog => { asked.Add((PreferencesDiscardWindow)dialog); return MessageBoxAnswer.No; } };
-        var window = new PreferencesWindow(host, new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(host, new TabForge.Services.Settings.AppSettings());
         foreach (var (key, value) in edits) window.Write(key, value);
         return window;
     }
@@ -59,7 +59,7 @@ public class PreferencesDiscardWindowTests
     {
         var host = new AvaloniaDialogHost { Capture = _ => MessageBoxAnswer.Yes };
         var layout = new TabForge.Docking.DockWorkspaceState { ClosedPanels = { "mixer" } };
-        var saved = new TabForge.Services.AppSettings { Workspace = layout };
+        var saved = new TabForge.Services.Settings.AppSettings { Workspace = layout };
         var window = new PreferencesWindow(host, saved);
         window.Show();
         await window.ResetAllAsync();
@@ -74,7 +74,7 @@ public class PreferencesDiscardWindowTests
         var asked = 0;
         var answer = MessageBoxAnswer.No;
         var host = new AvaloniaDialogHost { Capture = _ => { asked++; return answer; } };
-        var saved = new TabForge.Services.AppSettings();
+        var saved = new TabForge.Services.Settings.AppSettings();
         var window = new PreferencesWindow(host, saved);
         window.Show();
         window.Write("score.dynamics", false);

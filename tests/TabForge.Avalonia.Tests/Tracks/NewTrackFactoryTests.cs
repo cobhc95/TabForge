@@ -1,5 +1,6 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

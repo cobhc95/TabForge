@@ -1,6 +1,9 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: placing a beats clip inside one bar: no bar-line split, no ties added, the following bars untouched. A bar the beats do not fit stays overfull
 //     (the editor shows it red); a selection pastes over its own cells, or over the whole bar when asked.

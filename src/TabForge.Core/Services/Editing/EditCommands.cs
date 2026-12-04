@@ -1,6 +1,8 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: the model half of commands reached from both a menu and a key, one behaviour per command (partial files: notes, paste,
 //     paste special).

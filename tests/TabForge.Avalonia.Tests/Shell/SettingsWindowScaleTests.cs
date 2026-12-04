@@ -4,7 +4,7 @@ using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 

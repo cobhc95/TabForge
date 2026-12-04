@@ -2,7 +2,8 @@
 // Does not own: the dialog (Views/RenderWindow) or the render plan (RenderSpecBuilder).
 // Tests: no dedicated test class.
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Sections;
 
 namespace TabForge.Rendering;
 

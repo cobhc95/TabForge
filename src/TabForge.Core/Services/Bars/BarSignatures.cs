@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 // Owns: the key and time signature carried by each bar, including carry-forward rules.
 // Does not own: notation drawing and playback timing.

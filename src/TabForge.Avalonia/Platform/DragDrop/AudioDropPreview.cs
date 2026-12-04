@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 

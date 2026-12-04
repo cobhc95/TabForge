@@ -1,5 +1,5 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Playback;
 
@@ -76,7 +76,7 @@ public sealed partial class PlaybackEngine
             SleepUntil(s.Ms, nextMs, _clockRate);
         }
         var dropped = Volatile.Read(ref _lateNotesDropped);
-        if (dropped > 0) Services.Trace.Error(Services.Trace.Playback, $"Late note-ons skipped this playthrough: {dropped} (the scheduler fell more than {MaxLateMs} ms behind).");
+        if (dropped > 0) Services.Log.Trace.Error(Services.Log.Trace.Playback, $"Late note-ons skipped this playthrough: {dropped} (the scheduler fell more than {MaxLateMs} ms behind).");
     }
 
     /// <summary>Resets the loop counters and the clock, sets the device up, plays any count-in and finds the first event to send.</summary>

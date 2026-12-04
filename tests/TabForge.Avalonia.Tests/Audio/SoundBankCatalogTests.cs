@@ -5,7 +5,8 @@ using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Threading;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.SoundFont;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

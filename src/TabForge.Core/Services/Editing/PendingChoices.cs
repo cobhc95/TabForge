@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: a choice list whose content is still being asked of the audio engine: it reads "Checking…" until the answer is known, then keeps the answer.
 // Does not own: asking (CatalogPlatform) or redrawing the row when the answer arrives (the Preferences window waits on Settled).

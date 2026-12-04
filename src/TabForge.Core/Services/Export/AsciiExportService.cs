@@ -1,7 +1,8 @@
 using System.Text;
 using TabForge.Models;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // standard ASCII tab exporter.
 // Owns: rendering a song as plain-text tablature.

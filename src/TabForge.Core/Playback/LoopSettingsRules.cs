@@ -1,7 +1,9 @@
 using System;
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Sections;
+using TabForge.Services.Settings;
 
 namespace TabForge.Playback;
 

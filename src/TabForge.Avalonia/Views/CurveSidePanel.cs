@@ -12,8 +12,9 @@ using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Views.Presets;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

@@ -3,8 +3,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using TabForge.Models;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: the hashing, size-bounded write-only stream used when saving.
 // Does not own: the rest of the class (see the main file).

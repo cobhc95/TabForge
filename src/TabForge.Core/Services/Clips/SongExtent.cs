@@ -1,8 +1,10 @@
 using TabForge.Models;
 using TabForge.Playback;
+using TabForge.Services.Bars;
+using TabForge.Services.Files;
 using TempoMath = TabForge.Audio.Contracts.TempoMath;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Clips;
 
 /// <summary>What <see cref="SongExtent.EnsureCovers"/> did.</summary>
 public readonly record struct ExtentResult(int BarsAdded, bool Capped);

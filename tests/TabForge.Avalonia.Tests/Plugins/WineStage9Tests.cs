@@ -13,7 +13,7 @@ using TabForge.AudioEngine.Isolation;
 using TabForge.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

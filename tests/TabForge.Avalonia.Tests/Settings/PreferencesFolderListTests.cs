@@ -3,7 +3,8 @@ using System.IO;
 using System.Linq;
 using TabForge.Avalonia;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

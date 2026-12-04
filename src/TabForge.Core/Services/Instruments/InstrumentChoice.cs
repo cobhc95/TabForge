@@ -1,7 +1,7 @@
 using TabForge.Models;
 using TabForge.Ports;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Instruments;
 
 // Owns: one instrument choice on a MIDI track, whichever window runs it (the track row icon or the Track properties window): every tile click
 //   previews on the track (the model through InstrumentPreviewSession) and on the sound (the channel's program switched live; a stopped song also

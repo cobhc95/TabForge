@@ -16,7 +16,10 @@ using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Settings;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

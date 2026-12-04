@@ -17,7 +17,6 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Views;
 

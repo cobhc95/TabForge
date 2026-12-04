@@ -9,7 +9,9 @@ using TabForge.Features.Recording.Model;
 using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Clips;
+using TabForge.Services.Files;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia.Views;
 

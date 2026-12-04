@@ -1,9 +1,7 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
-
-// Note: this file lives under Core/Score/ but keeps the TabForge.Views.Score namespace (historical; do not rename).
+namespace TabForge.Score;
 
 // Owns: the cursor positions in a bar: beat starts, the append slot in an incomplete bar, snapping and stepping between beats.
 // Does not own: the cursor box drawing (ScoreCursorBox) or note edits.
@@ -217,7 +215,7 @@ internal static class CursorPositions
         if (next >= 0 || barSlots <= 0) return next;
         var end = End(cells);
         var append = (int)Math.Ceiling(end - 0.001);
-        if (end <= barSlots + 0.001 || cell >= append || append >= Services.InputLimits.MaxCellsPerMeasure) return -1;   // a bar holds at most that many cells: then the next bar
+        if (end <= barSlots + 0.001 || cell >= append || append >= Services.Files.InputLimits.MaxCellsPerMeasure) return -1;   // a bar holds at most that many cells: then the next bar
         while (pad && cells.Count <= append) cells.Add(new TabCell());
         return append;
     }

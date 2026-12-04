@@ -9,7 +9,7 @@ using Avalonia.Styling;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
 
 namespace TabForge.Avalonia.Platform;
 

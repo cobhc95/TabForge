@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using Avalonia.Headless.XUnit;
 using TabForge.Audio;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Media;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

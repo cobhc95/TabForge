@@ -30,13 +30,13 @@ public sealed class App : Application
         Styles.Add(new FluentTheme());
         AvaloniaPalette.Register(Resources);
         // The app's default text size (12) and compact list rows, in place of the Fluent 14 and touch-sized item padding.
-        Resources["ControlContentThemeFontSize"] = new TabForge.Services.AppearanceSettings().FontSize;
+        Resources["ControlContentThemeFontSize"] = new TabForge.Services.Settings.AppearanceSettings().FontSize;
         // Fluent's text boxes (the editable combo box text too) are 32 DIP high; here they are as high as their text and padding.
         Resources[TabForge.Avalonia.Platform.AvaloniaFonts.ResourceKey] = new TabForge.Platform.Theme.FontProvider();   // the app's one font set, read by the text adapters
         Resources["TextControlThemeMinHeight"] = 24.0;
         Resources["TextControlThemePadding"] = new Thickness(5, 3, 5, 3);
         // The app rounds every control surface by 3 DIP; Fluent rounds by 4.
-        UiDensityResources.Publish(Resources, new TabForge.Services.AppearanceSettings());
+        UiDensityResources.Publish(Resources, new TabForge.Services.Settings.AppearanceSettings());
         Resources["ControlCornerRadius"] = AvaloniaFormControlStyles.ControlCornerRadius;
         AvaloniaDefaultLooks.Register();
         Styles.Add(WindowStyle(WindowFontFamily));
@@ -66,11 +66,11 @@ public sealed class App : Application
     }
 
     // The start-up window font (Segoe UI); the Appearance settings replace it live through SetWindowFont.
-    private static readonly FontFamily WindowFontFamily = TabForge.Avalonia.Platform.AvaloniaFonts.Family(new TabForge.Services.AppearanceSettings().FontFamily);
+    private static readonly FontFamily WindowFontFamily = TabForge.Avalonia.Platform.AvaloniaFonts.Family(new TabForge.Services.Settings.AppearanceSettings().FontFamily);
     private Style? _windowStyle;   // this app's window font style, owned by the instance (no static state)
 
     private Style WindowStyle(FontFamily family) =>
-        _windowStyle = new Style(x => x.OfType<Window>()) { Setters = { new Setter(TemplatedControl.FontSizeProperty, new TabForge.Services.AppearanceSettings().FontSize), new Setter(TemplatedControl.FontFamilyProperty, family) } };
+        _windowStyle = new Style(x => x.OfType<Window>()) { Setters = { new Setter(TemplatedControl.FontSizeProperty, new TabForge.Services.Settings.AppearanceSettings().FontSize), new Setter(TemplatedControl.FontFamilyProperty, family) } };
 
     /// <summary>Makes <paramref name="family"/> the font of every window without its own (Preferences, dialogs, windows opened later): the style is replaced, because a setter's value is not observed after it applies.</summary>
     internal static void SetWindowFont(FontFamily family)
@@ -127,7 +127,7 @@ public sealed class App : Application
     private static void WarnIfRestricted(MainWindow window)
     {
         if (ProcessIntegrity.CurrentRid() is not { } rid || !ProcessIntegrity.IsBelowMedium(rid)) return;
-        Services.Trace.Error(Services.Trace.Ui, $"startup: integrity level 0x{rid:X4} is below Medium; writes to user folders will be denied");
+        Services.Log.Trace.Error(Services.Log.Trace.Ui, $"startup: integrity level 0x{rid:X4} is below Medium; writes to user folders will be denied");
         _ = AvaloniaMessageBox.Show(new AvaloniaDialogHost(), window, ProcessIntegrity.Notice, ProcessIntegrity.NoticeCaption,
             TabForge.Presenters.MessageBoxButtons.OK, TabForge.Presenters.MessageBoxIcon.Warning, TabForge.Presenters.MessageBoxAnswer.OK);
     }
@@ -137,13 +137,13 @@ public sealed class App : Application
     {
         if (startup.SongPath is { } path)
         {
-            Services.Trace.Write(Services.Trace.Ui, "startup open: " + path);
+            Services.Log.Trace.Write(Services.Log.Trace.Ui, "startup open: " + path);
             _ = OpenStartupFileAndTrace(window, path);
             return;
         }
         if (startup.MissingPath is { } missing)
         {
-            Services.Trace.Error(Services.Trace.Ui, "startup open: file not found " + missing);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "startup open: file not found " + missing);
             window.ReportStartupFileMissing(missing);
         }
     }
@@ -154,11 +154,11 @@ public sealed class App : Application
         try
         {
             var opened = await window.OpenStartupFile(path);
-            Services.Trace.Write(Services.Trace.Ui, "startup open: " + (opened ? "opened " : "not opened ") + path);
+            Services.Log.Trace.Write(Services.Log.Trace.Ui, "startup open: " + (opened ? "opened " : "not opened ") + path);
         }
         catch (Exception ex)
         {
-            Services.Trace.Error(Services.Trace.Ui, "startup open: " + ex.GetType().Name + ": " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "startup open: " + ex.GetType().Name + ": " + ex.Message);
         }
     }
 
@@ -173,22 +173,22 @@ public sealed class App : Application
         CancellationTokenSource? running = null;
         desktop.Exit += (_, _) => running?.Cancel();
         var ui = Platform.AvaloniaUiThread.ForApplication();
-        void Sync(TabForge.Services.AppSettings? settings)
+        void Sync(TabForge.Services.Settings.AppSettings? settings)
         {
             var wanted = !string.Equals(settings?.General.OpenFromExplorer, "A new window", StringComparison.OrdinalIgnoreCase);
             if (!wanted)
             {
-                if (running is null) Services.Trace.Write(Services.Trace.Ui, "handover server: not started (Explorer songs open in a new window)");
+                if (running is null) Services.Log.Trace.Write(Services.Log.Trace.Ui, "handover server: not started (Explorer songs open in a new window)");
                 running?.Cancel();   // the setting changed to a new window: stop listening, so a later launch opens its own window
                 running = null;
                 return;
             }
             if (running is not null) return;
             var stop = running = new CancellationTokenSource();
-            TabForge.Services.SingleInstanceService.StartServer(
+            TabForge.Services.Files.SingleInstanceService.StartServer(
                 path => ui.Post(() => OpenHandOver(desktop, first, path)),
                 stop.Token,
-                () => Services.Trace.Write(Services.Trace.Ui, "handover server: listening"));
+                () => Services.Log.Trace.Write(Services.Log.Trace.Ui, "handover server: listening"));
         }
         Sync(first.Settings?.Settings);
         // Applied settings start or stop the listener; the cancelled pipe is released by its loop, so a restart can bind it again.
@@ -199,7 +199,7 @@ public sealed class App : Application
     private static void OpenHandOver(IClassicDesktopStyleApplicationLifetime desktop, MainWindow fallback, string path)
     {
         var target = HandOverTarget(desktop, fallback);
-        Services.Trace.Write(Services.Trace.Ui, "handover receive: " + path + (target is null ? " (no window)" : ""));
+        Services.Log.Trace.Write(Services.Log.Trace.Ui, "handover receive: " + path + (target is null ? " (no window)" : ""));
         _ = OpenHandOverAndTrace(target, path);
     }
 
@@ -207,17 +207,17 @@ public sealed class App : Application
     {
         if (target is null)
         {
-            Services.Trace.Error(Services.Trace.Ui, "handover open: no window for " + path);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "handover open: no window for " + path);
             return;
         }
         try
         {
             var opened = await target.OpenFromAnotherLaunch(path);
-            Services.Trace.Write(Services.Trace.Ui, "handover open: " + (opened ? "opened " : "not opened ") + path);
+            Services.Log.Trace.Write(Services.Log.Trace.Ui, "handover open: " + (opened ? "opened " : "not opened ") + path);
         }
         catch (Exception ex)
         {
-            Services.Trace.Error(Services.Trace.Ui, "handover open: " + ex.GetType().Name + ": " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "handover open: " + ex.GetType().Name + ": " + ex.Message);
         }
     }
 

@@ -1,6 +1,8 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: the model half of the selection-wide edits (delete beat, insert/delete beats, tenuto over a range).
 // Does not own: which beats are selected (SelectionModel / the editor).

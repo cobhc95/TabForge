@@ -15,8 +15,8 @@ using TabForge.Capture;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Presets.FullDemoSong;
 
 namespace TabForge.Avalonia.Capture;
 

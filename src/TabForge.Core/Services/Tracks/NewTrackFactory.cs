@@ -3,8 +3,9 @@ using TabForge.Models;
 using TabForge.Platform.Theme;
 using TabForge.Plugins;
 using TabForge.Presets;
+using TabForge.Services.Midi;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Tracks;
 
 // Owns: the model of a new track (the kind's template, instrument, MIDI channel, tuning, colour and empty bars matching the song).
 // Does not own: the document edit that adds the track, the Add track window or prompt, or the track list.

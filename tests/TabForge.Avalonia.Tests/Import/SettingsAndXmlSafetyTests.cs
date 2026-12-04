@@ -3,7 +3,8 @@ using System.Text;
 using AlphaTab.Model;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -33,7 +34,7 @@ public sealed class SettingsAndXmlSafetyTests
         var xml = "<?xml version=\"1.0\"?><!DOCTYPE GPIF [<!ENTITY bend \"x\">]><GPIF/>";
         var bytes = Encoding.UTF8.GetBytes(xml);
 
-        var result = GuitarProBendCurve.Patch(bytes, new Score());
+        var result = GuitarProBendCurve.Patch(bytes, new AlphaTab.Model.Score());
 
         Assert.Same(bytes, result);
     }

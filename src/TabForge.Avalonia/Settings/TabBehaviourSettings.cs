@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using TabForge.Shell;
 
 namespace TabForge.Avalonia;

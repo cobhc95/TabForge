@@ -4,7 +4,8 @@ using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -41,7 +42,7 @@ public class AudioDropPreviewTests
         var song = DemoSongFactory.Create();
         var track = NewTrackFactory.CreateTrack(song, TrackKind.Audio);
         song.Tracks.Add(track);
-        var barLen = Services.AudioClipTimelineRules.SecondsAtBar(song, 1, 0) - Services.AudioClipTimelineRules.SecondsAtBar(song, 0, 0);
+        var barLen = Services.Timeline.AudioClipTimelineRules.SecondsAtBar(song, 1, 0) - Services.Timeline.AudioClipTimelineRules.SecondsAtBar(song, 0, 0);
 
         var preview = AudioDropPreviewPlanner.Plan(song, AudioDropTarget.On(track), 0,
             new List<(string File, double LengthSec)> { (@"C:\a\one.wav", 0) });

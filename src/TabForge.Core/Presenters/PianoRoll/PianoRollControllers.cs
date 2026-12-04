@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the piano roll's controller lanes for a MIDI track: the lanes offered (velocity, CC1 modulation, CC7 volume, CC10 pan, CC11 expression,
 //       CC64 sustain, pitch bend, program change, channel aftertouch, and any other CC by number) with their value ranges, reading a controller's

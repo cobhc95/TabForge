@@ -1,7 +1,8 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: the MIDI import's non-note data: a MIDI track's one clip (notes, controller / pitch-bend points), the count of points a tab track drops, and the keyswitch notes kept out of the score.
 // Does not own: reading the file (SmfReader), the score notes (MidiToSong) or the lane model (AudioClipModel.ClipController).

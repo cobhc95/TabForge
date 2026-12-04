@@ -35,7 +35,7 @@ public class TitleBarTests
     {
         var chrome = new FakeChrome();
         var actions = new List<string>();
-        var bar = new TitleBarView(new TabStripView(new TabForge.Services.TabSettings()), chrome, () => actions.Add("record"), () => actions.Add("settings"));
+        var bar = new TitleBarView(new TabStripView(new TabForge.Services.Settings.TabSettings()), chrome, () => actions.Add("record"), () => actions.Add("settings"));
         var window = new Window { Width = 900, Height = 300, Content = new DockPanel { LastChildFill = false, Children = { bar } } };
         DockPanel.SetDock(bar, Dock.Top);
         window.Show();

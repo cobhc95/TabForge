@@ -1,4 +1,5 @@
-using TabForge.Services;
+using TabForge.Services.Project;
+using TabForge.Services.Settings;
 
 namespace TabForge.Documents;
 

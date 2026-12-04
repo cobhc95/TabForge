@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: whether a Structure, Rhythm or Layout palette tool (a gp: id) is lit and whether it can run at the cursor, for both palettes.
 // Does not own: the buttons that show it, the Tools tab's states (ScoreEditCommands.GetToolState) or the edits (ScoreEditCommands, PaletteBarCommands).

@@ -1,7 +1,7 @@
 using System;
 using TabForge.Models;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: where the section name above a bar is drawn, for hit-testing a click on it, and the page top of a bar for scrolling to it.
 // Does not own: drawing the heading (ScoreRenderer.Bars.cs), the jump itself (the app's section navigator).

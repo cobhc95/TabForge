@@ -1,8 +1,8 @@
 using System.Linq;
 using TabForge.Models;
 using TabForge.Ports;
-using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Services.Instruments;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

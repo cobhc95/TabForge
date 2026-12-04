@@ -91,7 +91,7 @@ internal sealed class MainWindowMidiMonitor : IMidiMonitorHost, IDisposable
         Refresh();
     }
 
-    private void OnSettings(TabForge.Services.AppSettings _) => Refresh();
+    private void OnSettings(TabForge.Services.Settings.AppSettings _) => Refresh();
 
     private void Refresh()
     {

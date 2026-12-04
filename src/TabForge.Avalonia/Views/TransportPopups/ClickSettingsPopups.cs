@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.TransportPopups;
 

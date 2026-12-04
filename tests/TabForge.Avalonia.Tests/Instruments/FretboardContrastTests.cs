@@ -16,7 +16,8 @@ using TabForge.Platform.Theme;
 using TabForge.Playback;
 using TabForge.Presets;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Music;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

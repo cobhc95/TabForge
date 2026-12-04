@@ -1,5 +1,8 @@
 
-namespace TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
+
+namespace TabForge.Services.Import;
 
 // Owns: opening a Guitar Pro 3-5 file that stops in the middle of its bars (a cut-off download), keeping the bars before the cut.
 // Does not own: the alphaTab access itself (AlphaTabBoundary) and the conversion to a song (GuitarProImporter).

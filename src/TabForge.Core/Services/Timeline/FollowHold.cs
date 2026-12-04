@@ -1,4 +1,6 @@
-namespace TabForge.Services;
+using TabForge.Services.Settings;
+
+namespace TabForge.Services.Timeline;
 
 // Owns: whether one view's playhead follow may scroll now: the master switch (FollowSettings.FollowPlayback) and the pause a hand scroll starts,
 //   which ends ResumeAfterSeconds after the last hand scroll.

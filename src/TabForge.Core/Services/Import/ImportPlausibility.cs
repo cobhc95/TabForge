@@ -2,8 +2,9 @@ using System.Buffers.Binary;
 using System.Text;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the single pass that counts facts a valid imported song cannot contain.
 // Does not own: the import conversion.
@@ -159,7 +160,7 @@ public static class ImportPlausibility
             }
             return damage;
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { Services.Trace.Error(Services.Trace.Import, "import plausibility: " + ex.Message); return 0; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "import plausibility: " + ex.Message); return 0; }
     }
 
     /// <summary>

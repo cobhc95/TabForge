@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Hotkeys;
 
 // Owns: the short name of a key signature for the toolbar: its tonic, with "m" for minor.
 // Does not own: the bar's key data (BarSignatures) or the full key names in the status bar.

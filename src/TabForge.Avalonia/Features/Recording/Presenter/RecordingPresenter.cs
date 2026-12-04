@@ -12,8 +12,9 @@ using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Settings;
+using TabForge.Audio.Metering;
 
 namespace TabForge.Avalonia.Features.Recording.Presenter;
 

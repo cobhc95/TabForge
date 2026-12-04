@@ -6,8 +6,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using TabForge.Avalonia.Views;
 using TabForge.Plugins;
-using TabForge.Services;
 using TabForge.Services.Features;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

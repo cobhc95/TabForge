@@ -4,7 +4,8 @@ using Avalonia.Controls;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Fx;
 
@@ -26,7 +27,7 @@ public interface IFxChainHost
     /// <summary>The plug-in trust state (one per app); the file checks above are what it asks.</summary>
     TabForge.Plugins.PluginTrust Trust { get; }
     /// <summary>The remembered folders of the file dialogs this window opens; null when the host keeps no settings.</summary>
-    TabForge.Services.DialogFolderMemory? DialogFolders => null;
+    TabForge.Services.Settings.DialogFolderMemory? DialogFolders => null;
 
     /// <summary>The undo state to hand back to <see cref="Edit"/> when a drag that changes the model live ends; null when this host has no undo.</summary>
     UndoSnapshot? Checkpoint();

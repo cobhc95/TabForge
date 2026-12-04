@@ -8,8 +8,10 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Services.Bars;
+using TabForge.Services.Clips;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

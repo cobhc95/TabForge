@@ -1,8 +1,8 @@
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
-namespace TabForge.Views.EffectEditors;
+namespace TabForge.Score.Effects;
 
 // Owns: the built-in preset lists and the user presets of every effect editor (kept in AppSettings.EffectPresets, keyed by editor kind).
 // Does not own: choosing a preset in the dialog (CurveEffectWindow) or saving the settings file (the host).

@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using TabForge.Audio;
 using TabForge.Platform;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 /// <summary>Where a project-referenced media file lives.</summary>
 public enum MediaLocation

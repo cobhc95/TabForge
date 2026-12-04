@@ -3,7 +3,8 @@ using TabForge.Audio;
 using TabForge.Avalonia.Transport;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

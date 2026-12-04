@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Media;
 
 namespace TabForge.Avalonia;
 

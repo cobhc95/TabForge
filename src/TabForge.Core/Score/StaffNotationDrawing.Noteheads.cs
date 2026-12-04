@@ -2,12 +2,10 @@ using System.Globalization;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Services;
-using TabForge.Views.Score;
-using static TabForge.Views.StaffNotationGeometry;
-using static TabForge.Views.StaffNotationLayoutBuilder;
+using static TabForge.Score.StaffNotationGeometry;
+using static TabForge.Score.StaffNotationLayoutBuilder;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 /// <summary>
 /// The heads of a measure: augmentation dots, dead-note crosses, grace notes, rests and drum heads, in colour values through the drawing port.

@@ -2,9 +2,10 @@ using System.Globalization;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the bar furniture the score renderer draws: the tuning block, clef and signatures, tempo, section and volta labels and directions.
 // Does not own: the marks over the tab (ScoreRenderer.Marks.cs) or the note heads and stems (ScoreRenderer.cs).

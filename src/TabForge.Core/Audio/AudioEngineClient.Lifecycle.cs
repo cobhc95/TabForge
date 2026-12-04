@@ -3,7 +3,7 @@ using System.IO.Pipes;
 using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Platform;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Files;
 
 namespace TabForge.Audio;
 
@@ -45,7 +45,7 @@ public sealed partial class AudioEngineClient
         catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException or AggregateException
             or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
-            Services.Trace.Error(Services.Trace.Engine, "engine: start: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: start: " + ex.Message);
             RaiseOnUi(() => DeviceError?.Invoke($"The audio engine could not start: {ex.GetBaseException().Message}"));
             KillQuietly(_process);
             Cleanup();
@@ -69,9 +69,9 @@ public sealed partial class AudioEngineClient
             // The peer must open with the launch token: a same-user process that only found the pipe name is refused and dropped (a silent one
             // after PipeAuth.PerPeerMs) and the pipe listens again until the real engine arrives or the start times out.
             connected = await PipeAuth.AcceptAsync(pipe, token, ConnectTimeoutMs).ConfigureAwait(false);
-            if (!connected) Services.Trace.Error(Services.Trace.Engine, "engine: no pipe peer presented the launch token in time; refused");
+            if (!connected) Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: no pipe peer presented the launch token in time; refused");
         }
-        catch (Exception ex) when (ex is TimeoutException or IOException or ObjectDisposedException or OperationCanceledException or InvalidOperationException) { Services.Trace.Error(Services.Trace.Engine, "engine: wait for pipe connection: " + ex.Message); }
+        catch (Exception ex) when (ex is TimeoutException or IOException or ObjectDisposedException or OperationCanceledException or InvalidOperationException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: wait for pipe connection: " + ex.Message); }
         if (!connected)
         {
             if (!ReferenceEquals(pipe, _pipe)) return;   // stopped meanwhile
@@ -89,7 +89,7 @@ public sealed partial class AudioEngineClient
         {
             if (!ReferenceEquals(pipe, _pipe)) return;
             try { foreach (var frame in _queued ?? new List<byte[]>()) pipe.Write(frame); pipe.Flush(); }
-            catch (Exception ex) when (ex is IOException or ObjectDisposedException) { Services.Trace.Error(Services.Trace.Engine, "engine: send queued frames: " + ex.Message); /* the engine is gone; OnEngineEnded handles it */ }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: send queued frames: " + ex.Message); /* the engine is gone; OnEngineEnded handles it */ }
             _queued = null;
         }
         Volatile.Write(ref _lastAlive, Stopwatch.GetTimestamp());
@@ -126,7 +126,7 @@ public sealed partial class AudioEngineClient
         if (now - Volatile.Read(ref _lastAlive) > EngineWatchdog.DeafLimitSec * Stopwatch.Frequency)
         {
             _deafKill = true;
-            Services.Trace.Error(Services.Trace.Engine, $"audio engine: no answer for {EngineWatchdog.DeafLimitSec} s outside plug-in calls; restarting it");
+            Services.Log.Trace.Error(Services.Log.Trace.Engine, $"audio engine: no answer for {EngineWatchdog.DeafLimitSec} s outside plug-in calls; restarting it");
             KillQuietly(process);
             return;
         }
@@ -136,7 +136,7 @@ public sealed partial class AudioEngineClient
     private static void KillQuietly(Process? process)
     {
         try { if (process is { HasExited: false }) process.Kill(); }
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { Services.Trace.Error(Services.Trace.Engine, "engine: kill process: " + ex.Message); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: kill process: " + ex.Message); }
     }
 
     /// <summary>How long a stopped engine may take to exit after Shutdown before it is killed.</summary>
@@ -163,7 +163,7 @@ public sealed partial class AudioEngineClient
     private static void WaitForExitOrKill(Process? process)
     {
         try { if (process is { HasExited: false } p && !p.WaitForExit(ShutdownWaitMs)) p.Kill(); }
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { Services.Trace.Error(Services.Trace.Engine, "engine: wait for exit: " + ex.Message); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: wait for exit: " + ex.Message); }
         finally { process?.Dispose(); }
     }
 

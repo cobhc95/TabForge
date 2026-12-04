@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Import;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -100,7 +100,7 @@ public sealed class TrooperSoloDumpTests
         sb.AppendLine("# Trooper solo dump (bars 89-96)");
         sb.AppendLine();
         sb.AppendLine("- input: `C:/tfrel-tmp/trooper/trooper.gp5` (" + new FileInfo(InPath).Length + " bytes)");
-        sb.AppendLine("- importer: `TabForge.Services.GuitarProImporter` (legacy GP3-5 reader: alphaTab `Gp3To5Importer` via `AlphaTabBoundary`, patched `TabForge.AlphaTab` build; embeds nothing, converts every voice/staff of every track)");
+        sb.AppendLine("- importer: `TabForge.Services.Import.GuitarProImporter` (legacy GP3-5 reader: alphaTab `Gp3To5Importer` via `AlphaTabBoundary`, patched `TabForge.AlphaTab` build; embeds nothing, converts every voice/staff of every track)");
         sb.AppendLine("- title: " + Esc(song.Title) + " | artist: " + Esc(song.Artist) + " | tempo: " + song.Tempo + " | bars: " + (song.MasterBarTrack?.Measures.Count ?? 0));
         sb.AppendLine("- compile: `MidiTimelineBuilder.Build(song, new PlaybackOptions())` (defaults; pitch-bend range +/-12 semitones; wheel 8192 = centre, semitones = (value-8192)*12/8192)");
         sb.AppendLine("- MIDI ticks below are approximate: 960 ticks/quarter derived from the performed tempo map (`ScoreTimeline.Bars`: Tempo per performed bar). Imported-model ticks = slots*240 (sixteenth slot = 240 ticks).");

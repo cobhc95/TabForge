@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: the shown document's effective edit focus for the edit keys and menus: the last-clicked focus run through the user's edit target setting (EditTargetRule).
 // Does not own: the rule (EditTargetRule), the focus (SelectionModel), the highlight (BarHighlight) or the settings store.

@@ -16,8 +16,7 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

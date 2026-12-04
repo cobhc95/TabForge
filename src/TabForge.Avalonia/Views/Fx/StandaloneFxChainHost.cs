@@ -4,7 +4,8 @@ using Avalonia.Controls;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Fx;
 
@@ -33,7 +34,7 @@ public sealed class StandaloneFxChainHost : IFxChainHost
     {
         _trust = trust ?? throw new ArgumentNullException(nameof(trust));
         PluginSettings = plugins;
-        DialogFolders = TabForge.Services.DialogFolderMemory.ForApp(() => _folderSettings, () => { });
+        DialogFolders = TabForge.Services.Settings.DialogFolderMemory.ForApp(() => _folderSettings, () => { });
         Hotkeys = hotkeys;
         Engine = engine;
         Tracks = tracks;
@@ -49,8 +50,8 @@ public sealed class StandaloneFxChainHost : IFxChainHost
     public PluginSettings PluginSettings { get; }
 
     // A standalone window has no settings file: its dialog folders are kept for its own session.
-    private readonly TabForge.Services.AppSettings _folderSettings = new();
-    public TabForge.Services.DialogFolderMemory? DialogFolders { get; }
+    private readonly TabForge.Services.Settings.AppSettings _folderSettings = new();
+    public TabForge.Services.Settings.DialogFolderMemory? DialogFolders { get; }
     /// <summary>The key bindings.</summary>
     public HotkeySettings Hotkeys { get; }
     /// <summary>The engine client; null: no engine.</summary>

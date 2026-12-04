@@ -1,7 +1,7 @@
 using TabForge.Models;
 using TabForge.Presenters;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the editor's per-bar cursor stops for one track, as CursorPositions gives them, for ScoreCursorNavigator.
 // Does not own: the stop rules (CursorPositions.cs), the move rules (ScoreCursorNavigator.cs).

@@ -1,9 +1,8 @@
 using System.Globalization;
 using TabForge.Diagnostics;
 using TabForge.Models;
-using TabForge.Services;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the key and time signature positions and widths per bar, and the tempo text shown at the song start and at each tempo change.
 // Does not own: the page layout (ScoreLayoutEngine.cs, ScoreLayoutEngine.Incremental.cs) or the drawing of the signatures (ScoreRenderer.Bars.cs).

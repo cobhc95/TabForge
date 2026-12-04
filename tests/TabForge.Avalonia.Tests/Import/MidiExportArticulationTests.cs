@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Plugins;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Export;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

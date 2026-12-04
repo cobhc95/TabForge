@@ -1,7 +1,10 @@
 using System.Text;
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 /// <summary>What the system clipboard returned: <see cref="Available"/> false means it could not be opened (use the in-memory clip).</summary>
 public readonly record struct ScoreClipboardRead(bool Available, string? Text, bool TooLarge = false);

@@ -11,7 +11,12 @@ using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
+using TabForge.Services.Media;
+using TabForge.Services.Project;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -1,7 +1,10 @@
 using System.Runtime.CompilerServices;
 using TabForge.Models;
+using TabForge.Services.Editing;
+using TabForge.Services.Project;
+using TabForge.Services.Settings;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Clips;
 
 /// <summary>How the arrangement timeline places a Bars clip.</summary>
 public enum TimelinePasteKind

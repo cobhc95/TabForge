@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the info line's text for positions and lengths (bar.beat.16th.tick, 120 ticks to a sixteenth, as the big DAWs show them), the pitch
 //       names (C4 = MIDI 60) and reading typed values back.

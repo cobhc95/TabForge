@@ -15,25 +15,25 @@ public static class TuxGuitarImporter
     private static readonly IReadOnlyList<int> DrumTunings = new[] { 49, 42, 48, 38, 43, 36 };
     private static readonly IReadOnlyList<int> PitchLadder = new[] { 96, 84, 72, 60, 48, 36, 24 };
 
-    public static SongProject Import(string path, Services.ImportContext? context = null)
+    public static SongProject Import(string path, Services.Import.ImportContext? context = null)
     {
-        path = Services.FilePathPolicy.ExistingFile(path, "score file", Extension);
-        context ??= new Services.ImportContext();
+        path = Services.Files.FilePathPolicy.ExistingFile(path, "score file", Extension);
+        context ??= new Services.Import.ImportContext();
         context.Check();
-        var raw = Services.InputLimits.ReadBoundedBytes(path, Services.InputLimits.MaxTforgeFileBytes, "score file");
+        var raw = Services.Files.InputLimits.ReadBoundedBytes(path, Services.Files.InputLimits.MaxTforgeFileBytes, "score file");
         return ImportBytes(raw, path, context);
     }
 
-    internal static SongProject ImportBytes(byte[] raw, string path, Services.ImportContext? context = null)
+    internal static SongProject ImportBytes(byte[] raw, string path, Services.Import.ImportContext? context = null)
     {
-        context ??= new Services.ImportContext();
-        if (raw.LongLength > Services.InputLimits.MaxTforgeFileBytes)
+        context ??= new Services.Import.ImportContext();
+        if (raw.LongLength > Services.Files.InputLimits.MaxTforgeFileBytes)
             throw new InvalidDataException("The score file exceeds the supported size limit.");
         context.Check();
         var doc = TuxGuitarContainer.Read(raw, context);
         context.Check();
         var project = Convert(doc, path, context);
-        Services.ProjectValidator.Validate(project);
+        Services.Project.ProjectValidator.Validate(project);
         project.IsDirty = false;
         return project;
     }
@@ -67,17 +67,17 @@ public static class TuxGuitarImporter
         public string TripletFeel = TripletFeels.None;
     }
 
-    private static SongProject Convert(XDocument doc, string path, Services.ImportContext context)
+    private static SongProject Convert(XDocument doc, string path, Services.Import.ImportContext context)
     {
         var root = doc.Root ?? throw new InvalidDataException(TuxGuitarContainer.Invalid);
         var song = root.Element("TGSong") ?? throw new InvalidDataException(TuxGuitarContainer.Invalid);
         var channels = ReadChannels(song);
         var headers = ReadHeaders(song);
         if (headers.Count == 0) headers.Add(new HeaderInfo());
-        if (headers.Count > Services.InputLimits.MaxMeasuresPerTrack)
+        if (headers.Count > Services.Files.InputLimits.MaxMeasuresPerTrack)
             throw new InvalidDataException("The score file contains too many measures.");
         var trackElements = song.Elements("TGTrack").ToList();
-        if (trackElements.Count > Services.InputLimits.MaxTracks)
+        if (trackElements.Count > Services.Files.InputLimits.MaxTracks)
             throw new InvalidDataException("The score file contains too many tracks.");
         if (trackElements.Count == 0)
             throw new InvalidDataException("The score file loaded, but contained no tracks.");
@@ -92,9 +92,9 @@ public static class TuxGuitarImporter
             TabAuthor = CleanText(Text(song, "writer")),
             LyricsAuthor = CleanText(Text(song, "transcriber")),
             Instructions = CleanText(Text(song, "comments")),
-            Tempo = Math.Clamp(headers[0].Tempo, Services.InputLimits.MinTempo, Services.InputLimits.MaxTempo),
-            TimeSignatureNumerator = Math.Clamp(headers[0].Num, 1, Services.InputLimits.MaxTimeSignatureNumerator),
-            TimeSignatureDenominator = Math.Clamp(headers[0].Denom, 1, Services.InputLimits.MaxTimeSignatureDenominator),
+            Tempo = Math.Clamp(headers[0].Tempo, Services.Files.InputLimits.MinTempo, Services.Files.InputLimits.MaxTempo),
+            TimeSignatureNumerator = Math.Clamp(headers[0].Num, 1, Services.Files.InputLimits.MaxTimeSignatureNumerator),
+            TimeSignatureDenominator = Math.Clamp(headers[0].Denom, 1, Services.Files.InputLimits.MaxTimeSignatureDenominator),
             ImportedFrom = path,
         };
         if (project.TimeSignatureNumerator is < 1 or > 32) project.TimeSignatureNumerator = 4;
@@ -112,9 +112,9 @@ public static class TuxGuitarImporter
             var track = ConvertTrack(trackEl, ti, channels, headers, project, context, warnings, ref totalNotes);
             project.Tracks.Add(track);
             totalMeasures += track.Measures.Count;
-            if (totalMeasures > Services.InputLimits.MaxTotalMeasures)
+            if (totalMeasures > Services.Files.InputLimits.MaxTotalMeasures)
                 throw new InvalidDataException("The score file contains too many measures.");
-            if (totalNotes > Services.InputLimits.MaxTotalNotes)
+            if (totalNotes > Services.Files.InputLimits.MaxTotalNotes)
                 throw new InvalidDataException("The score file contains too many notes.");
         }
 
@@ -133,7 +133,7 @@ public static class TuxGuitarImporter
         {
             if (header.HasMarker && !string.IsNullOrWhiteSpace(header.Marker))
             {
-                if (project.Markers.Count >= Services.InputLimits.MaxMarkers) break;
+                if (project.Markers.Count >= Services.Files.InputLimits.MaxMarkers) break;
                 project.Markers.Add(new MarkerModel { MeasureIndex = idx, Title = CleanText(header.Marker), ColorHex = header.MarkerColor });
             }
         }
@@ -149,7 +149,7 @@ public static class TuxGuitarImporter
         var last = project.Tempo;
         for (var i = 0; i < headers.Count && i < project.Tracks[0].Measures.Count; i++)
         {
-            var tempo = Math.Clamp(headers[i].Tempo, Services.InputLimits.MinTempo, Services.InputLimits.MaxTempo);
+            var tempo = Math.Clamp(headers[i].Tempo, Services.Files.InputLimits.MinTempo, Services.Files.InputLimits.MaxTempo);
             if (i == 0) { last = tempo; continue; }
             if (tempo != last)
             {
@@ -239,7 +239,7 @@ public static class TuxGuitarImporter
         return list;
     }
 
-    private static TrackModel ConvertTrack(XElement trackEl, int index, Dictionary<int, ChannelInfo> channels, List<HeaderInfo> headers, SongProject project, Services.ImportContext context, List<string> warnings, ref long totalNotes)
+    private static TrackModel ConvertTrack(XElement trackEl, int index, Dictionary<int, ChannelInfo> channels, List<HeaderInfo> headers, SongProject project, Services.Import.ImportContext context, List<string> warnings, ref long totalNotes)
     {
         var name = TrackName((string?)trackEl.Element("name")?.Value);
         var channelId = Int(trackEl, "channelId", 0);
@@ -248,7 +248,7 @@ public static class TuxGuitarImporter
         var offset = int.TryParse(offsetText?.Trim(), out var parsedOffset) ? parsedOffset : 0;
         var isDrums = channel is not null && (channel.Bank == 128 || channel.GmChannel == 9);
         var tunings = trackEl.Elements("TGString").Select(e => int.TryParse(e.Value.Trim(), out var v) ? v : -1).ToList();
-        if (tunings.Count > Services.InputLimits.MaxStringsPerTrack)
+        if (tunings.Count > Services.Files.InputLimits.MaxStringsPerTrack)
             throw new InvalidDataException("A score track contains too many strings.");
         var program = channel is not null ? MidiLimits.Clamp(channel.Program) : 25;
         var lower = name.ToLowerInvariant();
@@ -280,7 +280,7 @@ public static class TuxGuitarImporter
             MidiChannel = isDrums ? 9 : channel?.GmChannel is >= 0 and <= 15 ? channel.GmChannel : NextFreeChannel(project),
             MidiProgram = isDrums ? 0 : program,
             MidiBankMsb = channel is not null && !isDrums && channel.Bank is >= 0 and <= 127 ? channel.Bank : -1,
-            InstrumentName = isDrums ? Services.GeneralMidi.DrumKit : (string.IsNullOrWhiteSpace(channel?.Name) ? Services.InstrumentNaming.ForStringCount(Services.GeneralMidi.NameOf(program), kind, finalTunings.Count) : channel!.Name),
+            InstrumentName = isDrums ? Services.Midi.GeneralMidi.DrumKit : (string.IsNullOrWhiteSpace(channel?.Name) ? Services.Instruments.InstrumentNaming.ForStringCount(Services.Midi.GeneralMidi.NameOf(program), kind, finalTunings.Count) : channel!.Name),
             ColorHex = ReadColor(trackEl),
             Volume = MidiLimits.Clamp(channel?.Volume ?? 100),
             Pan = MidiLimits.Clamp(channel?.Balance ?? 64),
@@ -296,7 +296,7 @@ public static class TuxGuitarImporter
 
         var measures = trackEl.Elements("TGMeasure").ToList();
         var barCount = Math.Max(measures.Count, headers.Count);
-        if (barCount > Services.InputLimits.MaxMeasuresPerTrack)
+        if (barCount > Services.Files.InputLimits.MaxMeasuresPerTrack)
             throw new InvalidDataException("The score file contains too many measures in a track.");
         var lastClef = Clefs.Guitar;
         int? lastKey = null;
@@ -335,13 +335,13 @@ public static class TuxGuitarImporter
         return track;
     }
 
-    private static void ConvertBeats(XElement measureEl, MeasureModel measure, TrackModel track, Services.ImportContext context, List<string> warnings, ref long totalNotes)
+    private static void ConvertBeats(XElement measureEl, MeasureModel measure, TrackModel track, Services.Import.ImportContext context, List<string> warnings, ref long totalNotes)
     {
         var beats = measureEl.Elements("TGBeat").ToList();
-        if (beats.Count > Services.InputLimits.MaxBeatsPerMeasure)
+        if (beats.Count > Services.Files.InputLimits.MaxBeatsPerMeasure)
         {
             warnings.Add("a bar holds more beats than are kept");
-            beats = beats.Take(Services.InputLimits.MaxBeatsPerMeasure).ToList();
+            beats = beats.Take(Services.Files.InputLimits.MaxBeatsPerMeasure).ToList();
         }
         double pos0 = 0, pos1 = 0;
         foreach (var beat in beats)
@@ -412,13 +412,13 @@ public static class TuxGuitarImporter
             warnings.Add("a few notes outside the string range are skipped");
             return null;
         }
-        if (totalNotes >= Services.InputLimits.MaxTotalNotes) throw new InvalidDataException("The score file contains too many notes.");
+        if (totalNotes >= Services.Files.InputLimits.MaxTotalNotes) throw new InvalidDataException("The score file contains too many notes.");
         totalNotes++;
         if (track.Kind == TrackKind.Drums)
         {
             stringIndex = Math.Clamp(stringIndex, 0, Math.Max(0, track.StringTunings.Count - 1));
         }
-        var note = new TabNote { StringIndex = stringIndex, Fret = Math.Clamp(fret, 0, Services.InputLimits.MaxFrets), Velocity = MidiLimits.Clamp(velocity), Tied = tied };
+        var note = new TabNote { StringIndex = stringIndex, Fret = Math.Clamp(fret, 0, Services.Files.InputLimits.MaxFrets), Velocity = MidiLimits.Clamp(velocity), Tied = tied };
         note.MidiValue = track.IsDrumTrack ? fret : track.PitchOf(stringIndex, note.Fret);
         foreach (var child in noteEl.Elements())
         {
@@ -457,7 +457,7 @@ public static class TuxGuitarImporter
                     var graceFret = IntAttr(child, "fret", fret);
                     var onBeat = (string?)child.Attribute("onBeat") == "true";
                     var dead = (string?)child.Attribute("dead") == "true";
-                    var grace = new TabNote { StringIndex = stringIndex, Fret = Math.Clamp(graceFret, 0, Services.InputLimits.MaxFrets), IsGraceNote = true, GraceBeforeBeat = !onBeat, Dead = dead, Velocity = IntAttr(child, "dynamic", 95) };
+                    var grace = new TabNote { StringIndex = stringIndex, Fret = Math.Clamp(graceFret, 0, Services.Files.InputLimits.MaxFrets), IsGraceNote = true, GraceBeforeBeat = !onBeat, Dead = dead, Velocity = IntAttr(child, "dynamic", 95) };
                     grace.MidiValue = track.IsDrumTrack ? graceFret : track.PitchOf(stringIndex, grace.Fret);
                     grace.Techniques.Add(onBeat ? "GraceOnBeat" : "GraceBefore");
                     var transition = (string?)child.Attribute("transition") ?? "";
@@ -470,7 +470,7 @@ public static class TuxGuitarImporter
                     note.Techniques.Add("Trill");
                     var trillFret = IntAttr(child, "fret", fret + 1);
                     note.TrillDurationDenominator = IntAttr(child, "duration", 8);
-                    note.TrillTargetMidi = track.IsDrumTrack ? trillFret : track.PitchOf(stringIndex, Math.Clamp(trillFret, 0, Services.InputLimits.MaxFrets));
+                    note.TrillTargetMidi = track.IsDrumTrack ? trillFret : track.PitchOf(stringIndex, Math.Clamp(trillFret, 0, Services.Files.InputLimits.MaxFrets));
                     break;
                 case "tremoloPicking":
                     note.Techniques.Add("TremoloPick");
@@ -508,12 +508,12 @@ public static class TuxGuitarImporter
     {
         var idx = (int)Math.Round(slotDouble);
         if (idx < 0) return null;
-        if (idx > Services.InputLimits.MaxCellsPerMeasure - 1) return null;
+        if (idx > Services.Files.InputLimits.MaxCellsPerMeasure - 1) return null;
         if (voice == 0)
         {
             while (measure.Cells.Count <= idx)
             {
-                if (measure.Cells.Count >= Services.InputLimits.MaxCellsPerMeasure) return null;
+                if (measure.Cells.Count >= Services.Files.InputLimits.MaxCellsPerMeasure) return null;
                 measure.Cells.Add(new TabCell());
             }
             return measure.Cells[idx];
@@ -523,7 +523,7 @@ public static class TuxGuitarImporter
             var cells = measure.CellsForVoice(1, create: true);
             while (cells.Count <= idx)
             {
-                if (cells.Count >= Services.InputLimits.MaxCellsPerMeasure) return null;
+                if (cells.Count >= Services.Files.InputLimits.MaxCellsPerMeasure) return null;
                 cells.Add(new TabCell());
             }
             return cells[idx];
@@ -593,13 +593,13 @@ public static class TuxGuitarImporter
     private static string CleanText(string? raw)
     {
         var s = new string((raw ?? "").Where(c => !char.IsControl(c) || c is '\r' or '\n' or '\t').ToArray());
-        if (s.Length > Services.InputLimits.MaxUserTextLength) s = s[..Services.InputLimits.MaxUserTextLength];
+        if (s.Length > Services.Files.InputLimits.MaxUserTextLength) s = s[..Services.Files.InputLimits.MaxUserTextLength];
         return s.Trim();
     }
     private static string TrackName(string? raw)
     {
         var name = new string((raw ?? "").Where(c => !char.IsControl(c)).ToArray());
-        if (name.Length > Services.InputLimits.MaxTitleLength) name = name[..Services.InputLimits.MaxTitleLength];
+        if (name.Length > Services.Files.InputLimits.MaxTitleLength) name = name[..Services.Files.InputLimits.MaxTitleLength];
         return string.IsNullOrWhiteSpace(name) ? "Imported Track" : name;
     }
     private static string? CleanTitle(string? raw)

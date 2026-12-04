@@ -18,9 +18,10 @@ using TabForge.Playback;
 using TabForge.Platform;
 using TabForge.Presenters;
 using TabForge.Rendering;
-using TabForge.Services;
 using TabForge.Text;
-using Trace = TabForge.Services.Trace;
+using TabForge.Services.Export;
+using TabForge.Services.Settings;
+using Trace = TabForge.Services.Log.Trace;
 
 namespace TabForge.Avalonia.Views;
 
@@ -70,7 +71,7 @@ public sealed partial class MidiExportWindow : Window
         _snip = RenderSnip.Any(snip) ? snip : null;
         _selection = hasSelection ? selection : null;
         _saveFile = saveFile; _quietSave = quietSave; _report = report; _openArticulations = openArticulations;
-        _barCount = TabForge.Services.BarRangeEditor.MaxMeasures(project);
+        _barCount = TabForge.Services.Bars.BarRangeEditor.MaxMeasures(project);
         Title = "Export MIDI";
         Width = DialogMetrics.MidiExportWidth; Height = DialogMetrics.MidiExportHeight; MinWidth = DialogMetrics.MidiExportMinWidth; MinHeight = DialogMetrics.MidiExportMinHeight;
         DialogMetrics.CentreOnOwner(this);

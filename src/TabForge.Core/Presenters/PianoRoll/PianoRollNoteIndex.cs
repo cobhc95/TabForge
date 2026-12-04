@@ -1,4 +1,4 @@
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: an immutable interval index for one reloaded piano-roll note snapshot; queries fill caller-owned scratch lists.
 // Does not own: notes, selection, playback position or drawing. Thread: UI thread, like PianoRollPresenter.

@@ -3,8 +3,8 @@ using System;
 using System.Globalization;
 using System.Linq;
 using Avalonia.Controls;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Files;
 
 namespace TabForge.Avalonia.Views;
 

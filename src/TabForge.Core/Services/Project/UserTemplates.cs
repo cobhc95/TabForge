@@ -2,7 +2,7 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presets;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: the score templates the user saves and lists.
 // Does not own: creating a new score from them (DocumentController).

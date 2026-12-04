@@ -5,7 +5,9 @@ using System.Linq;
 using System.Text;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

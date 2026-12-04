@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using TabForge.Audio;
 using TabForge.Models;
 using TabForge.Ports;
+using TabForge.Services.Files;
+using TabForge.Services.Media;
+using TabForge.Services.Tracks;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Audio;
 
 /// <summary>Where a drop lands: nowhere, the Add track strip (a new audio track), or an existing track (a new lane on it).</summary>
 public enum AudioDropTargetKind

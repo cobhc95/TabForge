@@ -1,8 +1,8 @@
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the score selection's drawing geometry: the beat cells a cell range covers and their duration span in slots.
 // Does not own: the selection state (EditorSelectionState), the range test (ScoreEditorGeometry) or the slot positions (CursorPositions).

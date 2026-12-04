@@ -1,5 +1,5 @@
 using TabForge.Audio.Contracts.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Plugins;
 

@@ -306,7 +306,7 @@ public class LiveVideoRecordTests
         var commands = new MainWindowCommands(window, () => { });
         commands.Add(FeatureHotkeyIds.RecordVideo, () => ran.Add(FeatureHotkeyIds.RecordVideo));
         commands.Add(FeatureHotkeyIds.ExportVideo, () => ran.Add(FeatureHotkeyIds.ExportVideo));
-        var bar = TitleBarView.For(window, new TabStripView(new TabForge.Services.TabSettings()), commands);
+        var bar = TitleBarView.For(window, new TabStripView(new TabForge.Services.Settings.TabSettings()), commands);
         window.Content = new DockPanel { Children = { bar } };
         window.Show();
 
@@ -320,7 +320,7 @@ public class LiveVideoRecordTests
     [AvaloniaFact]
     public void RecordingDotFollowsTheRecordingState()
     {
-        var bar = new TitleBarView(new TabStripView(new TabForge.Services.TabSettings()), new NullChrome(), () => { }, () => { });
+        var bar = new TitleBarView(new TabStripView(new TabForge.Services.Settings.TabSettings()), new NullChrome(), () => { }, () => { });
         var window = new Window { Width = 900, Height = 300, Content = new DockPanel { LastChildFill = false, Children = { bar } } };
         window.Show();
         var dot = bar.GetLogicalDescendants().OfType<Ellipse>().Single(e => e.Name == "VideoRecDot");

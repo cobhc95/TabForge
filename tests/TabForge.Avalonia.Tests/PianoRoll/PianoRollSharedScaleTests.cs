@@ -7,8 +7,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.TransportPopups;
-using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Music;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

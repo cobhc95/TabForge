@@ -14,11 +14,11 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Views.Presets;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

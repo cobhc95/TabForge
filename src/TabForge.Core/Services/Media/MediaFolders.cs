@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 // Owns: where a song keeps its recordings and the media collected into it (the folder name only).
 // Does not own: copying other files into it (MediaCollector, which collects external media here), the recording itself (TransportRecording, RecordingController).

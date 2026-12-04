@@ -33,7 +33,7 @@ public class OutputChoiceSavedTests : IDisposable
         var original = settings.Settings.Plugins.BufferSize;
         var window = settings.CreatePreferencesWindow();
         window.Show();
-        window.ShowPage(TabForge.Services.SettingsCatalog.AudioVst);
+        window.ShowPage(TabForge.Services.Settings.SettingsCatalog.AudioVst);
         Dispatcher.UIThread.RunJobs();
         var box = (ComboBox)window.EditorOf("vst.buffer");
         var other = original == 512 ? "256" : "512";

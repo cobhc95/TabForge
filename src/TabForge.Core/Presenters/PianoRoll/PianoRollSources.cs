@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the contract between the piano roll and where a track's notes live: its clock, reading its notes as piano-roll notes, and writing an
 //       edited note list back inside the caller's undo step; and the choice of source for a track (MIDI clips or written tab).

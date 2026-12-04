@@ -1,8 +1,6 @@
 using TabForge.Models;
-using TabForge.Views;
-using TabForge.Views.Score;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // ScoreEditCommands: where the cursor goes when a command ends the selection (GP5).
 // Owns: ending the selection after Backspace / Delete, and the cursor Undo / Redo leave (Undo: the selection's last beat, else the cursor's

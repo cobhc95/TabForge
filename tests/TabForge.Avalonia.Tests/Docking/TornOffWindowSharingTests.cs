@@ -9,7 +9,7 @@ using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

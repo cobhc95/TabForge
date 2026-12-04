@@ -3,8 +3,8 @@
 // Does not own: the appearance values (AppearanceSettings) or the configured score style (ScoreText).
 // Tests: UiFontsTests.
 using TabForge.Platform.Theme;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

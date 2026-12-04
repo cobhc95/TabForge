@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using TabForge.Models;
 using TabForge.Platform.Theme;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 /// <summary>The playing roles whose fretboard dot colour the person can choose.</summary>
 public enum FretNoteRole { Now, Next, Upcoming }

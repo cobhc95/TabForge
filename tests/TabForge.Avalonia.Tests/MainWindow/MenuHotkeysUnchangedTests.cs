@@ -1,6 +1,6 @@
 using TabForge.Avalonia.Features.Band;
+using TabForge.Services.Hotkeys;
 using System.Linq;
-using TabForge.Services;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -1,7 +1,10 @@
 using System.Text.Json;
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Clips;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Sections;
 
 // Owns: moving sections to a new order.
 // Does not own: the arrangement drawing and undo capture.

@@ -9,7 +9,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.Instruments;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 

@@ -13,8 +13,12 @@ using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Editing;
+using TabForge.Services.Bars;
+using TabForge.Services.Music;
+using TabForge.Services.Sections;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 
@@ -42,7 +46,7 @@ public sealed class SelectionLoopLink : IDisposable
     private (LoopRegionSnapshot Loop, (int, int)? NoArea, bool Looping)? _shown;   // what the transport and the timeline were last given; a change that leaves it alone does nothing
     private (int Start, int End)? _noAreaLoop;   // the bars a loop without an area covers ("loops what is playing"); null: the whole song. UI thread only
     private readonly Action<string> _notice;
-    private readonly Func<TabForge.Services.AudioSettings?> _audio;
+    private readonly Func<TabForge.Services.Settings.AudioSettings?> _audio;
     private (SelectionSnapshot Sel, BarHighlightSnapshot Highlight, LoopRegionSnapshot Loop)? _pre;   // the selections as they were before a score selection began (for its one undo step)
     private SelectionSnapshot? _scoreBefore;   // the model's selection with the score notes in it, as the score last had it
     private SelectionModel? _clipsWatched;   // the shown model: selecting clips deselects the score notes (one selection at a time)
@@ -59,7 +63,7 @@ public sealed class SelectionLoopLink : IDisposable
     /// <param name="audio">The audio settings the loop settings live in ("forget the area when loop is turned off", "loop button loops what is playing"); null or a null answer uses the defaults.</param>
     /// <param name="notice">Shows the status line after the loop button and Clear loop (the window's status bar transient sink); null shows nothing.</param>
     public SelectionLoopLink(MainWindowTabs tabs, ScorePreviewView score, AvaloniaPlaybackSessions? playback,
-        Func<TabForge.Services.AudioSettings?>? audio = null, Action<string>? notice = null)
+        Func<TabForge.Services.Settings.AudioSettings?>? audio = null, Action<string>? notice = null)
     {
         _tabs = tabs;
         _score = score;
@@ -147,7 +151,7 @@ public sealed class SelectionLoopLink : IDisposable
     /// <summary>The shown document's selection and loop region, which both views read and write.</summary>
     public SelectionModel Model => Active.Selection;
 
-    private TabForge.Services.AudioSettings AudioOrDefaults => _audio() ?? new TabForge.Services.AudioSettings();
+    private TabForge.Services.Settings.AudioSettings AudioOrDefaults => _audio() ?? new TabForge.Services.Settings.AudioSettings();
 
     /// <summary>The loop settings' area line: the region's bars, or that none is picked.</summary>
     public string AreaText => LoopSettingsRules.AreaText(Model.HasLoop, LoopOn, LoopedRange.Start, LoopedRange.End);

@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Log;
 
 // Owns: observing a task that a command starts and does not wait for, so a failure is logged to the "engine" trace log and never left unobserved (the Core's counterpart of UiTasks in the app).
 // Does not own: the work itself or any status notice (the app's UiTasks reports to the caller's status line).

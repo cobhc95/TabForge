@@ -4,7 +4,12 @@ using System.Linq;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

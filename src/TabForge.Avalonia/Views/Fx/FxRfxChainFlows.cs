@@ -10,7 +10,9 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Fx;
 
@@ -53,7 +55,7 @@ public sealed class FxRfxChainFlows
         }
         var chosen = await _dialogs.Files.SaveFileAsync(new FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.FxChainExportRfx, Title = ExportCaption, Filter = FxChainFiles.ExportFilter, DefaultExt = ".RfxChain", AddExtension = true,
+            Key = TabForge.Services.Settings.DialogKeys.FxChainExportRfx, Title = ExportCaption, Filter = FxChainFiles.ExportFilter, DefaultExt = ".RfxChain", AddExtension = true,
             FileName = SafeFileNames.SafeFileName(track.Name, "FX chain"),
         }, _owner);
         if (chosen is null) return false;

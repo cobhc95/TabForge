@@ -11,9 +11,9 @@ using TabForge.Documents;
 using TabForge.Features.KeyboardMode;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
 
 using TabForge.Avalonia.Views;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.KeyboardMode;
 

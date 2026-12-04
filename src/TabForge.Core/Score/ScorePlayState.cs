@@ -2,7 +2,7 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Playback;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the score's playing state as one value both apps build: whether it plays, the bar, beat and fraction of the playhead, the sounding and freshly struck notes of one track,
 //   and the geometry of the playhead line and playing-bar band over a layout (the formulas of the playback overlay).

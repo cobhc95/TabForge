@@ -28,7 +28,7 @@ public sealed partial class AudioEngineClient
         var now = Environment.TickCount64;
         if (now - Interlocked.Read(ref _dropLoggedAt) < LogEveryMs) return false;
         Interlocked.Exchange(ref _dropLoggedAt, now);
-        Services.Trace.Error(Services.Trace.Engine, $"engine: command {command} dropped ({why}); everything will be sent again once the engine is reachable");
+        Services.Log.Trace.Error(Services.Log.Trace.Engine, $"engine: command {command} dropped ({why}); everything will be sent again once the engine is reachable");
         return false;
     }
 
@@ -78,7 +78,7 @@ public sealed partial class AudioEngineClient
         if (now - Interlocked.Read(ref _resyncLoggedAt) < LogEveryMs) return;
         Interlocked.Exchange(ref _resyncLoggedAt, now);
         var clips = _audioContext.Values.Sum(v => v.Track.AudioClips.Count(c => !c.IsMidi));
-        Services.Trace.Error(Services.Trace.Engine, $"engine resync after {why}: {clips} clips, {_slots.Count} tracks");
+        Services.Log.Trace.Error(Services.Log.Trace.Engine, $"engine resync after {why}: {clips} clips, {_slots.Count} tracks");
     }
 
     /// <summary>UI thread: sends the audio of every live slot again (parked ones stay silent) and tells the window to sync the rest.</summary>

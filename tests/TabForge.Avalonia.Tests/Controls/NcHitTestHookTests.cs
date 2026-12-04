@@ -256,7 +256,7 @@ public class NcHitTestHookTests
     public void FullScreenHidesTheCaptionAreaAndExitRestoresIt()
     {
         var window = new Window();
-        TitleBarView.For(window, new TabForge.Avalonia.Views.TabStripView(new TabForge.Services.TabSettings()), new MainWindowCommands(window, () => { }));
+        TitleBarView.For(window, new TabForge.Avalonia.Views.TabStripView(new TabForge.Services.Settings.TabSettings()), new MainWindowCommands(window, () => { }));
         window.WindowState = WindowState.FullScreen;
         Assert.Equal(0, window.ExtendClientAreaTitleBarHeightHint);
         window.WindowState = WindowState.Normal;

@@ -10,7 +10,10 @@ using System.Threading;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Editing;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
+using TabForge.Services.Project;
 using EH = TabForge.AudioEngine.EngineHost.Headless;
 
 namespace TabForge;

@@ -10,7 +10,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Avalonia.Views;
-using TabForge.Presenters;
+using TabForge.Presenters.PianoRoll;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

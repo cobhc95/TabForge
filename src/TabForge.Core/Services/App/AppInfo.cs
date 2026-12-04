@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 
-namespace TabForge.Services;
+namespace TabForge.Services.App;
 
 // Owns: the application's version and pre-release facts for display.
 // Does not own: update checking.

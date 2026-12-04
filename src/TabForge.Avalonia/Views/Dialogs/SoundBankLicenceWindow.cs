@@ -1,11 +1,11 @@
 using System;
 using TabForge.Avalonia.Platform;
+using TabForge.Services.SoundFont;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Views.Dialogs;
 

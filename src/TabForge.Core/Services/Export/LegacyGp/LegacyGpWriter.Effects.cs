@@ -1,6 +1,6 @@
 using AlphaTab.Model;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the beat effects of the older binary formats (tap, slap, pop, fade in, strokes, pick direction, tremolo bar) and which string each note of a beat sits on.
 // Does not own: the notes themselves (LegacyGpWriter.Notes) or the beats (LegacyGpWriter.Beats).

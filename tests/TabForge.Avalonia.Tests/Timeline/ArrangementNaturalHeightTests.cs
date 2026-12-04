@@ -4,7 +4,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -25,7 +25,7 @@ public class ArrangementNaturalHeightTests
         window.Show();
         window.UpdateLayout();
         // The natural height includes the Add-track strip under the track rows (its height is AddTrackLane.Height).
-        var stripHeight = TabForge.Services.AddTrackLane.Height;
+        var stripHeight = TabForge.Services.Tracks.AddTrackLane.Height;
         var before = view.MaxHeight;
         Assert.Equal(view.TopBandHeight + view.Timeline.BaseContentHeight + stripHeight, before, 3);
 

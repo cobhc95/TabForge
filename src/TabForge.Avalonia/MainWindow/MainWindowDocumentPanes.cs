@@ -7,7 +7,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Docking;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Plugins;
+using TabForge.Plugins.ActiveOn;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

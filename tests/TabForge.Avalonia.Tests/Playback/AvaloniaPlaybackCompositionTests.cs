@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using TabForge.Avalonia.Playback;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

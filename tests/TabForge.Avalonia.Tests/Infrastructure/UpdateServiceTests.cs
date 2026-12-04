@@ -1,5 +1,5 @@
 using System.Net.Http;
-using TabForge.Services;
+using TabForge.Services.App;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

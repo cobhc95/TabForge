@@ -30,7 +30,7 @@ public static partial class SelfTest
             var dir = Path.Combine(docsDir, "media", folder);
             if (!Directory.Exists(dir)) continue;
             foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
-                if (!KeptForOlderRelease(Path.GetRelativePath(dir, file), TabForge.Services.AppInfo.Version) && !text.Contains(Path.GetFileName(file), StringComparison.OrdinalIgnoreCase))
+                if (!KeptForOlderRelease(Path.GetRelativePath(dir, file), TabForge.Services.App.AppInfo.Version) && !text.Contains(Path.GetFileName(file), StringComparison.OrdinalIgnoreCase))
                     unused.Add(Path.GetRelativePath(root, file));
         }
         Check("Every documentation picture is referenced by a Markdown file", unused.Count == 0, string.Join(", ", unused.Take(10)));

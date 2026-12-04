@@ -5,7 +5,9 @@ using System.IO.Pipes;
 using System.Linq;
 using TabForge.Audio;
 using TabForge.Audio.Contracts;
-using TabForge.Services;
+using TabForge.Services.App;
+using TabForge.Services.Import;
+using TabForge.Services.Media;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

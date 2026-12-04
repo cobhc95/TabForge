@@ -1,8 +1,8 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the piano roll's scale and row rules: which pitch classes the Scale highlight setting ("A Minor Pentatonic") holds, and which pitches the
 //       rows show from top to bottom with the fold (None: every pitch; Scale: the pitches in the scale; Used: the pitches the notes use), the fold

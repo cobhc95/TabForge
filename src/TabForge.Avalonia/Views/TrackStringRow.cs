@@ -10,8 +10,8 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Platform.Theme;
+using TabForge.Services.Music;
 
 namespace TabForge.Avalonia.Views;
 

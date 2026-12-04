@@ -13,8 +13,8 @@ using TabForge.Platform.Theme;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Platform;
 using TabForge.Plugins;
-using TabForge.Services;
 using TabForge.Presenters;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

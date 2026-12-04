@@ -3,7 +3,8 @@ using System.Linq;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Editing;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

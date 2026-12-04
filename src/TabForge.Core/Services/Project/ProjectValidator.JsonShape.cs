@@ -1,7 +1,8 @@
 using System.Text.Json;
 using TabForge.Models;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: the streaming shape check of a project's JSON (depth, array sizes, text lengths, the format-version and root probes) before it is deserialized.
 // Does not own: the value checks and repairs of the loaded song (ProjectValidator.cs).
@@ -252,7 +253,7 @@ public static partial class ProjectValidator
         "notice" => InputLimits.MaxNoticeLength,
         "lyrics" => InputLimits.MaxLyricsLength,
         "importedfrom" or "path" => InputLimits.MaxPathLength,
-        "devicename" => TabForge.Plugins.ActiveOnRule.MaxDeviceNameChars,
+        "devicename" => TabForge.Plugins.ActiveOn.ActiveOnRule.MaxDeviceNameChars,
         "colorhex" => 16,
         "bendtypename" or "bendstylename" or "clef" or "tripletfeelkind" or "beammode" or "stemdirection" => 128,
         _ => null

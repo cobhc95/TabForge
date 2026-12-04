@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Tracks;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Instruments;
 
 /// <summary>What the instrument panel draws for a track.</summary>
 public enum InstrumentViewKind { Fretboard, Keyboard, DrumMap }

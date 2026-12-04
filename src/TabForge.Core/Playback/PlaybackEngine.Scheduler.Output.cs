@@ -1,6 +1,6 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Log;
 using TempoMath = TabForge.Audio.Contracts.TempoMath;
 
 namespace TabForge.Playback;

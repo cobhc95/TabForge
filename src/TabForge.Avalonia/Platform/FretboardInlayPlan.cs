@@ -26,7 +26,7 @@ internal sealed class FretboardInlayPlan
         var key = new Key(l.Board, l.StringGap, l.FirstFret, l.LastFret, l.Strings, l.LeftHanded, s.Bass, s.Look.InlayShape);
         if (_key == key) return _placed;
         _key = key;
-        _placed = s.Look.InlayShape == TabForge.Services.FretboardStyles.None ? Array.Empty<Placed>() : Build(s);
+        _placed = s.Look.InlayShape == TabForge.Services.Settings.FretboardStyles.None ? Array.Empty<Placed>() : Build(s);
         return _placed;
     }
 

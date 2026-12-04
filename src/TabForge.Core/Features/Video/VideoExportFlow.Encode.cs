@@ -2,7 +2,7 @@ using System.Diagnostics;
 using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Platform;
 using TabForge.Rendering;
-using Trace = TabForge.Services.Trace;
+using Trace = TabForge.Services.Log.Trace;
 
 namespace TabForge.Features.Video;
 

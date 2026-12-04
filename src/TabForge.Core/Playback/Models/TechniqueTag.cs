@@ -1,4 +1,4 @@
-namespace TabForge.Playback;
+namespace TabForge.Playback.Models;
 
 // Owns: the short playing-technique tag shown above a fretboard marker.
 // Does not own: technique detection (ScoreToMidiCompiler.Techniques.cs).

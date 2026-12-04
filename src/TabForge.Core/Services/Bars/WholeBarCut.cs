@@ -1,7 +1,8 @@
 using TabForge.Models;
 using TabForge.Ports;
+using TabForge.Services.Clips;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 /// <summary>The question a whole-bar delete asks when audio or MIDI clips lie on the bars it removes.</summary>
 public interface IBarDeleteQuestions

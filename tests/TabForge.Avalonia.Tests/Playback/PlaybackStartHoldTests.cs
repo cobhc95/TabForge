@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using TabForge.Playback;
-using TabForge.Presets;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

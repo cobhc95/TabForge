@@ -11,8 +11,8 @@ using Avalonia.VisualTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
-using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Presenters.PianoRoll;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

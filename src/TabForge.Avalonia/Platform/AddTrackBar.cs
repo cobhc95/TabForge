@@ -6,7 +6,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia.Platform;
 

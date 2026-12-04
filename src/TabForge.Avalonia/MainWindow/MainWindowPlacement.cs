@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
-using TabForge.Services;
+using TabForge.Services.Log;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

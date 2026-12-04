@@ -7,8 +7,9 @@ using TabForge.AudioEngine.Synth;
 using TabForge.Platform;
 using TabForge.Platform.Portable;
 using TabForge.Playback;
-using TabForge.Services;
 using TabForge.Audio.Contracts.Platform;
+using TabForge.Services.Settings;
+using TabForge.Services.SoundFont;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

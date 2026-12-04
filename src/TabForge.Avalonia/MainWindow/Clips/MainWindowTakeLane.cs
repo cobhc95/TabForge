@@ -6,8 +6,9 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
 using TabForge.Menus;
+using TabForge.Services.Files;
+using TabForge.Services.Midi;
 
 namespace TabForge.Avalonia;
 

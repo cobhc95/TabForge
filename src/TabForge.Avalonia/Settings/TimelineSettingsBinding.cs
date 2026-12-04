@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 

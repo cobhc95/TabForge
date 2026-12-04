@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TabForge.Audio.Contracts;
-using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Plugins.ActiveOn;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Fx;
 

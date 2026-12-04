@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace TabForge.Platform;
+namespace TabForge.Platform.Controls;
 
 // Owns: typed knob value parsing (plain numbers, units, ratios, comma/dot decimals).
 // Does not own: the knob control or the settings binding.

@@ -1,7 +1,8 @@
 using TabForge.Models;
 using TabForge.Playback;
+using TabForge.Services.Bars;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Clips;
 
 // Owns: finding and removing the empty bars at the end of a song after clips shrink.
 // Does not own: the undo step or the setting (ClipEditController), the clip edits themselves.

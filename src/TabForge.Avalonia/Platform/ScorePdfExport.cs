@@ -6,8 +6,9 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 

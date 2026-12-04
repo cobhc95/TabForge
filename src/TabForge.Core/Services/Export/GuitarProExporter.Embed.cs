@@ -1,6 +1,9 @@
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the TabForge project embedded in a .gp: writing its bytes, reading it back (bounded) and the zip directory reads both sides need.
 // Does not own: the score writer (GuitarProExporter.cs) and the integrity record (EmbeddedBinding).
@@ -142,7 +145,7 @@ public static partial class GuitarProExporter
             }
             catch (Exception ex) when (ex is InvalidDataException or IOException)
             {
-                Services.Trace.Error(Services.Trace.Import, "embedded project: restore: " + ex.Message);
+                Services.Log.Trace.Error(Services.Log.Trace.Import, "embedded project: restore: " + ex.Message);
                 rejected = ex.Message.Contains("size limit", StringComparison.Ordinal) ? TooBigReason
                     : ex.Message.Contains("unsupported format version", StringComparison.Ordinal) ? "it was saved by a newer or unknown version of TabForge"
                     : "the data is damaged or invalid";

@@ -7,9 +7,10 @@ using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Plugins.ActiveOn;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Fx;
 

@@ -6,7 +6,8 @@ using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Clips;
+using TabForge.Services.Media;
 
 namespace TabForge.Avalonia.Platform;
 

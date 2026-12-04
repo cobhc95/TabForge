@@ -1,7 +1,10 @@
 ﻿using System.Security.Cryptography;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Media;
+using TabForge.Services.Project;
+using TabForge.Services.Settings;
 
 namespace TabForge.Documents;
 

@@ -1,7 +1,9 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Midi;
+using TabForge.Services.Project;
 
-namespace TabForge.Presets;
+namespace TabForge.Presets.FullDemoSong;
 
 // Owns: the built-in demo song composition entry (Create plus partial owners Skeleton/Drums/Rhythm/LeadKeys).
 // Does not own: per-part content (the partial files) or the song model (Models).

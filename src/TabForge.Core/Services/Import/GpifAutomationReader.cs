@@ -2,8 +2,11 @@ using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 using TabForge.Models;
+using TabForge.Services.Export;
+using TabForge.Services.Log;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: reading a .gp's per-track volume and pan changes (ChannelStrip automations) into the song's mix changes.
 // Does not own: writing them (GpifAutomationWriter), the scale (GpMixerScale) and the Guitar Pro 3-5 mix tables (GuitarProBeatReader).

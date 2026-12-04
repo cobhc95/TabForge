@@ -1,6 +1,6 @@
 using TabForge.Avalonia.Platform;
+using TabForge.Services.Settings;
 using System.Linq;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Features.Band;
 

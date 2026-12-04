@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: decoding the single-byte text of Guitar Pro 3-5 files (track names, titles, artist, album, lyrics, chord names,
 //   text events, instrument names) and the binary string envelopes that carry them.

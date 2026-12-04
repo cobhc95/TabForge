@@ -8,8 +8,9 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
 using TabForge.Platform.Theme;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

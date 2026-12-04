@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the bytes of a score PDF 1.4 file: the catalogue, the info dictionary, and per page a page object, its content stream and an RGB image
 //   (Flate-compressed) drawn across the printable width at the top of the page; the page tree and the cross-reference table close the file.

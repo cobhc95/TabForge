@@ -1,6 +1,6 @@
 using TabForge.Audio.Contracts;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: which keys a MIDI keyboard holds down right now, for the piano roll's live key highlight: note-on presses a key, note-off (or a note-on
 //       with velocity 0) releases it, All notes off and All sound off release every key. Pressed twice (two devices) a key needs two releases.

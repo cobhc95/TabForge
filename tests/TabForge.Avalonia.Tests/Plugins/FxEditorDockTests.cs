@@ -40,7 +40,7 @@ public class FxEditorDockTests
         const int EditorWidth = 1575, EditorHeight = 1022, Pixel = 1;
         var area = new FxEditorArea(() => IntPtr.Zero, (_, _) => { });
         var window = new Window { Width = 2400, Height = 1600 };
-        window.Content = WindowUiScale.Attach(window, area, new TabForge.Services.AppearanceSettings { UiScale = uiScale });
+        window.Content = WindowUiScale.Attach(window, area, new TabForge.Services.Settings.AppearanceSettings { UiScale = uiScale });
         window.Show();
         area.ShowEditor();
         area.UpdateLayout();

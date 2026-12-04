@@ -1,8 +1,12 @@
 using TabForge.Audio.Contracts;
+using TabForge.Features.Band;
 using TabForge.Models;
 using TabForge.Plugins;
+using TabForge.Services.Files;
+using TabForge.Services.Media;
+using TabForge.Services.Tracks;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: checking a loaded song for impossible values and repairing them.
 // Does not own: reading the file and the notices shown, the JSON shape check (ProjectValidator.JsonShape.cs).
@@ -27,7 +31,7 @@ public static partial class ProjectValidator
         // file could still contain one). Loops are broken here, before anything reaches the engine.
         if (project.Tracks is { Count: > 0 } linked)
             foreach (var cleared in RoutingLinks.BreakCycles(linked))
-            { Services.Trace.Error(Services.Trace.Import, $"project validator: cleared a looping routing link: {cleared}"); }
+            { Services.Log.Trace.Error(Services.Log.Trace.Import, $"project validator: cleared a looping routing link: {cleared}"); }
 
         var tracks = project.Tracks ?? throw Invalid("The project has no valid track list.");
         if (tracks.Count > InputLimits.MaxTracks) throw Invalid("The project contains too many tracks.");

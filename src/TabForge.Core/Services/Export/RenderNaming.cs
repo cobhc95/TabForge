@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the file names of rendered audio files.
 // Does not own: the render itself.

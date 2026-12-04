@@ -3,7 +3,8 @@ using Avalonia.Controls;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Menus;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia;
 

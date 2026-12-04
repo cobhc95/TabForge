@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using TabForge.Models;
-using TabForge.Views;
-using TabForge.Views.Score;
-using TabForge.Services;
+using TabForge.Score;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Music;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

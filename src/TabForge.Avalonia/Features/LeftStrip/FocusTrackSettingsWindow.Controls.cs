@@ -17,7 +17,7 @@ using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Models;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Settings;
 namespace TabForge.Avalonia.Features.LeftStrip;
 
 public sealed partial class FocusTrackSettingsWindow

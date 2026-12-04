@@ -3,7 +3,8 @@ using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Midi;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

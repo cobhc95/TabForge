@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the Fretboard part of the settings catalogue (rows in Preferences order).
 // Does not own: page layout (SettingsCatalog.Layout) or the stored values (AppSettings).

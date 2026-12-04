@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Timeline;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: what Copy and Delete/Cut do to the cells of the timeline bar highlight (tab tracks x written bars): the tab-only snapshot, clearing the notes of each highlighted tab track
 //   (the bars stay) and the number of cells.

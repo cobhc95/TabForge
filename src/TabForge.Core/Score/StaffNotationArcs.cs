@@ -1,10 +1,8 @@
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views.Score;
-using static TabForge.Views.StaffNotationGeometry;
+using static TabForge.Score.StaffNotationGeometry;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the notation arcs: ties within and across bars, hammer-on and pull-off slurs, and the simile-bar test.
 // Does not own: the arc shapes (StaffNotationRenderer).

@@ -1,6 +1,8 @@
 using System;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
+using TabForge.Services.Project;
 
 namespace TabForge.Autosave;
 

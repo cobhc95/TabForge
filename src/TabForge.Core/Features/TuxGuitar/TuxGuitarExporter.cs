@@ -16,7 +16,7 @@ public static class TuxGuitarExporter
     {
         RequireNotation(project);
         var bytes = ToBytes(project);
-        Services.FilePathPolicy.WriteAtomically(path, stream => stream.Write(bytes));
+        Services.Files.FilePathPolicy.WriteAtomically(path, stream => stream.Write(bytes));
     }
 
     public static byte[] ToBytes(SongProject project)
@@ -129,11 +129,11 @@ public static class TuxGuitarExporter
 
     private static int HeaderTempo(SongProject project, List<TrackModel> tracks, int index)
     {
-        var tempo = Math.Clamp(project.Tempo, Services.InputLimits.MinTempo, Services.InputLimits.MaxTempo);
+        var tempo = Math.Clamp(project.Tempo, Services.Files.InputLimits.MinTempo, Services.Files.InputLimits.MaxTempo);
         for (var i = 0; i <= index; i++)
         {
             var change = tracks.Select(t => t.Measures.Count > i ? t.Measures[i].TempoChange : null).FirstOrDefault(v => v is not null);
-            if (change is not null) tempo = Math.Clamp(change.Value, Services.InputLimits.MinTempo, Services.InputLimits.MaxTempo);
+            if (change is not null) tempo = Math.Clamp(change.Value, Services.Files.InputLimits.MinTempo, Services.Files.InputLimits.MaxTempo);
         }
         return tempo;
     }

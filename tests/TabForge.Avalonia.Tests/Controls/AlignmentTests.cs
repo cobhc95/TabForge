@@ -6,7 +6,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -8,10 +8,10 @@ using Avalonia.VisualTree;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Articulations;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Presets;
 using TabForge.Rendering;
-using TabForge.Services;
+using TabForge.Services.Project;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

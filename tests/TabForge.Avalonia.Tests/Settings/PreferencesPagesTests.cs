@@ -6,7 +6,9 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.App;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 

@@ -2,7 +2,7 @@ using TabForge.Controllers;
 using TabForge.Models;
 using TabForge.Presenters;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the preview editor's side of the shared selection: the ISelectionEditor members (clamped SelectRange that moves the cursor, ordered cell
 //   range, match test, clear), Select all, and the SelectionChanged event that fires when the range the score shows really changed.

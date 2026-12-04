@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Instruments;
 
 // Owns: the string tuning presets offered by Track properties and the six-string list of the global tuning window.
 // Does not own: applying a tuning to a track (TrackSetup.ApplyTuning) or the windows that list the presets.

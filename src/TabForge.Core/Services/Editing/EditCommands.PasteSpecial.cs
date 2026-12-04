@@ -1,6 +1,10 @@
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
+using TabForge.Services.Project;
+using TabForge.Services.Settings;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: the paste that repeats a clip end to end with the Paste Special choices (PasteSpecialOptions) without asking.
 // Does not own: the normal paste questions (PasteCommands.Paste.cs) or the dialog.

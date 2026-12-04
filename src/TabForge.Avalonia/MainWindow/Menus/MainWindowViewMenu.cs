@@ -7,8 +7,8 @@ using Avalonia.LogicalTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

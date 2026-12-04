@@ -14,7 +14,8 @@ using TabForge.Avalonia.Views.Fx;
 using TabForge.Features.LiveInput;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Hotkeys;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

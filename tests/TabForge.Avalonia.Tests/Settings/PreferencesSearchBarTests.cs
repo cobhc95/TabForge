@@ -6,8 +6,8 @@ using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
+using TabForge.Services.Settings;
 using Xunit;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -20,7 +20,7 @@ public class PreferencesSearchBarTests
     [AvaloniaFact]
     public void BarHasTheWpfSizesAndFiltersByCategory()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         window.Show();
         var bar = window.GetVisualDescendants().OfType<PreferencesSearchBar>().Single();
         Assert.Equal(AvaloniaFormControlStyles.PrefsFieldHeight, bar.Box.Height);
@@ -47,7 +47,7 @@ public class PreferencesSearchBarTests
     [AvaloniaFact]
     public void ApplyIsDisabledUntilAChangeAndTheEmptyFxBarIsDisabled()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         window.Show();
         var apply = window.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Apply");
         Assert.False(apply.IsEnabled);

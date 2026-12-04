@@ -1,7 +1,8 @@
 using TabForge.Models;
 using TabForge.Presets;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: the score templates one user store saves and lists.
 // Does not own: creating a new score from them (DocumentController) or the app-wide facade (UserTemplates).
@@ -30,7 +31,7 @@ public sealed class UserTemplatesStore
                 .Select(n => n!)
                 .ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Ui, "user templates: list: " + ex.Message); return Array.Empty<string>(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "user templates: list: " + ex.Message); return Array.Empty<string>(); }
     }
 
     /// <summary>Saves a copy of the project as a template (the open score keeps its own dirty state). Returns the stored name.</summary>

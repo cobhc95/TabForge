@@ -13,9 +13,9 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Platform.Testing;
 using TabForge.Playback;
-using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Score;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

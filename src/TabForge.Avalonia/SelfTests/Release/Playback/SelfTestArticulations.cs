@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TabForge.Models;
 using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Plugins;
 
 namespace TabForge;

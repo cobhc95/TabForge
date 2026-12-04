@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 // Owns: "fill incomplete bars with rests": the gaps of a plain bar become rests, a deleted beat becomes a rest of the same length,
 //     an inserted beat consumes following rests and never drops a note.

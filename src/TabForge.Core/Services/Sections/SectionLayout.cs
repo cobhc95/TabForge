@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Sections;
 
 // Owns: the one rule for where a section starts and ends.
 // Does not own: the timeline drawing and section edits.

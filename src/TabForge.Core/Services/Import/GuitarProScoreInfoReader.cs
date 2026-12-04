@@ -7,9 +7,11 @@ using AlphaTab.Importer;
 using TabForge.Models;
 using TabForge.Platform.Theme;
 using TabForge.Plugins;
-using static TabForge.Services.GuitarProReflection;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
+using static TabForge.Services.Import.GuitarProReflection;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: reading the master-bar information of an imported file: section colours, double bars, tempo ramps, repeat endings.
 // Does not own: track and beat conversion.

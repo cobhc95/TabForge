@@ -9,9 +9,9 @@ using TabForge.Features.KeyboardMode;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
-using TabForge.Presets;
+using TabForge.Services.Instruments;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 

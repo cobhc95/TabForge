@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the score PDF's page geometry (A4 in points with its margin, and the raster density of the page images) and the split of a score into
 //   pages on system boundaries (Paginate): the first page takes the header block, and every page keeps whole systems.

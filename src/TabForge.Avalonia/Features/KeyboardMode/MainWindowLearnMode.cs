@@ -5,8 +5,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Features.KeyboardMode;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
 
 namespace TabForge.Avalonia.Features.KeyboardMode;
 

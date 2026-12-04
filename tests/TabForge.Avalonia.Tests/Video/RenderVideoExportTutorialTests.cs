@@ -12,8 +12,8 @@ using TabForge.Platform.Theme;
 using TabForge.Presenters;
 using TabForge.Presets;
 using TabForge.Rendering;
-using TabForge.Services;
 using TabForge.Features.Video;
+using TabForge.Services.App;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 

@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.SoundFont;
 
 // Owns: the "Sound engine" choice (Windows GM, one of the download-and-play Sound banks, the user's own .sf2, or silence) and its
 //   default for the operating system, plus how an older saved value maps onto today's choices.

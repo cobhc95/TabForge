@@ -5,7 +5,8 @@ using System.Linq;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Project;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

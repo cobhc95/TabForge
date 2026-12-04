@@ -1,5 +1,7 @@
 
-namespace TabForge.Services;
+using TabForge.Services.Files;
+
+namespace TabForge.Services.Log;
 
 // Owns: the opt-in debug trace switch and its output to the diagnostics folder.
 // Does not own: the traced code; errors.log is ErrorLog's.

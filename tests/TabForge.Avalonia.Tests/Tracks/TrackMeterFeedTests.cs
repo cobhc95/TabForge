@@ -16,8 +16,8 @@ using TabForge.Avalonia.Views.Meters;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

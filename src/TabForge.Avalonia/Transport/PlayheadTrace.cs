@@ -6,7 +6,7 @@ using Avalonia.VisualTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Transport;
 

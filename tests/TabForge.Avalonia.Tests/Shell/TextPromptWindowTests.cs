@@ -88,7 +88,7 @@ public class TextPromptWindowTests
         foreach (var window in new Window[]
         {
             new TextPromptWindow(RepeatSelectionPromptPresenter.Title, RepeatSelectionPromptPresenter.Label, RepeatSelectionPromptPresenter.Default),
-            new PasteOptionsWindow(new[] { TabForge.Services.PasteQuestion.BeatsOntoNotes, TabForge.Services.PasteQuestion.Octave }),
+            new PasteOptionsWindow(new[] { TabForge.Services.Editing.PasteQuestion.BeatsOntoNotes, TabForge.Services.Editing.PasteQuestion.Octave }),
         })
         {
             SavePng(window, nameof(TextPromptWindowTests), $"{window.GetType().Name}-{(light ? "light" : "dark")}.png");

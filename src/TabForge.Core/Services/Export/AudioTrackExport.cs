@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: what the export formats do with audio tracks (skip them) and the notice texts for it.
 // Does not own: the exporters themselves.

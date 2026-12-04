@@ -10,7 +10,8 @@ using Avalonia.Styling;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Media;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

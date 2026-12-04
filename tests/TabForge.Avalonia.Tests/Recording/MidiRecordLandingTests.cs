@@ -8,8 +8,9 @@ using TabForge.Documents;
 using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Presenters;
+using TabForge.Presenters.PianoRoll;
+using TabForge.Services.Timeline;
 using Xunit;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 

@@ -4,6 +4,7 @@ using TabForge.Audio;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
+using TabForge.Plugins.ActiveOn;
 
 namespace TabForge.Avalonia.Views.Fx;
 

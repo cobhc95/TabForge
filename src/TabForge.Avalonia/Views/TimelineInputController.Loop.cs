@@ -3,7 +3,7 @@ using Avalonia.Input;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia.Views;
 

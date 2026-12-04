@@ -2,7 +2,7 @@ using System;
 using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 
 namespace TabForge.Avalonia.Views.Articulations;
 

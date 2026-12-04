@@ -4,7 +4,7 @@
 // Tests: UiTokensTests.
 using System;
 using System.Collections.Generic;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Platform.Theme;
 

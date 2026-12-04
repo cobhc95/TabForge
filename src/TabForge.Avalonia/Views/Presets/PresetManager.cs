@@ -28,7 +28,7 @@ public static class PresetManager
     public static void Open(Window owner, PresetCatalogKind kind, string? key) => Opener(owner, kind, key);
 
     // The remembered dialog folders of the main window that owns this one (through the owner chain); null without one.
-    private static TabForge.Services.DialogFolderMemory? FoldersOf(Window owner)
+    private static TabForge.Services.Settings.DialogFolderMemory? FoldersOf(Window owner)
     {
         for (WindowBase? window = owner; window is not null; window = window.Owner)
             if (window is MainWindow main) return main.Settings?.DialogFolders;

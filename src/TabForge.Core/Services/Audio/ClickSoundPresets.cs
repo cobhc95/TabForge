@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Audio;
 
 // Owns: the click sound presets the metronome and count-in settings offer (the accent and regular click note pairs, and the text each count-in
 //     sound is stored as), the preset a stored sound maps to, and writing a chosen preset into the audio settings.
@@ -43,21 +43,21 @@ public static class ClickSoundPresets
     };
 
     /// <summary>The metronome sound whose notes the settings hold; the custom entry when no preset matches them.</summary>
-    public static int MetronomeIndexOf(TabForge.Services.AudioSettings audio)
+    public static int MetronomeIndexOf(TabForge.Services.Settings.AudioSettings audio)
     {
         var index = Metronome.ToList().FindIndex(sound => sound.Accent == audio.MetronomeAccent && sound.Click == audio.MetronomeClick);
         return index < 0 ? Metronome.Count - 1 : index;
     }
 
     /// <summary>The count-in sound the settings name; the first entry when the stored text matches none.</summary>
-    public static int CountInIndexOf(TabForge.Services.AudioSettings audio)
+    public static int CountInIndexOf(TabForge.Services.Settings.AudioSettings audio)
     {
         var index = CountIn.ToList().FindIndex(sound => sound.Stored == audio.CountInSound);
         return index < 0 ? 0 : index;
     }
 
     /// <summary>Writes a metronome sound's notes into the settings; the custom entry changes nothing.</summary>
-    public static void ApplyMetronome(TabForge.Services.AudioSettings audio, int index)
+    public static void ApplyMetronome(TabForge.Services.Settings.AudioSettings audio, int index)
     {
         var sound = Metronome[index];
         if (sound.Accent == CustomNote) return;
@@ -66,5 +66,5 @@ public static class ClickSoundPresets
     }
 
     /// <summary>Stores a count-in sound in the settings.</summary>
-    public static void ApplyCountIn(TabForge.Services.AudioSettings audio, int index) => audio.CountInSound = CountIn[index].Stored;
+    public static void ApplyCountIn(TabForge.Services.Settings.AudioSettings audio, int index) => audio.CountInSound = CountIn[index].Stored;
 }

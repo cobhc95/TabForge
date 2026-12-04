@@ -1,7 +1,8 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Midi;
+using TabForge.Services.Music;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: a tab track's notes in the piano roll, both voices: reading the written notes (a tied note joins the note it continues) and writing an
 //       edited list back changing only what the edit touched. Velocity and mute are written into the notes in place (mute is the note's Silent flag:

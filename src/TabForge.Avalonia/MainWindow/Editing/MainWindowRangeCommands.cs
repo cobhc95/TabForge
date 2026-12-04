@@ -2,8 +2,9 @@
 using System.Collections.Generic;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 

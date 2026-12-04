@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Clips;
+using TabForge.Services.Editing;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Sections;
 
 // Owns: the timeline section menu's edits on one section, without UI types: its bar bounds, copying it as a bar clip, duplicating it after itself, pasting bars after it
 //   (a copied section comes back with its title and colour), deleting it with its bars from every track, adding a section at a bar, and renaming or

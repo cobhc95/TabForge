@@ -1,5 +1,6 @@
 using System.Linq;
-using TabForge.Services;
+using TabForge.Services.Music;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

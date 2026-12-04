@@ -1,7 +1,7 @@
 using System;
 using TabForge.Audio.Contracts;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the 64-channel mixer block of a Guitar Pro 3-5 file (program, volume, balance, chorus, reverb), read from the raw bytes because the score reader drops chorus and reverb.
 // Does not own: the track mixer values themselves (GuitarProTrackConverter).

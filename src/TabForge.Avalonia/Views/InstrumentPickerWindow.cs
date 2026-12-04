@@ -10,9 +10,9 @@ using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Platform.Theme;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Avalonia.Views;
 

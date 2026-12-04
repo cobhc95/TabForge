@@ -8,7 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using TabForge.Avalonia.Features.LeftStrip;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Composer;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

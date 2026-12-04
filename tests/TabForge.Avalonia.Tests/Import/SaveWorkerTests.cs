@@ -4,8 +4,9 @@ using System.IO;
 using TabForge.Documents;
 using TabForge.Presenters;
 using TabForge.Models;
-using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Project;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
 using Xunit.Abstractions;
 

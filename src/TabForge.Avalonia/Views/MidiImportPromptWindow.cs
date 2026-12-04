@@ -4,7 +4,7 @@ using Avalonia.Interactivity;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Midi;
 
 namespace TabForge.Avalonia.Views;
 

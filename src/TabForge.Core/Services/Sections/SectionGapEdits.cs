@@ -1,6 +1,8 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Timeline;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Sections;
 
 // Owns: closing an empty run of bars between two sections (the section strip's "Close gap" and a section dragged left against its neighbour): finding the run, listing what is in it,
 //   and the three ways to close it (remove the bars, turn them into a section, remove only the empty bars).

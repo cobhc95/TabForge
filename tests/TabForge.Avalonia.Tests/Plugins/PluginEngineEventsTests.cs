@@ -5,7 +5,8 @@ using TabForge.Audio;
 using TabForge.Avalonia;
 using TabForge.Avalonia.Transport;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.SoundFont;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

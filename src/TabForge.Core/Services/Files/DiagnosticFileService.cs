@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: size-capped writes and appends of diagnostic files.
 // Does not own: what is diagnosed and where the call sites are.

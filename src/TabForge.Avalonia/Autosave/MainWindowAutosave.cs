@@ -8,7 +8,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Project;
 
 namespace TabForge.Avalonia;
 
@@ -93,7 +93,7 @@ public sealed class MainWindowAutosave : IDisposable
     /// <summary>The notice's retry button: re-probes the Recovery folder first (reporting the probe's detail), else copies now.</summary>
     public void Retry()
     {
-        if (!Services.FilePathPolicy.TryProbeWritableFolder(_folder, out var failure) && failure is not null)
+        if (!Services.Files.FilePathPolicy.TryProbeWritableFolder(_folder, out var failure) && failure is not null)
         {
             _runner.Health.Failed(DateTime.UtcNow, failure, _folder, failure.Message);
             UpdateNotice();
@@ -136,7 +136,7 @@ public sealed class MainWindowAutosave : IDisposable
             _planner.Ran(DateTime.UtcNow);
             _ = CopyDirtySongsAsync();
         }
-        catch (Exception ex) { Services.Trace.Error(Services.Trace.Ui, "autosave: tick: " + ex.Message); }
+        catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "autosave: tick: " + ex.Message); }
     }
 
     /// <summary>Retires the copies of songs that left every window; a song that went missing just now is looked for again after its grace period.</summary>
@@ -201,7 +201,7 @@ public sealed class MainWindowAutosave : IDisposable
         {
             // Reported to the person and the trace: the copy stays on disk, so the next start offers it again.
             NoticeChannel.Send(_host.Report, $"Could not reopen {Path.GetFileName(file)}: {ex.Message}", NoticeCategory.Error);
-            Services.Trace.Error(Services.Trace.Ui, "autosave: recovered song: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "autosave: recovered song: " + ex.Message);
         }
     }
 }

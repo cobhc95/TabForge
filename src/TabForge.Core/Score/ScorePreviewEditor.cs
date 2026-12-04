@@ -3,12 +3,15 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Shell;
-using TabForge.ScoreEditing;
-using TabForge.Commands;
+using TabForge.Score.Editing;
+using TabForge.Menus;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Clips;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the preview score's editing surface: the cursor placed by click (the shared hit rule), moved by the editor key map through
 //   ScoreCursorNavigator; the selection (Shift+arrows, click-drag) and hover in the probe's EditorSelectionState; the catalogue's default

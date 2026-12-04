@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using Avalonia.Controls;
 using TabForge.Playback;
+using TabForge.Playback.Models;
 using TabForge.Presenters;
 
 namespace TabForge.Avalonia.Platform;

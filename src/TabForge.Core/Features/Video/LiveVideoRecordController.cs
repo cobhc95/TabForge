@@ -1,4 +1,4 @@
-using Trace = TabForge.Services.Trace;
+using Trace = TabForge.Services.Log.Trace;
 using TabForge.Platform;
 
 namespace TabForge.Features.Video;
@@ -116,17 +116,17 @@ internal sealed class LiveVideoRecordController
     /// <summary>The video folder, checked before anything is created through it; a refused device path or link ends the start, an access or disk-full failure falls back to the Videos folder. Null (after the notice) when there is none.</summary>
     private string? ValidatedFolder(LiveVideoSettings settings)
     {
-        try { return TabForge.Services.FilePathPolicy.ValidateWritableFolder(LiveVideoChoices.FolderOf(settings), "video folder"); }
+        try { return TabForge.Services.Files.FilePathPolicy.ValidateWritableFolder(LiveVideoChoices.FolderOf(settings), "video folder"); }
         catch (Exception ex) when (ex is InvalidDataException or ArgumentException or NotSupportedException)
         {
             Trace.Error(Trace.Ui, $"video folder: validate: {ex.Message} hresult=0x{ex.HResult:X8}");
-            var deniedValidate = TabForge.Services.FilePathPolicy.IsAccessDenied(ex);
-            var fullValidate = !deniedValidate && TabForge.Services.FilePathPolicy.IsDiskFull(ex);
+            var deniedValidate = TabForge.Services.Files.FilePathPolicy.IsAccessDenied(ex);
+            var fullValidate = !deniedValidate && TabForge.Services.Files.FilePathPolicy.IsDiskFull(ex);
             if (deniedValidate || fullValidate)
             {
-                var winValidate = TabForge.Services.FilePathPolicy.FallbackWritableChain("Videos", null, out _);
+                var winValidate = TabForge.Services.Files.FilePathPolicy.FallbackWritableChain("Videos", null, out _);
                 if (winValidate is not null) return winValidate;
-                var hintValidate = deniedValidate ? TabForge.Services.FilePathPolicy.AccessDeniedHint : "";
+                var hintValidate = deniedValidate ? TabForge.Services.Files.FilePathPolicy.AccessDeniedHint : "";
                 _host.Notify($"The video folder could not be used: {ex.Message}{hintValidate}", null);
                 return null;
             }
@@ -150,22 +150,22 @@ internal sealed class LiveVideoRecordController
         }
         // Post-create probe, before the encoder opens (skipped when creation already failed: the chain below covers both).
         Exception? probeFailure = null;
-        if (createFailure is null && !TabForge.Services.FilePathPolicy.TryProbeWritableFolder(_folder, out probeFailure) && probeFailure is null)
+        if (createFailure is null && !TabForge.Services.Files.FilePathPolicy.TryProbeWritableFolder(_folder, out probeFailure) && probeFailure is null)
             probeFailure = new IOException("The write probe reported failure without detail.");
         if (probeFailure is not null)
-            Trace.Error(Trace.Ui, $"video folder: probe: {probeFailure.Message} denied={TabForge.Services.FilePathPolicy.IsAccessDenied(probeFailure)} hresult=0x{probeFailure.HResult:X8}");
+            Trace.Error(Trace.Ui, $"video folder: probe: {probeFailure.Message} denied={TabForge.Services.Files.FilePathPolicy.IsAccessDenied(probeFailure)} hresult=0x{probeFailure.HResult:X8}");
         var firstFailure = createFailure ?? probeFailure;
         if (firstFailure is not null)
         {
             // One terminal notice naming the winning path: the blocked-by-Windows and full tails name the
             // fallback; anything else (link/device already refused above) keeps the could-not-be-used text.
-            var denied = TabForge.Services.FilePathPolicy.IsAccessDenied(firstFailure);
-            var full = !denied && TabForge.Services.FilePathPolicy.IsDiskFull(firstFailure);
+            var denied = TabForge.Services.Files.FilePathPolicy.IsAccessDenied(firstFailure);
+            var full = !denied && TabForge.Services.Files.FilePathPolicy.IsDiskFull(firstFailure);
             string? win = null;
-            if (denied || full) win = TabForge.Services.FilePathPolicy.FallbackWritableChain("Videos", null, out _);
+            if (denied || full) win = TabForge.Services.Files.FilePathPolicy.FallbackWritableChain("Videos", null, out _);
             if (win is null)
             {
-                var hint = denied ? TabForge.Services.FilePathPolicy.AccessDeniedHint : "";
+                var hint = denied ? TabForge.Services.Files.FilePathPolicy.AccessDeniedHint : "";
                 _host.Notify($"The video folder could not be used: {firstFailure.Message}{hint}", null);
                 return false;
             }
@@ -268,7 +268,7 @@ internal sealed class LiveVideoRecordController
     // Where the details of a failure are: the always-on errors.log in the diagnostics folder.
     private static string LogHint()
     {
-        try { return $" (details: {TabForge.Services.FilePathPolicy.DefaultDiagnosticsPath("errors.log")})"; }
+        try { return $" (details: {TabForge.Services.Files.FilePathPolicy.DefaultDiagnosticsPath("errors.log")})"; }
         catch (IOException) { return ""; }   // no diagnostics folder: nothing to point at
     }
 }

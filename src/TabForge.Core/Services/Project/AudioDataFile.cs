@@ -3,8 +3,9 @@ using System.Text.Json;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: the small TabForge audio data file kept beside a clean .gp file (mixer groups, sound sources, FX chains).
 // Does not own: the .gp format itself (GuitarProExporter) and plug-in state storage.
@@ -136,7 +137,7 @@ public static class AudioDataFile
         }
         catch (InvalidDataException ex)
         {
-            Services.Trace.Error(Services.Trace.Ui, "audio data file: restore mixer: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "audio data file: restore mixer: " + ex.Message);
             project.Mixer = backup.Mixer;
             for (var i = 0; i < project.Tracks.Count; i++)
                 (project.Tracks[i].SoundSource, project.Tracks[i].MixerGroup, project.Tracks[i].Rig, project.Tracks[i].MidiSound, project.Tracks[i].AudioClips, project.Tracks[i].Lanes) = backup.Item2[i];
@@ -159,7 +160,7 @@ public static class AudioDataFile
         }
         catch (Exception ex) when (ex is IOException or JsonException or InvalidDataException or UnauthorizedAccessException)
         {
-            Services.Trace.Error(Services.Trace.Ui, "audio data file: read: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "audio data file: read: " + ex.Message);
             notices?.Add(NotApplied(path, ex is JsonException ? "the file is damaged" : ex.Message.TrimEnd('.')));
             return null;
         }
@@ -175,7 +176,7 @@ public static class AudioDataFile
         {
             string? actual = null;
             try { actual = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(InputLimits.ReadBoundedBytes(gpPath, InputLimits.MaxGuitarProFileBytes, "score file")); }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Import, "audio data file: hash score file: " + ex.Message); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "audio data file: hash score file: " + ex.Message); }
             if (!string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
             {
                 // Conflict rule: the score file changed after the pair was saved (another program, or an older copy of the sidecar). The score file is what holds

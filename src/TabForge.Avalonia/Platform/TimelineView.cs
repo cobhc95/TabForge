@@ -17,7 +17,13 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Media;
+using TabForge.Services.App;
+using TabForge.Services.Music;
+using TabForge.Services.Sections;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia.Platform;
 
@@ -47,9 +53,9 @@ public sealed partial class TimelineView : Control
     /// <summary>The least height of the timeline pane: the ruler, the sections, <see cref="MinimumVisibleRows"/> default rows and the Add track strip.</summary>
     public static double MinimumPaneHeight => RulerHeight + SectionHeight + MinimumVisibleRows * DefaultRowHeight + AddTrackLane.Height;
     /// <summary>Track row tint strength in percent, from the Appearance settings (0 = no tint). Set by ThemeSettingsBinding.</summary>
-    public int TrackTintPercent { get; set; } = new TabForge.Services.AppearanceSettings().TrackTintPercent;
+    public int TrackTintPercent { get; set; } = new TabForge.Services.Settings.AppearanceSettings().TrackTintPercent;
     /// <summary>Muted track ink dimming in percent, from the Appearance settings (0 = not dimmed). Set by ThemeSettingsBinding.</summary>
-    public int MutedTrackDimPercent { get; set; } = new TabForge.Services.AppearanceSettings().MutedTrackDimPercent;
+    public int MutedTrackDimPercent { get; set; } = new TabForge.Services.Settings.AppearanceSettings().MutedTrackDimPercent;
     private const double BarUnitWidth = 30;
 
     private double _baseRowHeight = DefaultRowHeight;

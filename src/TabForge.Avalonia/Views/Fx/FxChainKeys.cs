@@ -2,8 +2,8 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
 using TabForge.Services.Features;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia.Views.Fx;
 

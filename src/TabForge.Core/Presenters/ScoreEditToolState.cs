@@ -3,7 +3,7 @@
 // Does not own: the edits themselves (ScoreEditCommands), the undo step (DocumentEdits.Run through RunEdit) or the cursor.
 // Tests: no dedicated test class.
 
-using TabForge.ScoreEditing;
+
 
 namespace TabForge.Presenters;
 

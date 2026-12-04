@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the one copy of the bounds of the numeric settings that more than one place enforces: the settings catalog row (what the Settings window offers),
 //   SettingsValidator (what a loaded settings file is clamped to) and the windows, popups or playback code that clamp the same value again.

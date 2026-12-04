@@ -1,4 +1,6 @@
-namespace TabForge.Services;
+using TabForge.Services.Hotkeys;
+
+namespace TabForge.Services.Settings;
 
 // Owns: the one Preferences search: the registry of every visible entry, the text each entry is found by, the synonyms and the match rule.
 // Does not own: the rows (the SettingsCatalog.*.cs files), the special entries' wording (SettingsCatalog.Special.cs) or showing results (PreferencesWindow).

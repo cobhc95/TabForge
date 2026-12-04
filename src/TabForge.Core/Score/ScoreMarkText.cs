@@ -1,8 +1,7 @@
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the text and numbers derived from notes: technique and harmonic labels, bend and whammy amounts and points, tremolo slashes, trill and harmonic frets.
 // Does not own: drawing the marks (ScoreRenderer.Marks.cs) or placing them (MarkSkyline).

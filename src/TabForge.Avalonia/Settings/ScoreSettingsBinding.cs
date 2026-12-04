@@ -4,9 +4,8 @@ using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Services;
-using TabForge.Views;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

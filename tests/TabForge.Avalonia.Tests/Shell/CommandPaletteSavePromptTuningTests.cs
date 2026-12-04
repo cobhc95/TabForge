@@ -151,8 +151,8 @@ public class CommandPaletteSavePromptTuningTests
     [AvaloniaFact]
     public void TuningRowsShowPresenterNotesAndOffsets()
     {
-        var presenter = new GlobalTuningPresenter(GlobalTuningPresenter.StandardE, TabForge.Services.TuningPresets.SixStringPresets);
-        var window = new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.TuningPresets.SixStringPresets);
+        var presenter = new GlobalTuningPresenter(GlobalTuningPresenter.StandardE, TabForge.Services.Instruments.TuningPresets.SixStringPresets);
+        var window = new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.Instruments.TuningPresets.SixStringPresets);
         window.Show();
 
         for (var s = 0; s < 6; s++)
@@ -170,11 +170,11 @@ public class CommandPaletteSavePromptTuningTests
     {
         var owner = new Window();
         owner.Show();
-        var window = new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.TuningPresets.SixStringPresets);
+        var window = new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.Instruments.TuningPresets.SixStringPresets);
         var pending = window.ShowDialog<int[]?>(owner);
 
         Click(window, "StringUp0");
-        var expected = new GlobalTuningPresenter(GlobalTuningPresenter.StandardE, TabForge.Services.TuningPresets.SixStringPresets);
+        var expected = new GlobalTuningPresenter(GlobalTuningPresenter.StandardE, TabForge.Services.Instruments.TuningPresets.SixStringPresets);
         expected.NudgeString(0, 1);
         Assert.Equal(expected.NoteOf(0), Named<TextBlock>(window, "NoteLabel0").Text);
         Click(window, "ApplyButton");
@@ -188,7 +188,7 @@ public class CommandPaletteSavePromptTuningTests
     {
         var owner = new Window();
         owner.Show();
-        var window = new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.TuningPresets.SixStringPresets);
+        var window = new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.Instruments.TuningPresets.SixStringPresets);
         var pending = window.ShowDialog<int[]?>(owner);
         Press(window, Key.Escape);
 
@@ -199,9 +199,9 @@ public class CommandPaletteSavePromptTuningTests
     [AvaloniaFact]
     public void EnterInTheShiftBoxAppliesTheSemitonesOnly()
     {
-        var expected = new GlobalTuningPresenter(GlobalTuningPresenter.StandardE, TabForge.Services.TuningPresets.SixStringPresets);
+        var expected = new GlobalTuningPresenter(GlobalTuningPresenter.StandardE, TabForge.Services.Instruments.TuningPresets.SixStringPresets);
         expected.TryShiftAll("+2");
-        var window = new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.TuningPresets.SixStringPresets);
+        var window = new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.Instruments.TuningPresets.SixStringPresets);
         window.Show();
         var shift = Named<TextBox>(window, "ShiftBox");
         shift.Text = "+2";
@@ -217,7 +217,7 @@ public class CommandPaletteSavePromptTuningTests
     [InlineData(false)]
     [InlineData(true)]
     public void GlobalTuningRendersPngInEachTheme(bool light) =>
-        RenderPng(new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.TuningPresets.SixStringPresets), "global-tuning", light);
+        RenderPng(new GlobalTuningWindow(GlobalTuningPresenter.StandardE, TabForge.Services.Instruments.TuningPresets.SixStringPresets), "global-tuning", light);
 
     [Theory]
     [InlineData(false)]

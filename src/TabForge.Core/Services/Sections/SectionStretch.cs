@@ -1,6 +1,9 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Files;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Sections;
 
 /// <summary>What stretching a section past the next one does (the answers of the prompt and, but for Ask, the stored values of EditingSettings.SectionStretch).</summary>
 public enum SectionStretchMode { AddEmpty, RepeatLast, AddRepeatSign, Stop }

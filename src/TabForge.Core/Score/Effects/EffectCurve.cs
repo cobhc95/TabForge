@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Views.EffectEditors;
+namespace TabForge.Score.Effects;
 
 /// <summary>The effects that have an editor dialog. A follow-up editor adds its member here.</summary>
 public enum EffectEditorKind { Bend, TremoloBar, Trill, Grace, Harmonic }

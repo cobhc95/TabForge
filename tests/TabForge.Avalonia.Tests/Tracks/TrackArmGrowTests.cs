@@ -14,7 +14,6 @@ using TabForge.Docking;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

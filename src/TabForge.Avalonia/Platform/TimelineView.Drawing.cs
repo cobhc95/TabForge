@@ -16,7 +16,10 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Timeline;
+using TabForge.Services.Music;
+using TabForge.Services.Sections;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 

@@ -193,8 +193,8 @@ public class EntanglementSeamTests
         var path = @"C:\Plugins\changed-at-load.dll";
         one.MarkChanged(path);
         var files = new NoFiles();
-        Assert.Equal(PluginTrust.ReasonChanged, one.Check(path, new TabForge.Services.PluginSettings(), files).Reason);
-        Assert.NotEqual(PluginTrust.ReasonChanged, two.Check(path, new TabForge.Services.PluginSettings(), files).Reason);
+        Assert.Equal(PluginTrust.ReasonChanged, one.Check(path, new TabForge.Services.Settings.PluginSettings(), files).Reason);
+        Assert.NotEqual(PluginTrust.ReasonChanged, two.Check(path, new TabForge.Services.Settings.PluginSettings(), files).Reason);
     }
 
     [Fact]
@@ -203,7 +203,7 @@ public class EntanglementSeamTests
         var trust = new PluginTrust();
         var gate = new PluginTrustLoadGate(new NoFiles(), trust);
         gate.MarkChanged(@"C:\Plugins\shared.dll");
-        Assert.Equal(PluginTrust.ReasonChanged, trust.Check(@"C:\Plugins\shared.dll", new TabForge.Services.PluginSettings(), new NoFiles()).Reason);
+        Assert.Equal(PluginTrust.ReasonChanged, trust.Check(@"C:\Plugins\shared.dll", new TabForge.Services.Settings.PluginSettings(), new NoFiles()).Reason);
         Assert.Same(trust, gate.Trust);
     }
 

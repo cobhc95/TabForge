@@ -1,8 +1,9 @@
 using AlphaTab.Model;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the pure helpers of the Guitar Pro exporter (clef, transposed positions, bend/whammy simplification, durations, rests).
 // Does not own: the score build (GuitarProExporter.cs).

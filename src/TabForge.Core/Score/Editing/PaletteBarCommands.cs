@@ -1,7 +1,7 @@
 using TabForge.Documents;
 using TabForge.Models;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the palette tools that flip one bar property (free time, double barline, swing feel, simile repeat, system breaks, gray inactive voice)
 //   as one undo step, and the status line each one reports.

@@ -10,7 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Avalonia.Views;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Media;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

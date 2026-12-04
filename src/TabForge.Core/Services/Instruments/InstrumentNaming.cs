@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Instruments;
 
 // Owns: the display names of extended-range fretted instruments.
 // Does not own: the instrument choice lists.

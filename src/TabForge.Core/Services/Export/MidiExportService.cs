@@ -2,8 +2,12 @@ using System.Text;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Playback;
+using TabForge.Playback.Articulations;
+using TabForge.Playback.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: Standard MIDI File export from the canonical playback timeline with each track's MIDI processors applied.
 // Does not own: playback and the MIDI import.

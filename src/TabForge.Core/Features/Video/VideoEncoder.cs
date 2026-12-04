@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.InteropServices;
-using Trace = TabForge.Services.Trace;
+using Trace = TabForge.Services.Log.Trace;
 
 namespace TabForge.Features.Video;
 

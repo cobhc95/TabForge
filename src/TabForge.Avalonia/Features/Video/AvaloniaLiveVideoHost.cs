@@ -4,7 +4,6 @@ using TabForge.Avalonia.Shell.Win32;
 using TabForge.Avalonia.Transport;
 using TabForge.Documents;
 using TabForge.Platform;
-using TabForge.Services;
 using TabForge.Features.Video;
 
 namespace TabForge.Avalonia.Features.Video;

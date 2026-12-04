@@ -5,7 +5,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Views.Score;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -315,7 +315,7 @@ public class ScorePreviewEditorTests
         {
             var at = cells[pos];
             Assert.True(at.Notes.Count > 0 || at.IsRest, $"slot {pos} is a gap");
-            var len = TabForge.Services.MusicTime.CellSlotsRounded(at);
+            var len = TabForge.Services.Music.MusicTime.CellSlotsRounded(at);
             if (first) Assert.True(at.Notes.Count > 0, "first event is not the written eighth");
             else Assert.True(at.IsRest, $"event at slot {pos} is not a rest");
             Assert.True(len >= 1 && pos + len <= slots, $"event at slot {pos} overruns the bar");
@@ -357,7 +357,7 @@ public class ScorePreviewEditorTests
     [AvaloniaFact]
     public void ScorePaperColoursMatchTheWpfEditorSettings()
     {
-        var wpf = new TabForge.Services.AppearanceSettings();
+        var wpf = new TabForge.Services.Settings.AppearanceSettings();
         UiColor Hex(string hex) => TabForge.Platform.Theme.Palette.Parse(hex);
         var appearance = new ScorePreviewView().Probe.Appearance;
         Assert.Equal(Hex(wpf.LightScorePaperColour), appearance.LightPaperColor);

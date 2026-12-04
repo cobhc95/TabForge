@@ -3,7 +3,7 @@ using System.Diagnostics;
 using Avalonia.Input;
 using TabForge.Platform;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.App;
 
 namespace TabForge.Avalonia.Platform;
 

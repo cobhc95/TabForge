@@ -2,7 +2,7 @@ using TabForge.Avalonia.Features.Band;
 using System.Linq;
 using System.Text.Json;
 using TabForge.Features.LeftStrip;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

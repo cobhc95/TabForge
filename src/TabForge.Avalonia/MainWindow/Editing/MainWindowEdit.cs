@@ -6,10 +6,10 @@ using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Presenters;
 using TabForge.Avalonia.Platform;
-using TabForge.ScoreEditing;
-using TabForge.Services;
-using TabForge.Views.EffectEditors;
-using TabForge.Commands;
+using TabForge.Score.Editing;
+using TabForge.Score.Effects;
+using TabForge.Menus;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

@@ -4,9 +4,10 @@ using System.Text;
 using System.Text.RegularExpressions;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Music;
 
-namespace TabForge.Presets;
+namespace TabForge.Presets.FullDemoSong;
 
 // Owns: the note helpers of the full demo song: the cell and beat placement (Put, Beats, Fret, Harm, Bend, Whammy, Grace, Hopo, Key and Keys)
 //   and the seeded humanising of velocities (Hv).

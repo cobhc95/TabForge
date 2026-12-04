@@ -2,11 +2,9 @@ using System.Globalization;
 using TabForge.Diagnostics;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
-using TabForge.Views;
-using TabForge.Views.Score;
+using TabForge.Services.Music;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the duration, dot and tuplet commands of the score editor and the bar-fit checks behind them (partial of ScoreEditCommands).
 // Tests: no dedicated test class.
@@ -23,7 +21,7 @@ public sealed partial class ScoreEditCommands
         if ((!force || _c.Tools.PreventBarOverflow) && !CanSetDuration(denominator)) return;
         if (force) RememberWritingForUndo();   // as GP5, +/- on an empty spot is an undo step of its own
         _c.Tools.DurationDenominator = denominator;
-        if (ApplyToolSelection(cells => { if (RefillSelectedRests(cells, denominator)) return; Services.EditCommands.ApplyDuration(cells, denominator); if (!CloseUpSelection(cells)) NormaliseRests(cells, resize: true); })) { RestoreRestSelection(); return; }
+        if (ApplyToolSelection(cells => { if (RefillSelectedRests(cells, denominator)) return; Services.Editing.EditCommands.ApplyDuration(cells, denominator); if (!CloseUpSelection(cells)) NormaliseRests(cells, resize: true); })) { RestoreRestSelection(); return; }
         var cell = CurrentCell();
         if (cell is not null && (cell.Notes.Count > 0 || cell.IsRest) && !Placeholder(cell))   // an empty slot or placeholder rest: the value is the writing duration only
         {
@@ -63,7 +61,7 @@ public sealed partial class ScoreEditCommands
     {
         var beats = ToolCells().Where(MusicTime.IsBeat).ToList();   // the beat's own state, not the pending entry state
         var triplet = beats.Count > 0
-            ? Services.EditCommands.NextTriplet(beats)
+            ? Services.Editing.EditCommands.NextTriplet(beats)
             : !_c.Tools.Triplet;
         if (!CanSetTuplet(triplet ? (3, 2) : (0, 0))) return;
         RememberWritingForUndo();
@@ -72,9 +70,9 @@ public sealed partial class ScoreEditCommands
         _c.Tools.TupletDenominator = triplet ? 2 : 0;
         if (ApplyToolSelection(cells =>
             {
-                foreach (var selected in cells) Services.EditCommands.ApplyTriplet(selected, _c.Tools.Triplet);
+                foreach (var selected in cells) Services.Editing.EditCommands.ApplyTriplet(selected, _c.Tools.Triplet);
                 foreach (var measure in _c.Track!.Measures)   // the later beats of each bar follow on, as GP5 times them
-                    if (_c.CellsFor(measure) is var barCells && barCells.FindIndex(cells.Contains) is >= 0 and var first) Services.EditCommands.RetimeFrom(barCells, first);
+                    if (_c.CellsFor(measure) is var barCells && barCells.FindIndex(cells.Contains) is >= 0 and var first) Services.Editing.EditCommands.RetimeFrom(barCells, first);
             })) return;
         var cell = CurrentCell();
         if (cell is null || Placeholder(cell)) return;   // as GP5: an empty spot's triplet is the next note's
@@ -83,7 +81,7 @@ public sealed partial class ScoreEditCommands
             cell.IsTriplet = _c.Tools.Triplet;
             cell.TupletNumerator = _c.Tools.Triplet ? 3 : 0;
             cell.TupletDenominator = _c.Tools.Triplet ? 2 : 0;
-            if (_c.Track is { } track && _c.SelectedMeasure < track.Measures.Count) Services.EditCommands.RetimeFrom(_c.CellsFor(track.Measures[_c.SelectedMeasure]), _c.SelectedCell);   // GP5 b05
+            if (_c.Track is { } track && _c.SelectedMeasure < track.Measures.Count) Services.Editing.EditCommands.RetimeFrom(_c.CellsFor(track.Measures[_c.SelectedMeasure]), _c.SelectedCell);   // GP5 b05
             return true;
         });
     }

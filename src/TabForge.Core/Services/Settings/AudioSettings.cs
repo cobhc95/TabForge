@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
+using TabForge.Services.Media;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the playback preferences data: metronome, count-in, preview and linked-audio folders.
 // Does not own: loading, saving and validating (AppSettingsStore, SettingsValidator) or the Preferences rows (SettingsCatalog).

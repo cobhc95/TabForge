@@ -19,7 +19,6 @@ using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Playback;
 using TabForge.Presets;
-using TabForge.Services;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

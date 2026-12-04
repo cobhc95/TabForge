@@ -1,7 +1,7 @@
 using System.Text.Json;
 using TabForge.Audio;
 using TabForge.Audio.Contracts;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -1,5 +1,5 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Clips;
 
 namespace TabForge.Playback;
 

@@ -1,3 +1,5 @@
+using TabForge.Services.Settings;
+
 namespace TabForge.Services.Features;
 
 /// <summary>A Preferences group inserted on <see cref="Page"/> after the last entry of group <see cref="AfterGroup"/>; <see cref="Keys"/> as in SettingsCatalog's layout.</summary>

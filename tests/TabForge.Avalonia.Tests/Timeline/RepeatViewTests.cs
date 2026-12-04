@@ -9,7 +9,11 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Playback;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Clips;
+using TabForge.Services.Project;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

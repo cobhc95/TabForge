@@ -4,7 +4,7 @@ using System.Linq;
 using Avalonia.Threading;
 using TabForge.Avalonia.Transport;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

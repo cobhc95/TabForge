@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the bar-level property edits shared by the palette, the menus and the timeline: toggles of a bar flag, the swing cycle, simile
 //   marks (one track only), line breaks, the tempo change and the directions, each applied to the same bar of every track.

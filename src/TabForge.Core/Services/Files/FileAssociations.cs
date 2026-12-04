@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: the extension list, the ProgID names and the descriptions of TabForge's file associations (the values the registry writes).
 // Does not own: the registry writes (adapter: Platform/Windows/WindowsFileAssociations.cs, behind IFileAssociations) or the installer's associations.

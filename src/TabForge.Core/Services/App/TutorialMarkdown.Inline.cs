@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace TabForge.Services;
+namespace TabForge.Services.App;
 
 // Owns: inline span parsing, plain text and slugs.
 // Does not own: the rest of this type (see the main file).

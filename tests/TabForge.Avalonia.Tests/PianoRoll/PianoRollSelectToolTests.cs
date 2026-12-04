@@ -8,8 +8,8 @@ using Avalonia.Threading;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Presenters.PianoRoll;
+using TabForge.Services.Hotkeys;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

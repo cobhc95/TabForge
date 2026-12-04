@@ -7,7 +7,7 @@
 using System.Text.RegularExpressions;
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Sections;
 
 /// <summary>Section colour rules. Pure and allocation-light: the per-frame callers stay cheap. Thread: any; holds no state.</summary>
 public static class SectionColourPresenter

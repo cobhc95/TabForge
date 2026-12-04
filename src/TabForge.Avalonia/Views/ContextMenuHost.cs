@@ -1,5 +1,5 @@
 using System;
-using TabForge.Services;
+using TabForge.Services.Editing;
 
 namespace TabForge.Avalonia.Views;
 
@@ -39,7 +39,7 @@ public sealed class ContextMenuHost
     public bool CanPaste => (Clipboard?.CanPaste ?? false) || (Clipboard?.HasTrack ?? false);
 
     /// <summary>The stored "clicking an empty take lane shows" choice (EditingSettings.EmptyLaneClick), read when the take-lane menu is built.</summary>
-    public Func<string> EmptyLaneClick { get; set; } = () => TabForge.Services.EmptyLaneChoice.Tab;
+    public Func<string> EmptyLaneClick { get; set; } = () => TabForge.Services.Settings.EmptyLaneChoice.Tab;
 
     /// <summary>What the last right-click on the timeline or a track row pointed at (set when its menu was built); the commands read it when a row runs.</summary>
     public MenuTarget Target { get; private set; } = MenuTarget.None;
@@ -62,7 +62,7 @@ public sealed class ContextMenuHost
     public event Action? HoverBarsChanged;
 
     /// <summary>The live hotkey settings; the undo hint of a confirm prompt reads the key of Edit.Undo from them.</summary>
-    public Func<TabForge.Services.HotkeySettings> Hotkeys { get; set; } = () => new TabForge.Services.HotkeySettings();
+    public Func<TabForge.Services.Hotkeys.HotkeySettings> Hotkeys { get; set; } = () => new TabForge.Services.Hotkeys.HotkeySettings();
 
     private sealed class NoCommandRunner : IMenuCommandRunner
     {

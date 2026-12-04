@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Views.EffectEditors;
+namespace TabForge.Score.Effects;
 
 // Owns: writing the vibrato settings window's result (normal or wide, own depth and speed) into notes, and reading it back (pure model changes).
 // Does not own: the undo step (callers run this inside the editor's EditEffect), the window (VibratoEditorWindow) or the playback arithmetic.

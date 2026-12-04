@@ -1,6 +1,6 @@
 using TabForge.Avalonia.Views;
+using TabForge.Services.Log;
 using System;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Platform;
 

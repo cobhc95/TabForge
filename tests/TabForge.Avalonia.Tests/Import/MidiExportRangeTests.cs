@@ -5,7 +5,7 @@ using System.Linq;
 using TabForge.Models;
 using TabForge.Presets;
 using TabForge.Rendering;
-using TabForge.Services;
+using TabForge.Services.Export;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

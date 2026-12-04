@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using TabForge.Presenters;
-using TabForge.Commands;
+using TabForge.Menus;
 
 namespace TabForge.Avalonia.Platform.Controls;
 

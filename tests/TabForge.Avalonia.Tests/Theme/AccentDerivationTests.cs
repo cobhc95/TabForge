@@ -5,9 +5,9 @@ using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Services;
 using Xunit;
 using TabForge.Models;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Tests;
 

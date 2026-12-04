@@ -11,8 +11,9 @@ using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
 using TabForge.Platform.Theme;
+using TabForge.Services.Instruments;
+using TabForge.Services.Midi;
 
 namespace TabForge.Avalonia.Views;
 

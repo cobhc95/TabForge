@@ -15,7 +15,7 @@ using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Documents;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

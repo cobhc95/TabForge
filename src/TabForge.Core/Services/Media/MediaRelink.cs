@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Log;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 /// <summary>A media file a song names that is not there: where it was expected and what to look for.</summary>
 public sealed record MissingMedia(string FullPath, string Name, string Folder);

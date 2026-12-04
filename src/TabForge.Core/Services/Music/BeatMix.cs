@@ -3,8 +3,9 @@
 // Does not own: the dialog (MixTableWindow / MixTablePresenter), playback of the points (ScoreToMidiCompiler), reading them from files (the importers).
 // Tests: no dedicated test class.
 using TabForge.Models;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Music;
 
 /// <summary>A beat's tempo: the BPM and the beats it takes to get there (0 = immediately).</summary>
 public readonly record struct BeatTempo(int Tempo, int TransitionBeats);

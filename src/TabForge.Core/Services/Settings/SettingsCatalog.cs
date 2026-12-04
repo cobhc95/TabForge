@@ -1,6 +1,10 @@
 using TabForge.Models;
+using TabForge.Services.Editing;
+using TabForge.Services.Files;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Tracks;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 public enum SettingKind { Bool, Choice, Number, Text, Colour, Button, FolderList }
 
@@ -166,7 +170,7 @@ public static partial class SettingsCatalog
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or TypeInitializationException) // Traced to errors.log; an empty list is shown for this settings row
         {
-            Services.Trace.Error(Services.Trace.Ui, $"audio device list failed: {ex.Message}");
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, $"audio device list failed: {ex.Message}");
         }
         if (settings.Device.Length > 0 && !names.Contains(settings.Device)) names.Add(settings.Device);
         return names.Distinct().ToArray();

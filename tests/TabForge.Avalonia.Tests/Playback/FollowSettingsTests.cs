@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Settings;
 using Xunit;
 using Avalonia.Headless.XUnit;
 

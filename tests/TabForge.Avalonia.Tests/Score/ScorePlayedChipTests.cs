@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using TabForge.Platform;
-using TabForge.Views.Score;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -4,7 +4,8 @@ using TabForge.Audio;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Project;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

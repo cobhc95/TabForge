@@ -7,7 +7,7 @@ using AlphaTab.Importer;
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: reading properties of the score library's objects by name, and the record of names that were missing.
 // Does not own: the conversion rules built on those reads.

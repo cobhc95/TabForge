@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: collecting what the older-format writer changes or leaves out, as the preflight's loss lines (one line per kind, with the tracks and bars).
 // Does not own: deciding what is lost (LegacyGpWriter) or the dialog (GpExportPreflightPresenter).

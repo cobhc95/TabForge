@@ -220,7 +220,7 @@ public sealed class Vst32WineSeamTests
         using var folder = new Vst32TestAssets.TempFolder();
         var dll = folder.Write("Trusted32.dll", Vst32TestAssets.PeImage(x86: true));
         var trust = new TabForge.Plugins.PluginTrust();
-        var settings = new TabForge.Services.PluginSettings();
+        var settings = new TabForge.Services.Settings.PluginSettings();
 
         trust.Approve(settings, dll, new Vst32TestAssets.NoFiles());
         var hash = trust.ProbeHash(dll, settings, new Vst32TestAssets.NoFiles());

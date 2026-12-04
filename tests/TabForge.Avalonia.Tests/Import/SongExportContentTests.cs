@@ -4,7 +4,10 @@ using System.IO;
 using System.Linq;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
+using TabForge.Services.Music;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

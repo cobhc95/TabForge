@@ -1,6 +1,7 @@
 using System.Diagnostics;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the one live settings object of the running app: debounced atomic save and the change notification every window uses.
 // Does not own: the file format rules (SettingsFileService, SettingsMigration) and the settings UI.
@@ -117,7 +118,7 @@ public sealed class AppSettingsStore : IDisposable
         }
         catch (Exception ex)
         {
-            Services.Trace.Error(Services.Trace.Ui, "settings: load: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "settings: load: " + ex.Message);
             Settings = new AppSettings();
             LoadFailed = true;
             KeepUnreadableFile();
@@ -133,7 +134,7 @@ public sealed class AppSettingsStore : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Services.Trace.Error(Services.Trace.Ui, "settings: could not keep the unreadable file: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "settings: could not keep the unreadable file: " + ex.Message);
         }
     }
 
@@ -154,7 +155,7 @@ public sealed class AppSettingsStore : IDisposable
     {
         if (_disposed)
         {
-            Services.Trace.Error(Services.Trace.Ui, "settings: change after the store was closed is dropped");
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "settings: change after the store was closed is dropped");
             return;
         }
         Interlocked.Increment(ref _changeVersion);
@@ -210,12 +211,12 @@ public sealed class AppSettingsStore : IDisposable
             }
             catch (Exception ex)   // a failed settings save is reported, never fatal
             {
-                Services.Trace.Error(Services.Trace.Ui, "settings: save: " + ex.Message);
+                Services.Log.Trace.Error(Services.Log.Trace.Ui, "settings: save: " + ex.Message);
                 SaveFailed?.Invoke(_lastSource is { } weak && weak.TryGetTarget(out var source) ? source : null, ex);
                 return false;
             }
             try { AfterSave?.Invoke(Settings); }
-            catch (Exception ex) { Services.Trace.Error(Services.Trace.Ui, "settings: after-save step: " + ex.Message); }
+            catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "settings: after-save step: " + ex.Message); }
             return !HasPendingSave;
         }
     }

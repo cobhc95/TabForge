@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the fretboard look's name lists (woods, bindings, inlay shapes and materials, capo and string looks, vibration levels), the five
 //   presets, independent neck/note brightness ranges and the file names of the shipped textures. A look is a set of names; the presets are named sets, "Custom" is any other set.

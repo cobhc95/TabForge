@@ -15,7 +15,8 @@ using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Log;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia.Views;
 
@@ -433,7 +434,7 @@ public sealed partial class ArrangementView : UserControl
     public Func<TrackModel, TabForge.Presenters.IStringRinger?>? RingerFactory { get; set; }   // how an added track's strings ring; null stays silent (tests, captures)
 
     /// <summary>The settings the Add track window saves the person's tunings in; null keeps them in that window only.</summary>
-    public Func<TabForge.Services.AppSettings>? SettingsGetter { get; set; }
+    public Func<TabForge.Services.Settings.AppSettings>? SettingsGetter { get; set; }
 
     /// <summary>Writes the settings after the Add track window saves a tuning; null writes nothing.</summary>
     public Action? SaveSettings { get; set; }

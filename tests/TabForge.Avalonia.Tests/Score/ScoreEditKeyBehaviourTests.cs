@@ -7,8 +7,8 @@ using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -10,7 +10,7 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.LiveInput;
 

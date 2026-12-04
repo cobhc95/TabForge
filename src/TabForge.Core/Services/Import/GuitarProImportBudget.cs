@@ -6,8 +6,9 @@ using AlphaTab;
 using AlphaTab.Importer;
 using TabForge.Models;
 using TabForge.Plugins;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the per-import work and size budget counters.
 // Does not own: the import conversion and the worker process.

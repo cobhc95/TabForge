@@ -4,7 +4,8 @@ using TabForge.Docking;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Music;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 

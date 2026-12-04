@@ -9,9 +9,10 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Views.Midi;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

@@ -1,7 +1,7 @@
 using TabForge.Platform;
 using TabForge.Models;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the host ports the score drawing reads: IScorePageHost (page metrics, appearance and cursor state) and IScoreRenderHost (drawing state on top of it).
 // Does not own: the implementations.

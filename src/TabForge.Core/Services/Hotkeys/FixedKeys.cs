@@ -2,7 +2,7 @@
 //   (the piano roll's clipboard keys, Del, the arrow keys, "Esc twice" for Clear loop) and the mouse-modifier hints (Ctrl+wheel, Ctrl+click).
 // Does not own: bindable commands (HotkeyCatalog: read those with HotkeyCatalog.DisplayAll / TooltipWithKey so a rebind shows everywhere).
 // Tests: TabForge.Avalonia.Tests.HotkeyLiteralGuardTests (no gesture literal may appear outside this file and the HotkeyCatalog files).
-namespace TabForge.Services;
+namespace TabForge.Services.Hotkeys;
 
 /// <summary>Display texts of keys that are fixed (not on the Shortcuts page). A bindable command's key never goes here.</summary>
 public static class FixedKeys

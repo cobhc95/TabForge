@@ -1,10 +1,9 @@
 using TabForge.Models;
-using TabForge.Services;
 using TabForge.Platform;
 using TabForge.Platform.Testing;
 using TabForge.Presenters;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: a headless score host with the editor's page metrics at zoom 1, dark paper unless Light is set, an optional cursor, selection and hover (EditorSelectionState) and the editor's hit rule, no playback; it lays out a track
 // and draws the header and the systems that hold its first bars through a GeometryRecorder, so the adapters can be compared.
@@ -43,7 +42,7 @@ internal sealed class ScoreGeometryProbe : IScoreLayoutHost, IScoreRenderHost, I
     // ScoreAppearance default the render identity keeps.
     private static void UseDefaultSettingsPaper(ScoreAppearance appearance)
     {
-        var settings = new TabForge.Services.AppearanceSettings();
+        var settings = new TabForge.Services.Settings.AppearanceSettings();
         appearance.DarkPaperColor = TabForge.Platform.Theme.Palette.Parse(settings.DarkScorePaperColour);
         appearance.LightPaperColor = TabForge.Platform.Theme.Palette.Parse(settings.LightScorePaperColour);
         appearance.DarkInkColor = TabForge.Platform.Theme.Palette.Parse(settings.DarkScoreInkColour);

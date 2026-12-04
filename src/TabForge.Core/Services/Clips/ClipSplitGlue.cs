@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Clips;
 
 // Owns: the model rules of splitting a clip at a time, gluing adjacent clips of one lane back into one, and setting fades.
 // Does not own: undo, selection and status text (ClipEditController) or fade playback (the engine's ClipPlayer).

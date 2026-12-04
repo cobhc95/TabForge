@@ -9,9 +9,11 @@ using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Features.Video;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
 using TabForge.Text;
+using TabForge.Services.Editing;
+using TabForge.Services.Export;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 
@@ -60,13 +62,13 @@ public sealed partial class MainWindow
         var showStatus = shared.ShowStatus;
         // A new menu feature class adds exactly one Register line here (own line, any position) and exposes
         // `public static readonly IReadOnlyList<string> Commands`; the menu test discovers that field by reflection.
-        TabForge.Avalonia.Platform.Controls.HotkeyTip.SetSource(this, () => settings?.Settings.Hotkeys ?? new TabForge.Services.HotkeySettings());
+        TabForge.Avalonia.Platform.Controls.HotkeyTip.SetSource(this, () => settings?.Settings.Hotkeys ?? new TabForge.Services.Hotkeys.HotkeySettings());
         MainWindowHelpMenu.Register(commands, this);
         WindowFeatureModules.RegisterCommands(commands, this, settings);
-        MainWindowCommandPalette.Register(commands, this, () => settings?.Settings.Hotkeys ?? new TabForge.Services.HotkeySettings());
+        MainWindowCommandPalette.Register(commands, this, () => settings?.Settings.Hotkeys ?? new TabForge.Services.Hotkeys.HotkeySettings());
         MainWindowUpdateCheck.Register(commands, this, settings, showStatus);
         MainWindowTrackListRows.Register(commands, songs, panes, settings, this, showStatus, () => trackListFit?.Fit());
-        var instrumentPicker = new InstrumentPickerFlow(playback, () => settings?.Settings.Plugins ?? new TabForge.Services.PluginSettings());
+        var instrumentPicker = new InstrumentPickerFlow(playback, () => settings?.Settings.Plugins ?? new TabForge.Services.Settings.PluginSettings());
         shared.InstrumentPicker = instrumentPicker;
         instrumentPicker.InstrumentPreviewed += () => compose.InstrumentStrip?.Refresh();   // live preview: only the panel follows
         Action refreshInstrumentViews = () => { compose.InstrumentStrip?.Refresh(); panes.Band?.RefreshInstrumentViews(); };   // the panel and the Band cards follow the track's instrument
@@ -84,7 +86,7 @@ public sealed partial class MainWindow
             fxWindows.SongShown(songs.Songs);   // the other songs' floating plug-in windows hide now; the shown song's open again once the engine took it
             global::Avalonia.Threading.Dispatcher.UIThread.Post(() => fxWindows.SongShown(songs.Songs), global::Avalonia.Threading.DispatcherPriority.Background);
         };
-        MainWindowTrackFxCells.Register(panes, songs, this, playback, () => settings?.Settings.Plugins ?? new TabForge.Services.PluginSettings(), fxWindows);
+        MainWindowTrackFxCells.Register(panes, songs, this, playback, () => settings?.Settings.Plugins ?? new TabForge.Services.Settings.PluginSettings(), fxWindows);
         MainWindowClipProperties.Register(commands, songs, panes, this, showStatus);
         MainWindowSectionEdit.Register(commands, songs, scorePreview, this);
         MainWindowSectionLock.Register(commands, songs, contextMenus);
@@ -203,7 +205,7 @@ public sealed partial class MainWindow
         var layout = compose.Layout;
         var commands = compose.Commands;
         var showStatus = shared.ShowStatus;
-        var recordingHooks = Features.Recording.Presenter.RecordingPresenter.ForWindow(commands, panes, playback, songs, showStatus, () => settings?.Settings.Plugins ?? new TabForge.Services.PluginSettings(),
+        var recordingHooks = Features.Recording.Presenter.RecordingPresenter.ForWindow(commands, panes, playback, songs, showStatus, () => settings?.Settings.Plugins ?? new TabForge.Services.Settings.PluginSettings(),
             () => panes.Arrangement?.Transport.Snap, live => compose.EditorPane.PianoRoll.ShowLive(live), compose.StatusBar.Activity.Notify);
         compose.RecordingHooks = recordingHooks;
         compose.StatusBar.Activity.TransportRecording = () => recordingHooks.IsRecording;
@@ -212,7 +214,7 @@ public sealed partial class MainWindow
         MainWindowTrackArmKeys.Register(commands, songs, recordingHooks.IsTrackRecording, song =>
         {
             recordingHooks.ArmChanged();   // a disarm while recording ends that track's capture now
-            playback?.SyncEngine(song, settings?.Settings.Plugins ?? new TabForge.Services.PluginSettings());
+            playback?.SyncEngine(song, settings?.Settings.Plugins ?? new TabForge.Services.Settings.PluginSettings());
         }, showStatus);
         MainWindowTransportMenu.Register(commands, playback, songs, recordingHooks);
         MainWindowTransportToggles.Register(commands, playback, this, settings, showStatus, panes.Selection);
@@ -287,14 +289,14 @@ public sealed partial class MainWindow
         MainWindowTakeLane.Register(commands, songs, panes, compose.ContextMenus, showStatus, new MainWindowTakeLane.Prompts(
             async (text, caption) => await AvaloniaMessageBox.Show(new AvaloniaDialogHost(), this, text, caption, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxAnswer.No) == MessageBoxAnswer.Yes,
             (title, label, initial) => new TextPromptWindow(title, label, initial).ShowDialog<string?>(this),
-            () => new AvaloniaFileDialogs(settings?.DialogFolders).OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.DialogKeys.AudioImport, Title = "Import audio or MIDI file",
+            () => new AvaloniaFileDialogs(settings?.DialogFolders).OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.AudioImport, Title = "Import audio or MIDI file",
                 Filter = "Audio and MIDI files|*.wav;*.mp3;*.aif;*.aiff;*.flac;*.ogg;*.m4a;*.wma;*.mid;*.midi|Audio files|*.wav;*.mp3;*.aif;*.aiff;*.flac;*.ogg;*.m4a;*.wma|MIDI files|*.mid;*.midi" }, this)),
             compose.EditorPane, audioDrop.ImportOnTrack);
         // Insert menu: the commands that are new (bars after / several / at the end, Lyrics, audio and MIDI files and an empty MIDI clip at the cursor).
         MainWindowInsertMenu.Register(commands, songs, panes, scorePreview,
             new MainWindowInsertMenu.Prompts(
                 bars => DialogLauncher.Ask<InsertBarsWindow, InsertBarsAnswer?>(this, () => new InsertBarsWindow(bars)),
-                midi => new AvaloniaFileDialogs(settings?.DialogFolders).OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = midi ? TabForge.Services.DialogKeys.MidiInsert : TabForge.Services.DialogKeys.AudioInsert, Title = midi ? "Insert MIDI file" : "Insert audio file",
+                midi => new AvaloniaFileDialogs(settings?.DialogFolders).OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = midi ? TabForge.Services.Settings.DialogKeys.MidiInsert : TabForge.Services.Settings.DialogKeys.AudioInsert, Title = midi ? "Insert MIDI file" : "Insert audio file",
                     Filter = midi ? "MIDI files|*.mid;*.midi" : "Audio files|*.wav;*.mp3;*.aif;*.aiff;*.flac;*.ogg;*.m4a;*.wma" }, this)),
             showStatus, () => MainWindowInsertMenu.ShowLyrics(this, compose.Dock), audioDrop.InsertAtAsync);
         commands.Add("File.ExportMidi", () => { new MidiExportWindow(songs.Active.Project, settings?.Settings.MidiExport ?? new TabForge.Rendering.MidiExportSettings(),
@@ -323,7 +325,7 @@ public sealed partial class MainWindow
         var structure = compose.Structure;
         var refreshInstrumentViews = shared.RefreshInstrumentViews;
         // The engine brought in line with the song shown (a chain restored by Undo or Redo, a quarantine lifted): its plug-ins read from the settings.
-        Action syncActiveEngine = () => playback?.SyncEngine(songs.Active, settings?.Settings.Plugins ?? new TabForge.Services.PluginSettings());
+        Action syncActiveEngine = () => playback?.SyncEngine(songs.Active, settings?.Settings.Plugins ?? new TabForge.Services.Settings.PluginSettings());
         compose.SyncActiveEngine = syncActiveEngine;
         // Every Undo or Redo of the shown document (the score's keys, the Edit menu, the toolbar, the mixer and FX windows all end in DocumentEdits) raises its Restored once:
         // the engine follows a restored chain and the instrument pane re-reads its track (the document's selection is restored by DocumentEdits).
@@ -343,7 +345,7 @@ public sealed partial class MainWindow
         if (playback is not null)
         {
             // A track added, deleted or moved (a command, Undo, Redo): the engine and the playing schedule follow.
-            var trackWatcher = new MainWindowTrackStructure(playback, () => settings?.Settings.Plugins ?? new TabForge.Services.PluginSettings());
+            var trackWatcher = new MainWindowTrackStructure(playback, () => settings?.Settings.Plugins ?? new TabForge.Services.Settings.PluginSettings());
             trackStructure = trackWatcher;
             trackWatcher.StructureChanged += refreshInstrumentViews;   // one subscription: any delete, add or move re-points the panel and the Band cards
             trackWatcher.Bind(songs.Active);
@@ -367,12 +369,12 @@ public sealed partial class MainWindow
         var instrumentPicker = shared.InstrumentPicker;
         var askDeleteBars = shared.AskDeleteBars;
         var recordingHooks = compose.RecordingHooks;
-        MainWindowEdit.Register(commands, scorePreview, this, contextMenus, () => settings?.Settings.Editing.ConfirmDeleteBar ?? false, showStatus, () => dock.SetPanelVisible("sections", true), () => settings?.Settings ?? new TabForge.Services.AppSettings(), () => settings?.SaveSettings(),
+        MainWindowEdit.Register(commands, scorePreview, this, contextMenus, () => settings?.Settings.Editing.ConfirmDeleteBar ?? false, showStatus, () => dock.SetPanelVisible("sections", true), () => settings?.Settings ?? new TabForge.Services.Settings.AppSettings(), () => settings?.SaveSettings(),
             bar => contextMenus.MovePlayhead?.Invoke(bar),   // the arrangement's seek: playback, playhead, and paging the view to the bar
             afterInsert: () => MainWindowInsertRefresh.Landed(panes, scorePreview, songs.Active));
         var editRouting = new EditRouting();
         var editTargets = new EditTargets(() => songs.Active.Selection, () => songs.Active.Highlight, () => EditTargetRule.FromChoice(settings?.Settings.Editing.EditTarget));
-        var clipFlow = MainWindowClipboard.Register(commands, () => panes.Selection.ActiveScore, this, () => settings?.Settings.Editing ?? new TabForge.Services.EditingSettings(), showStatus, editRouting, editTargets, Windows, compose.EditorPane.RunEdit);
+        var clipFlow = MainWindowClipboard.Register(commands, () => panes.Selection.ActiveScore, this, () => settings?.Settings.Editing ?? new TabForge.Services.Settings.EditingSettings(), showStatus, editRouting, editTargets, Windows, compose.EditorPane.RunEdit);
         var clipboard = clipFlow.Clipboard;
         MainWindowRangePaste.Register(commands, songs, panes, clipFlow, showStatus,
             request => DialogLauncher.Ask<PasteSpecialWindow, PasteSpecialOptions?>(this, () => new PasteSpecialWindow(request)),
@@ -388,23 +390,23 @@ public sealed partial class MainWindow
             () => settings?.Settings.Editing ?? new EditingSettings(), () => settings?.SaveSettings());
         contextMenus.Commands = commands;
         MainWindowTabMenu.Attach(this, contextMenus);
-        contextMenus.Hotkeys = () => settings?.Settings.Hotkeys ?? new TabForge.Services.HotkeySettings();
+        contextMenus.Hotkeys = () => settings?.Settings.Hotkeys ?? new TabForge.Services.Hotkeys.HotkeySettings();
         contextMenus.EmptyLaneClick = () => EmptyLaneChoice.Normalize(settings?.Settings.Editing.EmptyLaneClick);
         contextMenus.Clipboard = clipboard;
         MainWindowTrackRowEdits.Register(commands, songs, panes, this, contextMenus, clipboard, showStatus, editRouting);
         MainWindowTrackRowOptions.Register(panes, songs, this, instrumentPicker, playback);
-        MainWindowConvertToInstrument.Register(commands, songs, this, contextMenus, () => settings?.Settings ?? new TabForge.Services.AppSettings(), () => settings?.SaveSettings());
+        MainWindowConvertToInstrument.Register(commands, songs, this, contextMenus, () => settings?.Settings ?? new TabForge.Services.Settings.AppSettings(), () => settings?.SaveSettings());
         commands.Add(CommandIds.Tab.Close, () => Platform.UiTasks.Forget(songs.CloseActive(), "Closing the tab", showStatus));
         commands.Add("Tab.Next", () => songs.SwitchNext());
         commands.Add("Tab.Previous", () => songs.SwitchPrevious());
         commands.Add(CommandIds.File.Save, () => _ = saving.Save(songs.Active));
         commands.Add(CommandIds.File.SaveAs, () => _ = saving.SaveAs(songs.Active));
-        var keyboard = new MainWindowKeyboard(settings?.Settings.Hotkeys ?? new TabForge.Services.HotkeySettings(), commands, recordingHooks.StopRecording, () => editTargets.Focus, editRouting);
+        var keyboard = new MainWindowKeyboard(settings?.Settings.Hotkeys ?? new TabForge.Services.Hotkeys.HotkeySettings(), commands, recordingHooks.StopRecording, () => editTargets.Focus, editRouting);
         compose.Keyboard = keyboard;
         if (settings is not null)
         {
             // Preferences Apply and OK raise SettingsChanged; the key table follows the edited shortcuts.
-            System.Action<TabForge.Services.AppSettings> rebuildKeys = live => keyboard.Rebuild(live.Hotkeys);
+            System.Action<TabForge.Services.Settings.AppSettings> rebuildKeys = live => keyboard.Rebuild(live.Hotkeys);
             settings.SettingsChanged += rebuildKeys;
             Closed += (_, _) => settings.SettingsChanged -= rebuildKeys;
         }

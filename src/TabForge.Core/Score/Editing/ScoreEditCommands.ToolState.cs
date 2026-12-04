@@ -3,11 +3,9 @@ using TabForge.Audio.Contracts;
 using TabForge.Diagnostics;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
-using TabForge.Views;
-using TabForge.Views.Score;
+using TabForge.Services.Music;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the toolbox state queries and tool-selection edits of the score editor: uniform tool states, dynamics and tuplet entry state (partial of ScoreEditCommands).
 // Tests: no dedicated test class.

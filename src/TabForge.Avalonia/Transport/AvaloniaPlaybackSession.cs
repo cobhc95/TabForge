@@ -25,7 +25,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
     private bool _lastPaused;
     private bool _disposed;
     private Action? _afterCountIn;   // a recording waiting for the start's count-in to end; UI thread only
-    private TabForge.Services.AudioSettings? _audio;   // the audio settings ApplyClickOptions was given (the shared object); UI thread only
+    private TabForge.Services.Settings.AudioSettings? _audio;   // the audio settings ApplyClickOptions was given (the shared object); UI thread only
     private double? _performedSeekSec;   // the performed second of the last pass-aware seek, the timeline-to-song mapping's pass hint; UI thread only
 
     /// <param name="frames">The per-frame tick (screen refresh); null uses a timer on <paramref name="ui"/>.</param>
@@ -157,8 +157,8 @@ public sealed class AvaloniaPlaybackSession : IDisposable
         if (_transport.IsPlaying && !_transport.StartPending)
         {
             var song = _project();
-            var slots = Math.Max(1, Services.MusicTime.BarSlots(song, Math.Max(0, bar)));
-            AnchorSeek(Services.AudioClipTimelineRules.SecondsAtBar(song, Math.Max(0, bar), Math.Clamp(cell, 0, slots) / (double)slots));
+            var slots = Math.Max(1, Services.Music.MusicTime.BarSlots(song, Math.Max(0, bar)));
+            AnchorSeek(Services.Timeline.AudioClipTimelineRules.SecondsAtBar(song, Math.Max(0, bar), Math.Clamp(cell, 0, slots) / (double)slots));
         }
     }
 
@@ -176,14 +176,14 @@ public sealed class AvaloniaPlaybackSession : IDisposable
     {
         ThrowIfDisposed();
         var song = _project();
-        var performed = Services.SongExtent.Timing(song).Performed;
+        var performed = Services.Clips.SongExtent.Timing(song).Performed;
         var performedSec = RepeatMap.ToPerformed(performed, position);
         if (double.IsNaN(performedSec)) return;
-        var slots = Math.Max(1, Services.MusicTime.BarSlots(song, Math.Max(0, position.WrittenBar)));
+        var slots = Math.Max(1, Services.Music.MusicTime.BarSlots(song, Math.Max(0, position.WrittenBar)));
         var cell = Math.Clamp((int)Math.Round(position.Fraction * slots), 0, slots - 1);
         var looping = _transport.Loop;   // T1: a loop compiles whole passes and enters by bar/cell, so the pass is not used
         var startSec = looping
-            ? Services.AudioClipTimelineRules.SecondsAtBar(song, Math.Max(0, position.WrittenBar), position.Fraction)
+            ? Services.Timeline.AudioClipTimelineRules.SecondsAtBar(song, Math.Max(0, position.WrittenBar), position.Fraction)
             : performedSec;
         _afterCountIn = null;   // a moved start invalidates the take second a waiting recording was given
         _performedSeekSec = looping ? null : performedSec;
@@ -232,7 +232,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
         var revision = song.ContentRevision;
         if (_performed is null || !ReferenceEquals(song, _performedSong) || revision != _performedRevision)
         {
-            _performed = Services.SongExtent.Timing(song).Performed;
+            _performed = Services.Clips.SongExtent.Timing(song).Performed;
             _performedSong = song;
             _performedRevision = revision;
         }
@@ -305,7 +305,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
     /// Writes the click volumes, click notes, subdivision and count-in bars into the engine's options, and the loop behaviour (number of loops,
     /// count-in before each repeat, speed trainer) and the section count-in into its preferences.
     /// </summary>
-    public void ApplyClickOptions(TabForge.Services.AudioSettings audio)
+    public void ApplyClickOptions(TabForge.Services.Settings.AudioSettings audio)
     {
         ThrowIfDisposed();
         _audio = audio;
@@ -480,7 +480,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
         var timeline = _transport.Timeline;
         if (_songMap is null || !ReferenceEquals(timeline, _songMapTimeline) || _songMapHint != _performedSeekSec)
         {
-            _songMap = new TimelineSongClock.Mapping(Services.SongExtent.Timing(_project()).Performed, timeline, _performedSeekSec);
+            _songMap = new TimelineSongClock.Mapping(Services.Clips.SongExtent.Timing(_project()).Performed, timeline, _performedSeekSec);
             _songMapTimeline = timeline;
             _songMapHint = _performedSeekSec;
         }

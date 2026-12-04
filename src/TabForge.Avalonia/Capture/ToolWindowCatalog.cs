@@ -11,8 +11,10 @@ using TabForge.Capture;
 using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Rendering;
-using TabForge.Services;
 using TabForge.Features.Video;
+using TabForge.Services.Editing;
+using TabForge.Services.Instruments;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Capture;
 

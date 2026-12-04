@@ -10,7 +10,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.App;
 
 namespace TabForge.Avalonia;
 
@@ -120,10 +120,10 @@ internal sealed class MainWindowUpdateCheckFlow
     /// <summary>Opens the release page in the default browser; the address is built by UpdateService from a validated version.</summary>
     private void OpenReleasePage(Uri page)
     {
-        if (!UpdateService.IsReleasePage(page)) { Services.Trace.Error(Services.Trace.Ui, "open browser: refused a release page outside GitHub"); return; }
+        if (!UpdateService.IsReleasePage(page)) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "open browser: refused a release page outside GitHub"); return; }
         if (!TabForge.Platform.ShellLauncher.Current.OpenUrl(page.AbsoluteUri))
         {
-            Services.Trace.Error(Services.Trace.Ui, "open browser: no handler");
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "open browser: no handler");
             _status.Error(BrowserFailedText + page.AbsoluteUri);
         }
     }

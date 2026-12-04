@@ -2,7 +2,6 @@ using System.Linq;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
-using TabForge.Services;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views.TransportPopups;

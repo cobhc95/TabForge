@@ -1,7 +1,7 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: writing a piano-roll edit into a tab track touching only the edited notes. Removed notes leave their beats (a beat left with no note
 //       becomes a rest of the same length, so nothing after it moves); each added note goes into a beat that starts and lasts exactly as it does,

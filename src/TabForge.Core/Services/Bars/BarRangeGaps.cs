@@ -1,7 +1,8 @@
 using TabForge.Models;
 using TabForge.Playback;
+using TabForge.Services.Clips;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 /// <summary>What a bar-range command does to the selected bars.</summary>
 public enum BarRangeAction { Clear, Remove, InsertBefore, InsertAfter }

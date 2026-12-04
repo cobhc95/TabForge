@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using TabForge.Avalonia.Views;
 using TabForge.Menus;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.Band;
 

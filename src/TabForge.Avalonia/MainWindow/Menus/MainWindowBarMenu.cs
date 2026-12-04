@@ -6,7 +6,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Presenters;
-using TabForge.Commands;
+using TabForge.Menus;
 
 namespace TabForge.Avalonia;
 

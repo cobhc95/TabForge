@@ -10,9 +10,9 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using TabForge.Plugins;
-using TabForge.Services;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Text;
+using TabForge.Services.Media;
 
 namespace TabForge.Avalonia.Views;
 

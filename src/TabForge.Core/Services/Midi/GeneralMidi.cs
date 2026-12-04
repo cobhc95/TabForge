@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: General MIDI program names and percussion helpers.
 // Does not own: synthesis and sound source choice.

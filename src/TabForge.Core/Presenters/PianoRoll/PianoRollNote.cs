@@ -1,4 +1,4 @@
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: one note as the piano roll edits it (start and length in quarter-note beats on the piano roll's own clock, pitch, velocity, mute), the
 //       piano roll's tools and the two kinds of edit (the tab prompt asks only for the first kind).

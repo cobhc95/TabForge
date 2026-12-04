@@ -5,7 +5,7 @@ using TabForge.Features.Recording.Rules;
 using TabForge.Menus;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

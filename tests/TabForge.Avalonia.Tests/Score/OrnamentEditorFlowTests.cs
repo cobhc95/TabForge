@@ -88,7 +88,7 @@ public class OrnamentEditorFlowTests
     public async Task OwnPresetsAreSavedInSettingsReloadedAndDeletedForGood()
     {
         var view = ScoreWithNote(out _);
-        var settings = new TabForge.Services.AppSettings();
+        var settings = new TabForge.Services.Settings.AppSettings();
         var writes = 0;
         int firstRows = 0, secondRows = 0;
         var save = new OrnamentEditorFlow(view, window => { firstRows = window.PresetRows.Count; Click(window, "SavePresetButton"); return Task.FromResult<EffectValuesAnswer?>(null); },

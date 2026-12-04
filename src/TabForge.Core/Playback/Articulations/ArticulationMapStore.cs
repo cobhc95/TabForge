@@ -1,7 +1,7 @@
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Playback;
+namespace TabForge.Playback.Articulations;
 
 // Owns: where one track's articulation map is kept: in its playing instrument plug-in slot, or on the track itself when the track has
 //   no instrument slot (a built-in-sound track whose map is for another program).

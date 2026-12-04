@@ -1,6 +1,6 @@
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Views;
-using TabForge.Presets;
+using TabForge.Presets.FullDemoSong;
 using TabForge.Rendering;
 using Xunit;
 

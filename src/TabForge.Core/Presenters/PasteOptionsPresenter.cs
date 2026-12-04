@@ -2,7 +2,8 @@
 //       words, the button texts, and the answers the picked options stand for.
 // Does not own: the questions' titles and options (PasteQuestionInfo), the window, or the paste (PasteCommands.Paste through DocumentEdits).
 // Tests: no dedicated test class.
-using TabForge.Services;
+
+using TabForge.Services.Editing;
 
 namespace TabForge.Presenters;
 

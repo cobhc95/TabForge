@@ -3,8 +3,8 @@ using System.Linq;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
-using TabForge.Presets;
-using TabForge.Views.Score;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

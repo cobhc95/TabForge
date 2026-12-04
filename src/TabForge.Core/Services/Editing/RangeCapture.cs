@@ -1,6 +1,10 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: taking a RangeSnapshot of bars first..last of every track from a song (pure: the song is not changed), including cutting the clips at the range edges.
 // Does not own: the snapshot types (RangeSnapshot), the clipboard (ClipboardService) or the delete (TimelineRangeEdit).

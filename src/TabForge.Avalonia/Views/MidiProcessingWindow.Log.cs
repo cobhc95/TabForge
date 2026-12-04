@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TabForge.Audio;
-using TabForge.Services;
+using TabForge.Services.Music;
 
 namespace TabForge.Avalonia.Views;
 

@@ -2,8 +2,8 @@ using System.Diagnostics;
 using System.IO.Pipes;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
-using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Plugins.ActiveOn;
+using TabForge.Services.Settings;
 
 namespace TabForge.Audio;
 
@@ -18,7 +18,7 @@ public sealed partial class AudioEngineClient
     {
         switch ((EngineEvent)type)
         {
-            case EngineEvent.CommandRejected: { var command = r.ReadByte(); Services.Trace.Error(Services.Trace.Engine, $"engine: command {command} rejected: {r.ReadBoundedString(256)}"); break; }
+            case EngineEvent.CommandRejected: { var command = r.ReadByte(); Services.Log.Trace.Error(Services.Log.Trace.Engine, $"engine: command {command} rejected: {r.ReadBoundedString(256)}"); break; }
             case EngineEvent.Pong: Volatile.Write(ref _lastAlive, Stopwatch.GetTimestamp()); break;
             case EngineEvent.PluginSlow:
             {
@@ -105,7 +105,7 @@ public sealed partial class AudioEngineClient
             }
             case EngineEvent.PluginCrashed: OnPluginCrashed(r); break;
             default:
-                Services.Trace.Error(Services.Trace.Engine, $"engine: event {type} is not handled by this build; ignored");
+                Services.Log.Trace.Error(Services.Log.Trace.Engine, $"engine: event {type} is not handled by this build; ignored");
                 break;
         }
     }

@@ -1,4 +1,4 @@
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the page horizontal geometry: measure positions, system rows, packing of measures into systems and the justification limits.
 // Does not own: the measure widths (ScoreLayoutEngine.MeasureWidths.cs) or the drawing of systems (ScoreRenderer.cs).

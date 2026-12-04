@@ -4,9 +4,10 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

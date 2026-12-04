@@ -7,7 +7,7 @@ using TabForge.Avalonia.Views.Presets;
 using TabForge.Plugins;
 using TabForge.Presets;
 using TabForge.Presenters;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 
 namespace TabForge.Avalonia.Views.Articulations;
 

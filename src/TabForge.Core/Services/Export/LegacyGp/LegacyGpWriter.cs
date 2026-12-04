@@ -1,6 +1,6 @@
 using AlphaTab.Model;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the file header of the older binary score formats (.gp3, .gp4, .gp5): version line, song information, lyrics, page setup, tempo, key, the mixer channel table and the order of the sections.
 // Does not own: the master bars (LegacyGpWriter.MasterBars), tracks (LegacyGpWriter.Tracks), beats (LegacyGpWriter.Beats) and notes (LegacyGpWriter.Notes), or building the score model (LegacyGpExport).
@@ -15,7 +15,7 @@ internal sealed record LegacyGpSongExtras(IReadOnlyList<int> Reverb, IReadOnlyLi
 internal sealed partial class LegacyGpWriter
 {
     private readonly LegacyGpBytes _w = new();
-    private readonly Score _score;
+    private readonly AlphaTab.Model.Score _score;
     private readonly LegacyGpFormat _format;
     private readonly int _version;
     private readonly LegacyGpLossLog _loss;
@@ -26,13 +26,13 @@ internal sealed partial class LegacyGpWriter
     private bool V4 => _version >= 400;
     private bool V5 => _version >= 500;
 
-    private LegacyGpWriter(Score score, LegacyGpFormat format, LegacyGpLossLog loss, LegacyGpSongExtras extras)
+    private LegacyGpWriter(AlphaTab.Model.Score score, LegacyGpFormat format, LegacyGpLossLog loss, LegacyGpSongExtras extras)
     {
         _score = score; _format = format; _version = LegacyGpFormats.Version(format); _loss = loss; _extras = extras;
     }
 
     /// <summary>The file bytes for <paramref name="score"/> in <paramref name="format"/>; <paramref name="loss"/> receives everything the format cannot keep.</summary>
-    public static byte[] Write(Score score, LegacyGpFormat format, LegacyGpLossLog loss, LegacyGpSongExtras? extras = null) =>
+    public static byte[] Write(AlphaTab.Model.Score score, LegacyGpFormat format, LegacyGpLossLog loss, LegacyGpSongExtras? extras = null) =>
         new LegacyGpWriter(score, format, loss, extras ?? new LegacyGpSongExtras(Array.Empty<int>(), Array.Empty<int>())).Build();
 
     private void Hit(string feature, string result) => _loss.Hit(feature, result, _track, _bar);

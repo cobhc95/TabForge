@@ -18,7 +18,7 @@ public static partial class SelfTest
         IChildProcessGuard processGuard = ChildProcessGuards.ForThisProcess;
         Check("the process-wide guard is live", processGuard.IsActive);
 
-        var limited = TabForge.Services.ImportWorkerOptions.Default.CreateJobGuard(64L * 1024 * 1024, TimeSpan.FromSeconds(10));
+        var limited = TabForge.Services.Import.ImportWorkerOptions.Default.CreateJobGuard(64L * 1024 * 1024, TimeSpan.FromSeconds(10));
         Check("a guard with memory and CPU limits is live", limited.IsActive);
         limited.Dispose();
         Check("a disposed guard reports closed", !limited.IsActive);

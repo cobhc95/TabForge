@@ -1,7 +1,8 @@
 using TabForge.Models;
+using TabForge.Services.Files;
 using TempoMath = TabForge.Audio.Contracts.TempoMath;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Music;
 
 // Musical time helpers. The editor grid is 16 slots per bar in simple signatures:
 // a slot = one 16th note (4/4), 12 slots for 3/4, 12 for 6/8, etc.

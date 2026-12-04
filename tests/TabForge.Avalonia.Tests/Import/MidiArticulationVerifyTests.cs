@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Rendering;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
+using TabForge.Services.Midi;
 using Xunit;
 using Xunit.Abstractions;
 

@@ -1,4 +1,4 @@
-namespace TabForge.Audio;
+namespace TabForge.Audio.Metering;
 
 /// <summary>The input level scale used by recording and live monitoring.</summary>
 public static class InputMeterScale

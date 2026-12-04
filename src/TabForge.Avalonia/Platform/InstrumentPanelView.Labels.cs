@@ -10,7 +10,8 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Playback;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Midi;
+using TabForge.Services.Music;
 
 namespace TabForge.Avalonia.Platform;
 

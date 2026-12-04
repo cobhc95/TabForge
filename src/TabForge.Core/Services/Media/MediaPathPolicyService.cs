@@ -2,8 +2,9 @@ using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using TabForge.Audio;
 using TabForge.Platform;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 // Owns: the mutable half of the media path policy: the file-system adapter it asks and the brief cache of canonical folders.
 // Does not own: the path rules themselves (MediaPathPolicy: pure, static) or the approval state (MediaAccess).

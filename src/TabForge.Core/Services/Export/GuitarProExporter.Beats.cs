@@ -1,8 +1,9 @@
 using AlphaTab.Model;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the beats of the Guitar Pro exporter: one beat per cell (a grace beat before its principal), its effects and its notes with their slides, harmonics, bends and drum articulations.
 // Does not own: the score build and the master bars (GuitarProExporter.cs) or the pure helpers (GuitarProExporter.Helpers.cs).

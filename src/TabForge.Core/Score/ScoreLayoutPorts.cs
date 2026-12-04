@@ -1,6 +1,6 @@
 using TabForge.Platform.Theme;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: what the score layout reads from the app: the spacing settings and the laid-out width of score text.
 // Does not own: the settings themselves (ScoreAppearance) or text measuring and its caches (ScoreText, in the app).

@@ -1,7 +1,7 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Music;
 
 // standard theory helpers: scales, chords, transposition. No external deps.
 // Owns: note names, intervals and pitch arithmetic shared by editing and display.
@@ -9,7 +9,7 @@ namespace TabForge.Services;
 // Tests: no dedicated test class.
 public static class MusicTheoryService
 {
-    public static readonly string[] NoteNames = Audio.Contracts.NoteNames.SharpPitchClasses();
+    public static readonly string[] NoteNames = TabForge.Audio.Contracts.NoteNames.SharpPitchClasses();
 
     public static readonly Dictionary<string, int[]> Scales = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -79,7 +79,7 @@ public static class MusicTheoryService
     }
 
     /// <summary>Note name with octave (60 is "C4"), the one spelling every view and dialog shows.</summary>
-    public static string NoteName(int midi) => Audio.Contracts.NoteNames.Name(midi);
+    public static string NoteName(int midi) => TabForge.Audio.Contracts.NoteNames.Name(midi);
 
     // Suggest a fret/string position for a midi pitch on a tuning (high->low list).
 

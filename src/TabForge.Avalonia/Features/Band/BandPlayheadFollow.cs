@@ -1,6 +1,6 @@
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Transport;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.Band;
 

@@ -1,7 +1,7 @@
 using System.Text;
 using AlphaTab.Model;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the GP3/GP4/GP5 mix-table details the score library discards (transition lengths, apply-to-all flags, chorus and reverb).
 // Does not own: the rest of the import.
@@ -18,7 +18,7 @@ public static class GuitarProMixTableScanner
     public sealed record RawMix(int Volume, int Balance, int Chorus, int Reverb, int Phaser, int Tremolo, int Tempo, int TransitionBeats, bool AllTracks, int TempoTransitionBeats = 0);
 
     /// <summary>Raw mix-table data per alphaTab beat (by reference); empty for anything but GP3/GP4/GP5.</summary>
-    public static Dictionary<object, RawMix> Scan(byte[] data, Score score)
+    public static Dictionary<object, RawMix> Scan(byte[] data, AlphaTab.Model.Score score)
     {
         var result = new Dictionary<object, RawMix>(ReferenceEqualityComparer.Instance);
         var version = data.Length > 31 ? Encoding.ASCII.GetString(data, 1, Math.Min(data[0], (byte)30)) : "";

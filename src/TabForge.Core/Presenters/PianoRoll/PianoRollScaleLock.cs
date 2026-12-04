@@ -1,6 +1,6 @@
 using TabForge.Audio.Contracts;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the piano roll's scale lock: snapping a pitch to the nearest pitch of the current scale (drawn, moved, transposed and step-input
 //       notes stay in key), and diatonic transposition (up / down by scale steps; semitones when there is no scale).

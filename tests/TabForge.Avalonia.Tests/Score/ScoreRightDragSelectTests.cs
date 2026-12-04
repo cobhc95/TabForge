@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
-using TabForge.Presets;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

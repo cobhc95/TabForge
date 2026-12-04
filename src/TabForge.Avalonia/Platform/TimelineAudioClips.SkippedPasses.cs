@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Avalonia;
 using TabForge.Features.Recording.Rules;
 using TabForge.Platform;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Platform;
 

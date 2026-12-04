@@ -23,7 +23,7 @@ public sealed class TabWindowRegistry
 
     /// <summary>The system clipboard of the whole app (the active window's) and the ONE score clipboard over it: every window and tear-off shares them, so a range copied in one pastes in another.</summary>
     internal Platform.AvaloniaScoreClipboard SystemClipboard { get; }
-    internal TabForge.Services.ClipboardService Clipboard { get; }
+    internal TabForge.Services.Editing.ClipboardService Clipboard { get; }
 
     /// <summary>The services every window shares (plug-in trust, the meter tick).</summary>
     internal AppServices Services { get; }
@@ -32,7 +32,7 @@ public sealed class TabWindowRegistry
     {
         Services = services;
         SystemClipboard = new Platform.AvaloniaScoreClipboard(() => (_windows.FirstOrDefault(w => w.IsActive) ?? _windows.LastOrDefault())?.Clipboard);
-        Clipboard = new TabForge.Services.ClipboardService(SystemClipboard);
+        Clipboard = new TabForge.Services.Editing.ClipboardService(SystemClipboard);
     }
 
     /// <summary>The autosave state of every song in every window (a song moved between windows keeps its copy).</summary>

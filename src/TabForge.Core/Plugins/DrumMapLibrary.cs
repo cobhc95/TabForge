@@ -66,7 +66,7 @@ public static class DrumMapLibrary
             foreach (var file in Directory.EnumerateFiles(folder, "*.json").Take(200))
                 if (Parse(file, user) is { } map && !into.Any(m => m.Name == map.Name)) into.Add(map);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Engine, "drum maps: read folder: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "drum maps: read folder: " + ex.Message); }
     }
 
     /// <summary>Reads one map file; null when it is no readable map.</summary>
@@ -76,7 +76,7 @@ public static class DrumMapLibrary
         {
             var info = new FileInfo(file);
             if (info.Length > 256 * 1024) return null;
-            using var doc = JsonDocument.Parse(TabForge.Services.InputLimits.ReadBoundedBytes(file, 256 * 1024, "drum map"));
+            using var doc = JsonDocument.Parse(TabForge.Services.Files.InputLimits.ReadBoundedBytes(file, 256 * 1024, "drum map"));
             var root = doc.RootElement;
             var name = root.TryGetProperty("Name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString()! : Path.GetFileNameWithoutExtension(file);
             if (name.Length is 0 or > 64) return null;
@@ -92,7 +92,7 @@ public static class DrumMapLibrary
                         (remap ??= new())[note] = sent;
             return new DrumMap(name, verified, user, notes, remap);
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or InvalidDataException) { Services.Trace.Error(Services.Trace.Engine, "drum map: read: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "drum map: read: " + ex.Message); return null; }
     }
 
     /// <summary>The 128-entry note table that converts from one map to another (unnamed or unmatched notes stay as they are), then applies "36>38, 40>37" style overrides.</summary>

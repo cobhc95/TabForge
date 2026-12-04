@@ -1,6 +1,6 @@
 using TabForge.Features.KeyboardMode;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the Keyboard mode rows of the settings catalogue (Fretboard page); KeyboardModeFeatureSettings hands them to the catalogue.
 // Does not own: page layout (SettingsCatalog.Layout) or the stored values (AppSettings.Learn).

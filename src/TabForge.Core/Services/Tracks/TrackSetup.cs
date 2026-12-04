@@ -1,7 +1,8 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Instruments;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Tracks;
 
 // Owns: the per-track setup rules shared by Track properties, Add track and the instrument button.
 // Does not own: the dialogs and the song model edits.

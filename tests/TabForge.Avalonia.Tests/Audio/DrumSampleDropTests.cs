@@ -5,7 +5,12 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Composer;
+using TabForge.Services.Music;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

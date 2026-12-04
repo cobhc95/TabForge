@@ -1,5 +1,5 @@
 using System;
-using TabForge.Services;
+using TabForge.Services.Project;
 
 namespace TabForge.Autosave;
 
@@ -78,7 +78,7 @@ public sealed class AutosaveHealth
         var reason = FailureKind switch
         {
             AutosaveFailureKind.DiskFull => "the disk is full",
-            AutosaveFailureKind.AccessDenied => "access to the Recovery folder was denied." + Services.FilePathPolicy.AccessDeniedHint,
+            AutosaveFailureKind.AccessDenied => "access to the Recovery folder was denied." + Services.Files.FilePathPolicy.AccessDeniedHint,
             _ => string.IsNullOrWhiteSpace(FailureDetail) ? "unknown error" : FailureDetail!.Trim(),
         };
         var last = LastSuccessUtc is { } ok ? $"Last recovery copy: {Ago(now - ok)} ago" : "No recovery copy yet";

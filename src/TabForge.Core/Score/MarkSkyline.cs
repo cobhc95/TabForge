@@ -1,7 +1,7 @@
 
 using TabForge.Platform;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the claimed boxes around one staff: placing a mark above or below what is already claimed, and the lowest or highest claimed edge over a span.
 // Does not own: the mark text (ScoreMarkText) or the drawing of marks (ScoreRenderer.Marks.cs).

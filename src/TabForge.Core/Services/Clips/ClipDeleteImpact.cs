@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Clips;
 
 // Owns: which audio and MIDI clips lie under bars that are about to be deleted, and the sentence that tells the user.
 // Does not own: the bar removal or the dialog.

@@ -3,8 +3,9 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Xml;
 using TabForge.Models;
+using TabForge.Services.Export;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: the binding that ties the project embedded in a .gp file to the score bytes it was saved with, and its staleness
 //     check.
@@ -41,7 +42,7 @@ internal static class EmbeddedBinding
     {
         ZipArchiveEntry? entry;
         try { entry = zip.GetEntry(GuitarProExporter.EmbeddedBindingEntry); }
-        catch (InvalidDataException ex) { Services.Trace.Error(Services.Trace.Import, "embedded binding: read: " + ex.Message); return "the data is damaged or invalid"; }
+        catch (InvalidDataException ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "embedded binding: read: " + ex.Message); return "the data is damaged or invalid"; }
         if (entry is null) return null;
         Record? record;
         try
@@ -69,7 +70,7 @@ internal static class EmbeddedBinding
             }
             return string.Equals(Convert.ToHexString(hash.GetHashAndReset()), record.ScoreSha256, StringComparison.OrdinalIgnoreCase) ? null : StaleReason;
         }
-        catch (Exception ex) when (ex is InvalidDataException or IOException) { Services.Trace.Error(Services.Trace.Import, "embedded binding: verify: " + ex.Message); return StaleReason; }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "embedded binding: verify: " + ex.Message); return StaleReason; }
     }
 
     private static ZipArchiveEntry? FindScore(ZipArchive zip)
@@ -97,6 +98,6 @@ internal static class EmbeddedBinding
             var expected = Math.Max(1, project.Tracks.Count == 0 ? 1 : project.Tracks.Max(t => t.Measures.Count));
             return bars > 0 && bars != expected;
         }
-        catch (Exception ex) when (ex is XmlException or InvalidDataException or IOException) { Services.Trace.Error(Services.Trace.Import, "embedded binding: bar count: " + ex.Message); return false; }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException or IOException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "embedded binding: bar count: " + ex.Message); return false; }
     }
 }

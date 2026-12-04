@@ -1,11 +1,9 @@
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views.Score;
-using static TabForge.Views.StaffNotationGeometry;
-using static TabForge.Views.StaffNotationArcs;
+using static TabForge.Score.StaffNotationGeometry;
+using static TabForge.Score.StaffNotationArcs;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the beam groups, metric groups, beam segments and tuplet groups of the staff layout (partial of StaffNotationLayoutBuilder).
 // Tests: no dedicated test class.

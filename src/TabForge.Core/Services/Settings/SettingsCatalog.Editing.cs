@@ -1,8 +1,11 @@
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Sections;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the Editing part of the settings catalogue (rows in Preferences order).
 // Does not own: page layout (SettingsCatalog.Layout) or the stored values (AppSettings).

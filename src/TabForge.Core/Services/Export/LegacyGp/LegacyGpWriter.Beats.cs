@@ -1,6 +1,6 @@
 using AlphaTab.Model;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the contents of the bars in the older binary formats: voices, beats (duration, tuplet, text, chord name) and tempo changes.
 // Does not own: the beat effects and the notes inside a beat (LegacyGpWriter.Notes, LegacyGpWriter.Effects) or the bar headers (LegacyGpWriter.MasterBars).

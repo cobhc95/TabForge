@@ -9,9 +9,9 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Rendering;
-using TabForge.Services;
 using TabForge.Features.Video;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 
@@ -30,7 +30,7 @@ public sealed class MainWindowFileExports
     private readonly VideoSettings _videoSettings;
     private readonly Func<bool> _hasSelection;
     /// <summary>The main window's remembered dialog folders (null: the dialogs start where their options say).</summary>
-    public TabForge.Services.DialogFolderMemory? Folders { get; init; }
+    public TabForge.Services.Settings.DialogFolderMemory? Folders { get; init; }
 
     private IFileDialogs _dialogs => new AvaloniaFileDialogs(Folders);
 
@@ -117,7 +117,7 @@ public sealed class MainWindowFileExports
         Func<RenderPlan, IProgress<TabForge.Audio.Contracts.RenderProgressInfo>, System.Threading.CancellationToken, System.Threading.Tasks.Task<TabForge.Audio.Contracts.RenderResult>>? run =
             Runner is { Engine: not null } runner ? (plan, progress, cancel) => Announce("Render", plan.MasterFile ?? plan.Stems.Values.FirstOrDefault(), () => runner.Run(song, plan, _renderSettings, window ?? owner, progress, cancel), r => r.Files.Count > 0 ? r.Files[0].Path : null) : null;
         window = new RenderWindow(project, _renderSettings, hasSelection: _hasSelection(), openVideoExport: () => ShowVideo(song, owner),
-            pickFolder: start => _dialogs.PickFolderAsync(new FileDialogOptions { Key = TabForge.Services.DialogKeys.RenderFolder, Title = "Choose the render folder", InitialDirectory = start }, owner),
+            pickFolder: start => _dialogs.PickFolderAsync(new FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.RenderFolder, Title = "Choose the render folder", InitialDirectory = start }, owner),
             run: run, mp3Available: run is null || RenderJob.Mp3Available(), selection: _hasSelection() ? Selection() : null, loop: song.Selection.LoopSnapshot(), snip: song.Selection.Snapshot());
         window.ShowDialog(owner);
     }

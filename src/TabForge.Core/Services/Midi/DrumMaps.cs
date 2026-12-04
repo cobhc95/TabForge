@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: the drum maps that name drum notes per kit and notation style.
 // Does not own: drum playback and the notation drawing.

@@ -7,7 +7,7 @@ using Avalonia.Media;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Avalonia.Platform;
 

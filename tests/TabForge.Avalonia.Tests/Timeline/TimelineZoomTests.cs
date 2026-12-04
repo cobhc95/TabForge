@@ -1,8 +1,9 @@
 using System.Linq;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
 using TabForge.Presets;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Timeline;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

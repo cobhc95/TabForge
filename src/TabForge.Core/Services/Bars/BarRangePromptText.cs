@@ -1,5 +1,6 @@
-using TabForge.Commands;
-namespace TabForge.Services;
+using TabForge.Menus;
+
+namespace TabForge.Services.Bars;
 
 // Owns: the words of the bar-range Delete prompt and of its Settings row ("Timeline cut/delete"), and the mapping between them and BarRangeAction.
 //       Only the two delete actions can be asked or remembered; a stored insert answer from an older version reads as "Ask".

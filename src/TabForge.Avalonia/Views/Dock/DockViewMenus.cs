@@ -6,7 +6,8 @@ using Avalonia.Interactivity;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Docking;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Docking;
 

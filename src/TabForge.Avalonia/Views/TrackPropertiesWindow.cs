@@ -13,9 +13,14 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Platform.Theme;
+using TabForge.Services.Settings;
+using TabForge.Services.Audio;
+using TabForge.Services.Log;
+using TabForge.Services.Midi;
+using TabForge.Services.Music;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia.Views;
 

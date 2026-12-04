@@ -1,6 +1,7 @@
 using System.Text;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Log;
 
 // Owns: the always-on, size-bounded errors.log of swallowed errors in the diagnostics folder.
 // Does not own: the catch sites (they call Trace.Error) and the opt-in trace files.

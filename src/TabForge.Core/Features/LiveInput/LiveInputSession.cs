@@ -2,7 +2,8 @@ using TabForge.Audio;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Log;
+using TabForge.Services.Settings;
 
 namespace TabForge.Features.LiveInput;
 

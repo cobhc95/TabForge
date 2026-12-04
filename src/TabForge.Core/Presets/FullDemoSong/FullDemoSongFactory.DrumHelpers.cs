@@ -4,9 +4,10 @@ using System.Text;
 using System.Text.RegularExpressions;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Music;
 
-namespace TabForge.Presets;
+namespace TabForge.Presets.FullDemoSong;
 
 // Owns: the drum helpers of the full demo song: the drum lanes, Grid, Fill, Roll, the drum re-duration and the seeded drum velocities.
 // Does not own: the drum part's bars (FullDemoSongFactory.Drums.cs) or the shared contract in FullDemoSongFactory.Helpers.cs.

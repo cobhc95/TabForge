@@ -40,9 +40,9 @@ public class CaptureFixtureTests
     {
         TabForge.Avalonia.Program.InstallMediaPathPolicy();
         var file = CaptureFixtures.WriteWave(NewFolder(), "tone", 1);
-        var media = new TabForge.Services.MediaContext(() => null);
+        var media = new TabForge.Services.Media.MediaContext(() => null);
         TabForge.Avalonia.Capture.FixtureSteps.ApproveFolder(file, media);
-        Assert.True(TabForge.Services.MediaAccess.Decide(TabForge.Services.MediaPathPolicy.Classify(file, media.BaseDirectory), media).Allowed);
+        Assert.True(TabForge.Services.Media.MediaAccess.Decide(TabForge.Services.Media.MediaPathPolicy.Classify(file, media.BaseDirectory), media).Allowed);
     }
 
     [Fact]

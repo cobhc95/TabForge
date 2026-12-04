@@ -5,7 +5,10 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Midi;
+using TabForge.Services.Music;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 

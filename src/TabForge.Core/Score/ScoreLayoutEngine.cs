@@ -1,9 +1,9 @@
 using System.Globalization;
 using TabForge.Diagnostics;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the page layout pass: bar widths, packing into system rows, and the host interface the layout reads (IScoreLayoutHost).
 // Does not own: the incremental pass (ScoreLayoutEngine.Incremental.cs), the natural measure widths (ScoreLayoutEngine.MeasureWidths.cs) or the key, time and tempo widths (ScoreLayoutEngine.Signatures.cs).

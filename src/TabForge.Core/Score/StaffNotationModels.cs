@@ -1,9 +1,7 @@
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views.Score;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the notation data types: LedgerLineMode, ledger line segments and the per-measure layout with its beats, beam groups and staff metrics.
 // Does not own: building the layout (StaffNotationLayoutBuilder) or drawing it (StaffNotationDrawing).

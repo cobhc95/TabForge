@@ -9,8 +9,8 @@ using Avalonia.Layout;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Sections;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

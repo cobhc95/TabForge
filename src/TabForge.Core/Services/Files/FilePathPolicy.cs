@@ -1,5 +1,5 @@
 
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: the safe file operations: atomic writes, leftover sweeps, reserved-name checks and bounded reads.
 // Does not own: the contents of the files written.
@@ -151,13 +151,13 @@ public static partial class FilePathPolicy
         {
             if (TryProbeWritableFolder(path, out var failure) && failure is null)
             {
-                Services.Trace.Error(Services.Trace.Ui, $"fallback-{number}: {path}");
+                Services.Log.Trace.Error(Services.Log.Trace.Ui, $"fallback-{number}: {path}");
                 level = number;
                 return path;
             }
-            Services.Trace.Error(Services.Trace.Ui, $"fallback-{number}: fail: {path}: {failure?.Message}");
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, $"fallback-{number}: fail: {path}: {failure?.Message}");
         }
-        Services.Trace.Error(Services.Trace.Ui, $"fallback-exhausted: {kind}");
+        Services.Log.Trace.Error(Services.Log.Trace.Ui, $"fallback-exhausted: {kind}");
         return null;
     }
 
@@ -247,7 +247,7 @@ public static partial class FilePathPolicy
             // Single directory scan: collect our files once, derive the pending ids from the markers among them.
             List<string> own;
             try { own = Directory.EnumerateFiles(directory, ".tabforge-*").ToList(); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Import, "temp sweep: scan folder: " + ex.Message); return 0; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "temp sweep: scan folder: " + ex.Message); return 0; }
             var markers = own.Where(f => Path.GetFileName(f).StartsWith(".tabforge-save-", StringComparison.Ordinal) && f.EndsWith(".pending", StringComparison.OrdinalIgnoreCase)).ToList();
             if (PendingIds(markers) is not { } pending) return 0;
             foreach (var file in own)
@@ -263,7 +263,7 @@ public static partial class FilePathPolicy
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // Not logged: sweep: a locked leftover is kept for the next sweep.
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Import, "temp sweep: scan folder: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "temp sweep: scan folder: " + ex.Message); }
         return deleted;
     }
 

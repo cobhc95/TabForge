@@ -1,5 +1,7 @@
 
-namespace TabForge.Services;
+using TabForge.Services.Log;
+
+namespace TabForge.Services.Media;
 
 /// <summary>Where a collect is: file <paramref name="FileIndex"/> of <paramref name="FileCount"/> (1-based), and the bytes copied so far of all.</summary>
 public sealed record MediaCopyProgress(int FileIndex, int FileCount, string FileName, long BytesDone, long BytesTotal);

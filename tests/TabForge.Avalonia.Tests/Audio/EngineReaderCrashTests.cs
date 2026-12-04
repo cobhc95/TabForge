@@ -136,11 +136,11 @@ public sealed class EngineReaderCrashTests
         engine.AttachFakeForTest();
         var project = new TabForge.Models.SongProject();
         project.Tracks.Clear();
-        var track = TabForge.Services.NewTrackFactory.CreateTrack(project, TabForge.Models.TrackKind.Guitar);
+        var track = TabForge.Services.Tracks.NewTrackFactory.CreateTrack(project, TabForge.Models.TrackKind.Guitar);
         track.SoundSource = TabForge.Models.SoundSources.Plugins;
         track.RecordArm = true;
         project.Tracks.Add(track);
-        var plugins = new TabForge.Services.PluginSettings();
+        var plugins = new TabForge.Services.Settings.PluginSettings();
         engine.Sync(project.Tracks, plugins, project: project, owner: project);
         var slot = engine.SlotOf(track);
         Assert.True(engine.StartRecording(project.Tracks, System.IO.Path.GetTempPath()));

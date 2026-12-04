@@ -2,7 +2,7 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 /// <summary>
 /// Score text: the shared font settings, the per-area styles, and the lay-out and draw helpers every score drawing uses, through
@@ -52,7 +52,7 @@ internal static class ScoreText
     }
 
     /// <summary>Applies the score text settings; a family that is not installed falls back to the default score font.</summary>
-    internal static void ConfigureStyle(TabForge.Services.AppearanceSettings appearance, ITextMeasure fonts)
+    internal static void ConfigureStyle(TabForge.Services.Settings.AppearanceSettings appearance, ITextMeasure fonts)
     {
         var family = appearance.ScoreFontFamily;
         ConfigureStyle(family is not null && fonts.FontExists(family.Trim()) ? family : null,
@@ -132,7 +132,7 @@ internal static class ScoreText
     // ---- per-area text styles (Score > Appearance > Text & fonts) ----
     private sealed record AreaStyle(string? Font, double Scale, bool? Bold, bool? Italic, UiColor? Colour, UiStroke? Outline);
 
-    internal static void ConfigureAreas(IReadOnlyDictionary<string, TabForge.Services.ScoreTextAreaStyle>? styles)
+    internal static void ConfigureAreas(IReadOnlyDictionary<string, TabForge.Services.Settings.ScoreTextAreaStyle>? styles)
     {
         var areas = new AreaStyle[7];   // built whole, then swapped in with the rest of the look
         for (var i = 0; i < areas.Length; i++)

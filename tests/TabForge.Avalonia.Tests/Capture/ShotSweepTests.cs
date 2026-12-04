@@ -20,7 +20,8 @@ using Avalonia.Threading;
 using TabForge.Avalonia.Views;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

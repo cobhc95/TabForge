@@ -8,7 +8,8 @@ using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Media;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

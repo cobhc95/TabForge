@@ -1,7 +1,6 @@
 using TabForge.Models;
-using TabForge.Services;
 
-namespace TabForge.Presets;
+namespace TabForge.Presets.FullDemoSong;
 
 // Owns: the drum part of the demo song in every bar: fills, ramps, rolls, beam groups and the hit velocities.
 // Does not own: the structure and marks (FullDemoSongFactory.Skeleton.cs) or the rhythm and lead parts (FullDemoSongFactory.Rhythm.cs, FullDemoSongFactory.LeadKeys.cs).

@@ -3,8 +3,8 @@ using System.IO;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Services.Export;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

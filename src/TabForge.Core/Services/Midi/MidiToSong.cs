@@ -1,9 +1,13 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
-using TabForge.Playback;
+using TabForge.Playback.Models;
 using TabForge.Presets;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
+using TabForge.Services.Music;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: turning a parsed MIDI file into a song: master bars (tempo, time and key signatures), one track per MIDI track or channel, notes on the bar grid.
 // Does not own: reading the file (SmfReader) and picking frets (MidiClipToTab).

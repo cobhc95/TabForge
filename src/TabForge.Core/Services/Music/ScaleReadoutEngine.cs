@@ -1,6 +1,9 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
+using TabForge.Services.Sections;
+using TabForge.Services.Settings;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Music;
 
 /// <summary>What the readout reads: the bars of the section (or the whole song) and the tracks it listens to.</summary>
 /// <param name="SectionName">The section title; "" for the whole song.</param>

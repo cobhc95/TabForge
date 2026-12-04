@@ -8,7 +8,8 @@ using Avalonia.Input;
 using Avalonia.Media;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.App;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

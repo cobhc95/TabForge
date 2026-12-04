@@ -1,7 +1,14 @@
 using TabForge.Audio.Contracts;
 using TabForge.Docking;
+using TabForge.Services.Editing;
+using TabForge.Services.Files;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Instruments;
+using TabForge.Services.Media;
+using TabForge.Services.Music;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: bounding every settings value to its valid range (the bounds shared with the catalog rows and the windows come from SettingRanges).
 // Does not own: file access and migration.

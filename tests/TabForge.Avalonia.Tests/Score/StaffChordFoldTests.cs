@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using TabForge.Models;
-using TabForge.Views;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

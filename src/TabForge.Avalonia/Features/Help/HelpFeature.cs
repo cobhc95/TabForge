@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Avalonia.Controls;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.Help;
 

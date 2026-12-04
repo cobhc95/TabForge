@@ -14,9 +14,10 @@ using TabForge.Avalonia.Views.Presets;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Plugins;
+using TabForge.Plugins.ActiveOn;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Services.Features;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

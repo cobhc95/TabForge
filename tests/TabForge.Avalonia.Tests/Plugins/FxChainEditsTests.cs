@@ -38,8 +38,8 @@ public class FxChainEditsTests
         private readonly SongFxChainHost _inner;
         public EngineHost(SongFxChainHost inner, IFxChainEngine engine) { _inner = inner; Engine = engine; }
         public IReadOnlyList<TrackModel> Tracks => _inner.Tracks;
-        public TabForge.Services.PluginSettings PluginSettings => _inner.PluginSettings;
-        public TabForge.Services.HotkeySettings Hotkeys => _inner.Hotkeys;
+        public TabForge.Services.Settings.PluginSettings PluginSettings => _inner.PluginSettings;
+        public TabForge.Services.Hotkeys.HotkeySettings Hotkeys => _inner.Hotkeys;
         public IFxChainEngine? Engine { get; }
         public TabForge.Platform.IPluginFileTrust PluginFiles => _inner.PluginFiles;
         public TabForge.Plugins.PluginTrust Trust => _inner.Trust;

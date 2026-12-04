@@ -6,7 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia.Platform.Controls;
 

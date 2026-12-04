@@ -11,7 +11,7 @@ using Avalonia.Threading;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

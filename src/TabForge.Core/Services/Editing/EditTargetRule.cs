@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: which focus target the edit keys (Copy, Cut, Delete, Paste) act on when the timeline highlight and a selection both exist: the "Last clicked / Highlight always wins /
 //   Selection always wins" setting, its words, and the pure rule that turns the last-clicked focus into the effective one.

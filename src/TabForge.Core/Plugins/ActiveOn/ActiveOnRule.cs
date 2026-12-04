@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TabForge.Plugins;
+namespace TabForge.Plugins.ActiveOn;
 
 // Owns: the "Active on" rule of one effect or container (driver kind, output device name), the output snapshot it is matched
 //   against, and the matcher that ANDs a container's rule with the rules of everything inside it.

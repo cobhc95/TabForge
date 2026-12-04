@@ -1,7 +1,7 @@
 using TabForge.Models;
 using TabForge.Playback;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Sections;
 
 /// <summary>The clips that lie fully inside a section, each with where it starts in bars from the section start.</summary>
 public sealed record SectionClipSet(int Start, List<SectionClipSet.Entry> Entries)

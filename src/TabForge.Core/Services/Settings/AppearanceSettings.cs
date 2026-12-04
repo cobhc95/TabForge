@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using TabForge.Platform.Theme;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the Appearance and score-look preferences data and the converter for older null values.
 // Does not own: loading, saving and validating (AppSettingsStore, SettingsValidator) or the Preferences rows (SettingsCatalog).

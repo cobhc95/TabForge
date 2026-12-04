@@ -10,7 +10,7 @@ using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Transport;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.Band;
 

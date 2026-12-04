@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
-using TabForge.Services;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Platform;
 

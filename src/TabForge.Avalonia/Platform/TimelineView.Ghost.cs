@@ -4,7 +4,7 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Clips;
 
 namespace TabForge.Avalonia.Platform;
 

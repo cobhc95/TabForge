@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using TabForge.Models;
 
-namespace TabForge.Presets;
+namespace TabForge.Presets.FullDemoSong;
 
 // Owns: the rhythm section of the demo song: the two rhythm guitars, the bass and the sub drop, with their riffs and per-bar dynamics.
 // Does not own: the structure (FullDemoSongFactory.Skeleton.cs) or the drum and lead parts (FullDemoSongFactory.Drums.cs, FullDemoSongFactory.LeadKeys.cs).

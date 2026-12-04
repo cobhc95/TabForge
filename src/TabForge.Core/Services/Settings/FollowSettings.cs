@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the follow (scrolling while playing) and playing-highlight settings and the FollowModes names.
 // Does not own: loading, saving and validating (AppSettingsStore, SettingsValidator) or the Preferences rows (SettingsCatalog).

@@ -1,6 +1,6 @@
 using TabForge.Platform;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the note flag path.
 // Does not own: the geometry (StaffNotationGeometry, the renderers).

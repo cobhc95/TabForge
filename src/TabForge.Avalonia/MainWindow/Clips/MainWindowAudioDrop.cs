@@ -13,7 +13,10 @@ using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Media;
+using TabForge.Services.Files;
+using TabForge.Services.Midi;
 
 namespace TabForge.Avalonia;
 

@@ -20,11 +20,13 @@ using TabForge.Features.KeyboardMode;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Presets;
 using TabForge.Rendering;
-using TabForge.Services;
 using TabForge.Features.Video;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
+using TabForge.Services.Editing;
+using TabForge.Services.Instruments;
+using TabForge.Services.Settings;
+using TabForge.Presets.FullDemoSong;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -116,7 +118,7 @@ internal static class ParityShotMap
         map["win-MixTable"] = new(() => Sized(new MixTableWindow(MixTableWindow.SamplePresenter()), 470, 415), "Full demo song track 0 (the WPF capture's).");
         map["win-ChordFinder"] = new(() => Sized(new ChordFinderWindow(_ => false), 380, 330), "Default state.");
         map["win-SongStats"] = new(() => Sized(new SongStatsWindow(FullDemoSongFactory.Create(), "demo.tforge"), 400, 190), "The demo song saved as demo.tforge (the WPF shot shows that file name).");
-        map["win-AddPlugin"] = new(() => Sized(new PluginBrowserWindow(new TabForge.Avalonia.Views.Fx.PluginBrowserSession(new TabForge.Services.PluginSettings(), new TabForge.Plugins.PluginTrust(), new TabForge.Platform.Windows.WindowsPluginFileTrust(), () => { }), new AvaloniaFileDialogs(), _ => { }), 760, 560), "No plug-ins found yet, nothing probed, nothing unidentified (as the WPF shot: no plug-in folder scanned).");
+        map["win-AddPlugin"] = new(() => Sized(new PluginBrowserWindow(new TabForge.Avalonia.Views.Fx.PluginBrowserSession(new TabForge.Services.Settings.PluginSettings(), new TabForge.Plugins.PluginTrust(), new TabForge.Platform.Windows.WindowsPluginFileTrust(), () => { }), new AvaloniaFileDialogs(), _ => { }), 760, 560), "No plug-ins found yet, nothing probed, nothing unidentified (as the WPF shot: no plug-in folder scanned).");
         map["win-PasteOptions"] = new(() => Sized(new PasteOptionsWindow(new[] { PasteQuestion.BeatsOntoNotes, PasteQuestion.Octave }), 470, 345),
             "The two paste questions of the WPF capture: beats onto existing notes, and the octave shift between instruments.");
         map["win-Preferences"] = new(() => Sized(PreferencesOn(SettingsCatalog.Appearance), 1294, 857), "Appearance page.");
@@ -182,7 +184,7 @@ internal static class ParityShotMap
     /// <summary>The strip shot: the tab strip on the title-bar colour, 4 px above and below, 1100 DIP wide.</summary>
     private static ParityCapture TabStripTwin()
     {
-        var strip = new TabStripView(new TabForge.Services.TabSettings());
+        var strip = new TabStripView(new TabForge.Services.Settings.TabSettings());
         strip.Show(new[]
         {
             new TabStripDocument(null, "Idle song"),

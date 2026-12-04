@@ -6,7 +6,7 @@ using TabForge.Avalonia.Shell.Win32;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

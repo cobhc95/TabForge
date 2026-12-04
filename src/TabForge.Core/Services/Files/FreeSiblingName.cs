@@ -1,5 +1,5 @@
 
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: finding the first name in a folder that no file or folder holds yet, from a first try and a rule for the next tries (the "name (2)" and "name (full copy 2)" finders).
 // Does not own: which names to try or how many tries are allowed (DocumentSaveFlow, GpExportPreflight) or writing the file.

@@ -2,8 +2,7 @@ using TabForge.Avalonia.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
 
 namespace TabForge.Avalonia.Features.Band;
 

@@ -7,7 +7,9 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
+using TabForge.Services.Midi;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

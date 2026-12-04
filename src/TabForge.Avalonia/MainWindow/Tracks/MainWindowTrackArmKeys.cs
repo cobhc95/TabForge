@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
 
 namespace TabForge.Avalonia;
 

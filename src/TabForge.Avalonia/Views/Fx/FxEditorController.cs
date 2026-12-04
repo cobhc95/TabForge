@@ -5,7 +5,7 @@ using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presenters;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Fx;
 

@@ -9,8 +9,10 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using TabForge.Audio;
 using TabForge.Platform.Theme;
-using TabForge.Services;
 using TabForge.Services.Features;
+using TabForge.Services.Settings;
+using TabForge.Services.Hotkeys;
+using TabForge.Audio.Metering;
 
 namespace TabForge.Avalonia.Views;
 
@@ -130,7 +132,7 @@ public static class PreferencesCatalog
         try { return ask(); }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or NotSupportedException or DllNotFoundException or TypeInitializationException)
         {
-            Services.Trace.Error(Services.Trace.Ui, $"audio device capability not read: {ex.Message}");
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, $"audio device capability not read: {ex.Message}");
             return unknown;
         }
     }

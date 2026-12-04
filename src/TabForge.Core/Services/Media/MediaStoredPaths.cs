@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 // Owns: how a clip's file path is stored in a saved song: a path inside the song's folder is written relative to it, any other stays absolute;
 //   resolving a stored path; the scoped swap a save does on its private copy of the song.

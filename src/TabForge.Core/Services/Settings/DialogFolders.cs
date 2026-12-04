@@ -2,7 +2,7 @@ using TabForge.Audio.Contracts.Platform;
 using TabForge.Plugins;
 using static System.StringComparison;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the rules of the remembered dialog folders: where a dialog key starts (its last folder while it still exists, else the caller's fallback,
 // else the default of its kind) and what a successful pick stores (the folder of the pick, for that key only). The start folder is checked off the

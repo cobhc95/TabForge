@@ -8,7 +8,10 @@ using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Clips;
+using TabForge.Services.Media;
+using TabForge.Services.Music;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia.Features.Recording.Presenter;
 
@@ -294,7 +297,7 @@ internal sealed partial class RecordingPresenter
         if (songs.FirstOrDefault(s => s.Project.Tracks.Contains(track)) is not { } owner)
         {
             // Never silently drop a take: its file stays in the media folder and the trace names it.
-            TabForge.Services.Trace.Error(TabForge.Services.Trace.Ui, $"recorded take not landed: its track is in no open song ({file})");
+            TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, $"recorded take not landed: its track is in no open song ({file})");
             return null;
         }
         var takes = RecordedTakes.FromRecording(file, startSec, lengthSec, loop);

@@ -3,7 +3,7 @@ using System.IO.Pipes;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Media;
 
 namespace TabForge.Audio;
 
@@ -125,7 +125,7 @@ public sealed partial class AudioEngineClient : IDisposable
     /// <summary>The running output: driver (WASAPI, ASIO...), device, sample rate, buffer and total output latency.</summary>
     public (string Driver, string Device, int Rate, int Buffer, int LatencyMs)? Output { get; private set; }
     /// <summary>The output the "Active on" rules match now: the configured (or fallback) driver and the opened device's friendly name when known.</summary>
-    public TabForge.Plugins.ActiveOnOutput ActiveOutput => new(_ruleDriver, _ruleDevice);
+    public TabForge.Plugins.ActiveOn.ActiveOnOutput ActiveOutput => new(_ruleDriver, _ruleDevice);
     /// <summary>The channel names of the ASIO device the running engine has open (Device: as configured), as the driver reports them; null when the engine is not running ASIO or reported none.</summary>
     public (string Device, string[] Inputs, string[] Outputs)? AsioChannels { get; private set; }
 
@@ -326,8 +326,8 @@ public sealed partial class AudioEngineClient : IDisposable
         var pipe = _pipe;
         if (pipe is not { IsConnected: true }) return (_fakeLinkUp && pipe is null) || NoteDropped(command, "the engine pipe is not connected");
         try { Frames.Write(pipe, (byte)command, payload); return true; }
-        catch (IOException ex) { Services.Trace.Error(Services.Trace.Engine, "engine: send command: " + ex.Message); /* the engine is gone; OnEngineEnded handles it */ return NoteDropped(command, ex.Message); }
-        catch (ObjectDisposedException ex) { Services.Trace.Error(Services.Trace.Engine, "engine: send command: " + ex.Message); return NoteDropped(command, ex.Message); }
+        catch (IOException ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: send command: " + ex.Message); /* the engine is gone; OnEngineEnded handles it */ return NoteDropped(command, ex.Message); }
+        catch (ObjectDisposedException ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: send command: " + ex.Message); return NoteDropped(command, ex.Message); }
     }
 
     /// <summary>What a handler bug does besides the trace line: nothing (a Debug.Fail here would fail-fast the whole process from the reader thread); a test replaces it to count faults.</summary>
@@ -349,7 +349,7 @@ public sealed partial class AudioEngineClient : IDisposable
                 catch (Exception ex) when (ex is not (ObjectDisposedException or OutOfMemoryException) && (ex is not (IOException or EndOfStreamException) || StillConnected(pipe)))
                 {
                     // A bug in one frame's handling, or a frame that ends early, drops that frame, not the engine connection; a pipe that is gone still ends the engine.
-                    Services.Trace.Error(Services.Trace.Engine, $"engine: event {type} dropped: " + ex);
+                    Services.Log.Trace.Error(Services.Log.Trace.Engine, $"engine: event {type} dropped: " + ex);
                     OnHandlerFault("engine event handler: " + ex);
                 }
             }
@@ -357,7 +357,7 @@ public sealed partial class AudioEngineClient : IDisposable
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // Any fault on this thread (a closed pipe, a bad frame, a handler that threw) ends the reading, never the app: the engine counts as gone and the crash path restarts it.
-            Services.Trace.Error(Services.Trace.Engine, "engine: read frames: " + ex);
+            Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: read frames: " + ex);
             OnEngineEnded(_process);
         }
     }

@@ -1,6 +1,6 @@
 using AlphaTab.Model;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the notes of the older binary formats: type, fret, dynamics, fingering and the note effects (bend, grace, slide, harmonic, trill, hammer-on, palm mute, vibrato ...).
 // Does not own: the beat the notes sit in (LegacyGpWriter.Beats) or the beat effects (LegacyGpWriter.Effects).

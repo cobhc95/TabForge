@@ -1,7 +1,8 @@
 using TabForge.Models;
 using TabForge.Platform.Theme;
+using TabForge.Services.Settings;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Tracks;
 
 // Owns: track colours by mixer group.
 // Does not own: the colour settings storage and the track list drawing.

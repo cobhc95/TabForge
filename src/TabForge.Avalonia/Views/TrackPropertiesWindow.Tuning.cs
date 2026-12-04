@@ -11,7 +11,8 @@ using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Instruments;
+using TabForge.Services.Settings;
 using TabForge.Text;
 
 namespace TabForge.Avalonia.Views;

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Composer;
 
 // Owns: the Composer drum-sample catalogue: starter grooves in four genres as 16-step patterns over any
 //   General MIDI drum piece (kick, snare, hi-hat, ride, crash, toms…) with a suggested tempo.

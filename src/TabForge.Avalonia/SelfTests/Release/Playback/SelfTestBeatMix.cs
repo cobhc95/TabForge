@@ -6,7 +6,9 @@ using System.Threading;
 using TabForge.Audio;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Music;
+using TabForge.Services.Settings;
 
 namespace TabForge;
 

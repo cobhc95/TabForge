@@ -1,7 +1,9 @@
 using TabForge.Models;
 using TabForge.Ports;
+using TabForge.Services.Audio;
+using TabForge.Services.Tracks;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Instruments;
 
 // Owns: one instrument-icon picker run on a MIDI track: the opening snapshot, the live preview of each tile click
 //   (the canonical apply on the real track, no undo step, no dirty mark) and the two closes — OK commits the choice

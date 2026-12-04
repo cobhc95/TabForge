@@ -1,4 +1,3 @@
-using TabForge.Services;
 using System.Diagnostics;
 using TabForge.Audio;
 using TabForge.Audio.Contracts;
@@ -6,6 +5,8 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Playback;
 using TabForge.Rendering;
+using TabForge.Services.Media;
+using TabForge.Services.Settings;
 
 namespace TabForge.Features.Video;
 

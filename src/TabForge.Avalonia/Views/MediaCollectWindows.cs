@@ -12,7 +12,7 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
-using TabForge.Services;
+using TabForge.Services.Media;
 using TabForge.Text;
 
 namespace TabForge.Avalonia.Views;

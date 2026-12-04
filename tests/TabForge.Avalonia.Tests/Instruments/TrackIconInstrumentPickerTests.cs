@@ -3,7 +3,9 @@ using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Audio;
+using TabForge.Services.Instruments;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

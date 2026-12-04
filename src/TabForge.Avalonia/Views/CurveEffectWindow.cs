@@ -11,8 +11,7 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
 
 namespace TabForge.Avalonia.Views;
 

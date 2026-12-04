@@ -89,7 +89,7 @@ internal sealed partial class ScoreToMidiCompiler
                 // A clip plays straight through in performed time, even over a repeat (the repeat view only folds its drawing).
                 if (!clip.IsMidi || !ClipLanes.Audible(track, clip)) continue;
                 var speed = Math.Clamp(clip.Speed, 0.25, 4);
-                foreach (var piece in TabForge.Services.ClipLoop.Pieces(clip))   // a clip longer than its media loops: one pass per piece
+                foreach (var piece in TabForge.Services.Clips.ClipLoop.Pieces(clip))   // a clip longer than its media loops: one pass per piece
                 foreach (var note in clip.Notes!)
                 {
                     if (note.Muted) continue;   // a note muted in the piano roll stays in the clip but never plays
@@ -106,7 +106,7 @@ internal sealed partial class ScoreToMidiCompiler
                     _timeline.Events.Add(new ScoreEvent { TimeMs = onMs, DeviceId = OutputDeviceOf(track), Channel = noteChannel, Status = MidiStatus.NoteOn | (noteChannel & 0x0F), Data1 = pitch, Data2 = velocity, TrackIndex = trackIndex });
                     _timeline.Events.Add(new ScoreEvent { TimeMs = Math.Min(offMs, _timeline.TotalMs), DeviceId = OutputDeviceOf(track), Channel = noteChannel, Status = MidiStatus.NoteOff | (noteChannel & 0x0F), Data1 = pitch, Data2 = 0, TrackIndex = trackIndex });
                 }
-                foreach (var piece in TabForge.Services.ClipLoop.Pieces(clip))
+                foreach (var piece in TabForge.Services.Clips.ClipLoop.Pieces(clip))
                     EmitClipControllers(track, trackIndex, channel, clip, piece.StartSec, piece.OffsetSec, piece.SourceLengthSec, speed, offsetMs, fromMs);
             }
         }

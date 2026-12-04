@@ -1,8 +1,8 @@
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Files;
 
-namespace TabForge.Playback;
+namespace TabForge.Playback.Models;
 
 // Owns: the compact text a "Keep techniques for TabForge" export writes into a TF1 marker meta event, and reading it back onto a note.
 // Does not own: writing the meta event (MidiExportService), parsing it from the file (SmfReader) or applying it during import (MidiToSong).

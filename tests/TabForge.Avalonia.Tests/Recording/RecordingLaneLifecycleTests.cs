@@ -15,7 +15,8 @@ using TabForge.Documents;
 using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Media;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -1,8 +1,9 @@
 using System.Globalization;
 using System.Xml;
 using TabForge.Models;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: MusicXML note encoding: note elements, techniques, bends, harmonies and navigation marks.
 public static partial class MusicXmlExportService

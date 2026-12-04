@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TabForge.Avalonia.Features.Help;
 using TabForge.Features.Help;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

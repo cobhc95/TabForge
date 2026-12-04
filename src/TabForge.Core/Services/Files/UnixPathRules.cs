@@ -1,6 +1,7 @@
 using TabForge.Audio.Contracts;
+using TabForge.Services.Media;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: classifying a media path on macOS and Linux (absolute or project-relative; device trees refused; mounted volumes need approval). String-only apart from the link callback, so the rules run and are tested on any OS.
 // Does not own: the Windows rules (MediaPathPolicy: drive letters, UNC, the extended-length forms, reserved names, 8.3 names), which stay exactly as they were, or the approval state (MediaAccess).

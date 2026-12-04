@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 // Owns: exact bar and cell duration arithmetic in ticks (960 per quarter), independent of the editor's rounded 16th grid.
 // Does not own: the red bar marking (MusicTime.AnalyzeBar) or navigation.

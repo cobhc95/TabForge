@@ -32,7 +32,7 @@ public class ClickPaintsFirstTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         var window = settings.CreatePreferencesWindow();
         window.Show(main);
-        window.ShowPage(TabForge.Services.SettingsCatalog.Score);
+        window.ShowPage(TabForge.Services.Settings.SettingsCatalog.Score);
         Dispatcher.UIThread.RunJobs();
         var broadcasts = 0;
         settings.SettingsChanged += _ => broadcasts++;
@@ -55,7 +55,7 @@ public class ClickPaintsFirstTests : IDisposable
         using var settings = MainWindowSettings.Open(Path.Combine(_folder, "settings.json"));
         var window = settings.CreatePreferencesWindow();
         window.Show();
-        window.ShowPage(TabForge.Services.SettingsCatalog.Score);
+        window.ShowPage(TabForge.Services.Settings.SettingsCatalog.Score);
         Dispatcher.UIThread.RunJobs();
         var previews = 0;
         window.Previewed += () => previews++;
@@ -75,7 +75,7 @@ public class ClickPaintsFirstTests : IDisposable
         using var settings = MainWindowSettings.Open(Path.Combine(_folder, "settings.json"));
         var window = settings.CreatePreferencesWindow();
         window.Show();
-        window.ShowPage(TabForge.Services.SettingsCatalog.Score);
+        window.ShowPage(TabForge.Services.Settings.SettingsCatalog.Score);
         Dispatcher.UIThread.RunJobs();
         var was = settings.Settings.Appearance.ShowDynamics;
         var box = (CheckBox)window.EditorOf("score.dynamics");

@@ -1,6 +1,7 @@
 using System.Globalization;
+using TabForge.Services.Settings;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Audio;
 
 // Owns: the plain wording of the output sample rate ("44.1 kHz", "Device default") and the list a Preferences row offers.
 // Does not own: asking a device which rates it supports (CatalogPlatform.SupportedSampleRates) or storing the choice (PluginSettings).

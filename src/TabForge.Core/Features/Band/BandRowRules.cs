@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Features.Band;
 
 // Owns: the rules of how many rows (systems) a track's Band pane shows: the limits, the snap of a dragged height to whole rows, and the
 //   per-song store of the chosen counts (SongProject.BandPaneRows, by track id).

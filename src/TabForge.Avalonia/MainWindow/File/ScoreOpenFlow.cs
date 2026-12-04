@@ -3,7 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Midi;
 
 namespace TabForge.Avalonia;
 

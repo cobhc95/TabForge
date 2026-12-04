@@ -2,7 +2,7 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Text;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the piano roll's state for the one track it shows: the notes as read from the track's source, the selection, the tool, the note
 //       clipboard and the tab prompt of this visit; and committing an edit: each finished gesture or command is one DocumentEdits step (one undo

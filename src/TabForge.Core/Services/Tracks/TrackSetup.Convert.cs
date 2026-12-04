@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Tracks;
 
 // Owns: moving a track between the drum family and the pitched family (kind, strings, notes).
 // Does not own: the channel, program or rig (the caller sets them), the dialogs, undo.

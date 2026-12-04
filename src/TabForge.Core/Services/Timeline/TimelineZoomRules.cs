@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Timeline;
 
 // Owns: the arrangement timeline's horizontal zoom: the allowed factors, the default, the clamp and the next step in or out.
 // Does not own: drawing or scrolling the timeline (TimelineView, ArrangementView), the saved value (TimelineSettings.ZoomFactor).

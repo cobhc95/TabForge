@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the three older binary score formats TabForge can write a copy in, their file extensions, version numbers and the wording shown to the person.
 // Does not own: the bytes (LegacyGpWriter) or the questions asked before writing (LegacyGpPreflight).

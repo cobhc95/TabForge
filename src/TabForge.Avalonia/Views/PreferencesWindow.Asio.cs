@@ -1,7 +1,8 @@
 using System;
 using System.IO;
 using Avalonia.Controls;
-using TabForge.Services;
+using TabForge.Services.Editing;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 
@@ -52,7 +53,7 @@ public sealed partial class PreferencesWindow
     private async Task RedrawAsync(PendingChoices pending)
     {
         try { await pending.Settled; }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { TabForge.Services.Trace.Error(TabForge.Services.Trace.Ui, $"settings list not answered: {ex.Message}"); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, $"settings list not answered: {ex.Message}"); }
         await Task.Yield();   // never rebuild from inside the page being built: an answer that is already in would otherwise continue synchronously and draw every row twice
         Rebuild();
     }

@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: repairing the Latin-1 text of a Guitar Pro 3-5 import from the file's raw bytes (track names, titles, artist, album,
 //   lyricist, composer, copyright, tab author, instructions).

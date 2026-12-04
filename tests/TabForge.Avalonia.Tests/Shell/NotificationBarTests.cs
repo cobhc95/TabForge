@@ -6,7 +6,7 @@ using Avalonia.LogicalTree;
 using TabForge.Avalonia.Views;
 using TabForge.Features.Recording.Rules;
 using TabForge.Platform;
-using TabForge.ScoreEditing;
+using TabForge.Score.Editing;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

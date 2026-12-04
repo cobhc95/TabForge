@@ -1,7 +1,8 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Project;
 
 // Owns: the autosave file naming, recovery listing and cleanup.
 // Does not own: the timer and notices (AutosaveController) and the user's own song files.
@@ -42,7 +43,7 @@ public static class AutosaveService
         foreach (var p in new[] { path, Path.ChangeExtension(path, ".errors.txt") })
         {
             try { if (File.Exists(p)) File.Delete(p); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Ui, "autosave: cleanup: " + ex.Message); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "autosave: cleanup: " + ex.Message); }
         }
     }
 
@@ -62,7 +63,7 @@ public static class AutosaveService
             if (!Directory.Exists(folder)) return Array.Empty<string>();
             return Directory.EnumerateFiles(folder, "autosave-*.tforge").ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Ui, "autosave: list folder: " + ex.Message); return Array.Empty<string>(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "autosave: list folder: " + ex.Message); return Array.Empty<string>(); }
     }
 
     private static bool IsTabForgeRunning(int pid)

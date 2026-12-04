@@ -8,11 +8,11 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
+using TabForge.Services.Settings;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 
@@ -35,7 +35,7 @@ public class PreferencesWindowTests
         window.Write("general.restorewindow", false);
         window.Apply();
         settings.Dispose();
-        var reloaded = TabForge.Services.AppSettingsStore.Open(path, TimeSpan.Zero).Settings;
+        var reloaded = TabForge.Services.Settings.AppSettingsStore.Open(path, TimeSpan.Zero).Settings;
         Assert.False(PreferencesCatalog.Build(reloaded).Single(r => r.Key == "general.restorewindow").Get() is true);
         File.Delete(path);
     }
@@ -48,13 +48,13 @@ public class PreferencesWindowTests
         Assert.NotNull(install.GetCustomAttributes(typeof(System.Runtime.CompilerServices.ModuleInitializerAttribute), false).SingleOrDefault());
         System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(typeof(PreferencesCatalog).Module.ModuleHandle);
         Assert.NotNull(TabForge.Services.Features.CatalogComposition.Platform);
-        Assert.NotEmpty(TabForge.Services.HotkeyCatalog.BuildMap(new TabForge.Services.HotkeySettings()));
+        Assert.NotEmpty(TabForge.Services.Hotkeys.HotkeyCatalog.BuildMap(new TabForge.Services.Hotkeys.HotkeySettings()));
     }
 
     [AvaloniaFact]
     public void RailListsTheWpfPagesUnderTheirCaptions()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         var rail = window.GetLogicalDescendants().OfType<ListBox>().Single(l => AutomationProperties.GetName(l) == "Settings pages");
         var items = rail.Items.OfType<ListBoxItem>().Select(RailLabel).ToList();
         Assert.Equal(new[] { "Common settings", "BASICS", "General", "Appearance", "MUSIC", "Score & Notation", "Fretboard & Keyboard", "Timeline & Tracks",
@@ -68,7 +68,7 @@ public class PreferencesWindowTests
     [AvaloniaFact]
     public void RailRowsCarryTheirGlyphAndTheOpenPageIsSelected()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         window.ShowPage(PreferencesCatalog.Appearance);
         var rail = window.GetLogicalDescendants().OfType<ListBox>().Single(l => AutomationProperties.GetName(l) == "Settings pages");
         var glyphs = rail.GetLogicalDescendants().OfType<SettingsNavigationIconView>().ToList();
@@ -84,11 +84,11 @@ public class PreferencesWindowTests
     [AvaloniaFact]
     public void CardsAndRowsComeFromThePresenter()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         foreach (var page in new[] { PreferencesCatalog.General, PreferencesCatalog.Appearance })
         {
             window.ShowPage(page);
-            var rows = PreferencesCatalog.Build(new TabForge.Services.AppSettings()).Where(r => r.Category == page).ToList();
+            var rows = PreferencesCatalog.Build(new TabForge.Services.Settings.AppSettings()).Where(r => r.Category == page).ToList();
             var cards = PreferencesPagePresenter.Cards(rows, searching: false);
             var borders = window.GetLogicalDescendants().OfType<Border>().Where(b => cards.Any(c => c.Title == b.Name)).Select(b => b.Name).ToList();
             Assert.Equal(cards.Select(c => c.Title), borders);
@@ -97,13 +97,13 @@ public class PreferencesWindowTests
                 Assert.Contains(window.GetLogicalDescendants().OfType<ToggleButton>(), t => t.Content as string == $"More options ({card.More.Count})");
         }
         Assert.Equal(new[] { "Updates", "Window", "Video recording", "Video encoder (experimental)", "Confirmations" },
-            PreferencesPagePresenter.Cards(PreferencesCatalog.Build(new TabForge.Services.AppSettings()).Where(r => r.Category == "General"), false).Select(c => c.Title));
+            PreferencesPagePresenter.Cards(PreferencesCatalog.Build(new TabForge.Services.Settings.AppSettings()).Where(r => r.Category == "General"), false).Select(c => c.Title));
     }
 
     [AvaloniaFact]
     public void CustomPaletteIsEnabledOnlyForTheCustomTheme()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         window.ShowPage(PreferencesCatalog.Appearance);
         Assert.False(window.IsRowEnabled("appearance.background"));
         Assert.True(window.IsRowEnabled("appearance.accent"));
@@ -117,7 +117,7 @@ public class PreferencesWindowTests
     [AvaloniaFact]
     public async System.Threading.Tasks.Task ColourRowIsAColourButtonAndPickingWritesIt()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         window.ShowPage(PreferencesCatalog.Appearance);
         var button = Assert.IsType<TabForge.Avalonia.Platform.Controls.ColourButton>(window.EditorOf("appearance.accent"));
         Assert.StartsWith("Default", button.DisplayName);
@@ -131,7 +131,7 @@ public class PreferencesWindowTests
     [AvaloniaFact]
     public void AColourClickInThePopupPreviewsLiveAndSavesNothingUntilApply()
     {
-        var saved = new TabForge.Services.AppSettings();
+        var saved = new TabForge.Services.Settings.AppSettings();
         var window = new PreferencesWindow(new AvaloniaDialogHost(), saved);
         window.ShowPage(PreferencesCatalog.Appearance);
         var button = Assert.IsType<TabForge.Avalonia.Platform.Controls.ColourButton>(window.EditorOf("appearance.accent"));
@@ -153,20 +153,20 @@ public class PreferencesWindowTests
     [AvaloniaFact]
     public void WritesMatchTheCatalogueSettersAndApplyKeepsThemInMemory()
     {
-        var saved = new TabForge.Services.AppSettings();
+        var saved = new TabForge.Services.Settings.AppSettings();
         var window = new PreferencesWindow(new AvaloniaDialogHost(), saved);
         window.ShowPage(PreferencesCatalog.General);
         ((CheckBox)window.EditorOf("general.checkupdates")).IsChecked = false;
-        var barChoice = TabForge.Services.BarRangePromptText.Choices[1];
+        var barChoice = TabForge.Services.Bars.BarRangePromptText.Choices[1];
         ((ComboBox)window.EditorOf("editing.bardelete")).SelectedItem = barChoice;
         window.Write("appearance.uiscale", 9.0);
         window.Write("appearance.thememode", "Light");
 
         // The values the setters store: the switch, the stored bar answer, the clamped scale and the light palette.
-        var expected = new TabForge.Services.AppearanceSettings();
+        var expected = new TabForge.Services.Settings.AppearanceSettings();
         ThemeColours.ApplyPreset(expected, light: true);
         Assert.False(window.Working.General.CheckForUpdates);
-        Assert.Equal(TabForge.Services.BarRangePromptText.FromChoice(barChoice), window.Working.Editing.BarRangeDelete);
+        Assert.Equal(TabForge.Services.Bars.BarRangePromptText.FromChoice(barChoice), window.Working.Editing.BarRangeDelete);
         Assert.Equal(1.5, window.Working.Appearance.UiScale);
         Assert.Equal(expected.Background, window.Working.Appearance.Background);
 
@@ -183,7 +183,7 @@ public class PreferencesWindowTests
     [AvaloniaFact]
     public void SettingsWindowOpensAtTheRememberedSize()
     {
-        var saved = new TabForge.Services.AppSettings { SettingsWindowWidth = 900, SettingsWindowHeight = 650 };
+        var saved = new TabForge.Services.Settings.AppSettings { SettingsWindowWidth = 900, SettingsWindowHeight = 650 };
         var window = new PreferencesWindow(new AvaloniaDialogHost(), saved);
         Assert.Equal(900, window.Width);
         Assert.Equal(650, window.Height);
@@ -195,7 +195,7 @@ public class PreferencesWindowTests
     [AvaloniaFact]
     public void SettingsWindowOpensAtTheDefaultSize()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         Assert.Equal(ChromeMetrics.SettingsWindowWidth, window.Width);
         Assert.Equal(ChromeMetrics.SettingsWindowHeight, window.Height);
         Assert.Equal(1040, window.Width);
@@ -208,7 +208,7 @@ public class PreferencesWindowTests
     {
         foreach (var (width, height) in new[] { (0.0, 0.0), (double.NaN, 650.0), (900.0, double.PositiveInfinity), (700.0, 650.0), (900.0, 500.0) })
         {
-            var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings { SettingsWindowWidth = width, SettingsWindowHeight = height });
+            var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings { SettingsWindowWidth = width, SettingsWindowHeight = height });
             Assert.Equal(ChromeMetrics.SettingsWindowWidth, window.Width);
             Assert.Equal(ChromeMetrics.SettingsWindowHeight, window.Height);
         }
@@ -218,7 +218,7 @@ public class PreferencesWindowTests
     [AvaloniaFact]
     public void CancelKeepsTheResizedWindowSize()
     {
-        var saved = new TabForge.Services.AppSettings();
+        var saved = new TabForge.Services.Settings.AppSettings();
         var window = new PreferencesWindow(new AvaloniaDialogHost(), saved);
         window.Show();
         window.Write("general.restorewindow", false);
@@ -263,7 +263,7 @@ public class PreferencesWindowTests
     [Fact]
     public void RememberedSizeKeepsOnlyUsableBounds()
     {
-        var saved = new TabForge.Services.AppSettings();
+        var saved = new TabForge.Services.Settings.AppSettings();
         Assert.False(PreferencesWindow.TryRememberSize(double.NaN, 650, saved));
         Assert.False(PreferencesWindow.TryRememberSize(900, double.PositiveInfinity, saved));
         Assert.False(PreferencesWindow.TryRememberSize(700, 650, saved));
@@ -280,10 +280,10 @@ public class PreferencesWindowTests
     [Fact]
     public void RememberedSizeIsValidatedOnLoad()
     {
-        var fallback = SettingsValidator.Normalize(new TabForge.Services.AppSettings { SettingsWindowWidth = double.NaN, SettingsWindowHeight = double.NaN });
+        var fallback = SettingsValidator.Normalize(new TabForge.Services.Settings.AppSettings { SettingsWindowWidth = double.NaN, SettingsWindowHeight = double.NaN });
         Assert.Equal(ChromeMetrics.SettingsWindowWidth, fallback.SettingsWindowWidth);
         Assert.Equal(ChromeMetrics.SettingsWindowHeight, fallback.SettingsWindowHeight);
-        var clamped = SettingsValidator.Normalize(new TabForge.Services.AppSettings { SettingsWindowWidth = 100_000, SettingsWindowHeight = 10 });
+        var clamped = SettingsValidator.Normalize(new TabForge.Services.Settings.AppSettings { SettingsWindowWidth = 100_000, SettingsWindowHeight = 10 });
         Assert.Equal(7_680, clamped.SettingsWindowWidth);
         Assert.Equal(480, clamped.SettingsWindowHeight);
     }
@@ -292,7 +292,7 @@ public class PreferencesWindowTests
     public async Task ResetAndDiscardAskThePresenterQuestions()
     {
         var questions = new List<string>();
-        var window = new PreferencesWindow(Host(questions, MessageBoxAnswer.Yes), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(Host(questions, MessageBoxAnswer.Yes), new TabForge.Services.Settings.AppSettings());
         window.ShowPage(PreferencesCatalog.General);
         await window.ResetPageAsync();
         Assert.Empty(questions);
@@ -313,7 +313,7 @@ public class PreferencesWindowTests
     public void PreferencesRendersPngsInEachTheme(bool light)
     {
         using var theme = UseTheme(light);
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         window.ShowPage(PreferencesCatalog.Appearance);
         Assert.True(new FileInfo(SavePng(window, nameof(PreferencesWindowTests), $"preferences-{(light ? "light" : "dark")}.png")).Length > 0);
         window.Close();

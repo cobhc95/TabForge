@@ -4,9 +4,10 @@ using System.Text;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
-using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Score;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

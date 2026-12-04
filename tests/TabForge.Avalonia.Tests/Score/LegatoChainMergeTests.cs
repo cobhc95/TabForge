@@ -6,7 +6,8 @@ using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Playback;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Project;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

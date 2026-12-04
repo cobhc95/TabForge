@@ -1,7 +1,7 @@
 ﻿using TabForge.Models;
-using TabForge.Commands;
+using TabForge.Menus;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: the ONE table that decides which command a Copy/Cut/Paste/Paste special/Delete/Duplicate press runs, from the focus target and the selection.
 // Does not own: the selection data (SelectionModel), the key maps, running the commands or the track-delete confirmation (the host asks when NeedsConfirm).

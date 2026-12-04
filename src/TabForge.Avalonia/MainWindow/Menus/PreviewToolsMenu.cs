@@ -18,9 +18,13 @@ using TabForge.Platform.Theme;
 using TabForge.Presenters;
 using TabForge.Presets;
 using TabForge.Rendering;
-using TabForge.Services;
 using TabForge.Features.Video;
 using TabForge.Features.KeyboardMode;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Export;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

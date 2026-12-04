@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using TabForge.Services;
+using TabForge.Services.Editing;
 
 namespace TabForge.Avalonia;
 

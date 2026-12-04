@@ -26,7 +26,7 @@ public sealed class SubscriptionBag : IDisposable
         for (var i = undo.Count - 1; i >= 0; i--)
         {
             try { undo[i](); }
-            catch (Exception ex) { TabForge.Services.Trace.Error(TabForge.Services.Trace.Ui, "subscription undo failed: " + ex.GetType().Name + ": " + ex.Message); }   // one failure must not leave the rest subscribed
+            catch (Exception ex) { TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, "subscription undo failed: " + ex.GetType().Name + ": " + ex.Message); }   // one failure must not leave the rest subscribed
         }
     }
 }

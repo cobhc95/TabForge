@@ -4,7 +4,7 @@ using System.Security.Principal;
 using System.Text;
 using TabForge.Audio.Contracts;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: handing a song file path to an already running TabForge and exiting.
 // Does not own: opening the file in the running window.
@@ -85,10 +85,10 @@ public static class SingleInstanceService
                         var path = Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length).Trim();
                         if (IsOpenableSong(path)) open(path);
                         // A path the gate refuses was dropped without a word: record it so a failed Explorer open is explainable.
-                        else Services.Trace.Error(Services.Trace.Ui, "single instance: refused " + path);
+                        else Services.Log.Trace.Error(Services.Log.Trace.Ui, "single instance: refused " + path);
                     }
                     catch (OperationCanceledException) { return; } // Not logged: cancelled on shutdown: the receive loop ends
-                    catch (IOException ex) { Services.Trace.Error(Services.Trace.Ui, "single instance: receive path: " + ex.Message); /* the sender went away: wait for the next one */ }
+                    catch (IOException ex) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "single instance: receive path: " + ex.Message); /* the sender went away: wait for the next one */ }
                 }
             }
         }, cancellation);

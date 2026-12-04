@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 
@@ -45,7 +45,7 @@ public sealed partial class InstrumentPanelView
             try { BuildBoardBitmap(ink, layout, pixels, scale); }
             catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NotSupportedException)
             {
-                TabForge.Services.Trace.Error(TabForge.Services.Trace.Ui, "fretboard bitmap: " + ex.Message);
+                TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, "fretboard bitmap: " + ex.Message);
                 ReleaseBoardBitmap();
                 return false;
             }

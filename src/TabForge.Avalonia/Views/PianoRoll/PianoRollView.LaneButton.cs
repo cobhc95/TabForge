@@ -9,7 +9,7 @@ using Avalonia.Automation;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Menus;
-using TabForge.Presenters;
+using TabForge.Presenters.PianoRoll;
 
 namespace TabForge.Avalonia.Views;
 

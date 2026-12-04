@@ -4,7 +4,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using TabForge.Presenters;
+using TabForge.Presenters.PianoRoll;
 
 namespace TabForge.Avalonia.Views;
 

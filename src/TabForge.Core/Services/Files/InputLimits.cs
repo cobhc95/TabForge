@@ -1,7 +1,7 @@
 using System.Text;
 using TabForge.Plugins;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: the size and count limits applied to every file and pasted input read.
 // Does not own: the reading code and error messages.

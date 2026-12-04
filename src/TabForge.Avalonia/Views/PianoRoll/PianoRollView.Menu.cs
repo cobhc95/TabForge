@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Platform;
 using TabForge.Menus;
-using TabForge.Presenters;
+using TabForge.Presenters.PianoRoll;
 
 namespace TabForge.Avalonia.Views;
 
@@ -37,7 +37,7 @@ public sealed partial class PianoRollView : IMenuCommandRunner
         var inside = LoopSpan() is var (from, to) && Surface.MenuBeat >= from && Surface.MenuBeat < to;
         var state = new PianoRollMenuState(Surface.MenuNote >= 0, Presenter.Clipboard.Count > 0, inside, Presenter.Notes.Count > 0, _host.Editing().PianoRollColours,
             SectionAt(Surface.MenuBeat) is not null, _host.Editing().PianoRollPlaybackNeedle,
-            id => TabForge.Services.HotkeyCatalog.DisplayAll(Surface.Hotkeys?.Invoke() ?? new TabForge.Services.HotkeySettings(), id));
+            id => TabForge.Services.Hotkeys.HotkeyCatalog.DisplayAll(Surface.Hotkeys?.Invoke() ?? new TabForge.Services.Hotkeys.HotkeySettings(), id));
         if (Surface.MenuInKeys) return new List<MenuSpec>();   // a right-click on the key strip selects; it never opens a menu
         return Surface.MenuInRuler ? PianoRollMenus.RulerRows(state) : PianoRollMenus.Rows(state);
     }
@@ -51,16 +51,16 @@ public sealed partial class PianoRollView : IMenuCommandRunner
     }
 
     /// <summary>The Edit menu's Copy, Cut, Paste (at the playhead), Paste special (the same paste) and Select all (null) on the piano roll's notes.</summary>
-    internal bool RunEdit(TabForge.Services.EditVerb? verb)
+    internal bool RunEdit(TabForge.Services.Editing.EditVerb? verb)
     {
         switch (verb)
         {
             case null: Presenter.SelectAll(); AfterSelection(); return true;
-            case TabForge.Services.EditVerb.Copy: Presenter.Copy(); return true;
-            case TabForge.Services.EditVerb.Cut: Surface.Run(Presenter.CutAsync()); return true;
-            case TabForge.Services.EditVerb.Paste or TabForge.Services.EditVerb.PasteSpecial: Surface.Run(Presenter.PasteAsync(PlayheadBeat() ?? 0)); return true;
-            case TabForge.Services.EditVerb.Delete: Surface.Run(Presenter.DeleteAsync()); return true;
-            case TabForge.Services.EditVerb.Duplicate: Surface.Run(Presenter.DuplicateAsync()); return true;
+            case TabForge.Services.Editing.EditVerb.Copy: Presenter.Copy(); return true;
+            case TabForge.Services.Editing.EditVerb.Cut: Surface.Run(Presenter.CutAsync()); return true;
+            case TabForge.Services.Editing.EditVerb.Paste or TabForge.Services.Editing.EditVerb.PasteSpecial: Surface.Run(Presenter.PasteAsync(PlayheadBeat() ?? 0)); return true;
+            case TabForge.Services.Editing.EditVerb.Delete: Surface.Run(Presenter.DeleteAsync()); return true;
+            case TabForge.Services.Editing.EditVerb.Duplicate: Surface.Run(Presenter.DuplicateAsync()); return true;
             default: return false;
         }
     }

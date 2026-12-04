@@ -6,7 +6,6 @@ using Avalonia.Controls;
 using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
-using TabForge.Services;
 
 namespace TabForge.Avalonia;
 
@@ -34,7 +33,7 @@ public static class MainWindowScorePdf
         var document = tabs.Active;
         var path = await dialogs.SaveFileAsync(new FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.ExportPdf, Title = "Export PDF", Filter = "PDF (*.pdf)|*.pdf", DefaultExt = ".pdf", AddExtension = true,
+            Key = TabForge.Services.Settings.DialogKeys.ExportPdf, Title = "Export PDF", Filter = "PDF (*.pdf)|*.pdf", DefaultExt = ".pdf", AddExtension = true,
             FileName = SafeFileNames.SafeFileName(document.Project.Title, "Untitled"),
         }, owner);
         if (path is null) return;

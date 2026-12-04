@@ -218,8 +218,8 @@ public class TabTearOffTests
         try
         {
             var path = Path.Combine(folder, "settings.json");
-            var tabs = new TabForge.Services.TabSettings { LastTabClosed = TabForge.Services.LastTabActions.CloseWindow };
-            TabForge.Services.SettingsFileService.SaveAtomic(path, new TabForge.Services.AppSettings { Tabs = tabs });
+            var tabs = new TabForge.Services.Settings.TabSettings { LastTabClosed = TabForge.Services.Settings.LastTabActions.CloseWindow };
+            TabForge.Services.Settings.SettingsFileService.SaveAtomic(path, new TabForge.Services.Settings.AppSettings { Tabs = tabs });
             using var settings = MainWindowSettings.Open(path);
             using var sessions = new AvaloniaPlaybackSessions(new AvaloniaPlaybackSessionTests.FakeUiThread(), () => new AvaloniaPlaybackSessionTests.FakeEngine());
             var window = new MainWindow(settings, playback: sessions);

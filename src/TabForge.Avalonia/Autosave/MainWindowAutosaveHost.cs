@@ -7,7 +7,7 @@ using TabForge.Avalonia.Shell;
 using TabForge.Avalonia.Transport;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Project;
 
 namespace TabForge.Avalonia;
 

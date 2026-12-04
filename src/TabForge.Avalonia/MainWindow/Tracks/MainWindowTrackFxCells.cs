@@ -6,7 +6,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

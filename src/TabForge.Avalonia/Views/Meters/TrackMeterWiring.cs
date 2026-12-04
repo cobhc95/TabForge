@@ -2,7 +2,7 @@ using System;
 using TabForge.Audio;
 using TabForge.Audio.Metering;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Meters;
 

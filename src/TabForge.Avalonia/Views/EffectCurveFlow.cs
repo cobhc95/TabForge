@@ -3,8 +3,8 @@ using System.Linq;
 using Avalonia.Controls;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

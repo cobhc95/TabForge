@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using TabForge.Services;
+using TabForge.Services.Media;
 
 namespace TabForge.Avalonia.Platform;
 

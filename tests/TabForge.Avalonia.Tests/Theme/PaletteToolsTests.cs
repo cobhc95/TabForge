@@ -9,7 +9,8 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Views.Score;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Score;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 

@@ -10,8 +10,8 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Playback;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Avalonia.Platform;
 
@@ -88,7 +88,7 @@ public sealed partial class InstrumentPanelView : Control
     private InstrumentPlaybackSnapshot _scratch = new();
     private bool _playbackShown;
     /// <summary>The settings-driven look; key: none; thread: the UI thread. Set by FretboardSettingsBinding.</summary>
-    private FretboardSettingsBinding.Look _look = FretboardSettingsBinding.Look.From(new TabForge.Services.AppSettings());
+    private FretboardSettingsBinding.Look _look = FretboardSettingsBinding.Look.From(new TabForge.Services.Settings.AppSettings());
     private double _playbackNowMs;
     /// <summary>The string and fret under the pointer on the fretboard, or null off the board. Key: the pointer position; thread: the UI thread.</summary>
     private (int String, int Fret)? _hover;

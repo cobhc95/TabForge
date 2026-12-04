@@ -10,7 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 

@@ -2,9 +2,8 @@ using System.Globalization;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Playback;
-using TabForge.Services;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // ScoreRenderer: cell x positions, hammer-on/pull-off slurs and tab slides, and the next/previous-note searches they use.
 // Owns: tab links between notes. Does not own: the bar drawing or the layout. Tests: no dedicated test class.

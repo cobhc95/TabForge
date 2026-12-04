@@ -58,7 +58,7 @@ public class ScoreFollowsPreferencesThemeTests
         }
         finally
         {
-            AvaloniaPalette.Publish(new TabForge.Services.AppearanceSettings());
+            AvaloniaPalette.Publish(new TabForge.Services.Settings.AppearanceSettings());
             if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
         }
     }

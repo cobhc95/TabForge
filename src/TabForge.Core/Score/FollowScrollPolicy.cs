@@ -1,6 +1,6 @@
-using TabForge.Services;
+using TabForge.Services.Settings;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the rule for where the score scrolls while playback runs: which axes follow (FollowSettings), the vertical trigger and parking
 //   position, the look-ahead bars and the stop at the end. Pure maths on page coordinates.

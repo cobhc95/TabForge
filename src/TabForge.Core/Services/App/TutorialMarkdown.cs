@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace TabForge.Services;
+namespace TabForge.Services.App;
 
 /// <summary>One piece of inline text: plain, bold, italic, code, a link, or an image that could not stand alone.</summary>
 public sealed record TutorialSpan(string Text, bool Bold = false, bool Italic = false, bool Code = false, string? Href = null);

@@ -17,7 +17,8 @@ using TabForge.Models;
 using TabForge.Platform.Theme;
 using TabForge.Playback;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.SoundFont;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

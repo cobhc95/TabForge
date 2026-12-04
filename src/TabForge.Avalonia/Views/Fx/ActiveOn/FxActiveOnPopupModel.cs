@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TabForge.Plugins;
+using TabForge.Plugins.ActiveOn;
 using TabForge.Presenters;
 
 namespace TabForge.Avalonia.Views.Fx;

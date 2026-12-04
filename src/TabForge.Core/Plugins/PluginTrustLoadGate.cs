@@ -1,7 +1,7 @@
 using TabForge.Audio;
 using TabForge.Audio.Contracts;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Plugins;
 

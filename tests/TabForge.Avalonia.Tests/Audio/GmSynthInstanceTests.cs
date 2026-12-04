@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Synth;
-using TabForge.Services;
+using TabForge.Services.SoundFont;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

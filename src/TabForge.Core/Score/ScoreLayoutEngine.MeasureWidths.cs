@@ -1,9 +1,9 @@
 using System.Globalization;
 using TabForge.Diagnostics;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Midi;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the natural width of a measure: each beat's room for glyphs, accidentals, ghost brackets, beat text and grace notes.
 // Does not own: the layout pass that places the measures (ScoreLayoutEngine.cs) and the drawing.

@@ -1,7 +1,8 @@
 // Owns: the shared font entry point: the interface and mono typefaces from the appearance.
 // Does not own: the appearance values (AppearanceSettings) or the configured score style (ScoreText.Font).
 // Tests: UiFontsTests.
-using TabForge.Services;
+
+using TabForge.Services.Settings;
 
 namespace TabForge.Platform.Theme;
 

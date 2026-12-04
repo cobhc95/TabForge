@@ -1,7 +1,10 @@
 using System.Text;
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 /// <summary>What a person chooses when a song uses something a clean Guitar Pro file cannot hold.</summary>
 public enum GpExportChoice

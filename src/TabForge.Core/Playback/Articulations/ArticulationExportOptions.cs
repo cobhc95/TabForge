@@ -1,7 +1,7 @@
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Playback;
+namespace TabForge.Playback.Articulations;
 
 // Owns: what a MIDI file export does with articulation maps: the per-track map (or preset) override for one export only, whether techniques
 //   without a rule keep their own sound or are left out, and the counts of the techniques each choice met. Any track can carry an override,

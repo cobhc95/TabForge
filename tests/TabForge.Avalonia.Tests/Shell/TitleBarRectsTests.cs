@@ -111,7 +111,7 @@ public class TitleBarRectsTests
     {
         var calls = 0;
         var chrome = new CountingChrome(() => calls++);
-        var bar = new TitleBarView(new TabForge.Avalonia.Views.TabStripView(new TabForge.Services.TabSettings()), chrome, () => { }, () => { });
+        var bar = new TitleBarView(new TabForge.Avalonia.Views.TabStripView(new TabForge.Services.Settings.TabSettings()), chrome, () => { }, () => { });
         var window = new Window { Width = 900, Height = 200, Content = bar };
         window.Show();
         Dispatcher.UIThread.RunJobs();

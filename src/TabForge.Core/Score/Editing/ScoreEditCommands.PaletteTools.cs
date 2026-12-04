@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the Rhythm and Layout palette tools that edit the notes at the cursor or in the selection: tie, octave marking, beaming and stem direction.
 // Does not own: the edits themselves (ScoreEditCommands.Marks.cs), the tool buttons or the tools that open a dialog or change a bar (PaletteBarCommands).

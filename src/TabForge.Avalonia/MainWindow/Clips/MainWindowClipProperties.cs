@@ -7,7 +7,8 @@ using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Clips;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 

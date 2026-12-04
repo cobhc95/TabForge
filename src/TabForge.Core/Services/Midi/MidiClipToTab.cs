@@ -1,7 +1,9 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Import;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: writing a recorded MIDI clip into a track's notation.
 // Does not own: recording and the clip model.

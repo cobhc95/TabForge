@@ -28,10 +28,10 @@ public sealed class CrossPlatformStage5Tests
     {
         const string prefix = "TabForge.ImportWorker.";
         var name = PipeNames.ImportWorker(prefix, Guid.NewGuid().ToString("N"));
-        Assert.True(TabForge.Services.ImportWorker.IsWorkerPipeName(name));
-        Assert.True(TabForge.Services.ImportWorker.IsWorkerPipeName(prefix + "abc"));
-        Assert.False(TabForge.Services.ImportWorker.IsWorkerPipeName("TabForge.Other.abc"));
-        Assert.Equal(!OperatingSystem.IsWindows(), TabForge.Services.ImportWorker.IsWorkerPipeName(PipeNames.Short("x")));
+        Assert.True(TabForge.Services.Import.ImportWorker.IsWorkerPipeName(name));
+        Assert.True(TabForge.Services.Import.ImportWorker.IsWorkerPipeName(prefix + "abc"));
+        Assert.False(TabForge.Services.Import.ImportWorker.IsWorkerPipeName("TabForge.Other.abc"));
+        Assert.Equal(!OperatingSystem.IsWindows(), TabForge.Services.Import.ImportWorker.IsWorkerPipeName(PipeNames.Short("x")));
     }
 
     [Fact]

@@ -6,7 +6,7 @@ using TabForge.Platform;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 
@@ -99,7 +99,7 @@ public static class MainWindowEngineSync
 
         public IReadOnlyList<SongDocument> Songs => _songs.Songs;
         public SongDocument Active => _songs.Active;
-        public TabForge.Services.PluginSettings Plugins => _settings.Settings.Plugins;
+        public TabForge.Services.Settings.PluginSettings Plugins => _settings.Settings.Plugins;
         public Window? Owner => _window;
         public void SaveSettings() => _settings.SaveSettings();
         public void PanicAll() => _playback.Panic();

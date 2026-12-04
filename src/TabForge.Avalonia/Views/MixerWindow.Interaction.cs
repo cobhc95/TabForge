@@ -16,7 +16,7 @@ using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia.Views;
 
@@ -94,8 +94,8 @@ public sealed partial class MixerWindow
         Put(grid, fx, MixerColumnLayout.Fx);
         var pan = 0; var volume = 100;
         Put(grid, Fader(() => pan, -64, 63, MixerStripPresenter.PanDefault, v => pan = v,
-            $"Live input pan (−64 left … 0 centre … +63 right; mouse wheel: 1 step, {TabForge.Services.FixedKeys.CtrlWheel}: 8; double-click: centre)"), MixerColumnLayout.Pan);
-        Put(grid, Fader(() => volume, 0, MidiLimits.Max, MixerStripPresenter.VolumeDefault, v => volume = v, $"Live input volume (0-127; mouse wheel: 1 step, {TabForge.Services.FixedKeys.CtrlWheel}: 8; double-click: 100)"), MixerColumnLayout.Volume);
+            $"Live input pan (−64 left … 0 centre … +63 right; mouse wheel: 1 step, {TabForge.Services.Hotkeys.FixedKeys.CtrlWheel}: 8; double-click: centre)"), MixerColumnLayout.Pan);
+        Put(grid, Fader(() => volume, 0, MidiLimits.Max, MixerStripPresenter.VolumeDefault, v => volume = v, $"Live input volume (0-127; mouse wheel: 1 step, {TabForge.Services.Hotkeys.FixedKeys.CtrlWheel}: 8; double-click: 100)"), MixerColumnLayout.Volume);
         var muteOnly = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
         muteOnly.Children.Add(Toggle("M", "Mute", false, _ => { }, null));
         Put(grid, muteOnly, MixerColumnLayout.MuteSolo);
@@ -109,7 +109,7 @@ public sealed partial class MixerWindow
     // Read only: a song file without a monitor chain is not given one by looking at the mixer; the chain is created when it is opened for editing.
     private BusChain MonitorChain() => _project.Mixer.MonitorFx ?? new BusChain();
 
-    private bool MonitorActive() => MonitorChain() is var chain && TabForge.Plugins.ActiveOnRules.AnyPlays(chain.Rig, chain.On, (global::Avalonia.Application.Current as App)?.Engine?.ActiveOutput ?? default);
+    private bool MonitorActive() => MonitorChain() is var chain && TabForge.Plugins.ActiveOn.ActiveOnRules.AnyPlays(chain.Rig, chain.On, (global::Avalonia.Application.Current as App)?.Engine?.ActiveOutput ?? default);
 
     private void OpenChain(TrackModel track) => FxChainWindows.OpenFor(this, track);
 

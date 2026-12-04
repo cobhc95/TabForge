@@ -6,7 +6,8 @@ using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 
@@ -34,11 +35,11 @@ public sealed class MainWindowSettings : IDisposable
     {
         _store = store;
         _store.Changed += _ => SettingsChanged?.Invoke(_store.Settings);
-        DialogFolders = TabForge.Services.DialogFolderMemory.ForApp(() => _store.Settings, SaveSettingsQuietly);
+        DialogFolders = TabForge.Services.Settings.DialogFolderMemory.ForApp(() => _store.Settings, SaveSettingsQuietly);
     }
 
     /// <summary>The remembered folders of the file dialogs: each dialog key starts in its own last folder (saved quietly, with the settings).</summary>
-    public TabForge.Services.DialogFolderMemory DialogFolders { get; }
+    public TabForge.Services.Settings.DialogFolderMemory DialogFolders { get; }
 
     /// <summary>Raised with the live settings when the store marks them changed (a layout save or a replaced settings object).</summary>
     public event Action<AppSettings>? SettingsChanged;

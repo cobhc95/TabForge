@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Bars;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Timeline;
 
 // Owns: Delete on bars selected on the timeline: the two modes (leave the bars empty, or remove them and close the gap), what each does to the clips
 //   (untouched, or split at the range edges with the later parts moved left; removing bars always splits), the refusal to remove a range that cuts a

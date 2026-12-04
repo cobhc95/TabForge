@@ -11,7 +11,7 @@ using Avalonia.Threading;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
-using TabForge.Presets;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

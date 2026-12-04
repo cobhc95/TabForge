@@ -1,7 +1,7 @@
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Bars;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the time and key signature commands of the Bar menu and the palette as edits of one document: which bars the answer reaches (the
 //   selected bars, else from the cursor bar), and the status line naming them.

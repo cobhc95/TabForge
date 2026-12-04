@@ -3,7 +3,7 @@
 // Does not own: the window (Avalonia SnapSettingsPopup), the hotkey text of the first switch (the caller
 //       passes the label) or saving the settings (the caller's change callback).
 // Tests: TabForge.Avalonia.Tests.ClipSnapPluginDialogTests.
-using TabForge.Services;
+using TabForge.Services.Settings;
 using TabForge.Text;
 
 namespace TabForge.Presenters;

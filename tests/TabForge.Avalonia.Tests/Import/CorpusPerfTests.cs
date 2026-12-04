@@ -4,7 +4,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Project;
 using Xunit;
 using Xunit.Abstractions;
 

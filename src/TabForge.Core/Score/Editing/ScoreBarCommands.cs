@@ -1,10 +1,8 @@
 using TabForge.Documents;
-using TabForge.Services;
-using TabForge.Views;
-using TabForge.Views.Score;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Bars;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: the bar and note-value menu commands that need no clipboard or dialog (Bar.Insert, Bar.Delete, Bar.Duplicate, Note.Whole..Note.SixtyFourth)
 //   as edits of one document: which bars they touch from the cursor and range, and where the cursor lands afterwards.

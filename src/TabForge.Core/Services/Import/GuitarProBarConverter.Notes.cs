@@ -2,12 +2,12 @@ using System.Globalization;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
-using static TabForge.Services.GuitarProBeatReader;
-using static TabForge.Services.GuitarProImporter;
-using static TabForge.Services.GuitarProReflection;
-using static TabForge.Services.GuitarProTrackConverter;
+using static TabForge.Services.Import.GuitarProBeatReader;
+using static TabForge.Services.Import.GuitarProImporter;
+using static TabForge.Services.Import.GuitarProReflection;
+using static TabForge.Services.Import.GuitarProTrackConverter;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: building the note of one imported beat: string, fret and sounding pitch (ties, harmonics, keys and drums have their own rules), then its techniques, bend points, slide target and fingers.
 // Does not own: the bar, voice and beat placement (GuitarProBarConverter.cs) or the technique reading (GuitarProBeatReader).

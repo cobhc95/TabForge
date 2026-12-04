@@ -1,8 +1,7 @@
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the dynamics marks (p, mf, f ...) of a bar on the staff or under the TAB and the rows they stack in.
 // Does not own: the other bar furniture (ScoreRenderer.Bars.cs) or the marks over the tab (ScoreRenderer.Marks.cs).

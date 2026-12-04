@@ -1,8 +1,10 @@
 using System.Text;
 using TabForge.Audio.Contracts;
-using TabForge.Playback;
+using TabForge.Playback.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: reading a Standard MIDI File (format 0 or 1) into notes, tempo, time and key signatures, and refusing anything malformed.
 // Does not own: turning those into a song (MidiToSong).

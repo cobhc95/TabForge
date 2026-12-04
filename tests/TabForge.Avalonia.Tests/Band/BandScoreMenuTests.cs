@@ -84,7 +84,7 @@ public class BandScoreMenuTests
     [Fact]
     public void BandScoreRowsAreInPreferencesAndSetOnlyTheBandBlock()
     {
-        var settings = new TabForge.Services.AppSettings();
+        var settings = new TabForge.Services.Settings.AppSettings();
         var rows = PreferencesCatalog.Build(settings).ToList();
         var outline = rows.Single(r => r.Key == "band.noteoutline");
         var continuous = rows.Single(r => r.Key == "band.continuous");

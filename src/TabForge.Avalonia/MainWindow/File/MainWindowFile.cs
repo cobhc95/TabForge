@@ -10,8 +10,13 @@ using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Documents;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Midi;
+using TabForge.Services.Settings;
+using TabForge.Services.Export;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
+using TabForge.Services.Project;
 
 namespace TabForge.Avalonia;
 
@@ -71,7 +76,7 @@ public sealed class MainWindowFile
         {
             var chosen = await _dialogs.OpenFilesAsync(new FileDialogOptions
             {
-                Key = TabForge.Services.DialogKeys.ProjectOpen, Title = "Open TabForge or .gp file",
+                Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = "Open TabForge or .gp file",
                 Filter = "Supported scores|*.tforge;*.gp3;*.gp4;*.gp5;*.gpx;*.gp;*.tg;*.musicxml;*.mxl;*.xml;*.mid;*.midi|TabForge project (*.tforge)|*.tforge|GP files (*.gp3;*.gp4;*.gp5;*.gpx;*.gp)|*.gp3;*.gp4;*.gp5;*.gpx;*.gp|TuxGuitar files (*.tg)|*.tg|MusicXML (*.musicxml;*.mxl;*.xml)|*.musicxml;*.mxl;*.xml|MIDI (*.mid;*.midi)|*.mid;*.midi",
                 Multiselect = true,
             }, _owner);
@@ -141,21 +146,21 @@ public sealed class MainWindowFile
     public Task ExportMidi()
     {
         var project = _tabs.Active.Project;
-        return ExportTo(project, ExportDialog(TabForge.Services.DialogKeys.ExportMidi, "Export MIDI", "MIDI file (*.mid)|*.mid", ".mid", project.Title), "MIDI export failed", MidiExportService.Export);
+        return ExportTo(project, ExportDialog(TabForge.Services.Settings.DialogKeys.ExportMidi, "Export MIDI", "MIDI file (*.mid)|*.mid", ".mid", project.Title), "MIDI export failed", MidiExportService.Export);
     }
 
     /// <summary>File > Export ASCII tab: asks for a .txt file and writes the shown song's tablature there.</summary>
     public Task ExportAscii()
     {
         var project = _tabs.Active.Project;
-        return ExportTo(project, ExportDialog(TabForge.Services.DialogKeys.ExportAscii, "Export ASCII tab", "Text (*.txt)|*.txt", ".txt", project.Title), "ASCII export failed", AsciiExportService.Export);
+        return ExportTo(project, ExportDialog(TabForge.Services.Settings.DialogKeys.ExportAscii, "Export ASCII tab", "Text (*.txt)|*.txt", ".txt", project.Title), "ASCII export failed", AsciiExportService.Export);
     }
 
     /// <summary>File > Export MusicXML: asks for a .musicxml file and writes the shown song there.</summary>
     public Task ExportMusicXml()
     {
         var project = _tabs.Active.Project;
-        return ExportTo(project, ExportDialog(TabForge.Services.DialogKeys.ExportMusicXml, "Export MusicXML", "MusicXML (*.musicxml;*.xml)|*.musicxml;*.xml", ".musicxml", project.Title), "MusicXML export failed", MusicXmlExportService.Export);
+        return ExportTo(project, ExportDialog(TabForge.Services.Settings.DialogKeys.ExportMusicXml, "Export MusicXML", "MusicXML (*.musicxml;*.xml)|*.musicxml;*.xml", ".musicxml", project.Title), "MusicXML export failed", MusicXmlExportService.Export);
     }
 
     private static FileDialogOptions ExportDialog(string key, string title, string filter, string extension, string songTitle) =>

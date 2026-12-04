@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Hotkeys;
 
 // Owns: the persisted hotkey settings (preset name, Hotkey 1 and Hotkey 2 bindings, cleared slots).
 // Does not own: the catalogue of commands and their defaults (HotkeyCatalog), loading and validating.

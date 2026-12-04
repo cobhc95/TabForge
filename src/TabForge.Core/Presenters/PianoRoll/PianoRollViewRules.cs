@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: which view the score pane shows a track in (score or piano roll) from the track's saved choice (TrackModel.EditorView) and its content:
 //       Auto shows MIDI tracks and MIDI takes in the piano roll and tab tracks in the score; and where the piano roll keeps a track's notes (its

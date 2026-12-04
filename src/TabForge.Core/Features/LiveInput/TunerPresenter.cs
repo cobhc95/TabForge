@@ -5,7 +5,7 @@
 // Tests: none dedicated, TunerWindowTests (Avalonia headless).
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Music;
 
 namespace TabForge.Features.LiveInput;
 

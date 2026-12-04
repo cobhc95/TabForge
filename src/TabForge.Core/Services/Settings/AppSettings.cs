@@ -2,8 +2,9 @@ using System.Text.Json.Serialization;
 using TabForge.Docking;
 using TabForge.Models;
 using TabForge.Platform.Theme;
+using TabForge.Services.Hotkeys;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the data classes of every persisted setting, with their defaults.
 // Does not own: loading, saving, migrating and validating (AppSettingsStore, SettingsMigration, SettingsValidator).

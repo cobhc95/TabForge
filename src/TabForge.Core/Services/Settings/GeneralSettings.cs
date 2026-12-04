@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
+using TabForge.Services.Media;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the General preferences data: updates, files, window and confirmations.
 // Does not own: loading, saving and validating (AppSettingsStore, SettingsValidator) or the Preferences rows (SettingsCatalog).

@@ -1,6 +1,6 @@
-using TabForge.Services;
+using TabForge.Services.Settings;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the snap of a note edge or a click in the piano roll, in beats: the grid line of the bar under it (the transport's SnapSettings grid,
 //       straight or triplet), the starts and ends of the other notes (SnapSettings "items" in the piano roll), and the playhead. Distances are

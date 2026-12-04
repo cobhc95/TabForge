@@ -1,5 +1,7 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Presenters.PianoRoll;
+using TabForge.Services.Music;
+using TabForge.Services.Settings;
 
 namespace TabForge.Presenters;
 

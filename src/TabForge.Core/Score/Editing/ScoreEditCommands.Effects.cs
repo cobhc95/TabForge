@@ -1,8 +1,6 @@
 using TabForge.Models;
-using TabForge.Views;
-using TabForge.Views.Score;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // Owns: what the note-effect editor dialogs act on (selection or cursor note) and how their change enters the edit pipeline.
 // Does not own: the dialogs (Views/EffectEditors) or the model writes (EffectEdits).

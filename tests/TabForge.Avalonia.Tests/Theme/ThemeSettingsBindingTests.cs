@@ -12,7 +12,7 @@ using Avalonia.Styling;
 using TabForge.Avalonia;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

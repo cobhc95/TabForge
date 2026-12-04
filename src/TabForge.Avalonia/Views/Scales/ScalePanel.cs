@@ -8,7 +8,8 @@ using Avalonia.Layout;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Presenters;
 using TabForge.Avalonia.Platform.Controls;
-using TabForge.Services;
+using TabForge.Services.Music;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.TransportPopups;
 

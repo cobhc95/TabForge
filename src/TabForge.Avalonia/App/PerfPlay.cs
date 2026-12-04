@@ -67,7 +67,7 @@ internal static class PerfPlay
             proc.Refresh();
             var cpu0 = proc.TotalProcessorTime;
             var allocStart = GC.GetTotalAllocatedBytes();
-            File.WriteAllText(Path.Combine(TabForge.Services.UserPaths.Local, "perf-play.started"), DateTime.Now.ToString("O"));
+            File.WriteAllText(Path.Combine(TabForge.Services.Files.UserPaths.Local, "perf-play.started"), DateTime.Now.ToString("O"));
             await Task.Delay(seconds * 1000);
             var elapsed = frameWatch.Elapsed.TotalSeconds;
             proc.Refresh();
@@ -82,7 +82,7 @@ internal static class PerfPlay
             session.Stop();
         }
         catch (Exception ex) { lines.Add("error: " + ex); }
-        try { File.WriteAllLines(Path.Combine(TabForge.Services.UserPaths.Local, "perf-play.txt"), lines); }
+        try { File.WriteAllLines(Path.Combine(TabForge.Services.Files.UserPaths.Local, "perf-play.txt"), lines); }
         catch (IOException ex) { Console.Error.WriteLine("perf-play: " + ex.Message); }
         Dispatcher.UIThread.Post(() => desktop.Shutdown(0));
     }

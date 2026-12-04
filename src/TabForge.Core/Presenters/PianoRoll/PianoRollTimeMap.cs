@@ -1,7 +1,9 @@
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Clips;
+using TabForge.Services.Music;
+using TabForge.Services.Timeline;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the piano roll's clock: the bars it lays out in quarter-note beats, each with its place in song seconds, and the mapping both ways
 //       (seconds to beats, beats to seconds, beats to bar), the grid lines of a SnapSettings grid value in beats, and the bars past the end.

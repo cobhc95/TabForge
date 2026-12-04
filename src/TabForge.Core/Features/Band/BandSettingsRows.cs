@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the "Band view" rows of the settings catalogue (Timeline page); BandFeatureSettings hands them to the catalogue.
 // Does not own: page layout (BandFeatureSettings) or the stored values (TimelineSettings.Band).

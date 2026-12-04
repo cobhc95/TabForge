@@ -1,7 +1,8 @@
 using System.Linq;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

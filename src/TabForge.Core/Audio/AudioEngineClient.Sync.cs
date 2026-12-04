@@ -3,7 +3,10 @@ using System.IO.Pipes;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Plugins.ActiveOn;
+using TabForge.Services.Media;
+using TabForge.Services.Settings;
+using TabForge.Services.SoundFont;
 
 namespace TabForge.Audio;
 
@@ -474,7 +477,7 @@ public sealed partial class AudioEngineClient : IDisposable
             // UI thread: no file-system call. A clip whose classification is still being resolved is left out now and judged again when MediaAccess.Resolved arrives (RefreshClips).
             if (MediaAccess.EvaluateNoWait(c.File, media) is not { Allowed: true } access) continue;
             // A clip dragged past the end of its media loops: it plays as one engine clip per pass (fades only on the first start and the last end).
-            var pieces = TabForge.Services.ClipLoop.Pieces(c);
+            var pieces = TabForge.Services.Clips.ClipLoop.Pieces(c);
             for (var i = 0; i < pieces.Count; i++)
                 clips.Add(new ClipSpec(access.Verdict.FullPath, pieces[i].StartSec, pieces[i].OffsetSec, pieces[i].SourceLengthSec, c.GainDb, c.Pitch, c.Speed,
                     i == 0 ? c.FadeInSec : 0, i == pieces.Count - 1 ? c.FadeOutSec : 0));

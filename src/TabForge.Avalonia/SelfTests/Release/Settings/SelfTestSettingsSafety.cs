@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using TabForge.Docking;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge;
 

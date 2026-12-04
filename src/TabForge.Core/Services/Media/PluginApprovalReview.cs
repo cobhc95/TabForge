@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using TabForge.Platform;
 using TabForge.Plugins;
+using TabForge.Services.Settings;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 // Owns: the data of the "Review plug-ins" window: the plug-ins of a song that are not approved, and approving the ticked ones (each approval covers that exact file).
 // Does not own: the window (Views/ApprovalReviewWindows), saving and the mixer refresh after an approval (the caller), the trust rules (PluginTrust).

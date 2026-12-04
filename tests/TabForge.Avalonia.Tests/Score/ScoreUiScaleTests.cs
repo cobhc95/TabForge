@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using TabForge.Avalonia;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

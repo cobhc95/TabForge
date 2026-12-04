@@ -5,7 +5,7 @@ namespace TabForge.Plugins;
 // Tests: ProjectPluginAndClipLimitTests.
 
 /// <summary>
-/// The list of plug-ins switched off after they crashed (<see cref="TabForge.Services.PluginSettings.Quarantined"/>).
+/// The list of plug-ins switched off after they crashed (<see cref="TabForge.Services.Settings.PluginSettings.Quarantined"/>).
 /// Paths are added by the engine client on a crash; this is the way back: Allow again takes a path off the list.
 /// It never touches trust or approval records, so an untrusted file stays blocked by <see cref="PluginTrust"/>.
 /// </summary>
@@ -18,7 +18,7 @@ public static class PluginQuarantine
     /// The quarantine list is engine-owned state: a settings snapshot from Preferences must never replace it (a plug-in that
     /// crashed while Preferences was open would be silently allowed again). Call before the snapshot becomes the live settings.
     /// </summary>
-    public static void KeepLive(TabForge.Services.PluginSettings incoming, TabForge.Services.PluginSettings live)
+    public static void KeepLive(TabForge.Services.Settings.PluginSettings incoming, TabForge.Services.Settings.PluginSettings live)
     {
         incoming.Quarantined = live.Quarantined;
         incoming.CrashProne = live.CrashProne;   // a crash while Preferences was open must keep the isolation decision too

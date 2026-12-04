@@ -1,7 +1,8 @@
 using TabForge.Models;
 using TabForge.Platform;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Timeline;
 
 // Owns: the arrangement timeline's per-bar activity summary (note, beat and rest counts, miniature events), its cache lookup keyed by
 //       measure object, generation and project revision, and the muted-track fade and desaturate maths.

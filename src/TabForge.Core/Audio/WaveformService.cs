@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using TabForge.Services;
+using TabForge.Services.Media;
 
 namespace TabForge.Audio;
 
@@ -208,13 +208,13 @@ public sealed partial class WaveformService : IDisposable
             }
             bool changed;
             try { changed = Process(s); }
-            catch (Exception ex) { Services.Trace.Error(Services.Trace.Import, "waveform cache: read: " + ex.Message); Fail(s, "could not be read: " + ex.GetType().Name); changed = true; }   // never takes the worker (or the app) down
+            catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "waveform cache: read: " + ex.Message); Fail(s, "could not be read: " + ex.GetType().Name); changed = true; }   // never takes the worker (or the app) down
             lock (Gate) _active--;
             if (changed) RaiseReady(s.Raw);
         }
     }
 
-    private void RaiseReady(string raw) { try { Ready?.Invoke(raw); } catch (Exception ex) { Services.Trace.Error(Services.Trace.Import, "waveform cache: ready handler: " + ex.Message); } }
+    private void RaiseReady(string raw) { try { Ready?.Invoke(raw); } catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "waveform cache: ready handler: " + ex.Message); } }
 
     private void Fail(Slot s, string message)
     {

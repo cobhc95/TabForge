@@ -5,8 +5,8 @@ using Avalonia;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Presenters.PianoRoll;
+using TabForge.Services.Music;
 
 namespace TabForge.Avalonia.Views;
 

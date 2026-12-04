@@ -1,6 +1,6 @@
 using System.Linq;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge;
 

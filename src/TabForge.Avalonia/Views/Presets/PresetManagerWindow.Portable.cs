@@ -5,7 +5,7 @@ using System.Linq;
 using Avalonia.Platform.Storage;
 using TabForge.Avalonia.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Files;
 
 // Owns: the manager's Import… and Export… buttons: the file pickers, reading and writing the file off the UI thread, and the enabled state and
 //   tooltip of the two buttons.
@@ -33,7 +33,7 @@ public sealed partial class PresetManagerWindow
     }
 
     /// <summary>The app's remembered dialog folders for the import and export pickers (null: none).</summary>
-    public TabForge.Services.DialogFolderMemory? Folders { get; set; }
+    public TabForge.Services.Settings.DialogFolderMemory? Folders { get; set; }
 
     private AvaloniaFileDialogs FileDialogs => new(Folders);
 
@@ -44,7 +44,7 @@ public sealed partial class PresetManagerWindow
         var node = _node;
         var paths = await FileDialogs.OpenFilesAsync(new TabForge.Platform.FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.PresetsImport, Title = "Import preset", Multiselect = true, Filter = "Preset (*" + extension + ")|*" + extension,
+            Key = TabForge.Services.Settings.DialogKeys.PresetsImport, Title = "Import preset", Multiselect = true, Filter = "Preset (*" + extension + ")|*" + extension,
         }, this);
         if (paths is not { Length: > 0 }) return;
         var reserved = _catalogue.BuiltIns(node);
@@ -68,7 +68,7 @@ public sealed partial class PresetManagerWindow
         if (_actions.ExportBytes(entry) is not { } bytes) { Say(NothingToExportText); return; }
         var path = await FileDialogs.SaveFileAsync(new TabForge.Platform.FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.PresetsExport, Title = "Export preset", FileName = entry.Name, DefaultExt = extension.TrimStart('.'), OverwritePrompt = true,
+            Key = TabForge.Services.Settings.DialogKeys.PresetsExport, Title = "Export preset", FileName = entry.Name, DefaultExt = extension.TrimStart('.'), OverwritePrompt = true,
             Filter = "Preset (*" + extension + ")|*" + extension,
         }, this);
         if (path is null) return;
@@ -79,7 +79,7 @@ public sealed partial class PresetManagerWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            Services.Trace.Error(Services.Trace.Ui, "presets: export: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "presets: export: " + ex.Message);
             Say("The preset could not be exported: " + ex.Message);
         }
     }
@@ -89,7 +89,7 @@ public sealed partial class PresetManagerWindow
         try { return await Task.Run(() => InputLimits.ReadBoundedBytes(path, MaxImportBytes, "preset")); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            Services.Trace.Error(Services.Trace.Ui, "presets: import read: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "presets: import read: " + ex.Message);
             return null;
         }
     }

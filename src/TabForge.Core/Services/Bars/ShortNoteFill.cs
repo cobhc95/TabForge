@@ -1,6 +1,8 @@
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 // Owns: the rest fill of a bar that holds a note shorter than a sixteenth: the rests after the last written beat start exactly where it ends.
 // Does not own: the fill of plain bars (BarFill), bars with tuplets or grace beats (left as they are), and gaps between written beats.

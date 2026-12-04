@@ -10,7 +10,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Playback;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

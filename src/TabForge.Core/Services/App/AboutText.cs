@@ -1,4 +1,6 @@
-namespace TabForge.Services;
+using TabForge.Services.SoundFont;
+
+namespace TabForge.Services.App;
 
 // Owns: the text of the About TabForge dialog (version line, product description, disclaimer), shared by the app.
 // Does not own: the dialog itself (ThemedConfirmDialog, the Avalonia message box), its buttons, or the version (AppInfo).

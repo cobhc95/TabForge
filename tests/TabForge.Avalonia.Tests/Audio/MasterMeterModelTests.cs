@@ -3,7 +3,8 @@ using System.IO;
 using System.Linq;
 using TabForge.Audio.Metering;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

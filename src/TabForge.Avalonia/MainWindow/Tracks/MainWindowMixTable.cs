@@ -8,7 +8,8 @@ using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Documents;
 using TabForge.Presenters;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Instruments;
+using TabForge.Services.Music;
 
 namespace TabForge.Avalonia;
 

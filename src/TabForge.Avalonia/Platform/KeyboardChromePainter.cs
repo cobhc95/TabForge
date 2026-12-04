@@ -4,7 +4,7 @@ using TabForge.Features.KeyboardMode;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Avalonia.Platform;
 

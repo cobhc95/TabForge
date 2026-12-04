@@ -1,7 +1,8 @@
 using TabForge.Avalonia;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 

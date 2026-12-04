@@ -3,7 +3,7 @@ using Avalonia;
 using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform.Controls;
 

@@ -4,7 +4,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Input;
 using TabForge.Menus;
-using TabForge.Presenters;
+using TabForge.Presenters.PianoRoll;
 
 namespace TabForge.Avalonia.Views;
 
@@ -72,17 +72,17 @@ public sealed partial class PianoRollSurface
     }
 
     /// <summary>The live hotkey bindings (the Shortcuts page); defaults when the host gives none.</summary>
-    internal Func<TabForge.Services.HotkeySettings>? Hotkeys { get; set; }
+    internal Func<TabForge.Services.Hotkeys.HotkeySettings>? Hotkeys { get; set; }
 
     /// <summary>True when the key press is the command's gesture (Hotkey 1 or 2) in the current bindings.</summary>
     internal bool IsBound(string commandId, Key key, KeyModifiers modifiers)
     {
         if (MainWindowKeyboard.GestureOf(key, modifiers) is not { } pressed) return false;
-        var settings = Hotkeys?.Invoke() ?? new TabForge.Services.HotkeySettings();
+        var settings = Hotkeys?.Invoke() ?? new TabForge.Services.Hotkeys.HotkeySettings();
         foreach (var slot in new[] { 1, 2 })
         {
-            var bound = TabForge.Services.HotkeyCatalog.GestureFor(settings, commandId, slot);
-            if (bound.Length > 0 && string.Equals(TabForge.Services.HotkeyCatalog.Canonical(bound), pressed, StringComparison.OrdinalIgnoreCase)) return true;
+            var bound = TabForge.Services.Hotkeys.HotkeyCatalog.GestureFor(settings, commandId, slot);
+            if (bound.Length > 0 && string.Equals(TabForge.Services.Hotkeys.HotkeyCatalog.Canonical(bound), pressed, StringComparison.OrdinalIgnoreCase)) return true;
         }
         return false;
     }

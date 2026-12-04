@@ -15,8 +15,9 @@ using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Services.Files;
+using TabForge.Services.Instruments;
+using TabForge.Services.Project;
 
 namespace TabForge.Avalonia;
 

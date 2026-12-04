@@ -5,7 +5,8 @@ using TabForge.Audio;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.SoundFont;
 
 namespace TabForge.Avalonia.Transport;
 

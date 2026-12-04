@@ -1,4 +1,4 @@
-namespace TabForge.Commands;
+namespace TabForge.Menus;
 
 // Owns: the names of command ids shared by multiple consumers (menu table, hotkey catalogue, left strip, transport bar, context menus, handlers). Every value is the id as the
 //   settings and the hotkey bindings store it, so a constant is never renamed or re-valued.

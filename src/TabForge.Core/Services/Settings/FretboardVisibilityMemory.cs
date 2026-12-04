@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 /// <summary>The editor modes that remember whether the fretboard (instrument pane) is shown.</summary>
 public enum FretboardMode

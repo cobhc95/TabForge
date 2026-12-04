@@ -1,7 +1,8 @@
 using TabForge.Models;
 using TabForge.Platform.Theme;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: turning conductor-track marker/cue texts into song sections on MIDI import.
 // Does not own: reading the file (SmfReader) or the score notes (MidiToSong).

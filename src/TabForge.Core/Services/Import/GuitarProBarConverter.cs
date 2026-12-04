@@ -1,12 +1,14 @@
 using System.Globalization;
 using TabForge.Models;
 using TabForge.Plugins;
-using static TabForge.Services.GuitarProBeatReader;
-using static TabForge.Services.GuitarProImporter;
-using static TabForge.Services.GuitarProReflection;
-using static TabForge.Services.GuitarProTrackConverter;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
+using static TabForge.Services.Import.GuitarProBeatReader;
+using static TabForge.Services.Import.GuitarProImporter;
+using static TabForge.Services.Import.GuitarProReflection;
+using static TabForge.Services.Import.GuitarProTrackConverter;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: converting one imported bar (tick positions, durations, tuplets) into a measure.
 // Does not own: beat details (GuitarProBeatReader) and track conversion.

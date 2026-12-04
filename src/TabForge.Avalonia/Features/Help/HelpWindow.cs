@@ -11,7 +11,8 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Features.Help;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Log;
+using TabForge.Services.Settings;
 using TabForge.Text;
 
 namespace TabForge.Avalonia.Features.Help;

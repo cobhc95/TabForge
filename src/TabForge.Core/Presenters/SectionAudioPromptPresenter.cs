@@ -2,7 +2,7 @@
 // Does not own: finding the crossing clips or cutting them (SectionAudioCrossings), the stored setting (EditingSettings.SectionMoveAudio) or the window (Views/SectionAudioPromptWindow).
 // Tests: TabForge.Avalonia.Tests.SectionAudioMoveTests.
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Sections;
 
 namespace TabForge.Presenters;
 

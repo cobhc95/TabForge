@@ -1,6 +1,6 @@
 using Avalonia;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia.Views;
 

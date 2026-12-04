@@ -1,7 +1,13 @@
 using TabForge.Models;
 using TabForge.Ports;
+using TabForge.Services.Bars;
+using TabForge.Services.Clips;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
+using TabForge.Services.Project;
+using TabForge.Services.Settings;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: the paste choices: the answers resolved from remembered answers and the dialog, the paste target, the paste result and the headless asker that takes the recommended answers.
 // Does not own: the paste pipeline the result comes from (EditCommands.cs and its other partials) or the paste dialog (Views/). Tests: no dedicated test class.

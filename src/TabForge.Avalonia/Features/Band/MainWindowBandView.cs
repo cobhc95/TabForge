@@ -6,9 +6,9 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
-using TabForge.Services;
 using TabForge.Services.Features;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.Band;
 
@@ -76,7 +76,7 @@ public sealed class MainWindowBandView
         if (settings is not null)
         {
             // The Fretboard settings' rows act on the cards' boards too (the same menu the main pane shows).
-            void ApplyLook(TabForge.Services.AppSettings live)
+            void ApplyLook(TabForge.Services.Settings.AppSettings live)
             {
                 FretboardFor(panes.Band, settings, fretboardMenu, findScale);
                 panes.Band?.ApplyPlayheadLine();   // the "Playhead line" row; repaints a card only when its reach changed

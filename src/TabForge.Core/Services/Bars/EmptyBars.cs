@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 // Owns: finding bars that hold no notes on any track, and removing them from every track.
 // Does not own: the undo step (ArrangementController) or the question (EmptyBarFlow).

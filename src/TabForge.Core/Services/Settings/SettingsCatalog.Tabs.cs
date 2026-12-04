@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Midi;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the Tabs part of the settings catalogue (rows in Preferences order).
 // Does not own: page layout (SettingsCatalog.Layout) or the stored values (AppSettings).

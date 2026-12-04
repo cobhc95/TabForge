@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Avalonia.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia;
 

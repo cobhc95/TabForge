@@ -1,6 +1,7 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Instruments;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Presenters;
 

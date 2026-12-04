@@ -3,7 +3,7 @@ using System.Diagnostics;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.App;
 
 namespace TabForge.Avalonia.Views;
 

@@ -2,7 +2,7 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // ScoreCursorBox: the edit-cursor boxes (a see-through yellow highlight on the TAB lane, grey behind a staff notehead); both are hidden while playing.
 // Owns: box colours, the "is this note under the cursor" test and the box drawing.

@@ -1,7 +1,9 @@
 using TabForge.Audio.Contracts.Platform;
 using TabForge.Audio.Contracts.Plugins;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Media;
+using TabForge.Services.Settings;
 
 namespace TabForge.Plugins;
 
@@ -114,7 +116,7 @@ public static class VstScannerService
             progress?.Report((scan.Results.Count, directory));
             ScanDirectory(directory, depth, scan, cancellationToken);
         }
-        if (scan.UnreadableCount > 0) Services.Trace.Error(Services.Trace.Engine, $"plug-in scan: {scan.UnreadableCount} folders or entries could not be read; first: {scan.FirstUnreadable}");
+        if (scan.UnreadableCount > 0) Services.Log.Trace.Error(Services.Log.Trace.Engine, $"plug-in scan: {scan.UnreadableCount} folders or entries could not be read; first: {scan.FirstUnreadable}");
 
         cancellationToken.ThrowIfCancellationRequested();
         var list = scan.Results.Values.OrderBy(plugin => plugin.Name, StringComparer.OrdinalIgnoreCase)
@@ -148,7 +150,7 @@ public static class VstScannerService
                 var fullPath = Path.GetFullPath(root);
                 if (scan.Queued.Add(fullPath)) scan.Pending.Push((fullPath, 0));
             }
-            catch (Exception ex) when (IsFilesystemFailure(ex)) { Services.Trace.Error(Services.Trace.Engine, "VST scan: resolve root: " + ex.Message); }
+            catch (Exception ex) when (IsFilesystemFailure(ex)) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "VST scan: resolve root: " + ex.Message); }
         }
     }
 
@@ -157,7 +159,7 @@ public static class VstScannerService
     {
         FileAttributes directoryAttributes;
         try { directoryAttributes = File.GetAttributes(directory); }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { Services.Trace.Write(Services.Trace.Engine, "plug-in scan: folder not present, skipped: " + directory); return; }   // an optional default folder that does not exist is not an error
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { Services.Log.Trace.Write(Services.Log.Trace.Engine, "plug-in scan: folder not present, skipped: " + directory); return; }   // an optional default folder that does not exist is not an error
         catch (Exception ex) when (IsFilesystemFailure(ex)) { scan.Unreadable("folder attributes", directory, ex); return; }
         if ((directoryAttributes & FileAttributes.Directory) == 0 ||
             (directoryAttributes & FileAttributes.ReparsePoint) != 0 ||
@@ -182,7 +184,7 @@ public static class VstScannerService
                 if (ScanEntry(entry, (attributes & FileAttributes.Directory) != 0, depth, scan)) break;
             }
         }
-        catch (Exception ex) when (IsFilesystemFailure(ex)) { Services.Trace.Error(Services.Trace.Engine, "VST scan: read folder: " + ex.Message); }
+        catch (Exception ex) when (IsFilesystemFailure(ex)) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "VST scan: read folder: " + ex.Message); }
     }
 
     /// <summary>Records a VST3 bundle or a VST2 library, or queues a sub-folder. True when the plug-in limit is reached and the scan of the folder ends.</summary>
@@ -249,7 +251,7 @@ public static class VstScannerService
                 .Select(p => new KnownPlugin { Name = p.Name ?? "", Path = p.Path ?? "", Format = p.Format ?? "", Vendor = p.Vendor ?? "", Role = p.Role ?? "", ClassId = p.ClassId ?? "" })
                 .ToList();
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { Services.Trace.Error(Services.Trace.Engine, "VST scan: remember list: " + ex.Message); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "VST scan: remember list: " + ex.Message); }
     }
 
     /// <summary>The folders to scan: the user's own folders, plus the standard ones when that option is on.</summary>
@@ -303,7 +305,7 @@ public static class VstScannerService
                 var full = Path.GetFullPath(Environment.ExpandEnvironmentVariables(p.Trim()).TrimEnd('\\', '/'));
                 if (Directory.Exists(full) && seen.Add(full)) list.Add(full);
             }
-            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException) { Services.Trace.Error(Services.Trace.Engine, "VST scan: parse scan roots: " + ex.Message); }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "VST scan: parse scan roots: " + ex.Message); }
         }
         return list;
     }
@@ -329,7 +331,7 @@ public static class VstScannerService
         {
             var info = Path.Combine(bundle, "Contents", "Resources", "moduleinfo.json");
             if (!File.Exists(info) || new FileInfo(info).Length > 1_000_000) return ("", "", "");
-            using var doc = System.Text.Json.JsonDocument.Parse(TabForge.Services.InputLimits.ReadBoundedBytes(info, 1_000_000, "moduleinfo.json"),
+            using var doc = System.Text.Json.JsonDocument.Parse(TabForge.Services.Files.InputLimits.ReadBoundedBytes(info, 1_000_000, "moduleinfo.json"),
                 new System.Text.Json.JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = System.Text.Json.JsonCommentHandling.Skip });
             var vendor = doc.RootElement.TryGetProperty("Factory Info", out var factory) && factory.TryGetProperty("Vendor", out var v) ? v.GetString() ?? "" : "";
             var role = ""; var classId = "";

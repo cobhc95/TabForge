@@ -4,7 +4,6 @@ using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
 
 namespace TabForge.Avalonia;
 

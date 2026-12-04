@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using TabForge.Models;
-using TabForge.Services;
 using TempoMath = TabForge.Audio.Contracts.TempoMath;
 
 namespace TabForge.Playback;
@@ -157,7 +156,7 @@ public sealed partial class PlaybackEngine : IDisposable, IAudioGrowthRefreshHos
                 canceled = true;
             }
         }
-        if (canceled) Services.Trace.Error(Services.Trace.Playback, $"Audio growth arrangement refresh was canceled; existing playback schedule resumes ({failure}).");
+        if (canceled) Services.Log.Trace.Error(Services.Log.Trace.Playback, $"Audio growth arrangement refresh was canceled; existing playback schedule resumes ({failure}).");
     }
 
 }

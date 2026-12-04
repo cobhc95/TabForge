@@ -4,10 +4,9 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
-using TabForge.Commands;
 using TabForge.Documents;
+using TabForge.Menus;
 using TabForge.Presenters;
-using TabForge.Services;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -3,9 +3,9 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Midi;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the drawing of one bar (DrawMeasure) with its staff notation call, rest beats, vibrato lines and the fret numbers on the TAB.
 // Does not own: the system frame and per-bar overlays (ScoreRenderer.cs), the bar furniture (ScoreRenderer.Bars.cs) or the marks (ScoreRenderer.Marks.cs).

@@ -4,7 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 using Xunit.Abstractions;
 

@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
+using TabForge.Services.Files;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

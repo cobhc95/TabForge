@@ -1,10 +1,8 @@
 using System.Globalization;
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
-using TabForge.Views.Score;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the staff constants and the pure geometry shared by layout and drawing: staff gap, stem and beam sizes, head radii, durations, ledger lines and ghost clusters.
 // Does not own: drawing (StaffNotationDrawing) or layout (StaffNotationLayoutBuilder).

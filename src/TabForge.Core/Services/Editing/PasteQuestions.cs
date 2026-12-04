@@ -1,4 +1,6 @@
-namespace TabForge.Services;
+using TabForge.Services.Settings;
+
+namespace TabForge.Services.Editing;
 
 /// <summary>The questions a paste can ask.</summary>
 public enum PasteQuestion { BeatsOntoNotes, Octave, BarsOntoNotes, BarSettings, Drums }

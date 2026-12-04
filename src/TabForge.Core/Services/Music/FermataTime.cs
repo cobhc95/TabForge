@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Music;
 
 // Owns: fermata timing: how a hold stretches a bar for every track.
 // Does not own: the playback timeline compilation and the notation of fermatas.

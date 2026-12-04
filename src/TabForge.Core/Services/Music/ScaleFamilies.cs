@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Music;
 
 // Owns: the families the scale readout groups the scale library into (Major, Minor, Pentatonic, Blues, Jazz, Harmonic minor, Melodic minor, Modes, World, Exotic and the user's Favourites), which are on
 //   by default, the scales of each, and how common each scale is (the prior that breaks close fits).

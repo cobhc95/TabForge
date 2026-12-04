@@ -9,7 +9,9 @@ using System.Xml;
 using System.Xml.Linq;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
+using TabForge.Services.Project;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

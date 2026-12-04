@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Midi;
 
 namespace TabForge.Presenters;
 

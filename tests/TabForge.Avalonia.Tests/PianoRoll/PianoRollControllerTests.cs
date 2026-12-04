@@ -4,8 +4,9 @@ using System.IO;
 using System.Linq;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Presenters.PianoRoll;
+using TabForge.Services.Export;
+using TabForge.Services.Project;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

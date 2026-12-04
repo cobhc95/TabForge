@@ -2,9 +2,9 @@ using System;
 using System.Linq;
 using System.Reflection;
 using TabForge.Avalonia.Features.LeftStrip;
-using TabForge.Commands;
+using TabForge.Menus;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge;
 

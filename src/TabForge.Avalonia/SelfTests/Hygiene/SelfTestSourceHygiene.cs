@@ -44,7 +44,7 @@ public static partial class SelfTest
 
     /// <summary>
     /// installer/TabForge.iss writes the file associations itself ([Registry]); they must match
-    /// <see cref="Services.FileAssociations.Extensions"/> (same extensions, ProgIDs, descriptions, icon and open command).
+    /// <see cref="Services.Files.FileAssociations.Extensions"/> (same extensions, ProgIDs, descriptions, icon and open command).
     /// </summary>
     private static void TestInstallerAssociationParity()
     {
@@ -70,16 +70,16 @@ public static partial class SelfTest
         var entries = lines.Select(l => (Key: Field(l, "Subkey") ?? "", Name: Field(l, "ValueName") ?? "", Data: Field(l, "ValueData") ?? "")).ToList();
         var issExtensions = entries.Select(e => System.Text.RegularExpressions.Regex.Match(e.Key, @"^Software\\Classes\\(\.[A-Za-z0-9]+)\\OpenWithProgids$"))
             .Where(m => m.Success).Select(m => m.Groups[1].Value.ToLowerInvariant()).ToHashSet();
-        var code = Services.FileAssociations.Extensions.Select(e => e.ToLowerInvariant()).ToHashSet();
+        var code = Services.Files.FileAssociations.Extensions.Select(e => e.ToLowerInvariant()).ToHashSet();
         var problems = new List<string>();
         foreach (var missing in code.Except(issExtensions)) problems.Add($"{missing} missing in the installer");
         foreach (var extra in issExtensions.Except(code)) problems.Add($"{extra} only in the installer");
         foreach (var ext in code.Intersect(issExtensions))
         {
-            var progId = Services.FileAssociations.ProgIdFor(ext);
+            var progId = Services.Files.FileAssociations.ProgIdFor(ext);
             bool Has(string key, string name, string data) => entries.Any(e => e.Key.Equals(key, StringComparison.OrdinalIgnoreCase) && e.Name == name && e.Data == data);
             if (!Has($@"Software\Classes\{ext}\OpenWithProgids", progId, "")) problems.Add($"{ext}: OpenWithProgids does not list {progId}");
-            if (!Has($@"Software\Classes\{progId}", "", Services.FileAssociations.Description(ext))) problems.Add($"{progId}: description differs");
+            if (!Has($@"Software\Classes\{progId}", "", Services.Files.FileAssociations.Description(ext))) problems.Add($"{progId}: description differs");
             if (!Has($@"Software\Classes\{progId}\DefaultIcon", "", "\"{app}\\TabForge.exe\",0")) problems.Add($"{progId}: icon differs");
             if (!Has($@"Software\Classes\{progId}\shell\open\command", "", "\"{app}\\TabForge.exe\" \"%1\"")) problems.Add($"{progId}: open command differs");
         }

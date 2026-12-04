@@ -8,7 +8,7 @@ using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Playback;
-using TabForge.Presets;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

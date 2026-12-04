@@ -1,7 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia.Platform.Controls;
 

@@ -1,7 +1,8 @@
 using System.Linq;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Editing;
+using TabForge.Services.Files;
 
 namespace TabForge;
 

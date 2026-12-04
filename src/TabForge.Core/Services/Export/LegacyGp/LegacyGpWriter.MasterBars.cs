@@ -1,6 +1,6 @@
 using AlphaTab.Model;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the bar headers of the older binary formats: time signature, repeats, alternate endings, section markers, key and swing feel.
 // Does not own: the bars' contents (LegacyGpWriter.Beats) or the tempo changes (LegacyGpWriter.Beats).

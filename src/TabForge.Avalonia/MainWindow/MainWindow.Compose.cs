@@ -21,7 +21,10 @@ using TabForge.Avalonia.Features.Video;
 using TabForge.Docking;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Music;
+using TabForge.Services.Timeline;
 
 namespace TabForge.Avalonia;
 
@@ -72,7 +75,7 @@ public sealed partial class MainWindow
         public MainWindowLearnMode? LearnMode;
         public InstrumentPanelStrip? InstrumentStrip;
         public FretboardContextMenu? FretboardMenu;
-        public Func<FretboardMode> FretboardMode = () => Services.FretboardMode.Tab;
+        public Func<FretboardMode> FretboardMode = () => Services.Settings.FretboardMode.Tab;
         public Action SyncActiveEngine = null!;
     }
 

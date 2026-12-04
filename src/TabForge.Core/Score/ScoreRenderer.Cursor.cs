@@ -2,9 +2,9 @@ using TabForge.Platform;
 using System.Globalization;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // ScoreRenderer: the edit cursor and cell highlight rectangles.
 // Owns: cursor/highlight geometry. Does not own: drawing the cursor. Tests: no dedicated test class.

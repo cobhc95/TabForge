@@ -31,7 +31,7 @@ public class SelectedBlueShadesTests
     [AvaloniaFact]
     public void SelectedRailRowPaintsTheAccentSoftFillOnly()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings()) { RequestedThemeVariant = ThemeVariant.Dark };
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings()) { RequestedThemeVariant = ThemeVariant.Dark };
         window.ShowPage(PreferencesCatalog.Appearance);
         window.Show();
         var rail = window.GetLogicalDescendants().OfType<ListBox>().Single(l => AutomationProperties.GetName(l) == "Settings pages");

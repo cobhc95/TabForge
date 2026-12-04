@@ -1,8 +1,11 @@
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Ports;
+using TabForge.Services.Instruments;
+using TabForge.Services.Midi;
+using TabForge.Services.Tracks;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Audio;
 
 // Owns: Convert to instrument track on an audio track (one undo step): the instrument's kind, strings, frets and MIDI channel, the drum map,
 //   the clip lane shift, the MIDI clips written into notation, the song-time bar lookup for that write, and ApplyInstrument (the instrument

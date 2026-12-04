@@ -1,10 +1,13 @@
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.ScoreEditing;
-using TabForge.Services;
+using TabForge.Score.Editing;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the preview editor's palette tools: bar properties, bar append, stepping, marker jumps and adding, voice choice, tuplet, sound duration,
 // tempo, signatures and directions, as edits of the shown document through the same Core commands the palette calls.

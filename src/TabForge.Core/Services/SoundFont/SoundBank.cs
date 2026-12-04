@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.SoundFont;
 
 // Owns: one downloadable Sound bank the Settings list can offer: its identity, official address, checksum, size and licence texts.
 // Does not own: where the file is kept (SoundFontStore), fetching it (SoundFontDownloader) or the Settings window (PreferencesWindow).

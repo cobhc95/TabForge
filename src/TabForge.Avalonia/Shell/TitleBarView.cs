@@ -11,12 +11,12 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Documents;
-using TabForge.Services;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Services.Features;
 using TabForge.Shell;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Settings;
 using Buttons = TabForge.Avalonia.Shell.CaptionButtons;
 
 namespace TabForge.Avalonia.Shell;

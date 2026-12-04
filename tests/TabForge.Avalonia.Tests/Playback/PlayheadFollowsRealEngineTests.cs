@@ -10,7 +10,8 @@ using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Presets;
-using TabForge.Views.Score;
+using TabForge.Presets.FullDemoSong;
+using TabForge.Score;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -12,7 +12,6 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Meters;
 using TabForge.Avalonia.Views.TransportPopups;
-using TabForge.Services;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

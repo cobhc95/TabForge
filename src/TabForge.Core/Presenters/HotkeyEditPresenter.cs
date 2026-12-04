@@ -1,4 +1,4 @@
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 
 // Owns: the Shortcuts page rules that need no toolkit: which key presses are only modifiers or cancel, the gesture text of a
 //       captured key, conflicts across both slots of every command in the same context, reassign, clear, reset of one command,

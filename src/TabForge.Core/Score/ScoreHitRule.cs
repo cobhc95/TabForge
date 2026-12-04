@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the editor's click hit rule: the bar, beat and string under a page point (system row, bar by x, slot by the bar's warp, beat snapped by CursorPositions, string by row).
 // Does not own: the page metrics (passed in by the host) or what the click then does.

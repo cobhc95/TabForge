@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using TabForge.Services;
+using TabForge.Services.Files;
 
 namespace TabForge.Plugins;
 
@@ -143,7 +143,7 @@ public sealed class DrumMapStore : IPresetRestorable
             var bytes = System.Text.Encoding.UTF8.GetBytes(root.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
             FilePathPolicy.WriteAtomically(path, s => s.Write(bytes));
         }
-        catch (System.Text.Json.JsonException ex) { Services.Trace.Error(Services.Trace.Ui, "drum maps: name inside an unreadable file: " + ex.Message); }
+        catch (System.Text.Json.JsonException ex) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "drum maps: name inside an unreadable file: " + ex.Message); }
         finally { DrumMapLibrary.Reload(); Changed?.Invoke(); }
     }
 }

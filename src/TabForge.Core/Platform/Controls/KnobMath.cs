@@ -1,6 +1,6 @@
 using System;
 
-namespace TabForge.Platform;
+namespace TabForge.Platform.Controls;
 
 /// <summary>
 /// The knob's arithmetic, shared by both toolkits' knob controls: clamping to a step, the angle of a value on the dial, and the value change of a

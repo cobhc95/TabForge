@@ -25,7 +25,7 @@ public class ButtonLabelFillTests
     [AvaloniaFact]
     public void PreferencesActionButtonPaintsOneFillAroundItsLabel()
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         window.Show();
         var button = window.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Cancel");
         var origin = button.TranslatePoint(new Point(0, 0), window)!.Value;

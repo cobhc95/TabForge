@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Timeline;
 
 // Owns: the pure rules of editing the loop region on the bar-number ruler: which part a press grabs (an edge, the inside or nothing) and the bars a drag
 //   from it gives (a new loop, an edge resized, the whole loop moved), snapped to bars and kept inside the song.

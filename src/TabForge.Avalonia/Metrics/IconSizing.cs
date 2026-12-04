@@ -1,7 +1,8 @@
 using System;
 using Avalonia;
-using TabForge.Services;
 using TabForge.Platform.Theme;
+using TabForge.Services.Log;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

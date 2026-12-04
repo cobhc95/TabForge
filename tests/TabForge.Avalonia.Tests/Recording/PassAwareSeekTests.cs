@@ -5,7 +5,7 @@ using TabForge.Avalonia.Transport;
 using TabForge.Features.Recording.Rules;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Clips;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

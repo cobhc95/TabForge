@@ -8,7 +8,8 @@ using Avalonia.LogicalTree;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

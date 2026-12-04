@@ -71,17 +71,17 @@ public sealed partial class PlaybackEngine
         var compileOptions = opts.Clone();   // the pending options may change on the owner thread while this compiles
         _ = Task.Run(() =>
         {
-            var stamp = TabForge.Services.Trace.IsOn(TabForge.Services.Trace.Playback) ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+            var stamp = TabForge.Services.Log.Trace.IsOn(TabForge.Services.Log.Trace.Playback) ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
             try
             {
                 pending.Timeline = snapshot.Compile(compileOptions, out var loopCompileStart);
                 pending.LoopCompileStart = loopCompileStart;
-                if (stamp != 0 && pending.Timeline is { } compiled) TabForge.Services.Trace.Write(TabForge.Services.Trace.Playback, $"start compile {compiled.Events.Count} events / {compiled.Notes.Count} notes in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms");
+                if (stamp != 0 && pending.Timeline is { } compiled) TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Playback, $"start compile {compiled.Events.Count} events / {compiled.Notes.Count} notes in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms");
             }
             catch (Exception ex)
             {
                 // The start is handed back with its failure: it ends as a finished playback and the trace names the cause.
-                TabForge.Services.Trace.Error(TabForge.Services.Trace.Playback, "Start compile failed: " + ex.Message);
+                TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Playback, "Start compile failed: " + ex.Message);
                 pending.Failure = ex;
             }
             if (owner is null) FinishStart(pending);
@@ -95,7 +95,7 @@ public sealed partial class PlaybackEngine
             if (Volatile.Read(ref _generation) != generation) return;
             if (!ReferenceEquals(Interlocked.CompareExchange(ref _pendingStart, null, pending), pending)) return;
             _timer.Set(false);
-            TabForge.Services.Trace.Error(TabForge.Services.Trace.Playback, $"Start compile timed out after {StartCompileTimeoutMs} ms.");
+            TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Playback, $"Start compile timed out after {StartCompileTimeoutMs} ms.");
             pending.OnFinished();
         });
     }

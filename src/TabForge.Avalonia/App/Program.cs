@@ -6,14 +6,16 @@ using TabForge.Audio.Contracts.Platform;
 using TabForge.Avalonia.Diagnostics;
 using TabForge.Capture;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Import;
+using TabForge.Services.Media;
 
 namespace TabForge.Avalonia;
 
 /// <summary>
 /// Entry point of TabForge. Owns: routing the process modes and building the app.
 /// Does not own: the app itself (App), the audio engine (TabForge.AudioEngine, reached only through EngineHost.Run) or the
-/// import worker (TabForge.Services.ImportWorker).
+/// import worker (TabForge.Services.Import.ImportWorker).
 /// Tests: TabForge.Avalonia.Tests.AudioEngineEntryTests, TabForge.Avalonia.Tests.HelperModeEntryTests.
 /// </summary>
 public static class Program
@@ -47,7 +49,7 @@ public static class Program
             // record it beside settings.json and in errors.log, then rethrow so the Event Log still gets the 1026.
             try { Platform.AvaloniaCrashLog.ForUserFolder().Record(ex); }
             catch (Exception) { } // swallow: the last-resort crash record must not throw
-            try { Services.Trace.Error(Services.Trace.Ui, "startup: " + ex.Message + Environment.NewLine + (ex.InnerException ?? ex).StackTrace); }   // the stack too: the message alone (e.g. an index out of range) does not say where
+            try { Services.Log.Trace.Error(Services.Log.Trace.Ui, "startup: " + ex.Message + Environment.NewLine + (ex.InnerException ?? ex).StackTrace); }   // the stack too: the message alone (e.g. an index out of range) does not say where
             catch (Exception) { } // swallow: the trace write must not throw in the last-resort handler
             // Shootout-M H1: surface the fatal startup error on the launching console (WinExe has none of its own).
             try { ReportStartupErrorToConsole(ex); }
@@ -105,13 +107,13 @@ public static class Program
         try { capture = CaptureArguments.TryParse(args) is not null; }
         catch (Exception ex) when (ex is FormatException or ArgumentException or NotSupportedException or IOException) { Console.Error.WriteLine(ex.Message + " " + Capture.CaptureLaunch.Usage); return Capture.CaptureLaunch.NotRunExitCode; }
         if (capture) return Capture.CaptureLaunch.Run(args);
-        if (PerfPlay.Seconds(args) is not null) Services.UserPaths.ApplyProfileArgument(args);
+        if (PerfPlay.Seconds(args) is not null) Services.Files.UserPaths.ApplyProfileArgument(args);
         // A confirmed "Reset entire app" leaves this marker after the window closed; run it before the settings store or any
         // other app file is opened, and before the single-instance lock file is taken (so the wipe may remove stale locks).
         try { TabForge.Services.Reset.PendingAppWipe.TryRun(AppFolders.Current); }
         catch (Exception ex)
         {
-            try { Services.Trace.Error(Services.Trace.Ui, "reset app at startup: " + ex.Message); }
+            try { Services.Log.Trace.Error(Services.Log.Trace.Ui, "reset app at startup: " + ex.Message); }
             catch (Exception) { } // swallow: the startup trace must never stop the launch
         }
         // Full first-chance logging is diagnostic opt-in; normal caught exceptions must not do synchronous file IO.
@@ -155,12 +157,12 @@ public static class Program
             var sent = SingleInstanceService.TrySendToRunningInstance(song);
             // A double-click that opens nothing is traced through this line: "no receiver" means the running window's
             // hand-over server is absent (an older build, or OpenFromExplorer = A new window), so this launch opens its own window.
-            Services.Trace.Write(Services.Trace.Ui, "handover: " + (sent ? "sent " : "no receiver for ") + song);
+            Services.Log.Trace.Write(Services.Log.Trace.Ui, "handover: " + (sent ? "sent " : "no receiver for ") + song);
             return sent;
         }
         catch (Exception ex)
         {
-            Services.Trace.Error(Services.Trace.Ui, "handover: " + ex.GetType().Name + ": " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "handover: " + ex.GetType().Name + ": " + ex.Message);
             return false;
         }
     }

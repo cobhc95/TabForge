@@ -7,7 +7,9 @@ using Avalonia.LogicalTree;
 using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Midi;
+using TabForge.Services.Music;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 

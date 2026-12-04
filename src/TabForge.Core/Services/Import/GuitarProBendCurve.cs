@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using AlphaTab.Model;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: how a bend curve is written to and read from a clean .gp file.
 // Does not own: the notation drawing of bends and bend playback.
@@ -93,13 +93,13 @@ internal static class GuitarProBendCurve
     /// (bar, track, voice, beat, note) and only changed when its fret and its origin and destination values agree with the plan; anything else, or
     /// any failure, leaves the file exactly as alphaTab wrote it.
     /// </summary>
-    internal static byte[] Patch(byte[] gpif, Score score)
+    internal static byte[] Patch(byte[] gpif, AlphaTab.Model.Score score)
     {
         try { return PatchCore(gpif, score); }
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidOperationException or ArgumentException or FormatException or IndexOutOfRangeException or NullReferenceException) { return gpif; } // Not logged: bend curve: the unshaped curve is kept
     }
 
-    private static byte[] PatchCore(byte[] gpif, Score score)
+    private static byte[] PatchCore(byte[] gpif, AlphaTab.Model.Score score)
     {
         var bom = gpif.Length >= 3 && gpif[0] == 0xEF && gpif[1] == 0xBB && gpif[2] == 0xBF;
         var text = new UTF8Encoding(false).GetString(gpif, bom ? 3 : 0, gpif.Length - (bom ? 3 : 0));

@@ -14,10 +14,12 @@ using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Rendering;
-using TabForge.Services;
-using Trace = TabForge.Services.Trace;
+using Trace = TabForge.Services.Log.Trace;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Text;
+using TabForge.Services.Bars;
+using TabForge.Services.Files;
+using TabForge.Services.Sections;
 
 namespace TabForge.Avalonia.Views;
 

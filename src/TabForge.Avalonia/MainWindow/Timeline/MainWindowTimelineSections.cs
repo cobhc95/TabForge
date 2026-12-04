@@ -5,7 +5,11 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Clips;
+using TabForge.Services.Editing;
+using TabForge.Services.Sections;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

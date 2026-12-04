@@ -15,9 +15,9 @@ using Avalonia.VisualTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Presets;
-using TabForge.Services;
 using TabForge.Avalonia.Views;
+using TabForge.Services.Settings;
+using TabForge.Presets.FullDemoSong;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -114,7 +114,7 @@ public sealed class BandCardFitTests
             var needed = probe.Layout.ExtraAboveNeeded(0, probe.Layout.GetLayout(probe.Track!).Systems[0].LastMeasure);
             // Above the first tab line the window shows the bar number row's room, the marks lane and what the first system's marks need: nothing more.
             var shown = probe.TabTop(0) - card.WindowTop / card.Staff.Zoom;
-            var kept = TabForge.Views.Score.ScoreGeometryProbe.TightMarginTop + (probe.TabTop(0) - probe.StaffTop(0)) + needed;
+            var kept = TabForge.Score.ScoreGeometryProbe.TightMarginTop + (probe.TabTop(0) - probe.StaffTop(0)) + needed;
             Assert.True(shown <= kept + 1, $"{card.TrackIndex}: {shown} > {kept}");
         }
         main.Close();
@@ -243,7 +243,7 @@ public sealed class BandCardFitTests
             var probe = card.Staff.Probe;
             Assert.True(probe.TightLineBand);
             // The bar number row sits above the tab line, so the room above must hold it.
-            Assert.True(probe.StaffTop(0) >= TabForge.Views.Score.ScoreGeometryProbe.NumberRowReach, $"{card.TrackIndex}: {probe.StaffTop(0)}");
+            Assert.True(probe.StaffTop(0) >= TabForge.Score.ScoreGeometryProbe.NumberRowReach, $"{card.TrackIndex}: {probe.StaffTop(0)}");
         }
         main.Close();
     }

@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the stable keys of every open, save and browse dialog. Each key keeps its own last folder (DialogFolders) and never changes once shipped.
 // Does not own: the folders (DialogFolders), the dialogs (AvaloniaFileDialogs) or the settings file (AppSettings).

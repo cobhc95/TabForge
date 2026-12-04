@@ -3,7 +3,8 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

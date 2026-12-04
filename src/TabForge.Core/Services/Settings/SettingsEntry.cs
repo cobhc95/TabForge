@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 public enum SettingsEntryKind { Setting, Action, Link, Info, Shortcut }
 

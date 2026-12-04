@@ -1,9 +1,9 @@
 using System.Text.Json;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
-namespace TabForge.Views.EffectEditors;
+namespace TabForge.Score.Effects;
 
 // Owns: the note-effect presets as the preset manager's source: the five effect kinds with their titles, the built-in names and bytes (EffectPresetStore),
 //   and a store of the user's presets of a kind over the settings they live in.

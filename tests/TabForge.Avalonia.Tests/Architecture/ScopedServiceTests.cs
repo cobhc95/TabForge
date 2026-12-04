@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Media;
+using TabForge.Services.Project;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

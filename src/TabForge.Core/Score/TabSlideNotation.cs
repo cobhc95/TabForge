@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the slide marks of one bar in the tab lane: slide-in and slide-out kinds, the connected note of each slide, and which techniques are drawn as geometry.
 // Does not own: drawing the slides.

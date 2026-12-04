@@ -1,6 +1,6 @@
 using TabForge.Features.LiveInput;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the live input row of the settings catalogue (Audio & Plug-ins page); LiveInputFeatureSettings hands it to the catalogue.
 // Does not own: page layout (SettingsCatalog.Layout) or the stored values (PluginSettings.LiveInput).

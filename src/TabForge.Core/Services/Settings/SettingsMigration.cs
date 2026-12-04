@@ -1,7 +1,9 @@
 using System.Text;
 using System.Text.Json;
+using TabForge.Services.Files;
+using TabForge.Services.Hotkeys;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: normalising settings files written by older versions.
 // Does not own: validation of values and file access.
@@ -61,7 +63,7 @@ public static class SettingsMigration
                 foreach (var chain in plugins.AutoChains ?? new()) TabForge.Plugins.ChainStateStore.Externalise(chain.Plugins ?? new());
                 foreach (var track in plugins.StartupTracks ?? new()) TabForge.Plugins.ChainStateStore.Externalise(track.Plugins ?? new());
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Engine, "settings migration: externalise plug-in state: " + ex.Message); /* keep inline; retried next load */ }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "settings migration: externalise plug-in state: " + ex.Message); /* keep inline; retried next load */ }
         }
     }
 

@@ -1,5 +1,5 @@
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Features.KeyboardMode;
 

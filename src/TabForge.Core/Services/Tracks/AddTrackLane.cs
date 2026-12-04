@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Tracks;
 
 // Owns: the Add-track lane's numbers and rules (height, label, what a drop on it creates).
 // Does not own: drawing it (ArrangementPanel / TrackTimeline) or the add-track prompt (Views/AddTrackPrompt).

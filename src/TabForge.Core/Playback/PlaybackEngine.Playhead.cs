@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using TabForge.Models;
-using TabForge.Services;
 using TempoMath = TabForge.Audio.Contracts.TempoMath;
 
 namespace TabForge.Playback;

@@ -10,8 +10,9 @@ using TabForge.Avalonia.Views.TransportPopups;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
 using TabForge.Avalonia.Platform.Controls;
+using TabForge.Services.Music;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

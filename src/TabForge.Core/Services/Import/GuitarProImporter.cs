@@ -8,13 +8,17 @@ using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Plugins;
-using static TabForge.Services.GuitarProBarConverter;
-using static TabForge.Services.GuitarProBeatReader;
-using static TabForge.Services.GuitarProReflection;
-using static TabForge.Services.GuitarProScoreInfoReader;
-using static TabForge.Services.GuitarProTrackConverter;
+using TabForge.Services.Export;
+using TabForge.Services.Files;
+using TabForge.Services.Midi;
+using TabForge.Services.Project;
+using static TabForge.Services.Import.GuitarProBarConverter;
+using static TabForge.Services.Import.GuitarProBeatReader;
+using static TabForge.Services.Import.GuitarProReflection;
+using static TabForge.Services.Import.GuitarProScoreInfoReader;
+using static TabForge.Services.Import.GuitarProTrackConverter;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: converting a Guitar Pro file into a song, with the fidelity rules for ticks, voices and staves.
 // Does not own: the export (GuitarProExporter) and the process isolation (ImportWorker).
@@ -226,7 +230,7 @@ public static class GuitarProImporter
         var channel = 0;
         // Mix-table transitions / all-tracks flags alphaTab drops (a reference fade-out lives there).
         try { context.RawMixes = score is AlphaTab.Model.Score typed ? GuitarProMixTableScanner.Scan(data, typed) : null; }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { Services.Trace.Error(Services.Trace.Import, "mix-table scan: " + ex.Message); context.RawMixes = null; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "mix-table scan: " + ex.Message); context.RawMixes = null; }
         try
         {
             foreach (var sourceTrack in sourceTracks)

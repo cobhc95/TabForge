@@ -5,7 +5,10 @@
 //       or the tempo map and bar analysis (MusicTime decides those).
 // Tests: no dedicated test class.
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Music;
 
 namespace TabForge.Presenters;
 

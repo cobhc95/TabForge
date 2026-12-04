@@ -1,7 +1,7 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 
-namespace TabForge.Views.EffectEditors;
+namespace TabForge.Score.Effects;
 
 /// <summary>The grace note's transition into the principal note.</summary>
 public enum GraceTransition { None, Bend, Slide, Hammer }

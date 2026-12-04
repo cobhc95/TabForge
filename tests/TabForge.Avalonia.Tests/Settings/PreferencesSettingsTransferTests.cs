@@ -8,8 +8,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.Media;
 using TabForge.Services.Reset;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

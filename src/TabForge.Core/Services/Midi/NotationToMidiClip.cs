@@ -2,7 +2,7 @@ using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Playback;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: turning one instrument track's notation into a single MIDI clip (the playback compiler's notes, in song time) and emptying the notation.
 // Does not own: the track-kind change and undo (TrackController.ConvertInstrumentToAudio) or writing a clip back (MidiClipToTab).

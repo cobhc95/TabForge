@@ -16,7 +16,8 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Timeline;
+using TabForge.Services.Sections;
 
 namespace TabForge.Avalonia.Platform;
 
@@ -135,7 +136,7 @@ public sealed partial class TimelineView
     /// <summary>Opacity of a plain bar block: <see cref="TimelineNoteMarks.NotesCellOpacity"/>, fading to <see cref="MutedBlockOpacity"/> with the muted-track dimming.</summary>
     private double BlockOpacity(bool muted)
     {
-        var dim = Math.Clamp(MutedTrackDimPercent, TabForge.Services.SettingRanges.MutedTrackDimPercentMin, TabForge.Services.SettingRanges.MutedTrackDimPercentMax) / 100.0;
+        var dim = Math.Clamp(MutedTrackDimPercent, TabForge.Services.Settings.SettingRanges.MutedTrackDimPercentMin, TabForge.Services.Settings.SettingRanges.MutedTrackDimPercentMax) / 100.0;
         var full = TimelineNoteMarks.NotesCellOpacity;
         return muted ? full + (MutedBlockOpacity - full) * dim : full;
     }

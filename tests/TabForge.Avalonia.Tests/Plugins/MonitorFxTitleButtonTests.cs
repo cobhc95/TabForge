@@ -17,7 +17,7 @@ public class MonitorFxTitleButtonTests
         var state = (On: false, Plugins: 2, Global: true, Playing: false);
         var opened = 0;
         var binding = new MonitorFxBinding(() => state, () => opened++, on => state.On = on, global => state.Global = global);
-        var bar = new TitleBarView(new TabStripView(new TabForge.Services.TabSettings()), new NullChrome(), () => { }, () => { }, monitor: binding);
+        var bar = new TitleBarView(new TabStripView(new TabForge.Services.Settings.TabSettings()), new NullChrome(), () => { }, () => { }, monitor: binding);
         var window = new Window { Width = 900, Height = 300, Content = bar };
         window.Show();
         Dispatcher.UIThread.RunJobs();

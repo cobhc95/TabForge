@@ -5,7 +5,7 @@ using System.IO;
 using System.Security;
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Shell;
 
@@ -66,14 +66,14 @@ public sealed class FileAssociationSync
             Action<AppSettings> onChanged = changed =>
             {
                 try { sync.Apply(changed.General.AssociateFiles); }
-                catch (Exception ex) { Services.Trace.Error(Services.Trace.Ui, "file associations: " + ex.Message); }
+                catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "file associations: " + ex.Message); }
             };
             settings.SettingsChanged += onChanged;
             if (owner is not null) owner.Closed += (_, _) => settings.SettingsChanged -= onChanged;
         }
         catch (Exception ex)
         {
-            Services.Trace.Error(Services.Trace.Ui, "file associations: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "file associations: " + ex.Message);
         }
     }
 }

@@ -2,13 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using TabForge.Avalonia.Platform;
-using TabForge.Commands;
 using TabForge.Documents;
 using TabForge.Features.Recording.Model;
 using TabForge.Features.Recording.Rules;
 using TabForge.Menus;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Clips;
 
 namespace TabForge.Avalonia;
 

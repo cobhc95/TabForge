@@ -1,4 +1,6 @@
-namespace TabForge.Services;
+using TabForge.Services.Files;
+
+namespace TabForge.Services.Instruments;
 
 // Owns: the minimal user tuning-preset rules (no storage of its own): the checks of a typed
 //     name and tuning, and saving, renaming and deleting in a caller-owned list; the thin settings
@@ -75,17 +77,17 @@ public static class TuningUserRules
     public static IReadOnlyList<string> Names(IEnumerable<TuningUserPreset> store) => store.Select(p => p.Name).ToList();
 }
 
-/// <summary>The settings adapter for the person's tuning presets: the entries in <see cref="Services.AppSettings"/>
+/// <summary>The settings adapter for the person's tuning presets: the entries in <see cref="Services.Settings.AppSettings"/>
 /// as caller-owned <see cref="TuningUserPreset"/> lists and back. No static mutable state: every call converts anew.</summary>
 public static class TuningUserSettings
 {
     /// <summary>The entries the settings file holds for <paramref name="users"/> (trimmed names, copied tunings).</summary>
-    public static List<Services.TuningUserPresetEntry> ToEntries(IEnumerable<TuningUserPreset> users) =>
+    public static List<Services.Settings.TuningUserPresetEntry> ToEntries(IEnumerable<TuningUserPreset> users) =>
         (users ?? Enumerable.Empty<TuningUserPreset>()).Where(u => u is not null && u.Name is not null && u.HighToLow is not null)
-            .Select(u => new Services.TuningUserPresetEntry { Name = u.Name.Trim(), HighToLow = u.HighToLow.ToList() }).ToList();
+            .Select(u => new Services.Settings.TuningUserPresetEntry { Name = u.Name.Trim(), HighToLow = u.HighToLow.ToList() }).ToList();
 
     /// <summary>The caller-owned presets for the stored <paramref name="entries"/>; null rows are skipped, tunings are copied.</summary>
-    public static List<TuningUserPreset> FromEntries(IEnumerable<Services.TuningUserPresetEntry>? entries)
+    public static List<TuningUserPreset> FromEntries(IEnumerable<Services.Settings.TuningUserPresetEntry>? entries)
     {
         var list = new List<TuningUserPreset>();
         if (entries is null) return list;
@@ -98,23 +100,23 @@ public static class TuningUserSettings
     }
 
     /// <summary>The caller-owned presets in <paramref name="settings"/> (empty when none were saved yet).</summary>
-    public static List<TuningUserPreset> LoadUserEntries(Services.AppSettings settings)
+    public static List<TuningUserPreset> LoadUserEntries(Services.Settings.AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         return FromEntries(settings.TuningUserPresets);
     }
 }
 
-/// <summary>The person's tuning presets in one <see cref="Services.AppSettings"/> with the save callback run after each change.
+/// <summary>The person's tuning presets in one <see cref="Services.Settings.AppSettings"/> with the save callback run after each change.
 /// The settings object owns the list; this store converts through <see cref="TuningUserSettings"/> and never keeps static state.</summary>
 public sealed class TuningUserSettingsStore
 {
-    private readonly Services.AppSettings _settings;
+    private readonly Services.Settings.AppSettings _settings;
     private readonly Action? _save;
 
     /// <param name="settings">The settings whose TuningUserPresets holds the presets.</param>
     /// <param name="save">Writes the settings after each change; null keeps them in memory.</param>
-    public TuningUserSettingsStore(Services.AppSettings settings, Action? save = null)
+    public TuningUserSettingsStore(Services.Settings.AppSettings settings, Action? save = null)
     {
         _settings = settings;
         _save = save;

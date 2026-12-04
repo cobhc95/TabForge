@@ -1,4 +1,4 @@
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: data reused by a stable-range score relayout and the current bar's extent scan.
 // Does not own: width calculation, page composition or fallback decisions.

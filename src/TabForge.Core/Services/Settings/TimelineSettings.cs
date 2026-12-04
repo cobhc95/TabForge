@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
+using TabForge.Services.Timeline;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the timeline and section preferences data and the name lists of the fretboard and playhead styles.
 // Does not own: loading, saving and validating (AppSettingsStore, SettingsValidator) or the Preferences rows (SettingsCatalog).

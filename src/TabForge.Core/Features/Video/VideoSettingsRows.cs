@@ -1,6 +1,6 @@
 using TabForge.Features.Video;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the Video recording rows of the settings catalogue (General page); VideoFeatureSettings hands them to the catalogue.
 // Does not own: page layout (SettingsCatalog.Layout) or the stored values (AppSettings.Video).

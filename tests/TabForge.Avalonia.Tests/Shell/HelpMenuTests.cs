@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using TabForge.Avalonia;
-using TabForge.Services;
+using TabForge.Services.App;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

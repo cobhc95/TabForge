@@ -11,9 +11,11 @@ using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Transport;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Views.Score;
-using TabForge.Commands;
+using TabForge.Score;
+using TabForge.Menus;
+using TabForge.Services.Settings;
+using TabForge.Services.Instruments;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia.Platform;
 

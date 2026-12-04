@@ -3,8 +3,8 @@ using System.Linq;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Presenters.PianoRoll;
+using TabForge.Services.Music;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

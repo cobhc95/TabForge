@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using TabForge.Audio;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Files;
 
 namespace TabForge.Features.Recording.Rules;
 
@@ -96,7 +96,7 @@ public sealed class TransportRecording : IDisposable
         {
             var denied = FilePathPolicy.IsAccessDenied(failure);
             var full = !denied && FilePathPolicy.IsDiskFull(failure);
-            TabForge.Services.Trace.Error(TabForge.Services.Trace.Ui, $"recording folder: validate: {failure.Message} denied={denied} hresult=0x{failure.HResult:X8}");
+            TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, $"recording folder: validate: {failure.Message} denied={denied} hresult=0x{failure.HResult:X8}");
             // Level 3 is the song's own folder (the takes folder's parent): takes stay discoverable when both
             // system fallbacks fail. Video skips it (no song folder in that flow).
             string? songAdjacent = null;

@@ -1,6 +1,8 @@
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 // Owns: the ONE bar insert on every track that all bar-insert paths share (Bar.Insert / Ctrl+Insert and the Insert bar tool, Insert > Bar > Before / After / Several bars /
 //   At the end and the Add bar tool, the timeline bar menu's Insert bar rows, Range.InsertBefore / InsertAfter, the range paste's gap and the score's bars paste as an insert):

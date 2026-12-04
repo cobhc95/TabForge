@@ -1,9 +1,10 @@
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.ScoreEditing;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Files;
+using TabForge.Services.Hotkeys;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the preview score's key handling: the editor key map (cursor moves, digits, durations) run through
 //   ScoreCursorNavigator and ScoreEditCommands, and the catalogue fallback for bound key names (HotkeyCatalog).

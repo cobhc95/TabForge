@@ -4,7 +4,7 @@ using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Plugins;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: applying each track's MIDI processors during MIDI file export (the same chain the live engine
 //   runs, not a copy of it), so an exported file plays what TabForge plays.

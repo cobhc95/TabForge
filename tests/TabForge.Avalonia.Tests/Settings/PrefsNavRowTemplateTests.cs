@@ -9,7 +9,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -66,7 +66,7 @@ public class PrefsNavRowTemplateTests
 
     private static PreferencesWindow ShownWindow(string page)
     {
-        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.AppSettings());
+        var window = new PreferencesWindow(new AvaloniaDialogHost(), new TabForge.Services.Settings.AppSettings());
         window.Show();
         window.ShowPage(page);
         Dispatcher.UIThread.RunJobs();

@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using TabForge.Audio;
 using TabForge.Avalonia.Views;
 using TabForge.Models;
-using TabForge.Commands;
+using TabForge.Menus;
 
 namespace TabForge.Avalonia.Features.LiveInput;
 

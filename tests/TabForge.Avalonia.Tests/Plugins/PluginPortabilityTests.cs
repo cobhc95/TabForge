@@ -11,7 +11,7 @@ using TabForge.AudioEngine.Editors;
 using TabForge.AudioEngine.Plugins;
 using TabForge.Platform;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

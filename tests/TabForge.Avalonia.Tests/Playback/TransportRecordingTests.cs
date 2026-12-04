@@ -12,7 +12,9 @@ using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -88,7 +90,7 @@ public class TransportRecordingTests
         var document = new TabForge.Documents.SongDocument(() => null);
         var track = new TrackModel { RecordArm = true };
         document.Project.Tracks.Add(track);
-        sessions.SyncEngine(document, new TabForge.Services.PluginSettings());
+        sessions.SyncEngine(document, new TabForge.Services.Settings.PluginSettings());
         Assert.True(track.RecordArm);
         var recording = new TransportRecording(client, client.MidiInput.CreateClient());
         var status = recording.Toggle(document.Project.Tracks, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "tf-sync-" + System.Guid.NewGuid().ToString("N")));
@@ -99,8 +101,8 @@ public class TransportRecordingTests
     public void RecordingsOfASavedSongGoToItsMediaFolder()
     {
         var song = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Riff.tabforge");
-        Assert.Equal(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Riff Media"), TabForge.Services.MediaFolders.ForSong(song));
-        Assert.EndsWith(TabForge.Services.MediaFolders.UnsavedRecordingsFolderName, TabForge.Services.MediaFolders.ForSong(null));
+        Assert.Equal(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "Riff Media"), TabForge.Services.Media.MediaFolders.ForSong(song));
+        Assert.EndsWith(TabForge.Services.Media.MediaFolders.UnsavedRecordingsFolderName, TabForge.Services.Media.MediaFolders.ForSong(null));
     }
     [Fact]
     public void RecordKeepsWhereTheCursorWasSoStopCanPutItBack()

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Music;
 
 namespace TabForge.Avalonia.Tests;
 

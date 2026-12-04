@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the piano roll's ghost notes (an option, off by default): the notes of the shown track's other MIDI takes (clips on lanes that do not play)
 //       and of the other tracks, placed on the shown track's clock through song seconds. They are drawn faint and are never edited.

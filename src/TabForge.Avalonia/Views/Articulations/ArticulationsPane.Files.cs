@@ -6,9 +6,10 @@ using Avalonia.Platform.Storage;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Avalonia.Views.Presets;
-using TabForge.Playback;
+using TabForge.Playback.Articulations;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Views.Articulations;
 
@@ -46,7 +47,7 @@ public sealed partial class ArticulationsPane
         var current = _presets.SelectedEntry?.Name ?? "Articulations";
         var path = await _dialogs().Files.SaveFileAsync(new TabForge.Platform.FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.ArticulationsExport, Title = "Export articulation preset", FileName = current, DefaultExt = "json", Filter = JsonFilter, OverwritePrompt = true,
+            Key = TabForge.Services.Settings.DialogKeys.ArticulationsExport, Title = "Export articulation preset", FileName = current, DefaultExt = "json", Filter = JsonFilter, OverwritePrompt = true,
         }, _owner);
         if (path is null) return;
         if (await WriteAsync(path, ArticulationPreset.From(current, ArticulationPresets.Find(current)?.Description ?? "", map))) _status.Text = "Exported to " + path;
@@ -54,7 +55,7 @@ public sealed partial class ArticulationsPane
 
     private async Task ImportAsync()
     {
-        var picked = await _dialogs().Files.OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.DialogKeys.ArticulationsImport, Title = "Import articulation preset", Filter = JsonFilter }, _owner);
+        var picked = await _dialogs().Files.OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.ArticulationsImport, Title = "Import articulation preset", Filter = JsonFilter }, _owner);
         if (picked is null) return;
         var preset = await Task.Run(() => ArticulationPresets.ReadFile(picked));
         if (preset is null || preset.ToMap().IsEmpty && preset.Rules.Count > 0) { await _dialogs().Tell(_owner, "That file is not an articulation preset this version can read.", Caption); return; }

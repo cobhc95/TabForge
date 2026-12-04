@@ -1,7 +1,7 @@
 using System.Reflection;
 using AlphaTab.Model;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the standard percussion articulation table for imported and exported drum notes.
 // Does not own: drum playback and drawing.

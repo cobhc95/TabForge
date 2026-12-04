@@ -56,13 +56,13 @@ public class TransportLoopCountInTests
         var sink = new CaptureSink();
         using var engine = Engine(sink);
         using var session = new AvaloniaPlaybackSession(engine, new AvaloniaPlaybackSessionTests.FakeUiThread(), () => project);
-        session.ApplyClickOptions(new TabForge.Services.AudioSettings { MetronomeBoost = false });
+        session.ApplyClickOptions(new TabForge.Services.Settings.AudioSettings { MetronomeBoost = false });
         session.PlayOrPause();
         Assert.True(WaitFor(session, () => session.Transport.Timeline is not null), "the song never started");
         var restarts = 0;
         engine.TimelineChanged += _ => restarts++;
         // A volume drag applies the live click voice, not a recompile: no new timeline, no hiccup, no cut count-in.
-        session.ApplyClickOptions(new TabForge.Services.AudioSettings { MetronomeBoost = false, MetronomeVolume = 50 });
+        session.ApplyClickOptions(new TabForge.Services.Settings.AudioSettings { MetronomeBoost = false, MetronomeVolume = 50 });
         Assert.Equal(0, restarts);
         Assert.True(session.IsPlaying, "the song stopped");
         Assert.True(WaitFor(session, () => sink.SongNotes.Count >= 1), "no notes after the volume change " + sink.Dump());
@@ -76,7 +76,7 @@ public class TransportLoopCountInTests
         var sink = new CaptureSink();
         using var engine = Engine(sink);
         using var session = new AvaloniaPlaybackSession(engine, new AvaloniaPlaybackSessionTests.FakeUiThread(), () => project);
-        session.ApplyClickOptions(new TabForge.Services.AudioSettings { MetronomeBoost = false });
+        session.ApplyClickOptions(new TabForge.Services.Settings.AudioSettings { MetronomeBoost = false });
         session.PlayOrPause();
         Assert.True(WaitFor(session, () => sink.SongNotes.Count >= 1), "no notes");
         session.PlayOrPause();   // pause: the scheduler holds
@@ -94,7 +94,7 @@ public class TransportLoopCountInTests
         var sink = new CaptureSink();
         using var engine = Engine(sink);
         using var session = new AvaloniaPlaybackSession(engine, new AvaloniaPlaybackSessionTests.FakeUiThread(), () => project);
-        session.ApplyClickOptions(new TabForge.Services.AudioSettings { MetronomeBoost = false });
+        session.ApplyClickOptions(new TabForge.Services.Settings.AudioSettings { MetronomeBoost = false });
         engine.RequestRecordCountIn();
         session.Stop();   // clears the untaken request
         session.PlayOrPause();
@@ -109,7 +109,7 @@ public class TransportLoopCountInTests
         var sink = new CaptureSink();
         using var engine = Engine(sink);
         using var session = new AvaloniaPlaybackSession(engine, new AvaloniaPlaybackSessionTests.FakeUiThread(), () => project);
-        session.ApplyClickOptions(new TabForge.Services.AudioSettings { CountInBars = 2, MetronomeBoost = false });
+        session.ApplyClickOptions(new TabForge.Services.Settings.AudioSettings { CountInBars = 2, MetronomeBoost = false });
         session.SetCountIn(true);
         session.PlayOrPause();
         Assert.True(WaitFor(session, () => sink.FirstSongNoteMs is not null), "the song never played a note");
@@ -146,7 +146,7 @@ public class TransportLoopCountInTests
         var sink = new CaptureSink();
         using var engine = Engine(sink);
         using var session = new AvaloniaPlaybackSession(engine, new AvaloniaPlaybackSessionTests.FakeUiThread(), () => project);
-        session.ApplyClickOptions(new TabForge.Services.AudioSettings { MetronomeBoost = false, LoopCountInEachLoop = true });
+        session.ApplyClickOptions(new TabForge.Services.Settings.AudioSettings { MetronomeBoost = false, LoopCountInEachLoop = true });
         session.SetLoopRange(2, 3);
         session.SetLoop(true);
         session.Seek(2, 0);
@@ -164,7 +164,7 @@ public class TransportLoopCountInTests
         var sink = new CaptureSink();
         using var engine = Engine(sink);
         using var session = new AvaloniaPlaybackSession(engine, new AvaloniaPlaybackSessionTests.FakeUiThread(), () => project);
-        session.ApplyClickOptions(new TabForge.Services.AudioSettings { MetronomeBoost = false, LoopSpeedTrainer = true, LoopTrainerFrom = 50, LoopTrainerTo = 100, LoopTrainerStep = 50 });
+        session.ApplyClickOptions(new TabForge.Services.Settings.AudioSettings { MetronomeBoost = false, LoopSpeedTrainer = true, LoopTrainerFrom = 50, LoopTrainerTo = 100, LoopTrainerStep = 50 });
         session.SetLoopRange(2, 2);
         session.SetLoop(true);
         session.Seek(2, 0);
@@ -286,7 +286,7 @@ public class TransportLoopCountInTests
         var sink = new CaptureSink();
         using var engine = Engine(sink);
         using var session = new AvaloniaPlaybackSession(engine, new AvaloniaPlaybackSessionTests.FakeUiThread(), () => project);
-        session.ApplyClickOptions(new TabForge.Services.AudioSettings { MetronomeBoost = false });
+        session.ApplyClickOptions(new TabForge.Services.Settings.AudioSettings { MetronomeBoost = false });
         session.SetCountIn(true);
         session.Seek(bar, cell);
         session.PlayOrPause();
@@ -306,7 +306,7 @@ public class TransportLoopCountInTests
         var sink = new CaptureSink();
         using var engine = Engine(sink);
         using var session = new AvaloniaPlaybackSession(engine, new AvaloniaPlaybackSessionTests.FakeUiThread(), () => project);
-        session.ApplyClickOptions(new TabForge.Services.AudioSettings { MetronomeBoost = false, CountInEachSection = true, CountInOnlyAtSongStart = false });
+        session.ApplyClickOptions(new TabForge.Services.Settings.AudioSettings { MetronomeBoost = false, CountInEachSection = true, CountInOnlyAtSongStart = false });
         session.SetCountIn(true);
         session.Seek(1, 0);
         session.PlayOrPause();

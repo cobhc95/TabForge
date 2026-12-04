@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
+using TabForge.Services.Project;
 
 namespace TabForge;
 

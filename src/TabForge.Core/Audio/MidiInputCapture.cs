@@ -61,9 +61,9 @@ public sealed class MidiInputCapture : IMidiDeviceSet
         if (IsOpen) return _inputs.Count;
         var names = ListNames();
         _lastNames = names.ToArray();
-        Services.Trace.Write(Services.Trace.Playback, $"MIDI: found {names.Count} inputs: " + string.Join(", ", names.Select(n => "\"" + n + "\"")));
+        Services.Log.Trace.Write(Services.Log.Trace.Playback, $"MIDI: found {names.Count} inputs: " + string.Join(", ", names.Select(n => "\"" + n + "\"")));
         for (var i = 0; i < names.Count; i++) TryOpen(i, names[i]);
-        Services.Trace.Write(Services.Trace.Playback, $"MIDI: {_inputs.Count} of {names.Count} inputs open");
+        Services.Log.Trace.Write(Services.Log.Trace.Playback, $"MIDI: {_inputs.Count} of {names.Count} inputs open");
         return _inputs.Count;
     }
 
@@ -103,10 +103,10 @@ public sealed class MidiInputCapture : IMidiDeviceSet
             try { input.Start(); }
             catch (MidiPortException) { input.RawMessage -= entry.Handler; input.Dispose(); throw; }
             _inputs.Add(entry);
-            Services.Trace.Write(Services.Trace.Playback, $"MIDI: opened \"{name}\" (device {index})");
+            Services.Log.Trace.Write(Services.Log.Trace.Playback, $"MIDI: opened \"{name}\" (device {index})");
             return true;
         }
-        catch (MidiPortException ex) { Services.Trace.Error(Services.Trace.Playback, "MIDI: open input: " + ex.Message); return false; }   // the device is open in another program
+        catch (MidiPortException ex) { Services.Log.Trace.Error(Services.Log.Trace.Playback, "MIDI: open input: " + ex.Message); return false; }   // the device is open in another program
     }
 
     private static void CloseOne(OpenInput o)
@@ -118,7 +118,7 @@ public sealed class MidiInputCapture : IMidiDeviceSet
 
     public void Close()
     {
-        foreach (var o in _inputs) { CloseOne(o); Services.Trace.Write(Services.Trace.Playback, $"MIDI: closed \"{o.Name}\""); }
+        foreach (var o in _inputs) { CloseOne(o); Services.Log.Trace.Write(Services.Log.Trace.Playback, $"MIDI: closed \"{o.Name}\""); }
         _inputs.Clear();
     }
 

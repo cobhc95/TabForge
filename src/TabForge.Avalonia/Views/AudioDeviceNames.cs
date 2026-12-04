@@ -51,7 +51,7 @@ public sealed class AudioDeviceNames
             try { names = key == Capture ? _devices.CaptureEndpointNames() : _devices.OutputNames(key); }
             catch (Exception ex) when (ex is not OutOfMemoryException)   // a driver or COM error of any kind: an empty list, so "Checking…" always ends
             {
-                TabForge.Services.Trace.Error(TabForge.Services.Trace.Ui, $"audio device list not read: {ex.Message}");
+                TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, $"audio device list not read: {ex.Message}");
             }
             finally
             {

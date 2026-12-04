@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the score selection's anchor, end and hover as plain state, its beat snapping and the Shift+arrow step of its end.
 // Does not own: the shared selection model (Models/SelectionModel.cs), pointer timing (EditorInputController) or redraws.

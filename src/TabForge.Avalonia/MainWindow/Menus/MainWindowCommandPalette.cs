@@ -4,7 +4,7 @@ using System.Linq;
 using Avalonia.Controls;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia;
 

@@ -1,9 +1,10 @@
 using System.Globalization;
 using TabForge.Diagnostics;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: per-bar warp, facts and state lookups.
 // Does not own: the rest of this type (see the main file).

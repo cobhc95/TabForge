@@ -3,7 +3,7 @@
 // Does not own: the dialog and its controls (Views/RenderWindow.cs), the render (RenderJob), or the output folder check (RenderWindow.RenderAsync, through FilePathPolicy.OutputDirectory).
 // Tests: no dedicated test class.
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Export;
 
 namespace TabForge.Presenters;
 

@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
-using TabForge.Services;
+using TabForge.Services.Editing;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

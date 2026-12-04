@@ -13,9 +13,10 @@ using TabForge.Avalonia.Features.Video;
 using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Rendering;
-using TabForge.Services;
 using TabForge.Features.Video;
-using TabForge.Views.Score;
+using TabForge.Score;
+using TabForge.Services.Import;
+using TabForge.Services.Settings;
 using Xunit;
 using Xunit.Abstractions;
 

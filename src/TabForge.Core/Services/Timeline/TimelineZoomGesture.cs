@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Timeline;
 
 // Owns: the maths of a continuous timeline zoom (mouse wheel or pinch): the next factor, clamped to the allowed range, and the scroll offset that keeps the point under the pointer in place.
 // Does not own: the discrete steps of the buttons and hotkeys (TimelineZoomRules), laying the bars out or scrolling (TimelineView, ArrangementView) or when a gesture has settled (ArrangementView's timer).

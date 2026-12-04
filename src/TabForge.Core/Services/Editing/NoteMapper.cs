@@ -1,7 +1,8 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Services.Midi;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 /// <summary>What the paste mapper needs to know about one side of a paste (the clip's source track or the target track).</summary>
 public sealed record InstrumentLayout(IReadOnlyList<int> StringTunings, int Capo, int NumberOfFrets, bool IsDrums,

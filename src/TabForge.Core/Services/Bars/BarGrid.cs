@@ -1,6 +1,8 @@
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 /// <summary>One beat of a beats clip: its onset in sixteenth slots from the clip start, and the beat itself.
 /// ScoreClip "events" ({ offsetSlots, cell }) map onto this one to one.</summary>

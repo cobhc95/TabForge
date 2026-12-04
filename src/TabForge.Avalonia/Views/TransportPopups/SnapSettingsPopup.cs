@@ -5,7 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using TabForge.Avalonia.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.TransportPopups;
 

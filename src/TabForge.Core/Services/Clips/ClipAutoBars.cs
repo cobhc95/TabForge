@@ -1,7 +1,9 @@
 using TabForge.Models;
 using TabForge.Playback;
+using TabForge.Services.Bars;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Clips;
 
 /// <summary>What <see cref="ClipAutoBars.Fit"/> did: bars added, bars removed, and whether the growth was refused because the song ends in a jump.</summary>
 public readonly record struct AutoFitResult(int Added, int Removed, bool EndsInJump);

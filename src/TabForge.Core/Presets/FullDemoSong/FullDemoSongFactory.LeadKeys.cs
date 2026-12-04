@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Presets;
+namespace TabForge.Presets.FullDemoSong;
 
 // Owns: the lead, lead harmony, clean, pad and piano parts of the demo song: their notes and beats, lyrics, chord names, octave shifts, voices and stem overrides.
 // Does not own: the structure and mix-table points (FullDemoSongFactory.Skeleton.cs) or the rhythm section (FullDemoSongFactory.Rhythm.cs).

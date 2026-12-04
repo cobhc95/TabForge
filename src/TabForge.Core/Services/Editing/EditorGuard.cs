@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: the one answer to "may notation be edited on this track?" (an audio track has no notation).
 // Does not own: the editing commands themselves; they ask here before they change anything.

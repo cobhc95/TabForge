@@ -2,7 +2,6 @@ using System.Linq;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
 using TabForge.Presets;
-using TabForge.Services;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

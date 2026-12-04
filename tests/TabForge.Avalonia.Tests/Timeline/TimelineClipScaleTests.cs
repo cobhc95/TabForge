@@ -8,7 +8,8 @@ using TabForge.Avalonia.Capture;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Media;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

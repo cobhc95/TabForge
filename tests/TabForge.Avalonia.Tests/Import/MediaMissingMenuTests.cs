@@ -10,7 +10,8 @@ using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Media;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

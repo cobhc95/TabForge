@@ -1,8 +1,9 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: reading and writing settings.json with bounded, atomic file access.
 // Does not own: the in-memory settings object (AppSettingsStore) and migration.

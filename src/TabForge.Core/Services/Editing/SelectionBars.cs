@@ -1,6 +1,7 @@
 ﻿using TabForge.Models;
+using TabForge.Services.Timeline;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: which bars (and tracks) a bar command acts on now: the loop region when one is set (every track), else the score selection's bars, else the bar
 //   span of the selected clips on those clips' tracks. Every former consumer of the old timeline range (copy/cut/delete/insert bars, paste into range,

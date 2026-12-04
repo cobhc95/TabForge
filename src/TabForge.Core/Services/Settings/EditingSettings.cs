@@ -1,7 +1,10 @@
 using System.Text.Json.Serialization;
 using TabForge.Documents;
+using TabForge.Services.Bars;
+using TabForge.Services.Editing;
+using TabForge.Services.Sections;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the note-entry, paste and fretboard-related editing preferences data, score text styles and clip snapping.
 // Does not own: loading, saving and validating (AppSettingsStore, SettingsValidator) or the Preferences rows (SettingsCatalog).

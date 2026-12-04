@@ -1,6 +1,7 @@
 using TabForge.Models;
+using TabForge.Services.Clips;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Sections;
 
 /// <summary>What a moved section does with audio or MIDI clips that start before it or end after it (the stored values of EditingSettings.SectionMoveAudio).</summary>
 public static class SectionAudioChoice

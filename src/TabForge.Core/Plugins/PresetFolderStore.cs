@@ -1,4 +1,4 @@
-using TabForge.Services;
+using TabForge.Services.Files;
 
 namespace TabForge.Plugins;
 
@@ -47,7 +47,7 @@ public sealed class PresetFolderStore : IPresetRestorable
         try { return InputLimits.ReadBoundedBytes(PathOf(name), MaxFileBytes, "preset"); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            Services.Trace.Error(Services.Trace.Ui, "presets: read for undo: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "presets: read for undo: " + ex.Message);
             return null;
         }
     }
@@ -79,7 +79,7 @@ public sealed class PresetFolderStore : IPresetRestorable
             return !Directory.Exists(root) ? Array.Empty<string>() : Directory.EnumerateDirectories(root).Take(MaxPresets).Where(d => Directory.EnumerateFiles(d, "*" + extension).Any())
                 .Select(Path.GetFileName).OfType<string>().OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Ui, "presets: list folders: " + ex.Message); return Array.Empty<string>(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "presets: list folders: " + ex.Message); return Array.Empty<string>(); }
     }
 
     public static PresetFolderStore FxChains() => new(PluginLibrary.ChainsFolder, ".tfchain");
@@ -110,7 +110,7 @@ public sealed class PresetFolderStore : IPresetRestorable
             files = Directory.EnumerateFiles(_folder, "*" + _extension).Where(f => f.EndsWith(_extension, StringComparison.OrdinalIgnoreCase))
                 .Select(Path.GetFileNameWithoutExtension).OfType<string>().OrderBy(n => n, StringComparer.OrdinalIgnoreCase).Take(MaxPresets).ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Ui, "presets: list: " + ex.Message); return Array.Empty<string>(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "presets: list: " + ex.Message); return Array.Empty<string>(); }
         var order = ReadOrder();
         if (order.Count == 0) return files;
         // The order file only ranks names that exist as files; it is never used as a path.
@@ -179,6 +179,6 @@ public sealed class PresetFolderStore : IPresetRestorable
             if (!File.Exists(path) || new FileInfo(path).Length > 256 * 1024) return new();
             return File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Length > 0).Take(MaxPresets).ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Ui, "presets: read order: " + ex.Message); return new(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "presets: read order: " + ex.Message); return new(); }
     }
 }

@@ -1,7 +1,8 @@
 using TabForge.Models;
 using TabForge.Ports;
+using TabForge.Services.Midi;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Tracks;
 
 // Owns: the whole-track edits the track row menus share: the unique name a pasted or duplicated track takes, and the
 //   instrument-to-audio conversion (one undo step: the notation becomes a MIDI clip on the track).

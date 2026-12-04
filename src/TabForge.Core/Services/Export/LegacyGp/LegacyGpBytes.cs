@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the little-endian primitives and the string layouts of the Guitar Pro 3-5 binary format.
 // Does not own: what is written with them (LegacyGpWriter).

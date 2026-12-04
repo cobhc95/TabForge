@@ -1,11 +1,10 @@
 using System.Globalization;
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Views.Score;
-using static TabForge.Views.StaffNotationGeometry;
-using static TabForge.Views.StaffNotationArcs;
+using TabForge.Services.Music;
+using static TabForge.Score.StaffNotationGeometry;
+using static TabForge.Score.StaffNotationArcs;
 
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the rhythm and geometry of one measure on the staff: beats, beam groups, stems, accidentals and the mark skyline, consumed
 //   by both score staves.
@@ -117,7 +116,7 @@ internal static partial class StaffNotationLayoutBuilder
                 GraceNotes = graceNotes,
                 IsDrum = isDrum,
                 StaffTop = staffTop,
-                DrumMap = isDrum && track is not null ? midi => TabForge.Services.DrumMaps.For(track, midi) : null,
+                DrumMap = isDrum && track is not null ? midi => TabForge.Services.Midi.DrumMaps.For(track, midi) : null,
                 AutoStemInvert = voiceIndex == 1,
                 TwoVoices = twoVoices,
                 MinY = staffTop + MiddleLineOffset,

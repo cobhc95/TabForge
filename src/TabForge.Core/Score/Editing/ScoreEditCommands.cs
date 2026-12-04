@@ -2,12 +2,9 @@ using System.Globalization;
 using TabForge.Diagnostics;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
-using TabForge.Views;
-using TabForge.Views.Score;
-using TabForge.Commands;
+using TabForge.Menus;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 /// <summary>What the edit commands read and write on the editor: the song, the cursor, the pending entry state, and the host's edit and redraw hooks.</summary>
 public interface IScoreEditContext
@@ -74,7 +71,7 @@ public sealed partial class ScoreEditCommands
 
     /// <summary>Enter a fret on the selected string (TAB entry).</summary>
     /// <summary>
-    /// Runs a catalogued note/beat command (see <see cref="Services.HotkeyCatalog"/>) on the selection.
+    /// Runs a catalogued note/beat command (see <see cref="Services.Hotkeys.HotkeyCatalog"/>) on the selection.
     /// Returns false for ids the editor does not own; the window handles those.
     /// </summary>
     public bool TryRunNoteCommand(string id)
@@ -223,6 +220,6 @@ public sealed partial class ScoreEditCommands
     }
 
     // Drum tracks: the number typed is the GM percussion note itself (as in the reference); otherwise tuning + capo + fret.
-    internal static int MidiOf(TrackModel track, int stringIndex, int fret) => Services.EditCommands.NoteMidi(track, stringIndex, fret);
+    internal static int MidiOf(TrackModel track, int stringIndex, int fret) => Services.Editing.EditCommands.NoteMidi(track, stringIndex, fret);
 
 }

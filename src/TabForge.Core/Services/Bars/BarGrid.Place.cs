@@ -1,6 +1,8 @@
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Music;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 // Owns: appending, overwriting and inserting bars.
 // Does not own: the rest of this type (see the main file).

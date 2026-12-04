@@ -11,8 +11,9 @@ using Avalonia.Styling;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
 using TabForge.Presets;
-using TabForge.Services;
 using TabForge.Models;
+using TabForge.Services.Music;
+using TabForge.Services.Tracks;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

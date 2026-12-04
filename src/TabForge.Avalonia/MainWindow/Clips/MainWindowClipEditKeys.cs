@@ -4,7 +4,7 @@ using System.Linq;
 using TabForge.Avalonia.Platform;
 using TabForge.Features.Recording.Model;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Clips;
 
 namespace TabForge.Avalonia;
 

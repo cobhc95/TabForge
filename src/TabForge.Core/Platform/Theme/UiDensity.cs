@@ -3,7 +3,7 @@
 // Does not own: the density setting (AppearanceSettings), the sizes the factors scale, or applying the scale to a window.
 // Tests: UiTokensTests, UiMetricsTests.
 using System;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Platform.Theme;
 

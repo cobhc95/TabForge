@@ -1,7 +1,7 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Tracks;
 
 // Owns: the pure song edits on a group of track rows (the track list's multi-selection): set mute/solo/arm, move volume or pan by one delta or reset them, remove the tracks, move them as a block.
 // Does not own: which rows are selected (TrackSelection), the undo step, the confirmation question, the pointer gestures.

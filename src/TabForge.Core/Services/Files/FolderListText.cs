@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: the one reading and writing of a folder list stored as one "; "-joined string (Settings rows) or as a list (the plug-in scanner): trim, strip quotes, keep order, drop empty and exact duplicates.
 // Does not own: whether a folder exists or is local (VstScannerService) or expanding %ENV% text (kept as typed here).

@@ -6,7 +6,8 @@ using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 

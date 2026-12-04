@@ -2,7 +2,7 @@ using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Timeline;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

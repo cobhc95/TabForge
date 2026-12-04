@@ -1,6 +1,6 @@
-using TabForge.Services;
+using TabForge.Services.Music;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the piano roll's second set of note edits: glue (a note with the next one of its pitch, or the selected notes of each pitch into one),
 //       legato (each note stretched or trimmed to the next note's start), randomised velocities, humanised timing (both repeatable with a seed),

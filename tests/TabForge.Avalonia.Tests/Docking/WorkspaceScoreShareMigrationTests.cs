@@ -1,5 +1,5 @@
 using TabForge.Docking;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

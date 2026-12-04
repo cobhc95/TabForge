@@ -1,6 +1,8 @@
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Bars;
 
 // Owns: whole-score bar-range edits across all tracks: copy, remove, insert and move.
 // Does not own: undo capture and the arrangement selection.

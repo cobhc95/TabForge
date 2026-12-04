@@ -1,4 +1,4 @@
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the scroll offsets that keep the cursor in view after a cursor move (a key, an edit, a menu or a Go To): vertically, a system with less
 //   than a quarter of its height showing is brought to the usual margin (a system taller than the pane keeps its lower part, the TAB, in view);

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Project;
 
 namespace TabForge.Documents;
 

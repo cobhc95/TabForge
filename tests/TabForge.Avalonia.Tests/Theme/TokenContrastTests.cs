@@ -4,7 +4,7 @@
 // Tests: TokenContrastTests (this file).
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

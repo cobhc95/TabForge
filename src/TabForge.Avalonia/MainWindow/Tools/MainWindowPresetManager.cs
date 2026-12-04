@@ -3,8 +3,8 @@ using System;
 using Avalonia.Controls;
 using TabForge.Avalonia.Views.Presets;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

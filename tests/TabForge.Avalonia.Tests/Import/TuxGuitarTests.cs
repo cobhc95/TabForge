@@ -4,7 +4,8 @@ using System.Linq;
 using System.Text;
 using TabForge.Features.TuxGuitar;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Project;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -1,5 +1,4 @@
-﻿using TabForge.Commands;
-using TabForge.Services;
+﻿using TabForge.Services.Hotkeys;
 
 // Owns: the arrangement-timeline right-click menus as data: the bar, loop region, ruler, section and clip menus, and the command each row runs (TimelineCommand).
 // Does not own: opening the menus or running their commands (the Avalonia timeline menu).
@@ -283,9 +282,9 @@ public static class TimelineMenus
         if (s.CanOpenInPianoRoll)
             list.Add(Item(TimelineCommand.LaneOpenPianoRoll, "Open lane in piano roll", toolTip: "Edits this lane's MIDI notes in the piano roll"));
         if (s.EmptyLaneClick is { } shows)
-            list.Add(Sub("Clicking an empty lane shows", TabForge.Services.EmptyLaneChoice.Values.Select((value, i) => new MenuSpec
+            list.Add(Sub("Clicking an empty lane shows", TabForge.Services.Settings.EmptyLaneChoice.Values.Select((value, i) => new MenuSpec
             {
-                Id = EmptyLaneClickId, Arg = value, Header = TabForge.Services.EmptyLaneChoice.Labels[i], Checkable = true, Radio = true, Checked = TabForge.Services.EmptyLaneChoice.Normalize(shows) == value,
+                Id = EmptyLaneClickId, Arg = value, Header = TabForge.Services.Settings.EmptyLaneChoice.Labels[i], Checkable = true, Radio = true, Checked = TabForge.Services.Settings.EmptyLaneChoice.Normalize(shows) == value,
                 SettingKey = "editing.emptylane", ToolTip = "Chooses what a click on empty space in a take lane of a tab track shows",
             }).ToArray()));
         list.Add(MenuSpec.Separator());

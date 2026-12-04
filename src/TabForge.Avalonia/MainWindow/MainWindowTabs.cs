@@ -6,9 +6,10 @@ using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Documents;
 using TabForge.Presenters;
-using TabForge.Services;
 
 using TabForge.Avalonia.Playback;
+using TabForge.Services.Settings;
+using TabForge.Services.App;
 
 namespace TabForge.Avalonia;
 

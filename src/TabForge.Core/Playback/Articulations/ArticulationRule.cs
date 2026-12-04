@@ -2,7 +2,7 @@ using System.Globalization;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 
-namespace TabForge.Playback;
+namespace TabForge.Playback.Articulations;
 
 // Owns: one technique-to-MIDI rule (what to send, its two numbers, latched or per note) and its stored text form, the technique rows a rule can attach to,
 //   and the note names the editor shows (C0 = MIDI 24).

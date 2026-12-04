@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using TabForge.AudioEngine.Isolation;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 using Xunit.Abstractions;
 

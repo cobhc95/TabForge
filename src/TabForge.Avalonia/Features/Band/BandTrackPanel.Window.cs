@@ -16,7 +16,7 @@ public sealed partial class BandTrackPanel
         PagedLayout(staff) is { } layout ? SystemWindowFromFirst(staff, FirstSystem(layout, staff.Probe.Track!.Measures.Count, measure, count), count) : null;
 
     // The staff's page layout, or null for an audio track, a song without bars or a layout without systems.
-    private static TabForge.Views.ScorePageLayout? PagedLayout(ScorePreviewView staff)
+    private static TabForge.Score.ScorePageLayout? PagedLayout(ScorePreviewView staff)
     {
         var probe = staff.Probe;
         if (probe.Track is not { IsAudio: false } track || track.Measures.Count == 0) return null;
@@ -25,7 +25,7 @@ public sealed partial class BandTrackPanel
     }
 
     // The system a window of count systems starts at: the one holding the measure, moved up so the window never runs past the last system.
-    private static int FirstSystem(TabForge.Views.ScorePageLayout layout, int measures, int measure, int count) =>
+    private static int FirstSystem(TabForge.Score.ScorePageLayout layout, int measures, int measure, int count) =>
         Math.Clamp(layout.SystemForMeasure(Math.Clamp(measure, 0, measures - 1)), 0, Math.Max(0, layout.SystemCount - count));
 
     /// <summary>The rows a window of <paramref name="count"/> systems takes when it starts at system <paramref name="first"/> (the page the card

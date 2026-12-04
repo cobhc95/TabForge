@@ -1,6 +1,7 @@
 using AlphaTab.Model;
+using TabForge.Services.Import;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the track headers of the older binary formats and the 64-entry mixer channel table the tracks point into.
 // Does not own: the beats and notes (LegacyGpWriter.Beats, LegacyGpWriter.Notes) or the file header (LegacyGpWriter).

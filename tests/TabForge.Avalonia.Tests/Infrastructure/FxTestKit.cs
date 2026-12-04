@@ -12,8 +12,10 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Plugins;
+using TabForge.Plugins.ActiveOn;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Tests;
 

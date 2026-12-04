@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Clips;
 
 // Owns: the arithmetic of trimming a clip's edges from the state it had when the drag began.
 // Does not own: the pointer, snapping and redraw (ClipGestureController) or the song growing to hold the clip (SongExtent).

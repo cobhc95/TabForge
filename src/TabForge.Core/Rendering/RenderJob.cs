@@ -4,7 +4,8 @@ using TabForge.Audio;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Media;
+using TabForge.Services.Settings;
 
 namespace TabForge.Rendering;
 
@@ -93,8 +94,8 @@ public static class RenderJob
             engine.Rendering = false;
             mixer.PlayAllThroughEngine = previousPlayAll;
             mixer.SoundNone = previousSoundNone;
-            try { r.Restore?.Invoke(); } catch (Exception) { Services.Trace.Error(Services.Trace.Engine, "render: restore engine state: failed"); }
-            try { ResendPrograms(r, engine); } catch (Exception) { Services.Trace.Error(Services.Trace.Engine, "render: resend programs: failed"); }
+            try { r.Restore?.Invoke(); } catch (Exception) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "render: restore engine state: failed"); }
+            try { ResendPrograms(r, engine); } catch (Exception) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "render: resend programs: failed"); }
             if (!succeeded)
             {
                 // Cancelled or failed: delete only what this job created (its staging files and anything it already published),
@@ -132,7 +133,7 @@ public static class RenderJob
         // Every track through the engine (its General MIDI synth or plug-ins), whatever the playback routing is.
         // Sound engine None renders silent GM tracks too: only VST instruments, audio and external MIDI sound.
         mixer.PlayAllThroughEngine = true;
-        mixer.SoundNone = TabForge.Services.SoundEngines.Resolve(r.Plugins.SoundEngine) == TabForge.Services.SoundEngines.None;
+        mixer.SoundNone = TabForge.Services.SoundFont.SoundEngines.Resolve(r.Plugins.SoundEngine) == TabForge.Services.SoundFont.SoundEngines.None;
         // The engine's clip sync never waits for the file system (a path still being resolved is left out until it resolves, and a render in
         // progress ignores that late refresh): classify every linked clip now so the render cannot miss one.
         MediaAccess.ResolveNow(r.Project.Tracks.SelectMany(t => t.AudioClips), r.Media);

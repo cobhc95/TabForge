@@ -5,8 +5,9 @@ using Avalonia.Controls;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Views.TransportPopups;
 using TabForge.Platform.Theme;
-using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Presenters.PianoRoll;
+using TabForge.Services.Music;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 

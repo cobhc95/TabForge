@@ -1,8 +1,9 @@
 using System.Reflection;
 using AlphaTab;
 using AlphaTab.Importer;
+using TabForge.Services.Files;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the required version and assembly check of the bundled score library and the import settings it is created with.
 // Does not own: the song model and the file conversion.
@@ -13,7 +14,7 @@ namespace TabForge.Services;
 /// <remarks>
 /// TabForge ships alphaTab 1.8.4 built from source plus four patches (package and assembly <c>TabForge.AlphaTab</c>, see
 /// vendor/alphatab/README.md): <see cref="ImporterSettings.MaxGp3To5BarCount"/> replaces upstream's hard-coded 1,000-bar
-/// threshold for Guitar Pro 3-5 files. The limit is a property of the <see cref="Settings"/> object of one import, so
+/// threshold for Guitar Pro 3-5 files. The limit is a property of the <see cref="AlphaTab.Settings"/> object of one import, so
 /// imports running at the same time cannot influence each other, and it never exceeds
 /// <see cref="InputLimits.MaxMeasuresPerTrack"/>. The setting is reached through the typed API; an assembly that lacks it fails
 /// <see cref="Inspect"/> and the import is refused with a clear message instead of reading a long song wrongly or not at all.
@@ -70,9 +71,9 @@ internal static class AlphaTabBoundary
     }
 
     /// <summary>Settings for reading one file: alphaTab's defaults plus this import's own bar limit (never above TabForge's per-track limit).</summary>
-    internal static Settings CreateImportSettings(int maxBars)
+    internal static AlphaTab.Settings CreateImportSettings(int maxBars)
     {
-        var settings = new Settings();
+        var settings = new AlphaTab.Settings();
         settings.Importer.MaxGp3To5BarCount = Math.Clamp(maxBars, 1, InputLimits.MaxMeasuresPerTrack);
         return settings;
     }

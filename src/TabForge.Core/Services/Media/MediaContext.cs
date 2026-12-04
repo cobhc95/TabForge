@@ -1,5 +1,7 @@
 
-namespace TabForge.Services;
+using TabForge.Services.Settings;
+
+namespace TabForge.Services.Media;
 
 // Owns: the media approval scope and state of one document.
 // Does not own: path classification and the settings file.

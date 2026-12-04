@@ -1,7 +1,7 @@
 using System.Globalization;
 using TabForge.Audio.Contracts;
 
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the 'Move notes' popup's model (T with notes selected): the title and 'n notes selected' line, the Half steps / Stay in the key choice and its captions,
 //   the signed amount with its -/+ and octave steps (words such as 'up 1', 'down 2', 'no change' with a 'step(s)' or 'half step(s)' caption), the Before / After note-name

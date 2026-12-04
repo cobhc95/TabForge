@@ -2,8 +2,9 @@
 using System.IO;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
-using TabForge.Commands;
+using TabForge.Menus;
+using TabForge.Services.Editing;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 

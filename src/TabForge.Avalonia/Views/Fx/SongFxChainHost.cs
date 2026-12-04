@@ -5,7 +5,8 @@ using TabForge.Avalonia.Transport;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views.Fx;
 
@@ -50,7 +51,7 @@ public sealed class SongFxChainHost : IFxChainHost
     /// <summary>The plug-in settings (or unsaved defaults).</summary>
     public PluginSettings PluginSettings => _settings?.Settings.Plugins ?? _fallbackPlugins;
 
-    public TabForge.Services.DialogFolderMemory? DialogFolders => _settings?.DialogFolders;
+    public TabForge.Services.Settings.DialogFolderMemory? DialogFolders => _settings?.DialogFolders;
     /// <summary>The key bindings (or defaults).</summary>
     public HotkeySettings Hotkeys => _settings?.Settings.Hotkeys ?? _fallbackHotkeys;
     /// <summary>The engine adapter, or null without playback.</summary>

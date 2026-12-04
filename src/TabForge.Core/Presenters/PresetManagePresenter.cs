@@ -2,7 +2,8 @@
 //       other preset a rename would replace) and the moves of a run of chosen presets (BlockSteps).
 // Does not own: the store and its files (IPresetStore), the list, the messages and questions (PresetManagePanel), or the undo.
 // Tests: no dedicated test class.
-using TabForge.Services;
+
+using TabForge.Services.Files;
 
 namespace TabForge.Presenters;
 

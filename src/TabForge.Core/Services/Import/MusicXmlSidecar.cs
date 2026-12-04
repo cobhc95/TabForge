@@ -3,7 +3,7 @@ using System.Xml.Linq;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the per-note and per-beat data MusicXML has no field for (exact loudness and pitch, the full technique set, dead notes, bend curves, slide and trill targets,
 //   sound length, whammy curve, mix changes, beam and stem), written as processing instructions inside the note and read back onto the notes the score reader built.

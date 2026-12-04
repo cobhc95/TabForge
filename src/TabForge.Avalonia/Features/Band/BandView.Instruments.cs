@@ -1,6 +1,5 @@
 using TabForge.Avalonia.Platform;
 using System;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Features.Band;
 
@@ -58,7 +57,7 @@ public sealed partial class BandView
         }
     }
 
-    private FretboardSettingsBinding.Look _instrumentLook = FretboardSettingsBinding.Look.From(new TabForge.Services.AppSettings());
+    private FretboardSettingsBinding.Look _instrumentLook = FretboardSettingsBinding.Look.From(new TabForge.Services.Settings.AppSettings());
 
     // Takes the fretboard menu on a card's board; the card names its own track in it.
     private void BindInstrumentMenu(BandTrackPanel panel)

@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Media;
 
 // Owns: one folder a user approved a project to read linked audio from (network or removable media).
 // Does not own: the approval decisions (MediaContext) or the saved list (AudioSettings.ApprovedMedia).

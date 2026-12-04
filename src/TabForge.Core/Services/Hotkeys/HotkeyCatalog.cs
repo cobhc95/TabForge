@@ -1,6 +1,6 @@
-using TabForge.Commands;
+using TabForge.Menus;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Hotkeys;
 
 [Flags]
 public enum HotkeyModifiers

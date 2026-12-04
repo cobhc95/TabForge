@@ -6,7 +6,7 @@ using Avalonia.Input;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
-using TabForge.Presenters;
+using TabForge.Presenters.PianoRoll;
 
 namespace TabForge.Avalonia.Views;
 

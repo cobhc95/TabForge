@@ -3,7 +3,7 @@
 // Does not own: the window and its controls (Views/UpdateAvailableWindow.cs, TabForge.Avalonia/Views/UpdateAvailableWindow.cs), the
 //       update check and the reply (UpdateService), and opening the release page.
 // Tests: UpdateAvailableWindowTests.
-using TabForge.Services;
+using TabForge.Services.App;
 using TabForge.Text;
 
 namespace TabForge.Presenters;

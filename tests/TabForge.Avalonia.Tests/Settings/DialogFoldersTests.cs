@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using TabForge.Audio.Contracts.Platform;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

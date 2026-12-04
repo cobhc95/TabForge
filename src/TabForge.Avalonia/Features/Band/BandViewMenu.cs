@@ -2,8 +2,7 @@ using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Platform;
 using System;
 using Avalonia.Controls;
-using TabForge.Commands;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia.Features.Band;
 

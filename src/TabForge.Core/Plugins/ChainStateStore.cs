@@ -1,7 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using TabForge.Audio.Contracts;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Settings;
 
 namespace TabForge.Plugins;
 
@@ -34,7 +35,7 @@ public static class ChainStateStore
             if (string.IsNullOrEmpty(p.State) || IsReference(p.State)) continue;
             if (p.State.Length > PluginStateLimits.MaxBase64Chars)
             {
-                Services.Trace.Error(Services.Trace.Engine, $"plug-in state: '{p.Name}' state is over the size limit and is not kept; the plug-in loads with its default state");
+                Services.Log.Trace.Error(Services.Log.Trace.Engine, $"plug-in state: '{p.Name}' state is over the size limit and is not kept; the plug-in loads with its default state");
                 p.State = ""; moved = true; continue;
             }
             var hash = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(Encoding.ASCII.GetBytes(p.State)).ToLowerInvariant();
@@ -69,7 +70,7 @@ public static class ChainStateStore
                 if (!TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(bytes).Equals(hash, StringComparison.OrdinalIgnoreCase)) continue;
                 p.State = Encoding.ASCII.GetString(bytes);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { Services.Trace.Error(Services.Trace.Engine, "plug-in state: read: " + ex.Message); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in state: read: " + ex.Message); }
         }
     }
 
@@ -80,7 +81,7 @@ public static class ChainStateStore
             var bytes = InputLimits.ReadBoundedBytes(path, PluginStateLimits.MaxBase64Chars, "plug-in state");
             return TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(bytes).Equals(hash, StringComparison.OrdinalIgnoreCase);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { Services.Trace.Error(Services.Trace.Engine, "plug-in state: verify: " + ex.Message); return false; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in state: verify: " + ex.Message); return false; }
     }
 
     private static bool IsHashName(string hash) => hash.Length == 64 && hash.All(char.IsAsciiHexDigit);
@@ -119,7 +120,7 @@ public static class ChainStateStore
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // Not logged: garbage collection: a locked state file is kept for the next sweep.
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Trace.Error(Services.Trace.Engine, "plug-in state: sweep folder: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in state: sweep folder: " + ex.Message); }
         return deleted;
     }
 }

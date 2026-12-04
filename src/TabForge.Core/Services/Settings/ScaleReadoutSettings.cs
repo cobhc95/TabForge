@@ -1,4 +1,6 @@
-namespace TabForge.Services;
+using TabForge.Services.Music;
+
+namespace TabForge.Services.Settings;
 
 // Owns: the saved choices of the status bar scale readout: where it reads from, which tracks it listens to, which scale families it considers,
 //   whether it prefers common scales when the fit is close, and whether it drives the fretboard scale highlight.

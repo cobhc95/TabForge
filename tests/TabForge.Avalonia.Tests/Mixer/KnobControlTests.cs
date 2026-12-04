@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views;
-using TabForge.Platform;
+using TabForge.Platform.Controls;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

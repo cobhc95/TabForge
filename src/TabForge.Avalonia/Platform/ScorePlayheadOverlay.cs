@@ -6,7 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using TabForge.Platform;
-using TabForge.Views.Score;
+using TabForge.Score;
 
 namespace TabForge.Avalonia.Platform;
 

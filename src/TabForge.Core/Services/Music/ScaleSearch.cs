@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Music;
 
 /// <summary>One scale of the full list: a key and a scale of the library.</summary>
 /// <param name="Root">The key's pitch class (0 = C).</param>

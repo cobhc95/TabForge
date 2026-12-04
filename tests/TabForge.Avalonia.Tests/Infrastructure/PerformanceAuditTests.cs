@@ -7,7 +7,8 @@ using System.Linq;
 using TabForge.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
 using Xunit;
 using Xunit.Abstractions;
 

@@ -10,8 +10,8 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Plugins;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Services.Features;
+using TabForge.Services.Hotkeys;
 
 namespace TabForge.Avalonia.Views.Fx;
 

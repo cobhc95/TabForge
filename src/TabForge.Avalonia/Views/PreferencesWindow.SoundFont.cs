@@ -13,9 +13,9 @@ using Avalonia.Platform.Storage;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Platform.Theme;
 using TabForge.Text;
+using TabForge.Services.SoundFont;
 
 namespace TabForge.Avalonia.Views;
 

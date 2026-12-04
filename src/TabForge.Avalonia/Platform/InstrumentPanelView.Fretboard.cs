@@ -13,8 +13,7 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Playback;
 using TabForge.Presenters;
-using TabForge.Services;
-using TabForge.Views.Score;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 

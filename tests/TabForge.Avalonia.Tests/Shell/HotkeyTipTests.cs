@@ -7,7 +7,7 @@ using Avalonia.LogicalTree;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
 using TabForge.Avalonia.Platform.Controls;
-using TabForge.Services;
+using TabForge.Services.Hotkeys;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -81,7 +81,7 @@ public sealed class HotkeyTipTests
     {
         var keys = new HotkeySettings();
         var pane = new ToolsPaneView(new TabForge.Avalonia.Platform.ScorePreviewView());
-        var tabs = new TabStripView(new TabForge.Services.TabSettings());
+        var tabs = new TabStripView(new TabForge.Services.Settings.TabSettings());
         var window = new Window { Content = new StackPanel { Children = { pane, tabs } } };
         HotkeyTip.SetSource(window, () => keys);
         Assert.True(SweepFollowsRebinding(pane, keys) >= PaletteToolCatalog.PaletteTools.Length / 2);

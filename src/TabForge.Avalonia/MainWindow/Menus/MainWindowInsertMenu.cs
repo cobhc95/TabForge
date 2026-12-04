@@ -11,7 +11,8 @@ using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Timeline;
+using TabForge.Services.Tracks;
 
 namespace TabForge.Avalonia;
 

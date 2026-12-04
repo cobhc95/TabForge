@@ -15,7 +15,9 @@ using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Import;
+using TabForge.Services.Midi;
+using TabForge.Services.Settings;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 
@@ -98,7 +100,7 @@ public sealed class MidiImportChoiceTests : IDisposable
         {
             Assert.Empty(t.AudioClips);
             Assert.Empty(t.Lanes);
-            Assert.False(TabForge.Presenters.PianoRollViewRules.IsMidiTrack(t));
+            Assert.False(TabForge.Presenters.PianoRoll.PianoRollViewRules.IsMidiTrack(t));
         });
         Assert.Equal(new[] { "Intro", "Verse" }, song.Markers.Select(m => m.Title));
     }
@@ -113,7 +115,7 @@ public sealed class MidiImportChoiceTests : IDisposable
         Assert.All(song.Tracks, t =>
         {
             Assert.Equal(0, WrittenNotes(t));
-            Assert.True(TabForge.Presenters.PianoRollViewRules.IsMidiTrack(t));
+            Assert.True(TabForge.Presenters.PianoRoll.PianoRollViewRules.IsMidiTrack(t));
             Assert.Single(t.Lanes);
         });
         var controllers = song.Tracks[0].AudioClips[0].Controllers!;

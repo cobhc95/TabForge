@@ -1,5 +1,6 @@
-using TabForge.Commands;
-namespace TabForge.Services;
+using TabForge.Menus;
+
+namespace TabForge.Services.Hotkeys;
 
 // Owns: which commands count as navigation and transport, the ones that act on the song while another TabForge window has the focus.
 // Does not own: the bindings (HotkeySettings), the catalogue (HotkeyCatalog), the two routes (ToolWindowKeyForwarding, PluginEditorHotkeys).

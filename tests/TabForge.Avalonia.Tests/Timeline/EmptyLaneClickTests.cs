@@ -14,9 +14,12 @@ using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Menus;
 using TabForge.Models;
-using TabForge.Presenters;
+using TabForge.Presenters.PianoRoll;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Bars;
+using TabForge.Services.Hotkeys;
+using TabForge.Services.Settings;
+using TabForge.Services.Tracks;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

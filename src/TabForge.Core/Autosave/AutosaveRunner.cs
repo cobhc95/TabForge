@@ -5,7 +5,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using TabForge.Documents;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Media;
+using TabForge.Services.Project;
 
 namespace TabForge.Autosave;
 
@@ -58,7 +59,7 @@ public sealed class AutosaveRunner
                 // Saved (or never changed): no copy needed. Project.IsDirty is the cheap flag; no content hash on the UI thread.
                 if (!song.Project.IsDirty) { state.MarkSaved(); continue; }
                 try { jobs.Add(new Job(song, state, SaveCapture.Take(song), song.Project.Title, song.Media.BaseDirectory)); }
-                catch (Exception ex) { captureError ??= ex; Services.Trace.Error(Services.Trace.Ui, "autosave: capture: " + ex.Message); }
+                catch (Exception ex) { captureError ??= ex; Services.Log.Trace.Error(Services.Log.Trace.Ui, "autosave: capture: " + ex.Message); }
             }
             LastCaptureMs = watch.Elapsed.TotalMilliseconds;
             if (jobs.Count == 0 && captureError is null)
@@ -92,7 +93,7 @@ public sealed class AutosaveRunner
         }
         catch (Exception ex)
         {
-            Services.Trace.Error(Services.Trace.Ui, "autosave: pass: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "autosave: pass: " + ex.Message);
             Health.Failed(clock(), ex, folder);
             return null;
         }
@@ -134,7 +135,7 @@ public sealed class AutosaveRunner
         }
         catch (Exception ex)
         {
-            Services.Trace.Error(Services.Trace.Ui, "autosave: copy: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Ui, "autosave: copy: " + ex.Message);
             return (Outcome.Failed, ex);
         }
         finally

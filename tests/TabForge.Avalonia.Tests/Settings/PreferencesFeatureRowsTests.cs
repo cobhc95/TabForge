@@ -5,8 +5,8 @@ using TabForge.Features.Video;
 using System;
 using System.Linq;
 using TabForge.Avalonia.Views;
-using TabForge.Services;
 using TabForge.Services.Features;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

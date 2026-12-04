@@ -1,4 +1,4 @@
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the piano roll's selection-geometry helpers: the lasso polygon hit test (a note counts when its centre is
 //       inside the polygon or its rectangle overlaps the polygon's outline) and the split line's crossing beat.

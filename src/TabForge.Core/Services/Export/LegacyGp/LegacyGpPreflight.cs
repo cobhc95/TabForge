@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Export;
 
 // Owns: the list of what a legacy-format copy (.gp3, .gp4, .gp5) leaves out of a song: what the writer reports, what the exporter's own simplifications drop, and the audio and plug-in data no such file can hold.
 // Does not own: the dialog (GpExportPreflightPresenter, GpExportPreflightWindow) or the bytes (LegacyGpWriter).

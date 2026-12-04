@@ -2,8 +2,10 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using TabForge.Models;
+using TabForge.Services.Files;
+using TabForge.Services.Project;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Editing;
 
 // Owns: the typed, self-contained copy of a timeline bar range (bars first..last of every track): per-track kind and tuning, the tab bars, the clip parts cut at the
 //   range edges, the time signature / key / tempo of each bar; its private-clipboard JSON (write, validated read) and the plain ASCII tab for the text slot.

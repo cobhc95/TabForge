@@ -9,7 +9,7 @@ using TabForge.Audio.Contracts;
 using TabForge.Documents;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Export;
 
 namespace TabForge.Avalonia;
 
@@ -100,7 +100,7 @@ public sealed class MainWindowSaving
         var legacyFilters = string.Join("|", LegacyGpFormats.All.Select(LegacyGpFormats.DialogFilter));   // copies for older programs, last in the list
         var path = await _dialogs.SaveFileAsync(new FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.ProjectSave, Title = "Save song", Filter = (gpDefault ? $"{gpFilter}|{tforgeFilter}|{tuxFilter}" : $"{tforgeFilter}|{gpFilter}|{tuxFilter}") + "|" + legacyFilters,
+            Key = TabForge.Services.Settings.DialogKeys.ProjectSave, Title = "Save song", Filter = (gpDefault ? $"{gpFilter}|{tforgeFilter}|{tuxFilter}" : $"{tforgeFilter}|{gpFilter}|{tuxFilter}") + "|" + legacyFilters,
             DefaultExt = gpDefault ? ".gp" : ".tforge", AddExtension = true,
             FileName = SafeFileNames.SafeFileName(Path.GetFileNameWithoutExtension(document.LabelPath) is { Length: > 0 } name ? name : document.Project.Title, "Untitled"),
         }, _owner);
@@ -126,7 +126,7 @@ public sealed class MainWindowSaving
     {
         var path = await _dialogs.SaveFileAsync(new FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.ExportGpLegacy, Title = $"Export {LegacyGpFormats.Label(format)}", Filter = LegacyGpFormats.DialogFilter(format), DefaultExt = LegacyGpFormats.Extension(format), AddExtension = true,
+            Key = TabForge.Services.Settings.DialogKeys.ExportGpLegacy, Title = $"Export {LegacyGpFormats.Label(format)}", Filter = LegacyGpFormats.DialogFilter(format), DefaultExt = LegacyGpFormats.Extension(format), AddExtension = true,
             FileName = SafeFileNames.SafeFileName(Path.GetFileNameWithoutExtension(document.LabelPath) is { Length: > 0 } name ? name : document.Project.Title, "Untitled"),
         }, _owner);
         return path is null ? false : await ExportLegacyHeld(document, path, format, hold);
@@ -160,7 +160,7 @@ public sealed class MainWindowSaving
     {
         var path = await _dialogs.SaveFileAsync(new FileDialogOptions
         {
-            Key = TabForge.Services.DialogKeys.ExportGp, Title = "Export compatible .gp file", Filter = ".gp file (*.gp)|*.gp", DefaultExt = ".gp", AddExtension = true,
+            Key = TabForge.Services.Settings.DialogKeys.ExportGp, Title = "Export compatible .gp file", Filter = ".gp file (*.gp)|*.gp", DefaultExt = ".gp", AddExtension = true,
             FileName = SafeFileNames.SafeFileName(Path.GetFileNameWithoutExtension(document.LabelPath) is { Length: > 0 } name ? name : document.Project.Title, "Untitled"),
         }, _owner);
         if (path is null) return false;

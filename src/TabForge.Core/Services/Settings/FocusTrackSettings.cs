@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 /// <summary>How an amount is counted.</summary>
 public enum FocusBoostMode

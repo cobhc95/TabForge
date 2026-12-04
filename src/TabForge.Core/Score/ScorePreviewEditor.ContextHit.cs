@@ -2,7 +2,7 @@ using System;
 using TabForge.Models;
 using TabForge.Presenters;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: what a right-click on the score page lands on (the beat and string under the pointer, whether a note sits there, whether the beat is
 //   inside the selection) and the cursor move a note or beat menu makes before it opens (SelectForEdit).

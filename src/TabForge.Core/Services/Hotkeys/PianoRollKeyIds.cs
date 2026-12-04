@@ -2,7 +2,7 @@
 //   place the Services layer can read without depending on the Menus namespace.
 // Does not own: the menu rows that carry them (Menus/PianoRollMenus.cs, which re-exports these ids) or the catalogue rows (HotkeyCatalog.MenuCommands.cs).
 // Tests: TabForge.Avalonia.Tests.PianoRollViewTests.
-namespace TabForge.Services;
+namespace TabForge.Services.Hotkeys;
 
 public static class PianoRollKeyIds
 {

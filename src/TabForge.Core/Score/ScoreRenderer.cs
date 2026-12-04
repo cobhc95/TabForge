@@ -3,9 +3,10 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Playback;
-using TabForge.Services;
+using TabForge.Services.Midi;
+using TabForge.Services.Music;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the per-system drawing: DrawSystem and the measure drawing of the tab lane and of the staff through StaffNotationRenderer.
 // Does not own: the bar furniture (ScoreRenderer.Bars.cs), marks (ScoreRenderer.Marks.cs), passages (ScoreRenderer.Passages.cs), the cursor (ScoreRenderer.Cursor.cs), tab links (ScoreRenderer.TabLinks.cs), the page header (ScoreRenderer.Header.cs) or staff engraving (StaffNotationRenderer).

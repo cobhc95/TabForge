@@ -10,7 +10,9 @@ using TabForge.Avalonia.Views.Presets;
 using TabForge.Plugins;
 using TabForge.Presets;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Views.Fx;
 

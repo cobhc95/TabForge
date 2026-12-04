@@ -1,4 +1,4 @@
-namespace TabForge.Views;
+namespace TabForge.Score;
 
 // Owns: the playback glow presets and the scaling of a layer alpha by intensity.
 // Does not own: the glow shapes or where they are drawn.

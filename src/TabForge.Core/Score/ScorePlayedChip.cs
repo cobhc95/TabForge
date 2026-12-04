@@ -1,6 +1,6 @@
 using TabForge.Platform;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 // Owns: the glow around the fret number of the note sounding now (a pill, plus a ring for a note just struck).
 // Does not own: choosing which notes sound (PlaybackOverlay) or where they sit (ScoreRenderer, BandLane).

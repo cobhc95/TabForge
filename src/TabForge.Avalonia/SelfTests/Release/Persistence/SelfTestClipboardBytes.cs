@@ -2,7 +2,9 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using TabForge.Models;
-using TabForge.Services;
+using TabForge.Services.Editing;
+using TabForge.Services.Project;
+using TabForge.Services.Settings;
 
 namespace TabForge;
 

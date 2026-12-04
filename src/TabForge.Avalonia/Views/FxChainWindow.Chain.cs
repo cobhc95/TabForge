@@ -5,9 +5,11 @@ using Avalonia.Controls;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Plugins;
+using TabForge.Plugins.ActiveOn;
 using TabForge.Presenters;
-using TabForge.Services;
 using TabForge.Services.Features;
+using TabForge.Services.Files;
+using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Views;
 

@@ -1,5 +1,6 @@
 using System;
 using TabForge.Avalonia.Platform;
+using TabForge.Presenters.PianoRoll;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -7,7 +8,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
-using TabForge.Presenters;
 
 namespace TabForge.Avalonia.Views;
 

@@ -179,7 +179,7 @@ public sealed partial class ScorePreviewView : Control
     /// <summary>One diagnostic line per UI scale change: the viewer's width/offset against the laid-out page and the root scale.</summary>
     private void LogScaleState(ScrollViewer? viewer)
     {
-        TabForge.Services.Trace.Write(TabForge.Services.Trace.Ui, FormattableString.Invariant(
+        TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Ui, FormattableString.Invariant(
             $"[ScoreScale] viewport={viewer?.Viewport.Width:0.##} extent={viewer?.Extent.Width:0.##} offsetX={viewer?.Offset.X:0.##} override={_probe.PageWidthOverride:0.##} page={_probe.CurrentPageWidth:0.##} pageZoomed={_probe.CurrentPageWidth * Zoom:0.##} align={HorizontalAlignment}"));
     }
 }

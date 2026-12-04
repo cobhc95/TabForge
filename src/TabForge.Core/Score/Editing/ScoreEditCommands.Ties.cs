@@ -1,8 +1,6 @@
 using TabForge.Models;
-using TabForge.Views;
-using TabForge.Views.Score;
 
-namespace TabForge.ScoreEditing;
+namespace TabForge.Score.Editing;
 
 // ScoreEditCommands: the tie command (L / tie button).
 // Owns: the per-string tie at the cursor (as GP5: L copies the previous beat's note on the cursor string as a tied note at the writing

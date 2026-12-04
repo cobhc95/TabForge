@@ -3,7 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using TabForge.Platform;
-using TabForge.Services;
+using TabForge.Services.Files;
 
 namespace TabForge.Avalonia.Platform;
 
@@ -25,7 +25,7 @@ internal static class AvaloniaSingleInstance
         return string.Equals(first, "--audio-engine", StringComparison.Ordinal)
             || string.Equals(first, "--plugin-host", StringComparison.Ordinal)
             || string.Equals(first, "--plugin-info", StringComparison.Ordinal)
-            || string.Equals(first, global::TabForge.Services.ImportWorker.Argument, StringComparison.Ordinal);
+            || string.Equals(first, global::TabForge.Services.Import.ImportWorker.Argument, StringComparison.Ordinal);
     }
 
     /// <summary>The lock file name for an exe path: same exe shares one name, different paths do not.</summary>

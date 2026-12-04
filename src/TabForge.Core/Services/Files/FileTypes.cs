@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Files;
 
 // Owns: the list of file types TabForge opens and saves and their extensions.
 // Does not own: reading or writing those files.

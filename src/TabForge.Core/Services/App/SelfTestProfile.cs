@@ -1,5 +1,7 @@
 
-namespace TabForge.Services;
+using TabForge.Services.Log;
+
+namespace TabForge.Services.App;
 
 // Owns: the temp profile folder a self-test run created (if any) and its deletion.
 // Does not own: choosing the profile (UserPaths).

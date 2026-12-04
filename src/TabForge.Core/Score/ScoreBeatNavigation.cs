@@ -1,6 +1,6 @@
-using TabForge.Services;
+using TabForge.Services.Bars;
 
-namespace TabForge.Views.Score;
+namespace TabForge.Score;
 
 /// <summary>A plain or dotted written value (no tuplet): the duration a new slot takes.</summary>
 public readonly record struct DurationChoice(int Denominator, int Dots);

@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the song-wide key signature a Guitar Pro 3 file stores once in its header (the score reader drops it, so every bar read as C).
 // Does not own: per-bar key changes (the score reader has those) or the other formats' keys.

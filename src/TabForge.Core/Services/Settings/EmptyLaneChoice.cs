@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.Settings;
 
 // Owns: the stored values of EditingSettings.EmptyLaneClick (what a click on an empty take lane of a tab track shows) and their Preferences labels.
 // Does not own: the click itself (TimelineInputController) or the pane switch it asks for (EditorPaneSwitch).

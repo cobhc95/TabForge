@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Midi;
 
 // Owns: turning a Standard MIDI File into one MIDI clip (every note of every track, in seconds through the file's own tempo map).
 // Does not own: reading the file bytes (SmfReader), placing the clip or the undo step (the take-lane menu's import), or building a song from the file (MidiToSong).

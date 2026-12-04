@@ -1,4 +1,4 @@
-namespace TabForge.Presenters;
+namespace TabForge.Presenters.PianoRoll;
 
 // Owns: the piano roll's keyboard split and glue: cut every selected note a beat crosses (S), and join the selected notes of one pitch and voice that
 //       touch, overlap or lie within a gap of each other (Ctrl+Shift+G). Each returns how many cuts / joins it made so the caller can say "Nothing to glue".

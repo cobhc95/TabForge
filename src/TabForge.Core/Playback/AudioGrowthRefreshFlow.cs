@@ -29,7 +29,7 @@ internal sealed class AudioGrowthRefreshFlow
         _ = completion.ContinueWith(task =>
         {
             var error = task.Exception?.GetBaseException();
-            Services.Trace.Error(Services.Trace.Playback, $"Audio growth arrangement refresh failed: {error}");
+            Services.Log.Trace.Error(Services.Log.Trace.Playback, $"Audio growth arrangement refresh failed: {error}");
         }, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
 

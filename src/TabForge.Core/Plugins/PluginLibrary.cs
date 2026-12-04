@@ -1,6 +1,7 @@
 using System.Text.Json;
 using TabForge.Audio.Contracts;
-using TabForge.Services;
+using TabForge.Services.Files;
+using TabForge.Services.Project;
 
 namespace TabForge.Plugins;
 
@@ -22,7 +23,7 @@ public static class PluginLibrary
     internal static string? RootOverride;
 #pragma warning restore CS0649
 
-    public static string Root => RootOverride ?? TabForge.Services.UserPaths.Roaming;
+    public static string Root => RootOverride ?? TabForge.Services.Files.UserPaths.Roaming;
     public static string ChainsFolder => Path.Combine(Root, "FxChains");
 
     internal static string PresetFolder(PluginSlot slot) => Path.Combine(Root, PresetFolderStore.PluginFolderName, SafeFileNames.SafeFileName(slot.Name.Length > 0 ? slot.Name : Path.GetFileNameWithoutExtension(slot.Path), "Plug-in", 80));
@@ -54,7 +55,7 @@ public static class PluginLibrary
             var db = preset.OutputDb is { } v && double.IsFinite(v) && v is >= -60 and <= 12 ? v : (double?)null;
             return (state, db);
         }
-        catch (Exception ex) when (ex is JsonException or IOException or InvalidDataException) { Services.Trace.Error(Services.Trace.Engine, "plug-in preset: read: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is JsonException or IOException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in preset: read: " + ex.Message); return null; }
     }
 
     public static void DeletePreset(PluginSlot slot, string name)
@@ -87,6 +88,6 @@ public static class PluginLibrary
             ChainTree.Pack(chain, probe.Tracks[0].Rig.Containers);   // validated; they stay with the list until it lands on a track
             return chain;
         }
-        catch (Exception ex) when (ex is JsonException or IOException or InvalidDataException) { Services.Trace.Error(Services.Trace.Engine, "plug-in chain: read: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is JsonException or IOException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in chain: read: " + ex.Message); return null; }
     }
 }

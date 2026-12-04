@@ -1,7 +1,7 @@
 using System;
 using TabForge.Documents;
 using TabForge.Ports;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Transport;
 

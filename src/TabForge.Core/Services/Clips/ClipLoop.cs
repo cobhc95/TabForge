@@ -1,6 +1,6 @@
 using TabForge.Models;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Clips;
 
 /// <summary>One playing part of a clip: where it starts on the timeline, where in the source it reads from and how much of the source it plays.</summary>
 public readonly record struct ClipPiece(double StartSec, double OffsetSec, double SourceLengthSec);

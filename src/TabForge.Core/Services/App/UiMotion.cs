@@ -1,4 +1,4 @@
-namespace TabForge.Services;
+namespace TabForge.Services.App;
 
 // Owns: the shared animation settings (reduce-animations switch, speed) and the durations derived from them.
 // Does not own: the animations that use them.

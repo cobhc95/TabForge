@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Trace = TabForge.Services.Trace;
+using Trace = TabForge.Services.Log.Trace;
 
 namespace TabForge.Features.Video;
 

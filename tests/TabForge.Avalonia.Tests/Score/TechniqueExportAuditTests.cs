@@ -5,9 +5,9 @@ using System.Linq;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Playback;
-using TabForge.Presenters;
+using TabForge.Presenters.PianoRoll;
 using TabForge.Presets;
-using TabForge.Services;
+using TabForge.Services.Export;
 using Xunit;
 using static TabForge.Avalonia.Tests.TestUi;
 

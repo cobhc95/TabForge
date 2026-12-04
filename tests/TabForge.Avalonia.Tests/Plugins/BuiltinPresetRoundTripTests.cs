@@ -6,7 +6,7 @@ using TabForge.AudioEngine.Builtin;
 using TabForge.AudioEngine.Builtin.IrLoader;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

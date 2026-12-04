@@ -8,7 +8,7 @@ using Avalonia.Media;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Export;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

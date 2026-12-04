@@ -1,7 +1,7 @@
 using TabForge.Avalonia.Platform;
 using System;
 using TabForge.Presenters;
-using TabForge.Services;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.Band;
 

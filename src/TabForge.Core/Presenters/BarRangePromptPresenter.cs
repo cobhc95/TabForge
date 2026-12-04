@@ -2,7 +2,7 @@
 //       its picked indices stand for.
 // Does not own: the action names and stored settings (BarRangePromptText), the window (Views/BarRangePrompt, BarRangePromptWindow) or the edits (BarRangeFlow).
 // Tests: no dedicated test class.
-using TabForge.Services;
+using TabForge.Services.Bars;
 using TabForge.Text;
 
 namespace TabForge.Presenters;

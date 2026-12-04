@@ -7,8 +7,9 @@ using System.Text.RegularExpressions;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Presets;
-using TabForge.Services;
-using TabForge.Views.EffectEditors;
+using TabForge.Score.Effects;
+using TabForge.Services.Export;
+using TabForge.Services.Import;
 
 namespace TabForge;
 

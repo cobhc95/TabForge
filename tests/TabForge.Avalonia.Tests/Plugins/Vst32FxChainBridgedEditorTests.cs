@@ -17,8 +17,8 @@ using TabForge.AudioEngine.Output;
 using TabForge.AudioEngine.Plugins;
 using TabForge.Models;
 using TabForge.Plugins;
-using TabForge.Services;
 using TabForge.Audio.Contracts.Plugins;
+using TabForge.Services.Settings;
 using Xunit;
 using EH = TabForge.AudioEngine.EngineHost.Headless;
 

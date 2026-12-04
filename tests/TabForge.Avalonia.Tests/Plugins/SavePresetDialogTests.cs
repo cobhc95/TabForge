@@ -9,9 +9,9 @@ using Avalonia.LogicalTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
+using TabForge.Services.Files;
 using Xunit;
 using static TabForge.Avalonia.Tests.DialogTestKit;
-using TabForge.Services;
 
 namespace TabForge.Avalonia.Tests;
 

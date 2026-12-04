@@ -1,8 +1,10 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO.Compression;
+using TabForge.Services.Files;
+using TabForge.Services.Midi;
 
-namespace TabForge.Services;
+namespace TabForge.Services.Import;
 
 // Owns: the import guard that stops a runaway import between stages and the context carrying it.
 // Does not own: the conversion rules and the worker process (ImportWorker).

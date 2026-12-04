@@ -1,7 +1,7 @@
 using TabForge.Models;
 using TabForge.Platform;
-using TabForge.Services;
 using TabForge.Platform.Theme;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
