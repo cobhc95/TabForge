@@ -8,8 +8,8 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the Phase 1 architecture seams guard: no new static mutable state or static events, no new
-//   TabForge namespace cycle, no Core to Avalonia reference, no engine to Core reference, no new Debug.WriteLine outside the log
-//   facade and no new untagged empty catch block. Each rule is a shrink-only per-file baseline.
+//   TabForge namespace cycle, no Core to Avalonia reference, no engine to Core reference, no engine name in editor code, no new Debug.WriteLine
+//   outside the log facade and no new untagged empty catch block. Each rule is a shrink-only per-file baseline or allows nothing.
 // Does not own: product code, the theme/drawing/layout token rules (their own test files) or docs truth.
 // Tests: ArchitectureGuardTests (this file).
 public sealed class ArchitectureGuardTests
@@ -35,6 +35,16 @@ public sealed class ArchitectureGuardTests
     private static readonly Regex AvaloniaUsingPattern = new(@"^\s*(?:global\s+)?using\s+(?:static\s+)?(?:[A-Za-z_]\w*\s*=\s*)?(Avalonia(?=\s*;|\.)|TabForge\.Avalonia(?=\s*;|\.))", RegexOptions.Compiled | RegexOptions.Multiline);
     private static readonly Regex AvaloniaReferencePattern = new(@"<(ProjectReference|PackageReference)\s[^>]*Include=""[^""]*Avalonia", RegexOptions.Compiled);   // a real reference, not InternalsVisibleTo
     private static readonly Regex ProjectReferencePattern = new(@"<ProjectReference\s[^>]*Include=""([^""]+)""", RegexOptions.Compiled);
+    // TabForge.AudioEngine as a using, an alias or a qualified name, also written from inside the TabForge namespace as AudioEngine.X.
+    private static readonly Regex EngineNamePattern = new(@"(?<![\w.])(?:global::)?(?:TabForge\s*\.\s*)?AudioEngine\s*\.", RegexOptions.Compiled);
+    private const string AppSource = "Source/src/TabForge.Avalonia/";
+    // The exe hosts the engine's process modes (Program), and the diagnostics and self-tests drive engine classes on purpose.
+    private static readonly string[] EngineNameAllowedIn = { AppSource + "App/Program.cs", AppSource + "Diagnostics/", AppSource + "SelfTests/" };
+    private static readonly string[] EngineNameAllowedFiles =
+    {
+        // The bundled Wine's first-run setup runs in the editor process before bridged plug-ins are identified; this file is its only door.
+        AppSource + "Views/Fx/WineSetup.cs",
+    };
     private static readonly Regex XmlCommentPattern = new(@"<!--.*?-->", RegexOptions.Compiled | RegexOptions.Singleline);
 
     private static readonly Regex DebugWriteLinePattern = new(@"Debug\.WriteLine", RegexOptions.Compiled);
@@ -331,6 +341,44 @@ public sealed class ArchitectureGuardTests
             .Where(name => name.Equals(banned, StringComparison.OrdinalIgnoreCase) || name.StartsWith(banned + ".", StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         Assert.True(hits.Count == 0, $"{project} must not reference {banned}*: " + string.Join(", ", hits));
+    }
+
+    // The editor shares code with the engine only through Audio.Contracts; the engine runs in its own process.
+    [Fact]
+    public void EditorNamesTheEngineOnlyAtItsEntryPoints()
+    {
+        var repo = ArchitectureScan.RepoRoot();
+        var hits = new List<string>();
+        var scanned = 0;
+        foreach (var file in ScannedSources(repo, "EditorNoEngine"))
+        {
+            var rel = ArchitectureScan.Relative(repo, file);
+            if (!rel.StartsWith(AppSource, StringComparison.Ordinal))
+                continue;
+            scanned++;
+            if (EngineNameAllowedIn.Any(allowed => rel.StartsWith(allowed, StringComparison.Ordinal)) || EngineNameAllowedFiles.Contains(rel, StringComparer.Ordinal))
+                continue;
+            string text;
+            try
+            {
+                text = ArchitectureScan.ReadText(file);
+            }
+            catch (IOException)
+            {
+                continue;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                continue;
+            }
+            var stripped = ArchitectureScan.Strip(text, stripStrings: true);
+            foreach (Match m in EngineNamePattern.Matches(stripped))
+                hits.Add($"{rel}:{ArchitectureScan.LineOf(stripped, m.Index)}");
+        }
+        Assert.True(scanned > 100, $"EditorNoEngine guard scanned no app source files from {repo}");
+        Assert.All(EngineNameAllowedFiles, allowed => Assert.True(File.Exists(Path.Combine(repo, allowed)), $"{allowed} is on the allow-list but does not exist: remove its entry"));
+        hits.Sort(StringComparer.Ordinal);
+        Assert.True(hits.Count == 0, "Editor code names TabForge.AudioEngine outside Program, Diagnostics and SelfTests (share pure code through Audio.Contracts instead):\n" + string.Join("\n", hits.Take(20)) + (hits.Count > 20 ? $"\n... and {hits.Count - 20} more" : string.Empty));
     }
 
     [Fact]

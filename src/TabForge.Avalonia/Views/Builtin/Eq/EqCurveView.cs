@@ -5,8 +5,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using TabForge.Audio.Contracts.Builtin;
 using EqEffect = TabForge.Audio.Contracts.Builtin.EqParameters;
-using TabForge.AudioEngine.Builtin.Eq;
 using TabForge.Avalonia.Views.Dialogs;
 
 namespace TabForge.Avalonia.Views.Fx;

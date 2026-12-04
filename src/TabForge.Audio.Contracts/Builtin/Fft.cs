@@ -1,8 +1,8 @@
-namespace TabForge.AudioEngine.Builtin;
+namespace TabForge.Audio.Contracts.Builtin;
 
 // Owns: an in-place radix-2 complex FFT of one power-of-two size, with its twiddle and bit-reverse tables made once (the built-in effects' convolution
 //   and the IR Loader's frequency-response curve). No allocation after construction, so the audio thread may call Forward / Inverse.
-// Does not own: windowing, partitioning or spectra (PartitionedConvolver, IrPrep).
+// Does not own: windowing, partitioning or spectra (PartitionedConvolver and IrPrep in the engine, IrPictures).
 // Tests: BuiltinEffectTests.
 
 /// <summary>Complex FFT of a fixed power-of-two size on separate real and imaginary arrays. <see cref="Inverse"/> scales by 1/N.</summary>

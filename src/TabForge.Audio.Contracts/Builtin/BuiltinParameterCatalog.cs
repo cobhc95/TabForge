@@ -72,6 +72,8 @@ public static class EqParameters
     public const int Bands = 4;
     /// <summary>The fields of a band, in the order of its parameters.</summary>
     public const int OnField = 0, FreqField = 1, GainField = 2, QField = 3;
+    /// <summary>The index in <see cref="Descriptors"/> of the cut controls.</summary>
+    public const int LowCutFreqIndex = 2, LowCutSlopeIndex = 3, HighCutFreqIndex = 4, HighCutSlopeIndex = 5;
     public const double MinHz = 20, MaxHz = 20000, MaxGainDb = 18, MinQ = 0.1, MaxQ = 18, ShelfQ = 0.71, BellQ = 1.0;
     /// <summary>Slope values: Off, 12 dB per octave, 24 dB per octave. Type values: shelf, bell.</summary>
     public const int SlopeOff = 0, Slope12 = 1, Slope24 = 2, TypeShelf = 0, TypeBell = 1;

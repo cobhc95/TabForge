@@ -5,7 +5,7 @@
 - **Audio.Contracts** owns engine and render IPC records, message limits and shared memory, plus the small kernel both processes run: the MIDI processor chain, the plug-in instance contract, plug-in file classification and the app folder layout. It references no TabForge project.
 - **Core** references Audio.Contracts and owns models, editing, playback, formats, validation, and framework-neutral platform ports. It never references Avalonia.
 - **AudioEngine** references Audio.Contracts only, never Core. The app starts it for audio work. Its device callback, native VST bridge and optional plug-in hosts have separate lifetimes.
-- **Avalonia** references Core and AudioEngine. Program selects the process mode. App owns shared services. MainWindow composes per-window UI. Keep drawing and views out of musical timing and serialization.
+- **Avalonia** references Core and AudioEngine. Program selects the process mode. Only Program, Diagnostics and SelfTests name the engine; editor code shares pure code with it through Audio.Contracts, and WineSetup is its one door to the Wine first-run setup (ArchitectureGuardTests). App owns shared services. MainWindow composes per-window UI. Keep drawing and views out of musical timing and serialization.
 - **Tests** include a separate xUnit project and an in-app headless suite. Read [Testing](../guides/TESTING.md) before running either.
 
 ## Folder owners
@@ -17,7 +17,7 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 | Folder | Owner |
 | --- | --- |
 | `Source/src/TabForge.Audio.Contracts/` | Engine and render messages, frame and shared-block layouts |
-| `Source/src/TabForge.Audio.Contracts/Builtin/` | Parameter IDs shared between engine DSP and UI |
+| `Source/src/TabForge.Audio.Contracts/Builtin/` | Parameter IDs and the pure curve, filter and IR maths shared between engine DSP and UI |
 | `Source/src/TabForge.Audio.Contracts/Midi/` | MIDI buffers, the processor chain and the plug-in instance contract |
 | `Source/src/TabForge.Audio.Contracts/Midi/Processors/` | Processor catalogue, payloads and pure processing |
 | `Source/src/TabForge.Audio.Contracts/Platform/` | Host OS family and the app folder layout |

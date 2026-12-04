@@ -1,8 +1,8 @@
-namespace TabForge.AudioEngine.Builtin.IrLoader;
+namespace TabForge.Audio.Contracts.Builtin;
 
 // Owns: what the IR Loader editor draws of an impulse response, computed once per file: the waveform peaks, the frequency-response curve on a log scale,
 //   and the loudest frequency's magnitude (Auto level's measure).
-// Does not own: the drawing (the editor window), preparing the IR for the convolver (IrPrep).
+// Does not own: the drawing (the editor window), preparing the IR for the convolver (IrPrep in the engine).
 // Tests: BuiltinEffectTests.
 public static class IrPictures
 {

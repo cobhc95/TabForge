@@ -17,7 +17,8 @@ public sealed partial class EqEffect : BuiltinEffect
     public const int Bands = EqParameters.Bands;
     /// <summary>The fields of a band, in the order of its parameters.</summary>
     public const int OnField = EqParameters.OnField, FreqField = EqParameters.FreqField, GainField = EqParameters.GainField, QField = EqParameters.QField;
-    public const int BypassIndex = 0, OutputIndex = 1, LowCutFreqIndex = 2, LowCutSlopeIndex = 3, HighCutFreqIndex = 4, HighCutSlopeIndex = 5;
+    public const int BypassIndex = 0, OutputIndex = 1, LowCutFreqIndex = EqParameters.LowCutFreqIndex, LowCutSlopeIndex = EqParameters.LowCutSlopeIndex,
+        HighCutFreqIndex = EqParameters.HighCutFreqIndex, HighCutSlopeIndex = EqParameters.HighCutSlopeIndex;
     public const double MinHz = EqParameters.MinHz, MaxHz = EqParameters.MaxHz, MaxGainDb = EqParameters.MaxGainDb, MinQ = EqParameters.MinQ,
         MaxQ = EqParameters.MaxQ, ShelfQ = EqParameters.ShelfQ, BellQ = EqParameters.BellQ;
     /// <summary>Slope values: Off, 12 dB per octave, 24 dB per octave. Type values: shelf, bell.</summary>

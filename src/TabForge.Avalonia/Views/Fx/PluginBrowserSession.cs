@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using TabForge.AudioEngine.Isolation;
 using TabForge.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;
@@ -287,12 +286,12 @@ public sealed class PluginBrowserSession
     {
         if (!OperatingSystem.IsLinux()) return null;
         if (!unknown.Any(p => PluginCatalog.NeedsBridgedProbe(p.Path, p.Format))) return null;
-        var runtime = WineRuntime.Locate();
-        if (runtime is null) return null;   // missing Wine/helper: each row keeps its hand-pick refusal, no prefix work
+        var prepare = WineSetup.Locate();
+        if (prepare is null) return null;   // missing Wine/helper: each row keeps its hand-pick refusal, no prefix work
         Status?.Invoke(PluginBrowserListPresenter.WinePreparingText);
         try
         {
-            await Task.Run(() => { WineRuntime.SweepStaleBlocks(); runtime.EnsureReady(); });
+            await Task.Run(prepare);
             if (!windowOpen()) return null;
             Status?.Invoke(PluginBrowserListPresenter.IdentifyRunningText(_doneNow, _totalNow));
             return null;
@@ -383,12 +382,12 @@ public sealed class PluginBrowserSession
     {
         if (!OperatingSystem.IsLinux()) return null;
         if (!plugins.Any(p => PluginCatalog.NeedsBridgedProbe(p.Path, p.Format))) return null;
-        var runtime = WineRuntime.Locate();
-        if (runtime is null) return null;
+        var prepare = WineSetup.Locate();
+        if (prepare is null) return null;
         Status?.Invoke(PluginBrowserListPresenter.WinePreparingText);
         try
         {
-            await Task.Run(() => { WineRuntime.SweepStaleBlocks(); runtime.EnsureReady(); });
+            await Task.Run(prepare);
             return null;
         }
         catch (Exception ex)

@@ -1,8 +1,8 @@
-namespace TabForge.AudioEngine.Builtin.Dsp;
+namespace TabForge.Audio.Contracts.Builtin;
 
-// Owns: the second-order filter section: RBJ cookbook coefficients (peak, shelves, high-pass, low-pass), the section's state, and its magnitude response
-//   computed from the coefficients (what the EQ curve draws, so the picture is the filter).
-// Does not own: which bands an effect has (EqDesign), smoothing of the controls (Smoothed).
+// Owns: the second-order filter section: RBJ cookbook coefficients (peak, shelves, high-pass, low-pass) and its magnitude response computed from the
+//   coefficients (what the EQ curve draws, so the picture is the filter). Here because the engine's filters and the app's EQ curve run this one code.
+// Does not own: the section's state on the audio thread (BiquadState in the engine), which bands an effect has (EqDesign).
 // Tests: BuiltinEqTests.
 
 /// <summary>Normalised biquad coefficients (a0 = 1): y = b0 x + b1 x1 + b2 x2 - a1 y1 - a2 y2.</summary>
@@ -66,20 +66,4 @@ public readonly record struct BiquadCoef(double B0, double B1, double B2, double
         var den = 1 + A1 * A1 + A2 * A2 + 2 * (A1 + A1 * A2) * c1 + 2 * A2 * c2;
         return 10 * Math.Log10(Math.Max(num, 1e-30) / Math.Max(den, 1e-30));
     }
-}
-
-/// <summary>The memory of one channel through one section (transposed direct form II, double precision, denormals flushed).</summary>
-public struct BiquadState
-{
-    private double _z1, _z2;
-
-    public double Process(in BiquadCoef c, double x)
-    {
-        var y = c.B0 * x + _z1;
-        _z1 = DspMath.Flush(c.B1 * x - c.A1 * y + _z2);
-        _z2 = DspMath.Flush(c.B2 * x - c.A2 * y);
-        return y;
-    }
-
-    public void Reset() => _z1 = _z2 = 0;
 }

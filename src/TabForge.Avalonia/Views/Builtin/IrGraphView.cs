@@ -3,9 +3,9 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using TabForge.Audio.Contracts.Builtin;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
-using TabForge.AudioEngine.Builtin.IrLoader;
 
 namespace TabForge.Avalonia.Views.Fx;
 

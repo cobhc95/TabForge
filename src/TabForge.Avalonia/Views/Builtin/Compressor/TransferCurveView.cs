@@ -3,8 +3,8 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using TabForge.Audio.Contracts.Builtin;
 using CompressorEffect = TabForge.Audio.Contracts.Builtin.CompressorParameters;
-using TabForge.AudioEngine.Builtin.Compressor;
 using TabForge.Avalonia.Views.Dialogs;
 
 namespace TabForge.Avalonia.Views.Fx;

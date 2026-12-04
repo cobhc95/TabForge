@@ -1,6 +1,5 @@
 using System;
 using Avalonia.Controls;
-using TabForge.AudioEngine.Isolation;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presenters;
@@ -48,7 +47,7 @@ public sealed class FxAddPlugin
             if (PluginCatalog.NeedsBridgedProbe(chosen.Path, chosen.Format) && OperatingSystem.IsLinux())
             {
                 _status(PluginBrowserListPresenter.WinePreparingText);
-                try { await Task.Run(() => { WineRuntime.SweepStaleBlocks(); WineRuntime.Locate()?.EnsureReady(); }); }
+                try { await Task.Run(WineSetup.Prepare); }
                 catch (Exception ex) { wineFailure = $"{ProbeRefusal.BrokenPrefixText} ({ex.GetBaseException().Message})"; }
             }
             if (wineFailure is null) _status($"Checking {chosen.Name}…");

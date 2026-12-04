@@ -1,9 +1,9 @@
 using System.Buffers.Binary;
 
-namespace TabForge.AudioEngine.Builtin.IrLoader;
+namespace TabForge.Audio.Contracts.Builtin;
 
 // Owns: reading an impulse-response WAV file into float channels: RIFF/WAVE with PCM 8/16/24/32-bit, IEEE float 32/64-bit, and WAVE_FORMAT_EXTENSIBLE of either.
-// Does not own: resampling, trimming or levelling (IrPrep), the convolution (PartitionedConvolver).
+// Does not own: resampling, trimming or levelling (IrPrep in the engine), the convolution (PartitionedConvolver in the engine).
 // Tests: BuiltinEffectTests.
 // Threads: a worker (never the audio thread: it reads the file).
 

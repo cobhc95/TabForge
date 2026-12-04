@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts.Builtin;
+
 namespace TabForge.AudioEngine.Builtin.IrLoader;
 
 // Owns: turning decoded IR files into the two channels the convolver runs: which file and channel feeds Left and Right (one file, or separate Left / Right

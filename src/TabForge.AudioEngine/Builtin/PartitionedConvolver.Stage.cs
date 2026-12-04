@@ -1,4 +1,5 @@
 using System.Numerics;
+using TabForge.Audio.Contracts.Builtin;
 
 namespace TabForge.AudioEngine.Builtin;
 
