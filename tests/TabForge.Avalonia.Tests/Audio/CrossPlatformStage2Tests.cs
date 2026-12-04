@@ -71,15 +71,12 @@ public sealed class CrossPlatformStage2Tests
     [Fact]
     public void ShellCommandsPerSystem()
     {
-        var mac = ShellCommands.For(HostOs.MacOS, ShellVerb.Reveal, "/a/b.gp")!;
+        var mac = ShellCommands.For(HostOs.MacOS, "/a")!;
         Assert.Equal("open", mac.Program);
-        Assert.Equal(new[] { "-R", "/a/b.gp" }, mac.Arguments);
-        Assert.Equal(new[] { "/a" }, ShellCommands.For(HostOs.MacOS, ShellVerb.Open, "/a")!.Arguments);
-        var linux = ShellCommands.For(HostOs.Linux, ShellVerb.Open, "/a");
+        Assert.Equal(new[] { "/a" }, mac.Arguments);
+        var linux = ShellCommands.For(HostOs.Linux, "/a");
         Assert.Equal("xdg-open", linux!.Program);
-        var reveal = ShellCommands.For(HostOs.Linux, ShellVerb.Reveal, Path.Combine(Path.GetTempPath(), "x", "b.gp"))!;
-        Assert.Equal(Path.Combine(Path.GetTempPath(), "x"), Path.TrimEndingDirectorySeparator(reveal.Arguments[0]));
-        Assert.Null(ShellCommands.For(HostOs.Windows, ShellVerb.Open, "x"));
+        Assert.Null(ShellCommands.For(HostOs.Windows, "x"));
         Assert.True(ShellCommands.IsWebAddress("https://github.com/x"));
         Assert.False(ShellCommands.IsWebAddress("file:///etc/passwd"));
         Assert.False(ShellCommands.IsWebAddress("calc.exe"));

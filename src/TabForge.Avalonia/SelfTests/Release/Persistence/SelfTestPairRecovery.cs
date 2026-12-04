@@ -250,7 +250,7 @@ public static partial class SelfTest
         var linkTarget = Path.Combine(outside, "old-copy.gp");
         File.Copy(realBackup, linkTarget);
         File.Move(realBackup, realBackup + ".held");
-        var symlinkMade = global::TabForge.Avalonia.Platform.FolderLinks.TryCreateFileLink(realBackup, linkTarget);
+        var symlinkMade = TryCreateFileLink(realBackup, linkTarget);
         if (symlinkMade)
         {
             var viaLink = FilePathPolicy.RecoverInterruptedPair(gp, tf);
@@ -262,7 +262,7 @@ public static partial class SelfTest
         File.Move(realBackup + ".held", realBackup);
 
         var junction = Path.Combine(root, "junction");
-        var junctionMade = global::TabForge.Avalonia.Platform.FolderLinks.TryCreate(junction, folder);
+        var junctionMade = TryCreateFolderLink(junction, folder);
         if (junctionMade)
         {
             var gpViaJunction = Path.Combine(junction, "song.gp");
@@ -279,6 +279,22 @@ public static partial class SelfTest
         Check("the same interrupted save opened directly (no link) is restored",
             direct?.Contains("restored", StringComparison.Ordinal) == true && PairState(gp, tf, oldGp, oldTf, newGp, newTf) == "old" && Directory.GetFiles(folder).Length == 2,
             $"{direct}; {FileNames(folder)}");
+    }
+
+    /// <summary>Makes <paramref name="link"/> a file link (a symbolic link, else on Windows a privilege-free reparse point); false when refused.</summary>
+    private static bool TryCreateFileLink(string link, string target)
+    {
+        try { File.CreateSymbolicLink(link, target); return true; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // swallow: no right to make a symbolic link; Windows falls back to a reparse point
+        return OperatingSystem.IsWindows() && TryCreateWindowsFileReparse(link);
+    }
+
+    /// <summary>Makes <paramref name="link"/> a folder link the way each OS allows without privilege (a junction on Windows, a symbolic link elsewhere); false when refused.</summary>
+    private static bool TryCreateFolderLink(string link, string target)
+    {
+        if (OperatingSystem.IsWindows()) return TryCreateWindowsJunction(link, target);
+        try { Directory.CreateSymbolicLink(link, target); return Directory.Exists(link); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; } // swallow: no permission to link here; the caller reports it
     }
 
     // Item 2: an exception at every stage (with and without a failed rollback), a vanished staged file, an external change, and stale-file sweeping.
