@@ -3,10 +3,10 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
 using TabForge.AudioEngine.Mixing;
-using TabForge.AudioEngine.Plugins;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

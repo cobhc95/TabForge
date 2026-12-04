@@ -1,8 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Isolation;
-using TabForge.AudioEngine.Plugins;
 using Xunit;
 using Xunit.Abstractions;
 

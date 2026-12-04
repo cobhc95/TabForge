@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts;
+
 namespace TabForge.Presenters;
 
 // Owns: which keys a MIDI keyboard holds down right now, for the piano roll's live key highlight: note-on presses a key, note-off (or a note-on

@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using TabForge.Platform;
+using TabForge.Audio.Contracts.Platform;
 
 namespace TabForge.Features.Video;
 

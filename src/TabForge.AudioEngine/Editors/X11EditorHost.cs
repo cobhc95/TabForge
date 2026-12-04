@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Plugins;
 using static TabForge.AudioEngine.Editors.X11Native;
 

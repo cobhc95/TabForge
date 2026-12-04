@@ -1,4 +1,4 @@
-namespace TabForge;
+namespace TabForge.Audio.Contracts;
 
 // Owns: the one MIDI data-byte maximum (127), its clamp and its 0..1 fraction, shared by notes, velocities, controllers, programs and mixer levels.
 // Does not own: other 127 meanings (fret caps, colours); those keep their own named limits.

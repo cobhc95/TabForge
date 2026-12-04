@@ -14,6 +14,7 @@ using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Plugins;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views.Fx;
 

@@ -1,4 +1,5 @@
 using TabForge.Playback;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

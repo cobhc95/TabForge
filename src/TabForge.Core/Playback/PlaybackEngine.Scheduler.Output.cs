@@ -1,3 +1,4 @@
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Services;
 using TempoMath = TabForge.Audio.Contracts.TempoMath;

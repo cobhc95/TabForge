@@ -1,6 +1,6 @@
-using TabForge.Platform;
+using TabForge.Audio.Contracts.Platform;
 
-namespace TabForge.Plugins;
+namespace TabForge.Audio.Contracts.Plugins;
 
 // Owns: the passive question "can this Linux build run the bundled Wine bridge?" and the paths it uses. It never starts
 // a process; the engine's WineRuntime does, and tests can point TABFORGE_WINE at a scratch executable.

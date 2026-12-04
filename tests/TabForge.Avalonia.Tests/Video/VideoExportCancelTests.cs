@@ -11,11 +11,11 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
-using TabForge.Platform;
 using TabForge.Presenters;
 using TabForge.Presets;
 using TabForge.Features.Video;
 using TabForge.Avalonia.Views;
+using TabForge.Audio.Contracts.Platform;
 using Xunit;
 using Fake = TabForge.Avalonia.Tests.VideoExportFinishTests.FakeEncoder;
 

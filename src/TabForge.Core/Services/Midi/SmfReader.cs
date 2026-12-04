@@ -1,4 +1,5 @@
 using System.Text;
+using TabForge.Audio.Contracts;
 using TabForge.Playback;
 
 namespace TabForge.Services;

@@ -4,6 +4,7 @@
 //       passes the label) or saving the settings (the caller's change callback).
 // Tests: TabForge.Avalonia.Tests.ClipSnapPluginDialogTests.
 using TabForge.Services;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

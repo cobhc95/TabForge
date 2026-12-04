@@ -1,4 +1,4 @@
-namespace TabForge.Platform;
+namespace TabForge.Audio.Contracts.Platform;
 
 // Owns: reading this system's special folders once and choosing the folder layout (IAppFolders) from them; the one place that asks the OS for them.
 // Does not own: the layout rules (AppFolderLayout) or the --profile redirect (UserPaths).

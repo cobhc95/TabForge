@@ -5,6 +5,7 @@
 //       (PluginTrust) or the settings store.
 // Tests: no dedicated test class.
 using System.Collections.Generic;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Platform;
 using TabForge.Plugins;
 

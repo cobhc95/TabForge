@@ -6,6 +6,7 @@
 // Tests: no dedicated test class.
 using TabForge.Models;
 using TabForge.Services;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

@@ -6,6 +6,7 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using TabForge.Avalonia.Platform;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views.Dialogs;
 

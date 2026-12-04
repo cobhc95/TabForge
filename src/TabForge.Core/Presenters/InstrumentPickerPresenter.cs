@@ -1,3 +1,5 @@
+using TabForge.Text;
+
 // Owns: the Choose instrument window's logic without UI types: its texts, the families in catalogue order, the chosen sound, which
 //       families are open (focus-family mode opens only the current one), the live search filter (every typed word in the name or
 //       family), what each family header shows (open or closed, how many sounds) and the tile tips.

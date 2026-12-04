@@ -1,5 +1,5 @@
 using System.Text;
-using TabForge.Plugins;
+using TabForge.Audio.Contracts.Plugins;
 
 namespace TabForge.AudioEngine.Isolation;
 
@@ -47,14 +47,14 @@ public sealed class WineRuntime
 
     /// <summary>The private shared-memory file for one session; the Wine-plan folder, never a network or system temp name.</summary>
     public static string BlockPath(string id, string? runtimeFolder = null) =>
-        Path.Combine(runtimeFolder ?? SharedMemoryPaths.Folder(TabForge.Platform.AppFolders.Current.Runtime), $"tf-wine-{id}.shm");
+        Path.Combine(runtimeFolder ?? SharedMemoryPaths.Folder(TabForge.Audio.Contracts.Platform.AppFolders.Current.Runtime), $"tf-wine-{id}.shm");
 
     /// <summary>Deletes stale <c>tf-wine-*.shm</c> files left by crashed helpers (Stage 9). Active sessions hold their file open, so only files older than <paramref name="maxAge"/> are removed; returns how many were deleted.</summary>
     public static int SweepStaleBlocks(TimeSpan? maxAge = null, string? runtimeFolder = null)
     {
         var age = maxAge ?? TimeSpan.FromHours(2);
         string folder;
-        try { folder = runtimeFolder ?? SharedMemoryPaths.Folder(TabForge.Platform.AppFolders.Current.Runtime); }
+        try { folder = runtimeFolder ?? SharedMemoryPaths.Folder(TabForge.Audio.Contracts.Platform.AppFolders.Current.Runtime); }
         catch (Exception) { return 0; }
         string[] files;
         try

@@ -1,4 +1,4 @@
-using TabForge.Platform;
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Plugins;
 using static System.StringComparison;
 

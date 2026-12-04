@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Media;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;

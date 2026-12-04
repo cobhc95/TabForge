@@ -10,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;

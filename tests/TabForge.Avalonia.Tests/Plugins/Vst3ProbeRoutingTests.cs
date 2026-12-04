@@ -70,7 +70,7 @@ public sealed class Vst3ProbeRoutingTests
         File.WriteAllBytes(windows, Vst32TestAssets.PeImage(x86: false, export: "GetPluginFactory"));
         File.WriteAllBytes(linux, new byte[] { 0x7F, 0x45, 0x4C, 0x46 });
 
-        Assert.True(TabForge.Plugins.Vst3Windows.HasLinuxBinary(bundle));
+        Assert.True(TabForge.Audio.Contracts.Plugins.Vst3Windows.HasLinuxBinary(bundle));
         Assert.False(PluginInfoProbe.UsesVst64Helper(bundle, linux: true, x64Helper: true));
         Assert.False(PluginInfoProbe.UsesVst32Helper(bundle, windows: false, linux: true, x86Helper: true));
         var spec = new TabForge.Audio.Contracts.PluginSpec(bundle, "", false, true, 100, null, "Dual");

@@ -1,4 +1,4 @@
-namespace TabForge.Core.Midi.Processors;
+namespace TabForge.Audio.Contracts.Midi.Processors;
 
 // Owns: the scale tables and small parsing helpers shared by the P3 processors.
 

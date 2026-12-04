@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace TabForge.Audio.Contracts;
+namespace TabForge.Audio.Contracts.Platform;
 
 // Owns: the Unix user id behind the per-user shared-memory folder name. It lives in the Linux platform folder
 // so the portability guard does not count the libc import as a Windows-only call.

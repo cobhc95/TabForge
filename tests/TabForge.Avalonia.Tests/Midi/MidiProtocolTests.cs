@@ -1,3 +1,4 @@
+using TabForge.Audio.Contracts;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

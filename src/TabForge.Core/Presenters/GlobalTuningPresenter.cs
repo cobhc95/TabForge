@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts;
+
 // Owns: the six-string tuning edited in the global tuning window, without UI types: nudging one string or all strings, shifting by typed semitones, resetting to standard E, applying a preset, the preset the tuning matches, and each string's note, thickness and offset text.
 // Does not own: the window and its controls, the event suppression while the window refreshes, the dialog result, or the preset catalogue (the window passes the presets in).
 // Tests: no dedicated test class.

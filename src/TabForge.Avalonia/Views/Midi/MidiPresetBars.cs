@@ -15,6 +15,7 @@ using TabForge.Plugins;
 using TabForge.Presets;
 using TabForge.Presenters;
 using TabForge.Services;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views.Midi;
 

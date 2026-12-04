@@ -1,3 +1,5 @@
+using TabForge.Text;
+
 // Owns: the "Plug-ins switched off after a crash" window's rules without UI types: its title and texts, the rows for the quarantined
 //       plug-in paths (the file name shown and the full path as the tool tip), and the empty-list text.
 // Does not own: the window and its buttons (Views/QuarantineWindow.cs, TabForge.Avalonia/Views/QuarantineWindow.cs), the quarantine list

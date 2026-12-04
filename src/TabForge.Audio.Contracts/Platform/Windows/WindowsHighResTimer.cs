@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace TabForge.Audio.Contracts;
+namespace TabForge.Audio.Contracts.Platform;
 
 // Owns: the Windows timer-resolution calls (winmm timeBeginPeriod / timeEndPeriod) behind IHighResTimer.
 

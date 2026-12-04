@@ -11,6 +11,7 @@ using TabForge.AudioEngine.Output;
 using TabForge.Platform;
 using TabForge.Platform.Portable;
 using TabForge.Playback;
+using TabForge.Audio.Contracts.Platform;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

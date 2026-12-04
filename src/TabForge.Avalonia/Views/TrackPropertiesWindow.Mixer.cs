@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Platform;
 using TabForge.Platform.Theme;

@@ -14,6 +14,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Presenters;
 using TabForge.Services;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views;
 

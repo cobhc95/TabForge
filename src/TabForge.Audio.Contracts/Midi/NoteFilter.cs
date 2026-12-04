@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace TabForge.Core.Midi;
+namespace TabForge.Audio.Contracts.Midi;
 
 // Owns: parsing and formatting note sets such as ranges and note names (C-1 = 0).
 

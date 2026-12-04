@@ -1,4 +1,4 @@
-namespace TabForge.Visualization;
+namespace TabForge.Presenters;
 
 // Owns: the three docking anchors of the fretboard along the pane (left, centre, right).
 // Does not own: the layout that uses them (FretboardGeometryRules) or where the choice is stored (settings).

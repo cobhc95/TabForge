@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using TabForge.Audio.Contracts;
 using TabForge.Plugins;
 
 namespace TabForge.Models;

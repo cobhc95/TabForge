@@ -7,6 +7,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Features.LiveInput;
 using TabForge.Platform.Theme;
 using TabForge.Presenters;
+using TabForge.Audio.Contracts;
 
 namespace TabForge.Avalonia.Features.LiveInput;
 

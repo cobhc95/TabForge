@@ -20,7 +20,7 @@ using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Services;
-using EM = TabForge.Core.Midi;
+using EM = TabForge.Audio.Contracts.Midi;
 
 namespace TabForge.Avalonia.Views.Midi;
 

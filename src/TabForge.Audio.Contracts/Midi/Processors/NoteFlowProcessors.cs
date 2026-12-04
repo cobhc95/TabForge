@@ -1,6 +1,4 @@
-using TabForge.Audio.Contracts;
-
-namespace TabForge.Core.Midi.Processors;
+namespace TabForge.Audio.Contracts.Midi.Processors;
 
 // Owns: the choke note-flow processor (choke set ends sounding notes, held-choke blocking).
 

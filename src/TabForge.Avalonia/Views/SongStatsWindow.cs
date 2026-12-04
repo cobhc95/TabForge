@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Presets;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views;
 

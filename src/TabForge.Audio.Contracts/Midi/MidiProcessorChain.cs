@@ -1,9 +1,7 @@
 using System.Text.Json;
-using TabForge.Audio.Contracts;
-using TabForge.Core.Midi.Processors;
-using TabForge.AudioEngine.Plugins;
+using TabForge.Audio.Contracts.Midi.Processors;
 
-namespace TabForge.Core.Midi;
+namespace TabForge.Audio.Contracts.Midi;
 
 // Owns: the ordered MIDI processor list in front of one instrument (engine-thread build, audio-thread swap, stuck-note release).
 

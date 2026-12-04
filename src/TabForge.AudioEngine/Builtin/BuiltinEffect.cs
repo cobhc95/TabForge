@@ -1,4 +1,5 @@
 using TabForge.Audio.Contracts.Builtin;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Plugins;
 
 namespace TabForge.AudioEngine.Builtin;

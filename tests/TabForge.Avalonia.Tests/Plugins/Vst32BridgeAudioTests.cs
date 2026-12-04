@@ -1,6 +1,6 @@
 using System;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Isolation;
-using TabForge.AudioEngine.Plugins;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

@@ -1,3 +1,4 @@
+using TabForge.Audio.Contracts;
 using TabForge.Docking;
 
 namespace TabForge.Services;
@@ -106,8 +107,8 @@ public static class SettingsValidator
             .Select(k =>
             {
                 k.Name ??= ""; k.Vendor ??= "";
-                k.Format = TabForge.Plugins.PluginFormats.Normalize(k.Format);   // the old "32-bit (not supported)" label becomes the bridged label
-                k.Format = TabForge.Plugins.PluginFormats.IsKnown(k.Format) ? k.Format : "";
+                k.Format = TabForge.Audio.Contracts.Plugins.PluginFormats.Normalize(k.Format);   // the old "32-bit (not supported)" label becomes the bridged label
+                k.Format = TabForge.Audio.Contracts.Plugins.PluginFormats.IsKnown(k.Format) ? k.Format : "";
                 k.Role = k.Role is "Instrument" or "Effect" ? k.Role : ""; k.ClassId = TabForge.Plugins.Vst3ClassId.Normalize(k.ClassId);
                 return k;
             })
@@ -117,7 +118,7 @@ public static class SettingsValidator
         // The last scan is a different shape (already-named rows), but carries the same old 32-bit label: normalise it too.
         plugins.LastScan = (plugins.LastScan ?? Array.Empty<TabForge.Plugins.VstPluginInfo>())
             .Where(p => p is not null && p.Path is { Length: > 0 and <= InputLimits.MaxPathLength })
-            .Select(p => p with { Format = TabForge.Plugins.PluginFormats.Normalize(p.Format) })
+            .Select(p => p with { Format = TabForge.Audio.Contracts.Plugins.PluginFormats.Normalize(p.Format) })
             .Take(InputLimits.MaxVstPlugins).ToList();
         // Trust grants fail closed: an approval that is not a full path, or whose path cannot be normalised, is dropped. Approvals are uncapped;
         // one without a fingerprint record is not trusted (PluginTrust asks for approval again).
@@ -140,8 +141,8 @@ public static class SettingsValidator
         static List<TabForge.Plugins.PluginSlot> CleanChainSlots(List<TabForge.Plugins.PluginSlot>? slots) => (slots ?? new()).Where(slot => slot is not null)
             .Select(slot =>
             {
-                slot.Format = TabForge.Plugins.PluginFormats.Normalize(slot.Format);   // projects saved with the old 32-bit label keep loading as bridged
-                slot.Format = TabForge.Plugins.PluginFormats.IsKnown(slot.Format) ? slot.Format : "";
+                slot.Format = TabForge.Audio.Contracts.Plugins.PluginFormats.Normalize(slot.Format);   // projects saved with the old 32-bit label keep loading as bridged
+                slot.Format = TabForge.Audio.Contracts.Plugins.PluginFormats.IsKnown(slot.Format) ? slot.Format : "";
                 return slot;
             }).ToList();
     }

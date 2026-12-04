@@ -1,9 +1,8 @@
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Plugins;
-using TabForge.Plugins;
 
-// The file sits under Plugins/ as planned, but the type lives in the Isolation namespace: the routing code needs the Core
-// plug-in names (PluginFormats, PeExports) and AudioEngine.Plugins must not gain an edge into Core.Plugins (it would close a
-// new namespace cycle through Core.Midi -> AudioEngine.Plugins). Isolation is the layer that already talks to both sides.
+// The file sits under Plugins/ as planned, but the type lives in the Isolation namespace: the routing code names WineRuntime and
+// PluginHostLaunch of Isolation, and AudioEngine.Plugins must not gain an edge into Isolation (it would close a namespace cycle).
 namespace TabForge.AudioEngine.Isolation;
 
 // Owns: the Windows VST2/VST3 bridge decision (which file goes to a helper, and which helper), its launch record on Windows

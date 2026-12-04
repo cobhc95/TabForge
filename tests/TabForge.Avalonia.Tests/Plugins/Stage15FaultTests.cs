@@ -7,9 +7,9 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Threading;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
-using TabForge.AudioEngine.Plugins;
 using Xunit;
 using Xunit.Abstractions;
 

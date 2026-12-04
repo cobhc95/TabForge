@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Platform;
 using TabForge.AudioEngine.Isolation;
 using Xunit;
 

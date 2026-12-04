@@ -1,3 +1,5 @@
+using TabForge.Text;
+
 // Owns: the wording, buttons, Enter default, radio choices, remember box and answer mapping of the small track and confirm prompts (Add track,
 //       Delete track, Convert to audio track, Convert to instrument track and the generic Confirm), and the Undo sentence they share.
 // Does not own: showing a prompt (Avalonia Views/PromptWindow), the Undo key text (the caller passes it in), or whether

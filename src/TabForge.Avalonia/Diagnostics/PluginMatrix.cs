@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
 using TabForge.AudioEngine.Plugins;

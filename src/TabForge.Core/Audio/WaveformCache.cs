@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using NAudio.Wave;
+using TabForge.Audio.Contracts;
 using TabForge.Services;
 
 namespace TabForge.Audio;

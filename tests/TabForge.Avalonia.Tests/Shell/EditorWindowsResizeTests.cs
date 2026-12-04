@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Avalonia.Headless.XUnit;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Editors;
 using TabForge.AudioEngine.Isolation;

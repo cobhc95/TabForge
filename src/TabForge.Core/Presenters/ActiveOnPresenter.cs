@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using TabForge.Plugins;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

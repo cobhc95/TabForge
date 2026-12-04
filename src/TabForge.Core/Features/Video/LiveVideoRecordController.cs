@@ -86,7 +86,7 @@ internal sealed class LiveVideoRecordController
 
     private void Start()
     {
-        if (!VideoEncoderFactory.LiveRecordingSupported(TabForge.Platform.HostSystem.Current))
+        if (!VideoEncoderFactory.LiveRecordingSupported(TabForge.Audio.Contracts.Platform.HostSystem.Current))
         {
             _host.Notify(VideoEncoderFactory.LiveRecordingUnavailableText, null);
             return;

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace TabForge.Audio.Contracts;
+namespace TabForge.Audio.Contracts.Platform;
 
 // Owns: the Windows child-process guard (Job Object kill-on-close, HasExited polling as second layer).
 

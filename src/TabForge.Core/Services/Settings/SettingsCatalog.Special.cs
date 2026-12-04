@@ -1,3 +1,5 @@
+using TabForge.Text;
+
 namespace TabForge.Services;
 
 // Owns: the wording of everything on the Common settings, Shortcuts and Advanced pages (and the Theme card's reset) that is not a catalogue row,

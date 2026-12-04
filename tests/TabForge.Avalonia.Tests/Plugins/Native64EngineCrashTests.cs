@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using TabForge.Audio;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Avalonia.Transport;
 using TabForge.Models;
 using TabForge.Playback;

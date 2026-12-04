@@ -1,7 +1,8 @@
 using System.ComponentModel;
+using TabForge.Audio.Contracts.Midi;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Plugins;
 using TabForge.AudioEngine.Plugins.Clap;
-using TabForge.Plugins;
 
 namespace TabForge.AudioEngine.Isolation;
 
@@ -143,7 +144,7 @@ public static class PluginInfoProbe
             using var process = (startProcess is null ? Process.Start(start) : startProcess(start))
                 ?? throw new InvalidOperationException("The plug-in helper did not start.");
 #if WINDOWS
-            using var job = new TabForge.Audio.Contracts.ChildProcessJob();
+            using var job = new TabForge.Audio.Contracts.Platform.ChildProcessJob();
             job.Add(process);   // the wrapper's death closes the job and ends the helper too
 #endif
             var output = process.StandardOutput.ReadToEndAsync();

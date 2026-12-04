@@ -1,5 +1,5 @@
 
-namespace TabForge;
+namespace TabForge.Audio.Contracts;
 
 // Owns: the names of the MIDI 1.0 protocol numbers the app sends and reads: the channel-voice status kinds (high nibble), the controller numbers it
 //   uses, and the one order of the per-channel reset (all notes off, then all sound off) that the panics and stops send.

@@ -1,6 +1,7 @@
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Features.Video;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

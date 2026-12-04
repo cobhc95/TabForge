@@ -1,7 +1,7 @@
 using System;
 using Avalonia.Controls;
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Avalonia;
-using TabForge.Platform;
 using TabForge.Services.Reset;
 
 namespace TabForge.Avalonia.Views;

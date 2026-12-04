@@ -1,6 +1,5 @@
 using TabForge.Audio.Contracts;
-using TabForge.Core.Midi;
-using TabForge.AudioEngine.Plugins;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Plugins;

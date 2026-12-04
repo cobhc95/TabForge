@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using TabForge.Audio.Contracts;
-using TabForge.Plugins;
+using TabForge.Audio.Contracts.Plugins;
 
 namespace TabForge;
 

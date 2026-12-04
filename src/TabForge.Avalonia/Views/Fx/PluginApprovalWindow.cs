@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Plugins;
 using TabForge.Presenters;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views.Fx;
 

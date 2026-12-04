@@ -1,4 +1,4 @@
-namespace TabForge.Core.Midi.Processors;
+namespace TabForge.Audio.Contracts.Midi.Processors;
 
 // Owns: the base of the stateless-looking note processors (held-note table, paired note-offs, dropped-note pairing).
 

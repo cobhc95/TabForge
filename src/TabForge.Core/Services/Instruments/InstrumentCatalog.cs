@@ -1,5 +1,5 @@
 ﻿using System.Text.Json;
-using TabForge.Controllers;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Services;
 

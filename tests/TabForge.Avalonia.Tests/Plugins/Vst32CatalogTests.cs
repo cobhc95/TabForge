@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Plugins;

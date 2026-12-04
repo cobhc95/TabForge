@@ -1,5 +1,6 @@
 using System.Diagnostics;
-using TabForge.Platform;
+using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Rendering;
 using Trace = TabForge.Services.Trace;
 

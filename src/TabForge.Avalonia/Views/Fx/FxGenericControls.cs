@@ -1,4 +1,5 @@
 using System;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presenters;

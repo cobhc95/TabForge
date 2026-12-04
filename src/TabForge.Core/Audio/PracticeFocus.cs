@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Services;
 

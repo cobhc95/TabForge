@@ -4,6 +4,7 @@
 // Tests: ClipPropertiesTests, TabForge.Avalonia.Tests.ClipSnapPluginDialogTests.
 using System.Globalization;
 using TabForge.Models;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

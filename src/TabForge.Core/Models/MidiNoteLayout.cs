@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts;
+
 namespace TabForge.Models;
 
 // Owns: the pure maths of the mini piano roll drawn inside a MIDI clip (and the live MIDI take): the pitch rows over the clip height and the velocity opacity.

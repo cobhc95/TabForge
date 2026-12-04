@@ -5,9 +5,9 @@ using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
-using TabForge.AudioEngine.Plugins;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -294,7 +294,7 @@ internal sealed class Vst32BridgeAvailableFactAttribute : FactAttribute
 {
     public Vst32BridgeAvailableFactAttribute()
     {
-        if (!OperatingSystem.IsWindows() && !TabForge.Plugins.WineBridgeSupport.Available)
+        if (!OperatingSystem.IsWindows() && !TabForge.Audio.Contracts.Plugins.WineBridgeSupport.Available)
             Skip = "The 32-bit VST2 bridge needs Windows or the Linux Wine bundle";
     }
 }

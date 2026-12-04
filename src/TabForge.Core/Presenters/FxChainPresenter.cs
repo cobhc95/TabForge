@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Models;
 using TabForge.Plugins;
 

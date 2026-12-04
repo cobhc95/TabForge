@@ -1,6 +1,4 @@
-using TabForge.Audio.Contracts;
-
-namespace TabForge.Core.Midi.Processors;
+namespace TabForge.Audio.Contracts.Midi.Processors;
 
 // Owns: the generative note processors (repeater, arpeggiator) re-sending held notes with the original velocity.
 

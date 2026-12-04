@@ -1,5 +1,5 @@
 
-namespace TabForge.Plugins;
+namespace TabForge.Audio.Contracts.Plugins;
 
 // Owns: the plug-in format names ("VST2", "VST3", "CLAP") and the one rule that names the format of a plug-in file by its extension.
 // Does not own: scanning (VstScannerService), hosting (the engine's PluginFactory).

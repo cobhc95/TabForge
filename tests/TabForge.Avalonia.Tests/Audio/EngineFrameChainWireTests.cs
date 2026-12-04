@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Isolation;
-using TabForge.Plugins;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

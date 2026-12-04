@@ -1,4 +1,5 @@
 using System.IO.Pipes;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Editors;
 using TabForge.AudioEngine.Plugins;
 

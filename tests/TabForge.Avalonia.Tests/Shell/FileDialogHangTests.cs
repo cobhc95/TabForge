@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using Avalonia.Headless.XUnit;
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Presenters;

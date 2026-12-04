@@ -4,10 +4,10 @@ using System.Linq;
 using Avalonia.Controls;
 using TabForge.Audio;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Platform;
-using TabForge.Plugins;
 using TabForge.Presenters;
 using TabForge.Services;
 

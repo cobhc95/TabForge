@@ -1,3 +1,4 @@
+using TabForge.Audio.Contracts.Midi;
 
 namespace TabForge.AudioEngine.Plugins;
 

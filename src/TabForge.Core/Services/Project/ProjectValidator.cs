@@ -1,3 +1,4 @@
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
 
@@ -260,7 +261,7 @@ public static partial class ProjectValidator
             // A foreign-absolute path (Windows form on Linux, Unix form on Windows) from a project saved on the other OS
             // can never resolve against this process folder; the loader reports it missing readably, so accept it here.
             if (plugin.Path.Length > 0 && !Path.IsPathFullyQualified(plugin.Path) && !TabForge.Audio.Contracts.Builtin.BuiltinEffects.IsBuiltin(plugin.Path) && !IsForeignAbsolutePath(plugin.Path)) throw Invalid("A plug-in path is not a full path.");
-            if ((plugin.Format != "" && !TabForge.Plugins.PluginFormats.IsKnown(plugin.Format)) || plugin.Wet is < 0 or > 100 || !double.IsFinite(plugin.OutputDb) || plugin.OutputDb is < -60 or > 12
+            if ((plugin.Format != "" && !TabForge.Audio.Contracts.Plugins.PluginFormats.IsKnown(plugin.Format)) || plugin.Wet is < 0 or > 100 || !double.IsFinite(plugin.OutputDb) || plugin.OutputDb is < -60 or > 12
                 || !PluginRoles.All.Contains(plugin.RoleMode) || !PluginPins.All.Contains(plugin.Pins) || (plugin.Vendor ?? "").Length > 256)
                 throw Invalid("The project contains an invalid plug-in entry.");
             if (plugin.State is { Length: > InputLimits.MaxPluginStateChars }) throw Invalid("A plug-in's saved state is too large.");

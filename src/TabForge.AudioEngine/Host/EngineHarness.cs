@@ -1,3 +1,4 @@
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Mixing;
 using TabForge.AudioEngine.Output;
 using TabForge.AudioEngine.Plugins;

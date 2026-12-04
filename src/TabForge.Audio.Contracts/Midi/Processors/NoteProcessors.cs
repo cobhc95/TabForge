@@ -1,4 +1,4 @@
-namespace TabForge.Core.Midi.Processors;
+namespace TabForge.Audio.Contracts.Midi.Processors;
 
 // Owns: the channel filter/remap note processors (16-row map, solo channel, per-row channel messages).
 

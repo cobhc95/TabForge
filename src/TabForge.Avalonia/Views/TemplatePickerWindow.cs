@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views;
 

@@ -2,7 +2,8 @@ using System.IO.Pipes;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
-using TabForge.AudioEngine.Plugins;
+using TabForge.Audio.Contracts.Midi;
+using TabForge.Audio.Contracts.Platform;
 
 namespace TabForge.AudioEngine.Isolation;
 
@@ -385,14 +386,14 @@ public sealed partial class RemotePlugin : IPluginInstance
             if (OperatingSystem.IsLinux() && _launch.IsTcp)
             {
                 // The Wine helper writes under its Windows LOCALAPPDATA (inside the private prefix); map it back.
-                var prefix = TabForge.Plugins.WineBridgeSupport.PrefixPath;
+                var prefix = TabForge.Audio.Contracts.Plugins.WineBridgeSupport.PrefixPath;
                 return WineRuntime.LinuxCrashDump(prefix, helper, process.Id);
             }
             if (!OperatingSystem.IsWindows()) return null;   // the helper's minidump path is a Windows LOCALAPPDATA path
             // The helper writes under LOCALAPPDATA; read the same variable so a test profile (or a redirected folder) finds it.
             var local = Environment.GetEnvironmentVariable("LOCALAPPDATA");
             var diagnostics = string.IsNullOrEmpty(local)
-                ? TabForge.Platform.AppFolders.Current.Logs   // the same %LOCALAPPDATA%\TabForge\Diagnostics layout
+                ? TabForge.Audio.Contracts.Platform.AppFolders.Current.Logs   // the same %LOCALAPPDATA%\TabForge\Diagnostics layout
                 : System.IO.Path.Combine(local, "TabForge", "Diagnostics");
             var dump = System.IO.Path.Combine(diagnostics, $"{helper}-{process.Id}.dmp");
             return File.Exists(dump) ? dump : null;

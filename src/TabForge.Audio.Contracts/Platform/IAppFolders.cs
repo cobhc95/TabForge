@@ -1,4 +1,4 @@
-namespace TabForge.Platform;
+namespace TabForge.Audio.Contracts.Platform;
 
 // Owns: where the app keeps its own files per operating system: settings, data, cache, logs, temp, plug-in cache and the SoundFont folder.
 // Does not own: the --profile redirect or the files inside the folders (UserPaths and its callers), the user's Music and Videos folders.

@@ -10,6 +10,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Isolation;
 using TabForge.Platform;
 using TabForge.Plugins;

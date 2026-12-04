@@ -1,8 +1,8 @@
 using System;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Plugins;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
-using TabForge.Plugins;
 using TabForge.Presenters;
 using Xunit;
 

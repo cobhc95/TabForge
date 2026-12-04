@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Audio.Contracts.Builtin;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Builtin;
 using TabForge.AudioEngine.Builtin.Compressor;
 using TabForge.AudioEngine.Builtin.Eq;

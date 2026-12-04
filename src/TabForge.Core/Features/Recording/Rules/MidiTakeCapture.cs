@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using TabForge.Audio;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 
 namespace TabForge.Features.Recording.Rules;

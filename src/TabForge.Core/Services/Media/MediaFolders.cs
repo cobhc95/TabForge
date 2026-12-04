@@ -14,6 +14,6 @@ public static class MediaFolders
     {
         if (songPath is { Length: > 0 } path && System.IO.Path.GetDirectoryName(path) is { Length: > 0 } folder)
             return System.IO.Path.Combine(folder, $"{System.IO.Path.GetFileNameWithoutExtension(path)} Media");
-        return System.IO.Path.Combine(TabForge.Platform.AppFolders.Current.Music, UnsavedRecordingsFolderName);
+        return System.IO.Path.Combine(TabForge.Audio.Contracts.Platform.AppFolders.Current.Music, UnsavedRecordingsFolderName);
     }
 }

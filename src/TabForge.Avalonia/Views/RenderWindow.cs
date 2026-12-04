@@ -17,6 +17,7 @@ using TabForge.Rendering;
 using TabForge.Services;
 using Trace = TabForge.Services.Trace;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views;
 
@@ -327,7 +328,7 @@ public sealed class RenderWindow : Window
         _end.Text = (_settings.CustomEndSec > 0 ? _settings.CustomEndSec : 60).ToString("0.###", CultureInfo.InvariantCulture);
         _tail.SelectedIndex = Math.Clamp(_settings.TailMode, 0, 2);
         _tailMs.Text = _settings.TailMs.ToString(CultureInfo.InvariantCulture);
-        _dir.Text = string.IsNullOrWhiteSpace(_settings.Directory) ? TabForge.Platform.AppFolders.Current.Music : _settings.Directory;
+        _dir.Text = string.IsNullOrWhiteSpace(_settings.Directory) ? TabForge.Audio.Contracts.Platform.AppFolders.Current.Music : _settings.Directory;
         _pattern.Text = string.IsNullOrWhiteSpace(_settings.Pattern) ? "$project" : _settings.Pattern;
         var rateIndex = RenderDialogPresenter.SampleRates.ToList().IndexOf(_settings.SampleRate);
         _rate.SelectedIndex = rateIndex < 0 ? 0 : rateIndex;

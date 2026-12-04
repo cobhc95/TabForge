@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace TabForge.Audio.Contracts;
+namespace TabForge.Audio.Contracts.Platform;
 
 // Owns: the import worker's memory and CPU-time limits on macOS and Linux: the parent polls each child's resident memory and CPU time
 // (every 100 ms) and kills the child above either limit; kill on dispose and on owner exit come from an inner UnixChildProcessGuard.

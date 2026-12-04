@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts.Midi;
+
 namespace TabForge.AudioEngine.Editors;
 
 // Owns: the seam between the engine and the window system that shows plug-in editors (Windows: Win32 windows; Linux: X11 windows; macOS: not supported yet).
@@ -16,12 +18,12 @@ public interface IPluginEditorHost
     int OpenCount { get; }
 
     /// <summary>Diagnostics: how many times a plug-in has been processed so far (-1: not counted); set once by the owner of the audio side, read on the main thread.</summary>
-    Func<Plugins.IPluginInstance, long>? ProcessCalls { get => null; set { } }
+    Func<IPluginInstance, long>? ProcessCalls { get => null; set { } }
 
     /// <summary>Shows the plug-in editor (or brings it forward). False when the plug-in has no editor or it could not be shown.
     /// A new floating window opens at <paramref name="place"/> when it is on a monitor; <paramref name="moved"/> hears where the user puts it. Hosts that leave placing to the window manager ignore both.</summary>
-    bool Show(Plugins.IPluginInstance plugin, string title, IntPtr owner, bool dark, bool docked = false, bool onTop = false, Action<int, int>? sized = null, (int X, int Y)? place = null, Action<int, int>? moved = null);
-    void CloseFor(Plugins.IPluginInstance plugin);
+    bool Show(IPluginInstance plugin, string title, IntPtr owner, bool dark, bool docked = false, bool onTop = false, Action<int, int>? sized = null, (int X, int Y)? place = null, Action<int, int>? moved = null);
+    void CloseFor(IPluginInstance plugin);
     void CloseAll();
     void Idle();
 
@@ -49,13 +51,13 @@ public sealed class UnsupportedEditorHost : IPluginEditorHost
     public Action? UserClosed { get; set; }
     public int OpenCount => 0;
 
-    public bool Show(Plugins.IPluginInstance plugin, string title, IntPtr owner, bool dark, bool docked = false, bool onTop = false, Action<int, int>? sized = null, (int X, int Y)? place = null, Action<int, int>? moved = null)
+    public bool Show(IPluginInstance plugin, string title, IntPtr owner, bool dark, bool docked = false, bool onTop = false, Action<int, int>? sized = null, (int X, int Y)? place = null, Action<int, int>? moved = null)
     {
         if (!_reported) { _reported = true; _log?.Write($"editor: {Reason}"); }
         return false;
     }
 
-    public void CloseFor(Plugins.IPluginInstance plugin) { }
+    public void CloseFor(IPluginInstance plugin) { }
     public void CloseAll() { UserClosed = null; }
     public void Idle() { }
 

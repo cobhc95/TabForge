@@ -1,4 +1,4 @@
-namespace TabForge.AudioEngine.Plugins;
+namespace TabForge.Audio.Contracts.Midi;
 
 // Owns: the plug-in instance contract (block MIDI, transport, process and state shapes for VST2/VST3/test doubles).
 

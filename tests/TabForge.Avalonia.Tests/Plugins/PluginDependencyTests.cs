@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Plugins;
 using TabForge.Services;
 using Xunit;

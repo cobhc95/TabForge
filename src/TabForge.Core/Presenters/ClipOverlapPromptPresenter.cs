@@ -2,6 +2,7 @@
 // Does not own: finding or moving the clips (ClipLaneOverlap), the decision and the stored setting (ClipOverlapPolicy, EditingSettings.ClipOverlap) or the window (Views/ClipOverlapPromptWindow).
 // Tests: TabForge.Avalonia.Tests.ClipLaneOverlapTests.
 using TabForge.Documents;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

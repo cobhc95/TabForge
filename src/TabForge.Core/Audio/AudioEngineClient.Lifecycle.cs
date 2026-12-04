@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Pipes;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Models;
 using TabForge.Services;
 

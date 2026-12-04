@@ -11,6 +11,7 @@ using TabForge.Avalonia.Views.Fx;
 using TabForge.AudioEngine.Isolation;
 using TabForge.Models;
 using TabForge.Plugins;
+using TabForge.Audio.Contracts.Plugins;
 using Xunit;
 using EH = TabForge.AudioEngine.EngineHost.Headless;
 

@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Xml.Linq;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 
 namespace TabForge.Features.TuxGuitar;

@@ -7,6 +7,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using TabForge.Audio.Contracts.Platform;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Isolation;
 using TabForge.Platform;
 using TabForge.Plugins;

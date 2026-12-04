@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Plugins;

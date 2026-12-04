@@ -1,7 +1,7 @@
 using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using TabForge.AudioEngine.Plugins;
+using TabForge.Audio.Contracts.Midi;
 
 namespace TabForge.AudioEngine.Isolation;
 

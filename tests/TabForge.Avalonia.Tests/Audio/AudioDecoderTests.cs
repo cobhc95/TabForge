@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using NAudio.MediaFoundation;
 using NAudio.Wave;
-using TabForge.Audio;
+using TabForge.Audio.Contracts;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

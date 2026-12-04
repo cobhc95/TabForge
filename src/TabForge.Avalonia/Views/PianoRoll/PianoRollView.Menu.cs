@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Avalonia.Controls;
+using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Platform;
 using TabForge.Menus;
 using TabForge.Presenters;

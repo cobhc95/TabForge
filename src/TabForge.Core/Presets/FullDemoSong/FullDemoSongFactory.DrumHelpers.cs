@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Services;
 

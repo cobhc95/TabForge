@@ -19,6 +19,7 @@ using TabForge.Platform;
 using TabForge.Presenters;
 using TabForge.Rendering;
 using TabForge.Services;
+using TabForge.Text;
 using Trace = TabForge.Services.Trace;
 
 namespace TabForge.Avalonia.Views;

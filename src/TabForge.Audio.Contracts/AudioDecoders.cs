@@ -1,7 +1,7 @@
 using NLayer;
 using NVorbis;
 
-namespace TabForge.Audio;
+namespace TabForge.Audio.Contracts;
 
 // Owns: the portable compressed-audio decode seam (IAudioDecoder) and the managed decoders behind it: NLayer for MP3, NVorbis for OGG.
 // Does not own: the fallback for everything else (WAV/AIFF/FLAC/AAC/M4A/WMA stay on NAudio and, on Windows, Media Foundation: callers try this first, then their old reader).

@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts.Platform;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Platform;
 
 namespace TabForge.Plugins;

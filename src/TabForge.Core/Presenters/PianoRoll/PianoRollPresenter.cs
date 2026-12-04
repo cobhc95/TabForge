@@ -1,5 +1,6 @@
 using TabForge.Documents;
 using TabForge.Models;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

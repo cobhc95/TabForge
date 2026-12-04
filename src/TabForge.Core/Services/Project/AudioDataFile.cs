@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
 

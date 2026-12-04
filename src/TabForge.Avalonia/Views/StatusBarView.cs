@@ -8,6 +8,7 @@ using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Presenters;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views;
 

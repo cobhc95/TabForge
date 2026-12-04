@@ -4,6 +4,7 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using TabForge.Audio.Contracts;
 using TabForge.Platform;
 using TabForge.Presenters;
 

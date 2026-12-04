@@ -204,7 +204,7 @@ public sealed class VideoExportWindow : Window
         {
             Key = TabForge.Services.DialogKeys.ExportVideo, Title = VideoExportPresenter.SaveDialogTitle, Filter = VideoExportPresenter.SaveDialogFilter, DefaultExt = VideoExportPresenter.DefaultExtension,
             AddExtension = true, OverwritePrompt = true, FileName = VideoExportPresenter.SuggestedFileName(_project.Title),
-            InitialDirectory = VideoExportPresenter.InitialDirectory(_settings.Directory, Directory.Exists(_settings.Directory), TabForge.Platform.AppFolders.Current.Videos),
+            InitialDirectory = VideoExportPresenter.InitialDirectory(_settings.Directory, Directory.Exists(_settings.Directory), TabForge.Audio.Contracts.Platform.AppFolders.Current.Videos),
         });
         if (chosen is null) return;
         if (_settings.Remember) _settings.Directory = VideoExportPresenter.DirectoryOf(chosen);

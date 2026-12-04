@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Plugins;
 
 namespace TabForge.Plugins;
 

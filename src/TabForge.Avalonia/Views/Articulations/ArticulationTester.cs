@@ -1,4 +1,5 @@
 using System;
+using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Playback;

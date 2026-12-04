@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using TabForge.Audio.Contracts.Builtin;
+using TabForge.Audio.Contracts.Midi;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Builtin;
 using TabForge.AudioEngine.Builtin.IrLoader;
 using TabForge.AudioEngine.Plugins;

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using TabForge.AudioEngine.Plugins;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Synth;
 using TabForge.Services;
 using Xunit;

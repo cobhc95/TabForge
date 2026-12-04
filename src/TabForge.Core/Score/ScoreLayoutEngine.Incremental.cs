@@ -1,3 +1,4 @@
+using TabForge.Diagnostics;
 using TabForge.Models;
 
 namespace TabForge.Views.Score;

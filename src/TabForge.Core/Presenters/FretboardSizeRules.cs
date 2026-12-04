@@ -1,6 +1,5 @@
 using System;
 using TabForge.Platform;
-using TabForge.Visualization;
 
 namespace TabForge.Presenters;
 

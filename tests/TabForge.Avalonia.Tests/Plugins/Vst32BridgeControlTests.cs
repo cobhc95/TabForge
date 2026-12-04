@@ -8,7 +8,7 @@ using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Shell.Win32;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
-using TabForge.AudioEngine.Plugins;
+using TabForge.Audio.Contracts.Midi;
 using Xunit;
 using Xunit.Abstractions;
 

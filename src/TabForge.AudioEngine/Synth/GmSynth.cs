@@ -1,7 +1,7 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using MeltySynth;
-using TabForge.AudioEngine.Plugins;
+using TabForge.Audio.Contracts.Midi;
 
 namespace TabForge.AudioEngine.Synth;
 

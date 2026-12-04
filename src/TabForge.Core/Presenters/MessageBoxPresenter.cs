@@ -1,3 +1,5 @@
+using TabForge.Text;
+
 namespace TabForge.Presenters;
 
 /// <summary>The buttons a message box offers; the values match the usual MessageBoxButton values so the view casts.</summary>

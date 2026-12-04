@@ -4,7 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.Json.Nodes;
-using TabForge.Platform;
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Services.Reset;
 using Xunit;
 

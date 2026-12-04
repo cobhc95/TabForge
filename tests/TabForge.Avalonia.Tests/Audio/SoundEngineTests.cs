@@ -9,7 +9,7 @@ using System.Threading;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using TabForge.Audio;
-using TabForge.AudioEngine.Plugins;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Synth;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Transport;

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace TabForge.Audio.Contracts;
+namespace TabForge.Audio.Contracts.Platform;
 
 // Owns: ending the engine, plug-in host and import-worker processes when their owner ends, on macOS and Linux: the owner kills the children it holds when it
 // shuts down normally (dispose or process exit), and a child-side ParentWatchdog ends a child whose owner died hard (crash, kill -9).

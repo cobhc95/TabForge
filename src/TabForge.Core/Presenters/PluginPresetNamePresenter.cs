@@ -3,6 +3,7 @@
 // Does not own: the window (Avalonia PluginPresetWindow), reading the plug-in state or the preset files (PluginLibrary).
 // Tests: TabForge.Avalonia.Tests.ClipSnapPluginDialogTests.
 using TabForge.Services;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

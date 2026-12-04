@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 using Trace = TabForge.Services.Trace;
 
-namespace TabForge.Views;
+namespace TabForge.Diagnostics;
 
 /// <summary>
 /// Owns: timing of a few expensive UI-thread funnels (full renders, row rebuilds, engine sync, score relayout), written to the "ui" trace when <c>TABFORGE_TRACE=ui</c> is set. Does not own: any behaviour (no-op when off).

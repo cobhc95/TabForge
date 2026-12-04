@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using TabForge.Audio.Contracts.Platform;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;

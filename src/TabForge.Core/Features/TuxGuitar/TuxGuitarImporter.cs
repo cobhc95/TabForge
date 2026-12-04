@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Platform.Theme;
 using TabForge.Plugins;

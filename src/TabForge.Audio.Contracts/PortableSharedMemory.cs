@@ -1,5 +1,6 @@
 using System.IO.MemoryMappedFiles;
 using System.Security.Cryptography;
+using TabForge.Audio.Contracts.Platform;
 
 namespace TabForge.Audio.Contracts;
 

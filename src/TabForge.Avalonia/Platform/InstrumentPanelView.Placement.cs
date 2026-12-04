@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Input;
 using TabForge.Platform;
 using TabForge.Presenters;
-using TabForge.Visualization;
 
 namespace TabForge.Avalonia.Platform;
 

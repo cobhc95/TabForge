@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts;
+
 namespace TabForge.Presenters;
 
 // Owns: the piano roll's note edits as pure functions on a note list and the selected indexes: move and copy (time and pitch), resize from either

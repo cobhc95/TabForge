@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Linq;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Midi;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
-using TabForge.AudioEngine.Plugins;
-using TabForge.Plugins;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

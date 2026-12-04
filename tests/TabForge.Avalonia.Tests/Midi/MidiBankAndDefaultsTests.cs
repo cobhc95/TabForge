@@ -1,8 +1,8 @@
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TabForge.Core.Midi;
-using TabForge.Core.Midi.Processors;
+using TabForge.Audio.Contracts.Midi;
+using TabForge.Audio.Contracts.Midi.Processors;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Plugins;

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
-using TabForge.Platform;
+using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Platform;
 
 namespace TabForge.Services.Reset;
 

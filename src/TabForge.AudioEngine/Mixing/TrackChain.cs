@@ -1,5 +1,4 @@
-using TabForge.Core.Midi;
-using TabForge.AudioEngine.Plugins;
+using TabForge.Audio.Contracts.Midi;
 
 namespace TabForge.AudioEngine.Mixing;
 

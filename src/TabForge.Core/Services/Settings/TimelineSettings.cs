@@ -135,7 +135,7 @@ public static class FretNumberSizes
 }
 
 /// <summary>How far apart the fretboard strings may be drawn: a cap on the string gap relative to the fret width, so a tall or
-/// narrow pane never stretches the board (see <see cref="TabForge.Visualization.FretboardGeometry"/>).</summary>
+/// narrow pane never stretches the board (see <see cref="TabForge.Presenters.FretboardGeometryRules"/>).</summary>
 public static class FretStringSpacings
 {
     public const string Compact = "Compact";

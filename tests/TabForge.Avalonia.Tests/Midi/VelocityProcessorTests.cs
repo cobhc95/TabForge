@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Text.Json;
-using TabForge.Core.Midi;
-using TabForge.Core.Midi.Processors;
+using TabForge.Audio.Contracts.Midi;
+using TabForge.Audio.Contracts.Midi.Processors;
 using TabForge.Plugins;
 using Xunit;
 

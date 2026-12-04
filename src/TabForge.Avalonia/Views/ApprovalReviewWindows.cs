@@ -12,6 +12,7 @@ using Avalonia.Media;
 using TabForge.Plugins;
 using TabForge.Services;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views;
 

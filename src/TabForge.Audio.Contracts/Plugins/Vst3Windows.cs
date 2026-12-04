@@ -1,7 +1,6 @@
 using System.IO;
-using TabForge.Audio.Contracts;
 
-namespace TabForge.Plugins;
+namespace TabForge.Audio.Contracts.Plugins;
 
 // Owns: the "is this .vst3 a Windows plug-in?" question used by scanning, labels and the bridge routes.
 // Does not own: loading it (the helper), trust (PluginIdentity) or the launches (the engine).

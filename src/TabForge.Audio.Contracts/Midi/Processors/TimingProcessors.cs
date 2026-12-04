@@ -1,6 +1,4 @@
-using TabForge.Audio.Contracts;
-
-namespace TabForge.Core.Midi.Processors;
+namespace TabForge.Audio.Contracts.Midi.Processors;
 
 // Owns: the MIDI delay processor (ms+beats+samples summed, paired note-on/off, carry-over ring).
 

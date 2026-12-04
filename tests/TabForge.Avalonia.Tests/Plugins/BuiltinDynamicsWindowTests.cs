@@ -6,6 +6,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using TabForge.Audio.Contracts.Builtin;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Builtin;
 using TabForge.AudioEngine.Builtin.Compressor;
 using TabForge.AudioEngine.Builtin.Delay;

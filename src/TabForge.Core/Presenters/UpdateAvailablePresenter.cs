@@ -4,6 +4,7 @@
 //       update check and the reply (UpdateService), and opening the release page.
 // Tests: UpdateAvailableWindowTests.
 using TabForge.Services;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

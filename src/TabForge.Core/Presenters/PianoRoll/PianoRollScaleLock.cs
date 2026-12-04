@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts;
+
 namespace TabForge.Presenters;
 
 // Owns: the piano roll's scale lock: snapping a pitch to the nearest pitch of the current scale (drawn, moved, transposed and step-input

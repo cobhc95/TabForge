@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views;
 

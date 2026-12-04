@@ -3,6 +3,7 @@
 // Does not own: the rows, sliders and buttons (the views in Views/MixerWindow*.cs), the meters, the strip order (TrackOrdering.Layout)
 //       and the edits the sliders make.
 // Tests: no dedicated test class.
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 
 namespace TabForge.Presenters;

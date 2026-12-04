@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using TabForge.Platform;
 using TabForge.Features.Video;
+using TabForge.Audio.Contracts.Platform;
 using Xunit;
 using Xunit.Abstractions;
 

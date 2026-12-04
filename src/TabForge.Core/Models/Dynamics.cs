@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts;
+
 namespace TabForge.Models;
 
 // Owns: the shared ppp..fff dynamics-to-velocity table (forte 95 baseline).

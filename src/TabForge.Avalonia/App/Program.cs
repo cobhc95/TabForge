@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Avalonia;
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Avalonia.Diagnostics;
 using TabForge.Capture;
 using TabForge.Platform;
@@ -191,7 +192,7 @@ public static class Program
         if (!string.Equals(Environment.GetEnvironmentVariable("TABFORGE_FIRST_CHANCE_LOG"), "1", StringComparison.Ordinal)) return;
         try
         {
-            var dir = TabForge.Platform.AppFolders.Current.Logs;
+            var dir = TabForge.Audio.Contracts.Platform.AppFolders.Current.Logs;
             Directory.CreateDirectory(dir);
             var log = Path.Combine(dir, "firstchance.log");
             AppDomain.CurrentDomain.FirstChanceException += (_, e) =>

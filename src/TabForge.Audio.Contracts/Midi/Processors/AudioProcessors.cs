@@ -1,7 +1,4 @@
-using TabForge.Audio.Contracts;
-using TabForge.AudioEngine.Plugins;
-
-namespace TabForge.Core.Midi.Processors;
+namespace TabForge.Audio.Contracts.Midi.Processors;
 
 // Owns: the MIDI processors that also see and may change the audio at their chain position (audio-thread, allocation-free).
 

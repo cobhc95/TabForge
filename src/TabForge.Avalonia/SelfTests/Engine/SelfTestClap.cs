@@ -53,8 +53,8 @@ public static partial class SelfTest
                 for (var block = 0; block < 8; block++)
                 {
                     for (var i = 0; i < 256; i++) input[0][i] = input[1][i] = (float)(random.NextDouble() - 0.5) * 0.2f;
-                    plugin.Process(input, output, 256, plugin.IsInstrument ? new[] { new TabForge.AudioEngine.Plugins.BlockMidi { Frame = 0, Status = 0x90, Data1 = 60, Data2 = 100 } } : Array.Empty<TabForge.AudioEngine.Plugins.BlockMidi>(),
-                        new TabForge.AudioEngine.Plugins.TransportInfo { Tempo = 120, Playing = true });
+                    plugin.Process(input, output, 256, plugin.IsInstrument ? new[] { new TabForge.Audio.Contracts.Midi.BlockMidi { Frame = 0, Status = 0x90, Data1 = 60, Data2 = 100 } } : Array.Empty<TabForge.Audio.Contracts.Midi.BlockMidi>(),
+                        new TabForge.Audio.Contracts.Midi.TransportInfo { Tempo = 120, Playing = true });
                     finite &= output.All(channel => channel.All(float.IsFinite));
                 }
                 Check($"CLAP real plug-in {name}: loads and 8 blocks come out finite", finite);

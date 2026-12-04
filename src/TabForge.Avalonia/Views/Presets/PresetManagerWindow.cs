@@ -14,6 +14,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;
 using TabForge.Services;
+using TabForge.Text;
 
 // Owns: the preset manager window: the category list (the tree of preset kinds and their children with counts) at the left, the toolbar (Rename,
 //   Duplicate, Move up, Move down, Delete, Import, Export, Show in tree) and the list of the chosen category's presets at the right (built-in ones

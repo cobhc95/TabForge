@@ -11,6 +11,7 @@ using TabForge.Avalonia.Features.Video;
 using TabForge.Presenters;
 using TabForge.Services;
 using TabForge.Commands;
+using TabForge.Text;
 
 namespace TabForge.Avalonia;
 

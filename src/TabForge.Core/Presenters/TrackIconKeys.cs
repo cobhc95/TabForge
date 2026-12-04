@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts;
+
 // Owns: the General MIDI program -> track-row icon key mapping (one icon per instrument family) shared by every toolkit's track list.
 // Does not own: the artwork (Assets/TrackRowIcons/owner-icons.json), drawing, or the instrument catalogue.
 // Tests: no dedicated test class.

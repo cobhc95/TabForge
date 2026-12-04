@@ -7,10 +7,9 @@ using System.Text;
 using System.Threading;
 using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Builtin;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
-using TabForge.AudioEngine.Plugins;
-using TabForge.Plugins;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -48,7 +47,7 @@ public sealed class Vst32RoutingTests
         Assert.True(Vst32Bridge.IsBridged(Spec(old32, "")));          // a saved format is missing: the PE header decides
         Assert.True(Vst32Bridge.IsBridged(Spec(old32, "VST2")));      // a stale saved format: the PE header still decides
         // Windows keeps 64-bit VST2 native; Linux routes it to the 64-bit helper when that helper is shipped.
-        var linux64 = OperatingSystem.IsLinux() && TabForge.Plugins.WineBridgeSupport.Available64;
+        var linux64 = OperatingSystem.IsLinux() && TabForge.Audio.Contracts.Plugins.WineBridgeSupport.Available64;
         Assert.Equal(linux64, Vst32Bridge.IsBridged(Spec(new64, "")));
         Assert.Equal(linux64, Vst32Bridge.IsBridged(Spec(new64, "VST2")));
         if (OperatingSystem.IsLinux()) Assert.True(Vst32Bridge.IsWine64Candidate(Spec(new64, "")));
@@ -162,7 +161,7 @@ public sealed class Vst32RoutingTests
 
         Assert.True(PluginInfoProbe.UsesVst32Helper(old32));
         Assert.False(PluginInfoProbe.UsesVst32Helper(new64));
-        Assert.Equal(OperatingSystem.IsLinux() && TabForge.Plugins.WineBridgeSupport.Available64,
+        Assert.Equal(OperatingSystem.IsLinux() && TabForge.Audio.Contracts.Plugins.WineBridgeSupport.Available64,
             PluginInfoProbe.UsesVst64Helper(new64));
 
         var start = PluginInfoProbe.BridgeStartInfo(helper, old32, "ABC");

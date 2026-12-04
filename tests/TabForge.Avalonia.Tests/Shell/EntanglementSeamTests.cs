@@ -11,13 +11,13 @@ using Avalonia.VisualTree;
 using TabForge.Audio;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Editors;
-using TabForge.AudioEngine.Plugins;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presets;
+using TabForge.Audio.Contracts.Midi;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

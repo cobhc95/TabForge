@@ -1,4 +1,4 @@
-namespace TabForge;
+namespace TabForge.Audio.Contracts;
 
 // Owns: the one best-effort delete of a file or folder (a staging file, a marker, a leftover): IO and access errors are swallowed and reported.
 // Does not own: deletes that must succeed (those throw at the caller), path rules (SafeFileNames, ClipPathGuard) or the per-user folders (UserPaths).

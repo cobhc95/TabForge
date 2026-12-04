@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using TabForge.Audio.Contracts;
 
 namespace TabForge.Plugins;
 

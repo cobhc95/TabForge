@@ -1,7 +1,6 @@
 using System.IO.Pipes;
 using NAudio.Wave;
 using TabForge.AudioEngine.Editors;
-using TabForge.Core.Midi;
 using TabForge.AudioEngine.Mixing;
 
 namespace TabForge.AudioEngine;

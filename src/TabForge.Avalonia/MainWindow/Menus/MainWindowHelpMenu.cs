@@ -13,6 +13,7 @@ using TabForge.Presenters;
 using TabForge.Services;
 using Trace = TabForge.Services.Trace;
 using TabForge.Platform.Theme;
+using TabForge.Text;
 
 namespace TabForge.Avalonia;
 

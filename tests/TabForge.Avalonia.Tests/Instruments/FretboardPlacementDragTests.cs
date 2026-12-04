@@ -8,7 +8,6 @@ using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters;
-using TabForge.Visualization;
 using TabForge.Presets;
 using TabForge.Services;
 using Xunit;

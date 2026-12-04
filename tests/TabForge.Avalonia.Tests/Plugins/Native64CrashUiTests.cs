@@ -7,6 +7,7 @@ using System.Threading;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using TabForge.Audio;
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Shell;
 using TabForge.Avalonia.Transport;

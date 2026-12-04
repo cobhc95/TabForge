@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using NAudio.Wave;
+using TabForge.Audio.Contracts.Platform;
 
 namespace TabForge.AudioEngine.Output;
 

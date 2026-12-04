@@ -3,6 +3,7 @@
 // Tests: TabForge.Avalonia.Tests.SectionStretchTests.
 using TabForge.Models;
 using TabForge.Services;
+using TabForge.Text;
 
 namespace TabForge.Presenters;
 

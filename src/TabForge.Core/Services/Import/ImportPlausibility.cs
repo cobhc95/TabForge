@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Text;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 
 namespace TabForge.Services;

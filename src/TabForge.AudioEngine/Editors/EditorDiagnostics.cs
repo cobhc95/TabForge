@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Plugins;
 using TabForge.AudioEngine.Plugins.Clap;
 

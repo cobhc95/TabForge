@@ -62,7 +62,7 @@ public sealed class FxChainFiles
     {
         if (_loading) return;
         Directory.CreateDirectory(PluginLibrary.ChainsFolder);
-        var reaper = Path.Combine(TabForge.Platform.AppFolders.Current.ReaperResources, "FXChains");
+        var reaper = Path.Combine(TabForge.Audio.Contracts.Platform.AppFolders.Current.ReaperResources, "FXChains");
         var useReaper = Directory.Exists(reaper) && !Directory.EnumerateFiles(PluginLibrary.ChainsFolder, "*" + ChainFileApply.FileExtension).Any();
         // Awaited, not the synchronous OpenFile: that runs a nested dispatcher frame inside this menu/hotkey handler, which froze the app.
         var picked = await _dialogs().Files.OpenFilesAsync(new FileDialogOptions

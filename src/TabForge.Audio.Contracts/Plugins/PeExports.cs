@@ -1,7 +1,6 @@
 using System.Text;
-using TabForge.Audio.Contracts;
 
-namespace TabForge.Plugins;
+namespace TabForge.Audio.Contracts.Plugins;
 
 // Owns: DLL export-name reading from the PE file (VST2 detect, bounded, never loads).
 // Does not own: the PE headers and section table (PeImage in Contracts), plug-in loading or trust (PluginTrust).

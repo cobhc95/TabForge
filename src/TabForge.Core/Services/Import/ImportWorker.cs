@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO.Pipes;
 using System.Text;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Models;
 
 namespace TabForge.Services;

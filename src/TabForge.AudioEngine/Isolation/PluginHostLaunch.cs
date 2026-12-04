@@ -1,8 +1,6 @@
 using System.Globalization;
 
-// The record sits in the plug-in namespace (its file lives beside RemotePlugin) so the dependency stays Isolation -> Plugins:
-// the 32-bit routing code chooses a launch, the isolation proxy starts and supervises it.
-namespace TabForge.AudioEngine.Plugins;
+namespace TabForge.AudioEngine.Isolation;
 
 // Owns: the immutable launch record of a plug-in's own process (which executable, which mode, which transport, how many audio
 // slots, and any Wine environment) and its argument list.

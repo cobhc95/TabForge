@@ -5,9 +5,9 @@ using System.Linq;
 using System.Threading;
 using NAudio.Wave;
 using TabForge.Audio.Contracts;
+using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Mixing;
 using TabForge.AudioEngine.Output;
-using TabForge.AudioEngine.Plugins;
 using Xunit;
 using EH = TabForge.AudioEngine.EngineHost.Headless;
 

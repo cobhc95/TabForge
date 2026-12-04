@@ -8,9 +8,9 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the Phase 1 architecture seams guard: no new static mutable state or static events, no new
-//   TabForge namespace cycle, no Core to Avalonia reference, no Core folder naming a layer above its own, no engine to Core reference, no engine
-//   name in editor code, no new Debug.WriteLine outside the log facade and no new untagged empty catch block. Each rule is a shrink-only
-//   per-file baseline or allows nothing.
+//   TabForge namespace cycle, no Core to Avalonia reference, no Core folder naming a layer above its own, no new namespace off its folder
+//   path, no engine to Core reference, no engine name in editor code, no new Debug.WriteLine outside the log facade and no new untagged empty
+//   catch block. Each rule is a shrink-only baseline or allows nothing.
 // Does not own: product code, the theme/drawing/layout token rules (their own test files) or docs truth.
 // Tests: ArchitectureGuardTests (this file).
 public sealed class ArchitectureGuardTests
@@ -56,6 +56,28 @@ public sealed class ArchitectureGuardTests
     private static readonly Regex TabForgeNamePattern = new(@"(?<![\w.])(?:global::\s*)?TabForge\s*\.\s*([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*)", RegexOptions.Compiled);
     private static readonly Regex WhitespacePattern = new(@"\s+", RegexOptions.Compiled);
     private static readonly Regex XmlCommentPattern = new(@"<!--.*?-->", RegexOptions.Compiled | RegexOptions.Singleline);
+
+    // A file's namespace is its project's root namespace plus its folder path, to two folder levels; deeper folders share the second level's namespace.
+    private const string AllSource = "Source/src/";
+    private static readonly Dictionary<string, string> RootNamespaces = new(StringComparer.Ordinal)
+    {
+        ["TabForge.Core"] = "TabForge", ["TabForge.Avalonia"] = "TabForge.Avalonia",
+        ["TabForge.AudioEngine"] = "TabForge.AudioEngine", ["TabForge.Audio.Contracts"] = "TabForge.Audio.Contracts",
+    };
+    // The exceptions: a folder (ends in /) or a file, and the project or folder whose namespace it takes instead. Each is forced, by what its comment says.
+    private static readonly (string Path, string Home)[] NamespaceHomes =
+    {
+        // One static partial class SelfTest spans every self-test folder, and a partial type has one namespace: the bare TabForge.
+        ("TabForge.Avalonia/SelfTests/", "TabForge.Core"),
+        // The per-OS halves of the platform ports: the Windows folder is left out of the portable build, so users import the one namespace every target has.
+        ("TabForge.Audio.Contracts/Platform/", "TabForge.Audio.Contracts/Platform"),
+        // Partial parts of SettingsCatalog that sit with their feature: a partial type has one namespace, the one of its home folder.
+        ("TabForge.Core/Audio/Metering/MasterMeterSettingsRows.cs", "TabForge.Core/Services/Settings"),
+        ("TabForge.Core/Features/Band/BandSettingsRows.cs", "TabForge.Core/Services/Settings"),
+        ("TabForge.Core/Features/KeyboardMode/KeyboardModeSettingsRows.cs", "TabForge.Core/Services/Settings"),
+        ("TabForge.Core/Features/LiveInput/LiveInputSettingsRows.cs", "TabForge.Core/Services/Settings"),
+        ("TabForge.Core/Features/Video/VideoSettingsRows.cs", "TabForge.Core/Services/Settings"),
+    };
 
     private static readonly Regex DebugWriteLinePattern = new(@"Debug\.WriteLine", RegexOptions.Compiled);
 
@@ -419,6 +441,61 @@ public sealed class ArchitectureGuardTests
     public void CoreLayerRuleClassifiesFolders(string folder, string namespaceRoot, bool expectedAbove)
     {
         Assert.Equal(expectedAbove, IsLayerAbove(folder, namespaceRoot));
+    }
+
+    // The files that still differ are counted per folder and declared namespace in NamespaceBaseline.txt; a count only shrinks.
+    [Fact]
+    public void NamespaceFollowsFolder()
+    {
+        var repo = ArchitectureScan.RepoRoot();
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var file in ScannedSources(repo, "NamespaceFolder"))
+        {
+            var rel = ArchitectureScan.Relative(repo, file);
+            string text;
+            try
+            {
+                text = ArchitectureScan.ReadText(file);
+            }
+            catch (IOException)
+            {
+                continue;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                continue;
+            }
+            var ns = NamespacePattern.Match(ArchitectureScan.Strip(text, stripStrings: true));
+            var declared = ns.Success ? ns.Groups[1].Value : "(global)";
+            if (declared.Equals(ExpectedNamespace(rel), StringComparison.Ordinal))
+                continue;
+            var key = rel.Substring(AllSource.Length, rel.LastIndexOf('/') - AllSource.Length) + "|" + declared;
+            counts[key] = counts.GetValueOrDefault(key) + 1;
+        }
+        Assert.All(NamespaceHomes, e => Assert.True(e.Path.EndsWith('/') ? Directory.Exists(Path.Combine(repo, AllSource + e.Path)) : File.Exists(Path.Combine(repo, AllSource + e.Path)),
+            $"{e.Path} is a namespace exception but does not exist: remove its entry"));
+        ArchitectureScan.AssertCountRatchet(counts, new Dictionary<string, List<int>>(), BaselinePath(repo, "NamespaceBaseline.txt"), WriteBaselineEnvVar, "NamespaceFolder");
+    }
+
+    private static string ExpectedNamespace(string rel)
+    {
+        var path = rel.Substring(AllSource.Length);
+        var home = NamespaceHomes.FirstOrDefault(e => e.Path.EndsWith('/') ? path.StartsWith(e.Path, StringComparison.Ordinal) : path.Equals(e.Path, StringComparison.Ordinal)).Home;
+        var parts = (home ?? path.Substring(0, path.LastIndexOf('/'))).Split('/');
+        return string.Join(".", parts.Skip(1).Take(2).Prepend(RootNamespaces[parts[0]]));
+    }
+
+    [Theory]
+    [InlineData("TabForge.Core/Score/Editing/X.cs", "TabForge.Score.Editing")]
+    [InlineData("TabForge.Core/Services/Export/LegacyGp/X.cs", "TabForge.Services.Export")]
+    [InlineData("TabForge.Audio.Contracts/X.cs", "TabForge.Audio.Contracts")]
+    [InlineData("TabForge.Audio.Contracts/Midi/Processors/X.cs", "TabForge.Audio.Contracts.Midi.Processors")]
+    [InlineData("TabForge.Audio.Contracts/Platform/Windows/X.cs", "TabForge.Audio.Contracts.Platform")]
+    [InlineData("TabForge.Avalonia/SelfTests/Release/Fuzz/X.cs", "TabForge")]
+    [InlineData("TabForge.Core/Features/Video/VideoSettingsRows.cs", "TabForge.Services.Settings")]
+    public void NamespaceRuleMapsFoldersToNamespaces(string path, string expected)
+    {
+        Assert.Equal(expected, ExpectedNamespace(AllSource + path));
     }
 
     // The engine sees the app only through Audio.Contracts, and Contracts stands alone: checked in the project files and in the built assemblies.

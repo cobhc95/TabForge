@@ -11,6 +11,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
+using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Models;

@@ -1,3 +1,5 @@
+using TabForge.Audio.Contracts;
+
 namespace TabForge.Models;
 
 // Owns: the velocity meter of a MIDI-armed track's input strip: the latest note-on of a track in one atomic slot (written on the MIDI driver thread,

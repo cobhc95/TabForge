@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text;
 using AlphaTab;
 using AlphaTab.Importer;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
 using static TabForge.Services.GuitarProBarConverter;

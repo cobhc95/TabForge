@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using TabForge.AudioEngine.Isolation;
-using TabForge.AudioEngine.Plugins;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -240,23 +239,23 @@ public sealed class Vst32WineSeamTests
         Directory.CreateDirectory(Path.GetDirectoryName(wine)!);
         File.WriteAllBytes(wine, []);
 
-        var found = TabForge.Plugins.WineBridgeSupport.WineExecutable(folder.Path, _ => null);
+        var found = TabForge.Audio.Contracts.Plugins.WineBridgeSupport.WineExecutable(folder.Path, _ => null);
 
         Assert.Equal(Path.GetFullPath(wine), found);
-        Assert.Contains("Wine", TabForge.Plugins.WineBridgeSupport.RefusalFor(TabForge.Platform.HostOs.Linux));
-        Assert.Contains("Windows", TabForge.Plugins.WineBridgeSupport.RefusalFor(TabForge.Platform.HostOs.MacOS));
+        Assert.Contains("Wine", TabForge.Audio.Contracts.Plugins.WineBridgeSupport.RefusalFor(TabForge.Audio.Contracts.Platform.HostOs.Linux));
+        Assert.Contains("Windows", TabForge.Audio.Contracts.Plugins.WineBridgeSupport.RefusalFor(TabForge.Audio.Contracts.Platform.HostOs.MacOS));
     }
 
     [Fact]
     public void TheScanAddsThePrivateWinePrefixVst2Folders()
     {
-        var inputs = new TabForge.Plugins.PluginScanInputs(TabForge.Platform.HostOs.Linux, "/home/u", "", "", "",
+        var inputs = new TabForge.Plugins.PluginScanInputs(TabForge.Audio.Contracts.Platform.HostOs.Linux, "/home/u", "", "", "",
             WinePrefix: "/home/u/.local/share/TabForge/wine/prefix");
         var roots = TabForge.Plugins.PluginScanFolders.Vst2(inputs);
 
         Assert.Contains(roots, r => r.EndsWith(Path.Combine("Program Files (x86)", "Common Files", "VST2")));
         Assert.Contains(roots, r => r.EndsWith(Path.Combine("Program Files", "Steinberg", "VstPlugins")));
-        Assert.Empty(TabForge.Plugins.PluginScanFolders.Vst2(inputs with { Os = TabForge.Platform.HostOs.Windows }));
+        Assert.Empty(TabForge.Plugins.PluginScanFolders.Vst2(inputs with { Os = TabForge.Audio.Contracts.Platform.HostOs.Windows }));
         Assert.Empty(TabForge.Plugins.PluginScanFolders.Vst2(inputs with { WinePrefix = "" }));
     }
 
@@ -268,46 +267,46 @@ public sealed class Vst32WineSeamTests
         var dll64 = folder.Write("Hand64.dll", Vst32TestAssets.PeImage(x86: false));
 
         var windows = TabForge.Avalonia.Views.Fx.PluginBrowserSession.FromFile(dll32, out var windowsProblem,
-            TabForge.Platform.HostOs.Windows, wineBridge: true);
+            TabForge.Audio.Contracts.Platform.HostOs.Windows, wineBridge: true);
         Assert.Null(windowsProblem);
-        Assert.Equal(TabForge.Plugins.PluginFormats.Bridged32, windows!.Format);
+        Assert.Equal(TabForge.Audio.Contracts.Plugins.PluginFormats.Bridged32, windows!.Format);
 
         var linux = TabForge.Avalonia.Views.Fx.PluginBrowserSession.FromFile(dll32, out var linuxProblem,
-            TabForge.Platform.HostOs.Linux, wineBridge: false);
+            TabForge.Audio.Contracts.Platform.HostOs.Linux, wineBridge: false);
         Assert.Null(linux);
         Assert.Contains("Wine", linuxProblem);
         Assert.DoesNotContain("bridged", linuxProblem, StringComparison.OrdinalIgnoreCase);
 
         var linuxWithWine = TabForge.Avalonia.Views.Fx.PluginBrowserSession.FromFile(dll32, out var wineProblem,
-            TabForge.Platform.HostOs.Linux, wineBridge: true);
+            TabForge.Audio.Contracts.Platform.HostOs.Linux, wineBridge: true);
         Assert.Null(wineProblem);
-        Assert.Equal(TabForge.Plugins.PluginFormats.Bridged32, linuxWithWine!.Format);
+        Assert.Equal(TabForge.Audio.Contracts.Plugins.PluginFormats.Bridged32, linuxWithWine!.Format);
 
         var mac = TabForge.Avalonia.Views.Fx.PluginBrowserSession.FromFile(dll32, out var macProblem,
-            TabForge.Platform.HostOs.MacOS, wineBridge: false);
+            TabForge.Audio.Contracts.Platform.HostOs.MacOS, wineBridge: false);
         Assert.Null(mac);
         Assert.DoesNotContain("bridged", macProblem, StringComparison.OrdinalIgnoreCase);
 
         var linux64 = TabForge.Avalonia.Views.Fx.PluginBrowserSession.FromFile(dll64, out var linux64Problem,
-            TabForge.Platform.HostOs.Linux, wineBridge: true);
+            TabForge.Audio.Contracts.Platform.HostOs.Linux, wineBridge: true);
         Assert.Null(linux64);
         Assert.Contains("64-bit", linux64Problem);
 
         var linux64WithHelper = TabForge.Avalonia.Views.Fx.PluginBrowserSession.FromFile(dll64, out var linux64WineProblem,
-            TabForge.Platform.HostOs.Linux, wineBridge: true, wineBridge64: true);
+            TabForge.Audio.Contracts.Platform.HostOs.Linux, wineBridge: true, wineBridge64: true);
         Assert.Null(linux64WineProblem);
-        Assert.Equal(TabForge.Plugins.PluginFormats.Bridged64, linux64WithHelper!.Format);
+        Assert.Equal(TabForge.Audio.Contracts.Plugins.PluginFormats.Bridged64, linux64WithHelper!.Format);
 
         var linux64NoWine = TabForge.Avalonia.Views.Fx.PluginBrowserSession.FromFile(dll64, out var linux64NoWineProblem,
-            TabForge.Platform.HostOs.Linux, wineBridge: false, wineBridge64: false);
+            TabForge.Audio.Contracts.Platform.HostOs.Linux, wineBridge: false, wineBridge64: false);
         Assert.Null(linux64NoWine);
         Assert.Contains("Wine", linux64NoWineProblem);
         Assert.Contains("64-bit", linux64NoWineProblem);
 
         var windows64 = TabForge.Avalonia.Views.Fx.PluginBrowserSession.FromFile(dll64, out var windows64Problem,
-            TabForge.Platform.HostOs.Windows, wineBridge: true, wineBridge64: false);
+            TabForge.Audio.Contracts.Platform.HostOs.Windows, wineBridge: true, wineBridge64: false);
         Assert.Null(windows64Problem);
-        Assert.Equal(TabForge.Plugins.PluginFormats.Vst2, windows64!.Format);
+        Assert.Equal(TabForge.Audio.Contracts.Plugins.PluginFormats.Vst2, windows64!.Format);
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-namespace TabForge.Audio.Contracts;
+namespace TabForge.Audio.Contracts.Platform;
 
 // Owns: loading the native tfportable library (miniaudio audio + RtMidi MIDI behind a small C ABI, native/tfportable) and calling it through function
 //   pointers, so a missing library is a normal "not available" answer and no P/Invoke is declared outside the platform folders.

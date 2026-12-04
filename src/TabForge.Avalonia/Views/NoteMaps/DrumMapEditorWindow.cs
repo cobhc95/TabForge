@@ -17,6 +17,8 @@ using TabForge.Presenters;
 using TabForge.Services;
 using TabForge.Platform.Theme;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Audio.Contracts;
+using TabForge.Text;
 
 namespace TabForge.Avalonia.Views.NoteMaps;
 

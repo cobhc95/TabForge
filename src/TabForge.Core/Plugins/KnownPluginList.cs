@@ -1,3 +1,4 @@
+using TabForge.Audio.Contracts.Plugins;
 using TabForge.Services;
 
 namespace TabForge.Plugins;
