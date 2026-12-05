@@ -65,7 +65,7 @@ public sealed class DocumentSaveFlow
 
     /// <summary>Whether the document has a path in a writable format.</summary>
     public static bool CanSaveInPlace(string? path) =>
-        !string.IsNullOrWhiteSpace(path) && (path.EndsWith(".tforge", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".gp", StringComparison.OrdinalIgnoreCase) || path.EndsWith(Features.TuxGuitar.TuxGuitarImporter.Extension, StringComparison.OrdinalIgnoreCase));
+        !string.IsNullOrWhiteSpace(path) && (path.EndsWith(".tforge", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".gp", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Runs <paramref name="body"/> under a save claim taken now (the window takes it before its first dialog); when a save already runs the body does
@@ -201,6 +201,14 @@ public sealed class DocumentSaveFlow
         var report = await _controller.ExportLegacyCopyAsync(document, path, format, confirm, hold);
         if (report is null) return new SaveOutcome(false, true, "Export cancelled: nothing was written");
         return new SaveOutcome(false, false, $"Exported {Path.GetFileName(path)} (a copy for older programs; the song stays as it was)", Wrote: true);
+    }
+
+    /// <summary>Save as .tg or File > Export: a TuxGuitar copy, handled exactly like <see cref="ExportLegacyAsync"/> (the song's own file and unsaved state stay as they were).</summary>
+    public async Task<SaveOutcome> ExportTuxGuitarAsync(SongDocument document, string path, Func<GpPreflightReport, Task<bool>> confirm, DocumentController.SaveHold hold)
+    {
+        var report = await _controller.ExportTuxGuitarCopyAsync(document, path, confirm, hold);
+        if (report is null) return new SaveOutcome(false, true, "Export cancelled: nothing was written");
+        return new SaveOutcome(false, false, $"Exported {Path.GetFileName(path)} (a copy for other programs; the song stays as it was)", Wrote: true);
     }
 
     /// <summary>Status text for a clean .gp write: the files that were written, including a "(compatible)" sibling used instead of the requested name.</summary>

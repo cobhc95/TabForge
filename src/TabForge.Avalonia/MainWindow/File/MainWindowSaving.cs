@@ -36,7 +36,7 @@ public sealed class MainWindowSaving
     private readonly Func<SavePrompt, Task<PromptButton>> _ask;
     private readonly Func<DegradedSaveGate> _degraded;
     private readonly MediaSaveStep? _media;
-    private readonly Func<GpPreflightReport, string, LegacyGpFormat, Task<bool>>? _askLegacy;
+    private readonly Func<GpPreflightReport, string, string, Task<bool>>? _askLegacy;
 
     /// <param name="dialogs">Asks where to save.</param>
     /// <param name="owner">The window the dialog belongs to.</param>
@@ -46,10 +46,10 @@ public sealed class MainWindowSaving
     /// <param name="ask">Shows a question with buttons (the degraded-mode overwrite question) and returns the button the person pressed.</param>
     /// <param name="degraded">The degraded mode of the process (read at each save: it is set by an unexpected error at any time).</param>
     /// <param name="media">The step run before each write that offers to copy audio from outside the song folder into it; null (tests) does nothing.</param>
-    /// <param name="askLegacy">Shows what a .gp3 / .gp4 / .gp5 copy leaves out (report, file name, format) and answers whether to save it; null (tests) saves without asking.</param>
+    /// <param name="askLegacy">Shows what a .gp3 / .gp4 / .gp5 / .tg copy leaves out (report, file name, extension) and answers whether to save it; null (tests) saves without asking.</param>
     public MainWindowSaving(IFileDialogs dialogs, object? owner, Action<string> report, SongPluginStates pluginStates, Func<string> defaultSaveFormat,
         Func<SavePrompt, Task<PromptButton>> ask, Func<DegradedSaveGate> degraded, MediaSaveStep? media = null,
-        Func<GpPreflightReport, string, LegacyGpFormat, Task<bool>>? askLegacy = null)
+        Func<GpPreflightReport, string, string, Task<bool>>? askLegacy = null)
     {
         _media = media;
         _askLegacy = askLegacy;
@@ -79,8 +79,8 @@ public sealed class MainWindowSaving
                 _report("No changes to save");
                 return true;
             }
-            // A changed .gp3 / .gp4 / .gp5 goes back to its own file when that format holds everything in the song; otherwise the person picks a format.
-            if (LegacyGpFormats.TryFromPath(document.LabelPath, out var own) && await SaveLegacyInPlace(document, document.LabelPath!, own, hold) is { } saved) return saved;
+            // A changed .gp3 / .gp4 / .gp5 / .tg goes back to its own file when that format holds everything in the song; otherwise the person picks a format.
+            if (CopyExtension(document.LabelPath) is { } own && await SaveLegacyInPlace(document, document.LabelPath!, own, hold) is { } saved) return saved;
             return await SaveAsHeld(document, hold);
         }
         var path = document.Path!;
@@ -97,7 +97,7 @@ public sealed class MainWindowSaving
 
     // Writes the song to its own older-format file only when that loses nothing. True: written (the song is clean unless it was edited meanwhile);
     // false: the write failed or the person declined to overwrite; null: the format cannot hold the song, so the caller asks for a format.
-    private async Task<bool?> SaveLegacyInPlace(SongDocument document, string path, LegacyGpFormat format, DocumentController.SaveHold hold)
+    private async Task<bool?> SaveLegacyInPlace(SongDocument document, string path, string extension, DocumentController.SaveHold hold)
     {
         if (_degraded().MustConfirmOverwrite(path) && File.Exists(path))
         {
@@ -110,7 +110,7 @@ public sealed class MainWindowSaving
         try
         {
             var version = document.Project.EditVersion;
-            var outcome = await _flow.ExportLegacyAsync(document, path, format, _ => Task.FromResult(false), hold);
+            var outcome = await ExportCopy(document, path, extension, _ => Task.FromResult(false), hold);
             if (!outcome.Wrote) return null;   // something would be lost: nothing was written
             if (document.Project.EditVersion == version) document.MarkClean();
             _degraded().ConfirmOverwrite(path);
@@ -146,15 +146,25 @@ public sealed class MainWindowSaving
             FileName = SafeFileNames.SafeFileName(Path.GetFileNameWithoutExtension(document.LabelPath) is { Length: > 0 } name ? name : document.Project.Title, "Untitled"),
         }, _owner);
         if (path is null) return false;
-        // An older-format file is a copy: the song stays on its own file and unsaved, so this save is not a save of the song (false).
-        return LegacyGpFormats.TryFromPath(path, out var legacy) ? await ExportLegacyCopyOnly(document, path, legacy, hold) : await SaveTo(document, path, hold);
+        // An older-format or .tg file is a copy: the song stays on its own file and unsaved, so this save is not a save of the song (false).
+        return CopyExtension(path) is { } copy ? await ExportLegacyCopyOnly(document, path, copy, hold) : await SaveTo(document, path, hold);
     }
 
-    private async Task<bool> ExportLegacyCopyOnly(SongDocument document, string path, LegacyGpFormat format, DocumentController.SaveHold hold)
+    private async Task<bool> ExportLegacyCopyOnly(SongDocument document, string path, string extension, DocumentController.SaveHold hold)
     {
-        await ExportLegacyHeld(document, path, format, hold);
+        await ExportLegacyHeld(document, path, extension, hold);
         return false;
     }
+
+    /// <summary>The extension of a type the song is only copied to (.gp3, .gp4, .gp5, .tg); null for one Save writes whole.</summary>
+    private static string? CopyExtension(string? path) =>
+        LegacyGpFormats.TryFromPath(path, out var legacy) ? LegacyGpFormats.Extension(legacy)
+        : TabForge.Services.Files.FileTypes.IsTuxGuitar(Path.GetExtension(path ?? "")) ? TabForge.Features.TuxGuitar.TuxGuitarImporter.Extension : null;
+
+    private Task<SaveOutcome> ExportCopy(SongDocument document, string path, string extension, Func<GpPreflightReport, Task<bool>> confirm, DocumentController.SaveHold hold) =>
+        LegacyGpFormats.TryFromPath(extension, out var legacy)
+            ? _flow.ExportLegacyAsync(document, path, legacy, confirm, hold)
+            : _flow.ExportTuxGuitarAsync(document, path, confirm, hold);
 
     /// <summary>
     /// File > Export > .gp5 / .gp4 / .gp3: asks for a path, shows what the format leaves out (only when something is), and writes a copy for older programs.
@@ -170,22 +180,22 @@ public sealed class MainWindowSaving
             Key = TabForge.Services.Settings.DialogKeys.ExportGpLegacy, Title = $"Export {LegacyGpFormats.Label(format)}", Filter = LegacyGpFormats.DialogFilter(format), DefaultExt = LegacyGpFormats.Extension(format), AddExtension = true,
             FileName = SafeFileNames.SafeFileName(Path.GetFileNameWithoutExtension(document.LabelPath) is { Length: > 0 } name ? name : document.Project.Title, "Untitled"),
         }, _owner);
-        return path is null ? false : await ExportLegacyHeld(document, path, format, hold);
+        return path is null ? false : await ExportLegacyHeld(document, path, LegacyGpFormats.Extension(format), hold);
     }
 
-    private async Task<bool> ExportLegacyHeld(SongDocument document, string path, LegacyGpFormat format, DocumentController.SaveHold hold)
+    private async Task<bool> ExportLegacyHeld(SongDocument document, string path, string extension, DocumentController.SaveHold hold)
     {
         try
         {
             var name = Path.GetFileName(path);
-            var outcome = await _flow.ExportLegacyAsync(document, path, format, report => _askLegacy is null ? Task.FromResult(true) : _askLegacy(report, name, format), hold);
+            var outcome = await ExportCopy(document, path, extension, report => _askLegacy is null ? Task.FromResult(true) : _askLegacy(report, name, extension), hold);
             if (outcome.Message.Length > 0) _report.Render(outcome.Message);
             return outcome.Wrote;
         }
         catch (Exception ex)
         {
             // Reported, not swallowed: the file is staged beside the target and swapped in only when complete, so a failure leaves an earlier file as it was.
-            _report.Render($"{LegacyGpFormats.Extension(format)} export failed: " + ex.Message);
+            _report.Render($"{extension} export failed: " + ex.Message);
             return false;
         }
     }

@@ -15,7 +15,7 @@ internal static class MidiExportSlices
     {
         var events = new List<(int Tick, byte[] Bytes)>();
         var nameBytes = new List<byte>();
-        MidiExportService.WriteMeta(nameBytes, 0, 0x03, System.Text.Encoding.ASCII.GetBytes("TabForge " + project.Title));
+        MidiExportService.WriteMeta(nameBytes, 0, 0x03, System.Text.Encoding.UTF8.GetBytes("TabForge " + project.Title));
         events.Add((0, nameBytes.ToArray()));
         // The time signature in force at the range start is written first, later changes keep their relative ticks.
         var lastNum = project.TimeSignatureNumerator;
@@ -168,7 +168,7 @@ internal static class MidiExportSlices
         head.AddRange(items.OrderBy(i => i.Tick));   // stable: same-tick events keep their order
         var track = project.Tracks[trackIndex];
         var nameBytes = new List<byte>();
-        MidiExportService.WriteMeta(nameBytes, 0, 0x03, System.Text.Encoding.ASCII.GetBytes(string.IsNullOrWhiteSpace(track.Name) ? "Track" : track.Name));
+        MidiExportService.WriteMeta(nameBytes, 0, 0x03, System.Text.Encoding.UTF8.GetBytes(string.IsNullOrWhiteSpace(track.Name) ? "Track" : track.Name));
         head.Insert(0, (0, nameBytes.ToArray()));
 
         var body = new List<byte>();

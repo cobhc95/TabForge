@@ -45,6 +45,8 @@ internal sealed partial class LegacyGpWriter
         WriteInformation();
         if (!V5) _w.Byte(WriteGlobalTripletFeel());
         if (V4) WriteLyrics();
+        else if (_score.Tracks.Any(t => BeatLyrics(t).Any(x => x.Lines.Length > 0)))
+            Hit("Lyrics", $"not written: a {LegacyGpFormats.Extension(_format)} file has no lyrics");
         if (_version >= 510) { _w.Int(100); _w.Int(0); _w.Zeros(11); }          // master volume, reverb and the 10-band equaliser with its gain
         if (V5) WritePageSetup();
         _w.Int((int)Math.Round(_score.Tempo));
@@ -111,31 +113,43 @@ internal sealed partial class LegacyGpWriter
         _bar = -1;
     }
 
-    /// <summary>The lyrics of the first track that has any: its number, then five lines each with the bar it starts at. The syllables follow the order of the notes.</summary>
+    /// <summary>
+    /// The lyrics of the first track that has any: its number, then five lines (verse 1 to 5), each with the bar it starts at. The reader hands one syllable to
+    /// each note beat from the first note of that bar on, so a note beat without a syllable gets an empty one ("_") and the later syllables keep their beats.
+    /// </summary>
     private void WriteLyrics()
     {
-        var tracks = _score.Tracks.Select((t, i) => (Track: t, Index: i)).Where(x => LyricBeats(x.Track).Any()).ToList();
+        var tracks = _score.Tracks.Select((t, i) => (Track: t, Index: i)).Where(x => BeatLyrics(x.Track).Any(b => b.Lines.Length > 0)).ToList();
         if (tracks.Count == 0) { _w.Int(0); for (var i = 0; i < 5; i++) { _w.Int(0); _w.IntString(""); } return; }
         var (track, index) = tracks[0];
         if (tracks.Count > 1) Hit("Lyrics on more than one track", "only the first track with lyrics keeps them");
-        var beats = LyricBeats(track).ToList();
-        var text = new List<string>();
-        foreach (var group in beats.OrderBy(x => x.Bar).ThenBy(x => x.Order))
-            foreach (var syllable in group.Syllables) text.Add(syllable.Length == 0 ? "_" : syllable);
+        var all = BeatLyrics(track).ToList();
+        foreach (var rest in all.Where(x => x.IsRest && x.Lines.Length > 0)) { _bar = rest.Bar; Hit("Lyrics on rests", "not written: the format puts lyrics on notes only"); }
+        _bar = -1;
+        var beats = all.Where(x => !x.IsRest).ToList();
+        if (beats.Any(x => x.Lines.Length > 5)) Hit("More than five lyric lines", "lines 6 and up are left out");
         _w.Int(index + 1);
-        _w.Int(beats.Min(x => x.Bar) + 1); _w.IntString(string.Join(" ", text));
-        for (var i = 1; i < 5; i++) { _w.Int(0); _w.IntString(""); }
+        for (var verse = 0; verse < 5; verse++)
+        {
+            string Syllable(int i) => verse < beats[i].Lines.Length ? beats[i].Lines[verse] : "";
+            var sung = Enumerable.Range(0, beats.Count).Where(i => Syllable(i).Length > 0).ToList();
+            if (sung.Count == 0) { _w.Int(0); _w.IntString(""); continue; }
+            var bar = beats[sung[0]].Bar;
+            var first = beats.FindIndex(x => x.Bar == bar);
+            var last = sung[^1];
+            var text = Enumerable.Range(first, last - first + 1).Select(i => Syllable(i) is { Length: > 0 } s ? s.Replace(' ', '+') : "_");   // "+" is a space inside a syllable
+            _w.Int(bar + 1); _w.IntString(string.Join(" ", text));
+        }
     }
 
-    private static IEnumerable<(int Bar, int Order, string[] Syllables)> LyricBeats(Track track)
+    /// <summary>The beats of the first voice in order, as the file holds them (grace beats ride on their note), with each one's lyric lines ("" for an empty line) and whether it is a rest.</summary>
+    private static IEnumerable<(int Bar, bool IsRest, string[] Lines)> BeatLyrics(Track track)
     {
         var staff = track.Staves[0];
         for (var b = 0; b < staff.Bars.Count; b++)
-        {
-            var order = 0;
             foreach (var beat in staff.Bars[b].Voices[0].Beats)
-                if (beat.Lyrics is { Count: > 0 } lines && lines.Any(l => !string.IsNullOrWhiteSpace(l)) && beat.Notes.Count > 0)
-                    yield return (b, order++, lines.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim()).ToArray());
-        }
+                if (beat.GraceType == GraceType.None)
+                    yield return (b, beat.Notes.Count == 0,
+                        beat.Lyrics is { Count: > 0 } lines && lines.Any(l => !string.IsNullOrWhiteSpace(l)) ? lines.Select(l => l.Trim()).ToArray() : Array.Empty<string>());
     }
 }

@@ -102,14 +102,19 @@ public sealed partial class SongProject
         }
     }
 
-    /// <summary>A shallow copy without the tracks added from startup templates (what is written to a .tforge file).</summary>
+    /// <summary>A shallow copy without the untouched tracks added from startup templates (what is written to a .tforge file); one that holds notes or audio clips is kept.</summary>
     public SongProject WithoutStartupTracks()
     {
         var copy = (SongProject)MemberwiseClone();
         copy.DisplayStateChanged = null;
         copy.TimelineMarked = null;
         copy._songExtentMeasureCache = null;
-        copy.Tracks = Tracks.Where(t => t.StartupTemplateId is null).ToList();
+        copy.Tracks = Tracks.Where(t => t is null || !IsUntouchedStartupTrack(t)).ToList();
         return copy;
     }
+
+    /// <summary>A startup-template track with no notes and no audio clips: the template adds it again, so the file leaves it out.</summary>
+    public static bool IsUntouchedStartupTrack(TrackModel track) =>
+        track.StartupTemplateId is not null && (track.AudioClips?.Count ?? 0) == 0
+        && !(track.Measures ?? new()).Any(m => m is not null && (m.Cells ?? new()).Concat(m.Voice2Cells ?? new()).Any(c => c is not null && c.Notes.Count > 0));
 }

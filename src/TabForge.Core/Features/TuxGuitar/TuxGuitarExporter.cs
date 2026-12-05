@@ -6,11 +6,12 @@ using TabForge.Models;
 namespace TabForge.Features.TuxGuitar;
 
 // Owns: writing a song as a TuxGuitar file (.tg: a zip holding content.xml) from the song model.
-// Does not own: reading the file (TuxGuitarImporter) and embedding a native copy.
-// Tests: TuxGuitarTests.
+// Does not own: reading the file (TuxGuitarImporter), embedding a native copy, what a copy leaves out (Documents.TuxGuitarLosses) or the question asked before a copy is written.
+// Tests: TuxGuitarTests, TuxGuitarExportFixTests.
 public static class TuxGuitarExporter
 {
     private const long TickPerQuarter = 2882880;
+    private const double SlotTicks = TickPerQuarter / 4.0;
 
     public static void Save(SongProject project, string path)
     {
@@ -66,7 +67,9 @@ public static class TuxGuitarExporter
         }
         var barCount = tracks.Count > 0 ? tracks.Max(t => t.Measures.Count) : 0;
         for (var i = 0; i < barCount; i++) song.Add(BuildHeader(project, tracks, i));
-        foreach (var track in tracks) song.Add(BuildTrack(project, track, channelId[track], barCount));
+        // A bar is as long as its header's time signature says, so every track's next bar starts where the reader expects it.
+        var barSlots = Enumerable.Range(0, barCount).Select(i => { var (num, den) = Signature(project, tracks, i); return 16.0 * num / Math.Max(1, den); }).ToArray();
+        foreach (var track in tracks) song.Add(BuildTrack(project, track, channelId[track], barSlots));
         return new XElement("TuxGuitarFile", new XElement("TGVersion", new XAttribute("major", 2), new XAttribute("minor", 1), new XAttribute("revision", 0)), song);
     }
 
@@ -90,11 +93,16 @@ public static class TuxGuitarExporter
             new XElement("TGChannelParameter", new XAttribute("key", "gm-channel-2"), new XAttribute("value", Math.Clamp(track.MidiChannel, 0, 15))));
     }
 
-    private static XElement BuildHeader(SongProject project, List<TrackModel> tracks, int index)
+    /// <summary>The time signature of bar <paramref name="index"/>: the first track that has the bar decides.</summary>
+    private static (int Num, int Den) Signature(SongProject project, List<TrackModel> tracks, int index)
     {
         var reference = tracks.Select(t => t.Measures.Count > index ? t.Measures[index] : null).FirstOrDefault(m => m is not null) ?? new MeasureModel();
-        var num = reference.TimeSigNum ?? project.TimeSignatureNumerator;
-        var denom = reference.TimeSigDenom ?? project.TimeSignatureDenominator;
+        return (reference.TimeSigNum ?? project.TimeSignatureNumerator, reference.TimeSigDenom ?? project.TimeSignatureDenominator);
+    }
+
+    private static XElement BuildHeader(SongProject project, List<TrackModel> tracks, int index)
+    {
+        var (num, denom) = Signature(project, tracks, index);
         var tempo = HeaderTempo(project, tracks, index);
         var header = new XElement("TGMeasureHeader",
             new XElement("timeSignature", new XAttribute("denominator", denom), new XAttribute("numerator", num)),
@@ -151,8 +159,9 @@ public static class TuxGuitarExporter
         return TripletFeels.None;
     }
 
-    private static XElement BuildTrack(SongProject project, TrackModel track, int channelId, int barCount)
+    private static XElement BuildTrack(SongProject project, TrackModel track, int channelId, double[] barSlots)
     {
+        var barCount = barSlots.Length;
         var element = new XElement("TGTrack", new XAttribute("maxFret", Math.Clamp(track.NumberOfFrets, 12, 36)),
             new XElement("name", track.Name ?? ""),
             new XElement("channelId", channelId));
@@ -170,65 +179,59 @@ public static class TuxGuitarExporter
         }
         element.Add(new XElement("TGLyric", new XAttribute("from", 1)));
         long start = TickPerQuarter;
+        string modelClef = Clefs.Guitar; string? clef = null; int? key = null;
         for (var i = 0; i < barCount; i++)
         {
             var measure = i < track.Measures.Count ? track.Measures[i] : null;
-            element.Add(BuildMeasure(project, track, measure, i, ref start));
+            var bar = new XElement("TGMeasure");
+            // The clef and key are written on the first bar and wherever they change (the reader carries a clef forward and reads a key per bar).
+            if (measure?.Clef is { Length: > 0 } own) modelClef = own;
+            var barClef = MapClef(modelClef);
+            if (barClef != clef) bar.Add(new XElement("clef", barClef));
+            var barKey = Math.Clamp(measure?.KeySignature ?? project.KeySignature, -7, 7);
+            if (barKey != key) bar.Add(new XElement("keySignature", barKey));
+            (clef, key) = (barClef, barKey);
+            if (measure is not null) AddBeats(bar, track, measure, start);
+            start += (long)Math.Round(barSlots[i] * SlotTicks);   // the next bar starts a whole bar later, however full this one is
+            element.Add(bar);
         }
         return element;
     }
 
-    private static XElement BuildMeasure(SongProject project, TrackModel track, MeasureModel? measure, int index, ref long start)
+    /// <summary>The beats of a bar from <paramref name="barStart"/>: one per start of a beat in either voice, each voice's gaps filled with rests.</summary>
+    private static void AddBeats(XElement bar, TrackModel track, MeasureModel measure, long barStart)
     {
-        var element = new XElement("TGMeasure");
-        if (index == 0)
-        {
-            var clef = measure?.Clef ?? (track.Measures.Count > 0 ? track.Measures[0].Clef : Clefs.Guitar);
-            element.Add(new XElement("clef", MapClef(clef)));
-            var key = measure?.KeySignature ?? project.KeySignature;
-            element.Add(new XElement("keySignature", Math.Clamp(key, -7, 7)));
-        }
-        if (measure is null) return element;
-        var slots = new SortedSet<int>();
-        for (var s = 0; s < measure.Cells.Count; s++)
-            if (IsContent(measure.Cells[s])) slots.Add(s);
-        for (var s = 0; s < measure.Voice2Cells.Count; s++)
-            if (IsContent(measure.Voice2Cells[s])) slots.Add(s);
-        foreach (var slot in slots)
-        {
-            var cell0 = slot < measure.Cells.Count ? measure.Cells[slot] : null;
-            var cell1 = slot < measure.Voice2Cells.Count ? measure.Voice2Cells[slot] : null;
-            var beat = BuildBeat(track, cell0, cell1, start);
-            start += DurationTicks(beat);
-            element.Add(beat);
-        }
-        return element;
+        var voice0 = Events(measure.Cells);
+        var voice1 = Events(measure.Voice2Cells);
+        foreach (var slot in voice0.Keys.Union(voice1.Keys).Order())
+            bar.Add(BuildBeat(track, voice0.GetValueOrDefault(slot), voice1.GetValueOrDefault(slot), barStart + (long)Math.Round(slot * SlotTicks)));
     }
 
-    private static long DurationTicks(XElement beat)
+    /// <summary>A voice's beats by start (in sixteenth slots): its cells, with largest-first rests before a cell that starts after the previous one ends.</summary>
+    private static SortedDictionary<double, TabCell> Events(List<TabCell> cells)
     {
-        var voices = beat.Elements("voice").ToList();
-        var longest = 0L;
-        foreach (var v in voices)
+        var events = new SortedDictionary<double, TabCell>();
+        var cursor = 0.0;
+        for (var i = 0; i < cells.Count; i++)
         {
-            if (v.Attribute("empty")?.Value == "true") continue;
-            var d = v.Element("duration");
-            if (d is null) continue;
-            var denom = IntAttr(d, "value", 4);
-            var dotted = (string?)d.Attribute("dotted");
-            var dots = dotted == "dotted" ? 1 : dotted == "doubleDotted" ? 2 : 0;
-            var div = d.Element("divisionType");
-            var enters = div is not null && int.TryParse((string?)div.Attribute("enters"), out var en) ? en : 1;
-            var times = div is not null && int.TryParse((string?)div.Attribute("times"), out var ti) ? ti : 1;
-            var slots = 16.0 / denom;
-            if (dots == 1) slots *= 1.5;
-            else if (dots == 2) slots *= 1.75;
-            if (enters != 1 || times != 1) slots *= (double)times / enters;
-            var ticks = (long)Math.Round(slots * TickPerQuarter / 4.0);
-            if (ticks > longest) longest = ticks;
+            if (!IsContent(cells[i])) continue;
+            var at = cells[i].RhythmicPosition ?? Math.Max(i, cursor);
+            // Largest rests first, down to a 64th; a smaller gap is left (the reader then places the cell a hair early).
+            for (var den = 1; den <= 64; den *= 2)
+                while (at - cursor >= 16.0 / den - 1e-6)
+                {
+                    events[Math.Round(cursor, 6)] = new TabCell { DurationDenominator = den, IsRest = true };
+                    cursor += 16.0 / den;
+                }
+            events[Math.Round(at, 6)] = cells[i];
+            cursor = at + SlotsOf(cells[i]);
         }
-        return Math.Max(0, longest);
+        return events;
     }
+
+    /// <summary>The cell's length as the reader counts it from what BuildVoice writes.</summary>
+    private static double SlotsOf(TabCell cell) => TuxGuitarImporter.DurationSlots(cell.DurationDenominator, cell.Dots,
+        cell.TupletNumerator > 0 ? cell.TupletNumerator : 1, cell.TupletDenominator > 0 ? cell.TupletDenominator : 1);
 
     private static XElement BuildBeat(TrackModel track, TabCell? cell0, TabCell? cell1, long start)
     {
@@ -260,18 +263,7 @@ public static class TuxGuitarExporter
             return voice;
         }
         foreach (var note in cell.Notes)
-        {
-            if (note.IsGraceNote) continue;
-            var noteEl = BuildNote(track, note, cell);
-            voice.Add(noteEl);
-        }
-        if (voice.Elements("note").Any())
-        {
-            foreach (var grace in cell.Notes.Where(n => n.IsGraceNote))
-            {
-                var main = voice.Elements("note").FirstOrDefault();
-            }
-        }
+            if (!note.IsGraceNote) voice.Add(BuildNote(track, note, cell));   // a grace note rides on the note of its string (BuildNote)
         if (!voice.Elements("note").Any()) voice.SetAttributeValue("empty", "false");
         return voice;
     }
@@ -293,23 +285,27 @@ public static class TuxGuitarExporter
         else if (cell.Accent == 1) element.Add(new XElement("accentuatedNote"));
         else if (cell.Accent == 2) element.Add(new XElement("heavyAccentuatedNote"));
         if (note.Dead) element.Add(new XElement("deadNote"));
-        foreach (var tech in note.Techniques)
+        var t = note.Techniques;
+        // Each mark once, from any of the editor's names for it (TuxGuitarLosses.Written lists them; the others are reported as not written).
+        if (TechniqueNames.HasPalmMute(t)) element.Add(new XElement("palmMute"));
+        if (t.Contains(TechniqueNames.LetRing)) element.Add(new XElement("letRing"));
+        if (t.Contains(TechniqueNames.Hopo) || t.Contains(TechniqueNames.HopoOrigin)) element.Add(new XElement("hammer"));
+        if (grace is null && (t.Contains("Slide") || t.Contains(TechniqueNames.LegatoSlide) || t.Contains(TechniqueNames.ShiftSlide))) element.Add(new XElement("slide"));
+        if (t.Contains(TechniqueNames.Vibrato) || t.Contains(TechniqueNames.WideVibrato)) element.Add(new XElement("vibrato"));
+        if (cell.Staccato || t.Contains("Staccato")) element.Add(new XElement("staccato"));
+        if (t.Contains(TechniqueNames.Tapping) || t.Contains("LeftTap")) element.Add(new XElement("tapping"));
+        foreach (var tech in t)
         {
             switch (tech)
             {
-                case "PalmMute": element.Add(new XElement("palmMute")); break;
-                case "LetRing": element.Add(new XElement("letRing")); break;
-                case "HOPO": element.Add(new XElement("hammer")); break;
-                case "Slide": if (grace is null) element.Add(new XElement("slide")); break;
-                case "Vibrato": element.Add(new XElement("vibrato")); break;
-                case "Staccato": element.Add(new XElement("staccato")); break;
-                case "Tapping": element.Add(new XElement("tapping")); break;
                 case "Pop": element.Add(new XElement("popping")); break;
                 case "Slap": element.Add(new XElement("slapping")); break;
                 case "FadeIn": element.Add(new XElement("fadeIn")); break;
                 case "Harmonic": element.Add(new XElement("harmonic", new XAttribute("data", (int)(note.HarmonicFret ?? 12)), new XAttribute("type", "N.H"))); break;
                 case "ArtificialHarmonic": element.Add(new XElement("harmonic", new XAttribute("data", (int)(note.HarmonicFret ?? 0)), new XAttribute("type", "A.H"))); break;
                 case "PinchHarmonic": element.Add(new XElement("harmonic", new XAttribute("data", (int)(note.HarmonicFret ?? 0)), new XAttribute("type", "P.H"))); break;
+                case "TapHarmonic": element.Add(new XElement("harmonic", new XAttribute("data", (int)(note.HarmonicFret ?? 0)), new XAttribute("type", "T.H"))); break;
+                case "SemiHarmonic": element.Add(new XElement("harmonic", new XAttribute("data", (int)(note.HarmonicFret ?? 0)), new XAttribute("type", "S.H"))); break;
                 case "TremoloPick": element.Add(new XElement("tremoloPicking", new XAttribute("duration", cell.TremoloPickDenominator != 0 ? cell.TremoloPickDenominator : 16))); break;
                 case "Trill": element.Add(new XElement("trill", new XAttribute("duration", note.TrillDurationDenominator != 0 ? note.TrillDurationDenominator : 8), new XAttribute("fret", track.IsDrumTrack ? note.TrillTargetMidi : track.FretOf(note.StringIndex, note.TrillTargetMidi)))); break;
                 case "Bend":
@@ -333,8 +329,9 @@ public static class TuxGuitarExporter
     private static (string Direction, int Value)? StrokeOf(TabCell? cell)
     {
         if (cell is null) return null;
-        if (cell.Notes.Any(n => n.Techniques.Contains("BrushDown"))) return ("down", (int)Math.Round(cell.BrushStepSlots));
-        if (cell.Notes.Any(n => n.Techniques.Contains("BrushUp"))) return ("up", (int)Math.Round(cell.BrushStepSlots));
+        // an arpeggio is written as the stroke of its direction (TuxGuitar has no separate arpeggio)
+        if (cell.Notes.Any(n => n.Techniques.Contains("BrushDown") || n.Techniques.Contains("ArpeggioDown"))) return ("down", (int)Math.Round(cell.BrushStepSlots));
+        if (cell.Notes.Any(n => n.Techniques.Contains("BrushUp") || n.Techniques.Contains("ArpeggioUp"))) return ("up", (int)Math.Round(cell.BrushStepSlots));
         return null;
     }
     private static string MapClef(string clef) => clef switch
@@ -344,11 +341,6 @@ public static class TuxGuitarExporter
         Clefs.Percussion => "treble",
         _ => "treble",
     };
-    private static int IntAttr(XElement el, string name, int fallback)
-    {
-        var a = (string?)el.Attribute(name);
-        return int.TryParse(a, out var v) ? v : fallback;
-    }
 
     private static void RequireNotation(SongProject project)
     {

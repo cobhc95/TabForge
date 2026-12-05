@@ -131,7 +131,8 @@ public static partial class GuitarProExporter
             Tab = project.TabAuthor ?? "", Instructions = project.Instructions ?? "", Notices = project.Notice ?? "",
         };
         var barCount = Math.Max(1, project.NotationTracks.Select(t => t.Measures.Count).DefaultIfEmpty(1).Max());
-        var markers = project.Markers.ToDictionary(m => m.MeasureIndex, m => m.Title);
+        var markers = new Dictionary<int, string>();
+        foreach (var marker in project.Markers) markers.TryAdd(marker.MeasureIndex, marker.Title);   // a bar holds one section: the first wins
         var keys = BuildMasterBars(project, score, barCount, markers);
 
         foreach (var source in project.NotationTracks)
@@ -322,7 +323,12 @@ public static partial class GuitarProExporter
             var cell = cells[i];
             var start = cell.RhythmicPosition ?? Math.Max(i, cursor);
             GpifAutomationWriter.Collect(s.MixPoints, cell.Mix, score.Tracks.Count, project.NotationTracks.Count(), b, start / Math.Max(1, slots));
-            if (cell.Notes.Count == 0 && !cell.IsRest) continue;
+            if (IsAnnotationOnly(cell))
+            {
+                if (AnnotationRest(cells, i, cursor, slots) is not { } carrier) continue;   // inside a held note: GpExportPreflight reports it
+                cell = carrier;
+            }
+            else if (cell.Notes.Count == 0 && !cell.IsRest) continue;
             if (start > cursor + 0.01) foreach (var fill in FillRests(start - cursor)) voice.AddBeat(fill);
             foreach (var written in BeatsFor(cell, source, drums, track, s.Articulations, staff, s.ChordIds, s.CustomByCurve, (s.Transpose, s.Bake))) voice.AddBeat(written);
             cursor = start + MusicTime.CellSlots(cell);

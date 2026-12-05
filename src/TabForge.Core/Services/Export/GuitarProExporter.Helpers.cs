@@ -2,6 +2,7 @@ using AlphaTab.Model;
 using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Services.Import;
+using TabForge.Services.Music;
 
 namespace TabForge.Services.Export;
 
@@ -123,11 +124,36 @@ public static partial class GuitarProExporter
 
     private static Beat RestBeat(int denominator) => new() { Duration = DurationOf(denominator), IsEmpty = false };
 
+    /// <summary>True for a cell that carries a chord name, text or lyric but no notes and is no rest: it is written as a rest that carries them.</summary>
+    internal static bool IsAnnotationOnly(TabCell cell) => cell.Notes.Count == 0 && !cell.IsRest && cell.HasAnnotation;
+
+    /// <summary>
+    /// The rest that carries annotation-only cell <paramref name="i"/>: the cell itself when it ends before the next beat, else the longest plain
+    /// rest that does; null when it sits inside a held note (before <paramref name="cursor"/>) or has no room before the bar's end.
+    /// </summary>
+    internal static TabCell? AnnotationRest(List<TabCell> cells, int i, double cursor, double barSlots)
+    {
+        var start = cells[i].RhythmicPosition ?? i;
+        if (start < cursor - 0.01) return null;
+        var room = barSlots - start;
+        for (var j = i + 1; j < cells.Count; j++)
+            if (cells[j].Notes.Count > 0 || cells[j].IsRest || cells[j].HasAnnotation) { room = Math.Min(room, (cells[j].RhythmicPosition ?? j) - start); break; }
+        if (room < 0.25 - 0.001) return null;
+        if (MusicTime.CellSlots(cells[i]) <= room + 0.001) return cells[i];
+        var rest = cells[i].Clone();
+        rest.DurationDenominator = RestLengths(room).First();
+        rest.Dots = 0; rest.IsTriplet = false; rest.TupletNumerator = 0; rest.TupletDenominator = 0;
+        return rest;
+    }
+
     // Largest-first rests filling a gap given in sixteenth slots.
-    private static IEnumerable<Beat> FillRests(double slots)
+    private static IEnumerable<Beat> FillRests(double slots) => RestLengths(slots).Select(RestBeat);
+
+    /// <summary>The note values (1 whole ... 64 sixty-fourth) of the largest-first rests that fill a gap given in sixteenth slots.</summary>
+    internal static IEnumerable<int> RestLengths(double slots)
     {
         foreach (var (size, den) in new[] { (16.0, 1), (8.0, 2), (4.0, 4), (2.0, 8), (1.0, 16), (0.5, 32), (0.25, 64) })
-            while (slots >= size - 0.001) { yield return RestBeat(den); slots -= size; }
+            while (slots >= size - 0.001) { yield return den; slots -= size; }
     }
 
     private static TabForge.Models.Rgba? ColourChooserParse(string? hex) =>

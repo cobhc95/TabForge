@@ -149,6 +149,13 @@ internal static class SmfReader
         }
     }
 
+    /// <summary>A track name: UTF-8 as TabForge writes it, Latin-1 when the bytes are not valid UTF-8 (older programs).</summary>
+    private static string NameText(ReadOnlySpan<byte> body)
+    {
+        try { return new UTF8Encoding(false, true).GetString(body); }
+        catch (DecoderFallbackException) { return Encoding.Latin1.GetString(body); }
+    }
+
     /// <summary>A meta event (the status byte is already read): track name, tempo, time signature or key; true for the end of the track.</summary>
     private static bool ReadMeta(byte[] d, ref int pos, int end, long tick, SmfTrack track, SmfFile file)
     {
@@ -162,7 +169,7 @@ internal static class SmfReader
         {
             case 0x2F: return true;
             case 0x03 when track.Name.Length == 0:
-                var name = Encoding.Latin1.GetString(body).Trim((char)0, (char)32);
+                var name = NameText(body).Trim((char)0, (char)32);
                 track.Name = name.Length > InputLimits.MaxTitleLength ? name[..InputLimits.MaxTitleLength] : name;
                 break;
             case 0x51 when body.Length == 3:

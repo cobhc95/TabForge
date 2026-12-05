@@ -6,7 +6,7 @@ namespace TabForge.Services.Midi;
 
 // Owns: turning conductor-track marker/cue texts into song sections on MIDI import.
 // Does not own: reading the file (SmfReader) or the score notes (MidiToSong).
-// Tests: no dedicated test class.
+// Tests: ExportAuditFixTests (one section per bar).
 /// <summary>Song sections from a MIDI file's conductor-track markers.</summary>
 internal static class MidiSectionImport
 {
@@ -28,6 +28,8 @@ internal static class MidiSectionImport
             var name = (raw ?? "").Trim();
             if (name.Length == 0) continue;
             if (name.Length > InputLimits.MaxTitleLength) name = name[..InputLimits.MaxTitleLength];
+            var bar = BarOf(bars, tick);
+            if (project.Markers.Any(m => m.MeasureIndex == bar)) continue;   // one section per bar: the first marker in it wins (score formats keep one per bar)
             // Duplicate names get " (2)", then " (3)".
             if (usedNames.TryGetValue(name, out var seen))
             {
@@ -36,7 +38,6 @@ internal static class MidiSectionImport
                 name = $"{name} ({seen})";
             }
             else usedNames[name] = 1;
-            var bar = BarOf(bars, tick);
             if (project.Markers.Count >= InputLimits.MaxMarkers) break;
             project.Markers.Add(new MarkerModel
             {

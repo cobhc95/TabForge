@@ -181,7 +181,8 @@ public sealed partial class MidiExportWindow : Window
     {
         SaveSettings();
         _quietSave();
-        var (timeline, slice) = MidiExportRange.Resolve(_project, _settings, _snip, _selection);
+        var ticked = _trackBoxes.Where(b => b.IsChecked == true && b.IsEnabled).Select(b => _project.Tracks.IndexOf((TrackModel)b.Tag!));
+        var (timeline, slice) = MidiExportRange.Resolve(_project, _settings, _snip, _selection, ticked);
         if (slice.Tracks.Count == 0) { _status.Text = "Nothing ticked: tick at least one track."; return; }
         if (slice.EndMs <= slice.StartMs + 1e-9) { _status.Text = "The range is empty."; return; }
         if (_saveFile is null) { _status.Text = ToolWindowParts.NeedsFullApp("Exporting MIDI"); return; }

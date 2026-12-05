@@ -7,7 +7,7 @@ namespace TabForge.Services.Export;
 // standard ASCII tab exporter.
 // Owns: rendering a song as plain-text tablature.
 // Does not own: the song model and the file dialogs.
-// Tests: no dedicated test class.
+// Tests: ExportAuditFixTests (string labels).
 public static class AsciiExportService
 {
     public static void Export(SongProject project, string path)
@@ -24,7 +24,8 @@ public static class AsciiExportService
             sb.AppendLine($"[{track.Name}] ({track.Kind}, capo {track.Capo}, program {track.MidiProgram})");
             var strings = Math.Max(1, track.StringTunings.Count);
             var lines = Enumerable.Range(0, strings).Select(_ => new StringBuilder()).ToList();
-            for (var s = 0; s < strings; s++) lines[s].Append(s == 0 ? "e||" : s == strings - 1 ? "E||" : $"B||");
+            var labels = StringLabels(track.StringTunings, strings);
+            for (var s = 0; s < strings; s++) lines[s].Append(labels[s]);
             var maxM = track.Measures.Count;
             var systemAnnotations = new List<string>();
             void FlushSystem()
@@ -33,7 +34,7 @@ public static class AsciiExportService
                 {
                     sb.AppendLine(lines[s].ToString());
                     lines[s].Clear();
-                    lines[s].Append(s == 0 ? "e||" : s == strings - 1 ? "E||" : "B||"); // each line gets only its own prefix
+                    lines[s].Append(labels[s]); // each line gets only its own prefix
                 }
                 if (systemAnnotations.Count > 0)
                 {
@@ -86,5 +87,15 @@ public static class AsciiExportService
             writer.Write(sb);
             writer.Flush();
         });
+    }
+
+    /// <summary>The line prefixes from the tuning (high to low, "e||" ... "E||" in standard tuning), padded to one width.</summary>
+    internal static string[] StringLabels(IReadOnlyList<int> tuning, int strings)
+    {
+        var names = Enumerable.Range(0, strings).Select(s => s < tuning.Count ? Music.ScaleFamilies.NoteName(tuning[s], flats: false) : "?").ToArray();
+        // The top string is written in lower case when it shares the lowest string's name, as tabs do (e and E).
+        if (strings > 1 && names[0] == names[^1]) names[0] = names[0].ToLowerInvariant();
+        var width = names.Max(n => n.Length);
+        return names.Select(n => n.PadRight(width) + "||").ToArray();
     }
 }

@@ -13,14 +13,14 @@ public static partial class MusicXmlExportService
     /// and an overfull bar is cut at the barline (a cell that starts after it is dropped, one that crosses it is shortened).
     /// </summary>
     private static int WriteVoice(XmlWriter xml, string partId, List<TabCell> cells, int barSlots, int staff, int voice, bool isTab, bool carry, bool drums,
-        SongProject project, bool lyricsHere, ref int previousDynamic, ref int tupletRun, ref int octaveShift, bool writeDynamics)
+        SongProject project, bool lyricsHere, ref int previousDynamic, ref int tupletRun, ref int octaveShift, bool writeDynamics, ISet<TabNote> tieStarts)
     {
         var cursor = 0.0;
         var written = 0;
         var pendingHopo = new Dictionary<int, string>();
         var pendingSlide = new HashSet<int>();
         var barDivisions = (int)Math.Round(barSlots * DivisionsPerSlot);
-        if (!cells.Any(c => c.Notes.Count > 0))
+        if (!cells.Any(c => c.Notes.Count > 0 || GuitarProExporter.IsAnnotationOnly(c)))
         {
             WriteWholeBarRest(xml, barSlots, voice, staff);
             return barDivisions;
@@ -29,7 +29,13 @@ public static partial class MusicXmlExportService
         {
             var cell = cells[i];
             var hasNotes = cell.Notes.Count > 0;
-            if (!hasNotes && !cell.IsRest) continue;
+            // a chord name, text or lyric without notes is written as a rest carrying it (none inside a held note)
+            if (GuitarProExporter.IsAnnotationOnly(cell))
+            {
+                if (GuitarProExporter.AnnotationRest(cells, i, cursor, barSlots) is not { } carrier) continue;
+                cell = carrier;
+            }
+            else if (!hasNotes && !cell.IsRest) continue;
             var start = cell.RhythmicPosition ?? Math.Max(i, cursor);
             if (start >= barSlots - 0.01) break;
             if (start > cursor + 0.01)
@@ -55,16 +61,16 @@ public static partial class MusicXmlExportService
             WriteCellDirections(xml, cell, staff, voice, writeDynamics, ref octaveShift);
 
             foreach (var grace in graces)
-                WriteNote(xml, partId, cell, grace, isChord: false, isGrace: true, duration, staff, voice, isTab, carry, drums, project, false, null, ref tupletRun, pendingHopo, pendingSlide, cells, i);
+                WriteNote(xml, partId, cell, grace, isChord: false, isGrace: true, duration, staff, voice, isTab, carry, drums, project, false, null, ref tupletRun, pendingHopo, pendingSlide, cells, i, tieStarts);
 
             if (principal.Count == 0)
             {
-                WriteNote(xml, partId, cell, null, isChord: false, isGrace: false, duration, staff, voice, isTab, carry, drums, project, lyricsHere, cell.Lyrics, ref tupletRun, pendingHopo, pendingSlide, cells, i);
+                WriteNote(xml, partId, cell, null, isChord: false, isGrace: false, duration, staff, voice, isTab, carry, drums, project, lyricsHere, cell.Lyrics, ref tupletRun, pendingHopo, pendingSlide, cells, i, tieStarts);
             }
             else
             {
                 for (var n = 0; n < principal.Count; n++)
-                    WriteNote(xml, partId, cell, principal[n], isChord: n > 0, isGrace: false, duration, staff, voice, isTab, carry, drums, project, lyricsHere && n == 0, cell.Lyrics, ref tupletRun, pendingHopo, pendingSlide, cells, i);
+                    WriteNote(xml, partId, cell, principal[n], isChord: n > 0, isGrace: false, duration, staff, voice, isTab, carry, drums, project, lyricsHere && n == 0, cell.Lyrics, ref tupletRun, pendingHopo, pendingSlide, cells, i, tieStarts);
             }
             written += duration;
         }
@@ -116,6 +122,24 @@ public static partial class MusicXmlExportService
             octaveShift = cell.OctaveShiftSemitones;
         }
         if (writeDynamics && !string.IsNullOrWhiteSpace(cell.ChordName)) WriteHarmony(xml, cell.ChordName!);
+    }
+
+    /// <summary>The notes a later note on the same string of the same voice is tied to (the editor marks only the tied note), across bars.</summary>
+    private static HashSet<TabNote> TieStarts(TrackModel track)
+    {
+        var starts = new HashSet<TabNote>(ReferenceEqualityComparer.Instance);
+        foreach (var voice in new Func<MeasureModel, List<TabCell>>[] { m => m.Cells, m => m.Voice2Cells })
+        {
+            var last = new Dictionary<int, TabNote>();
+            foreach (var measure in track.Measures)
+                foreach (var cell in voice(measure))
+                    foreach (var note in cell.Notes.Where(n => !n.IsGraceNote))
+                    {
+                        if ((note.Tied || cell.IsTied) && last.TryGetValue(note.StringIndex, out var origin)) starts.Add(origin);
+                        last[note.StringIndex] = note;
+                    }
+        }
+        return starts;
     }
 
     private sealed class NoteLinks

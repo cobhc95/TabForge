@@ -126,7 +126,7 @@ public static class MidiExportService
     {
         var events = new List<(int Tick, byte[] Bytes)>();
         var nameBytes = new List<byte>();
-        WriteMeta(nameBytes, 0, 0x03, Encoding.ASCII.GetBytes("TabForge " + project.Title));
+        WriteMeta(nameBytes, 0, 0x03, Encoding.UTF8.GetBytes("TabForge " + project.Title));
         events.Add((0, nameBytes.ToArray()));
         var first = new List<byte>();
         WriteTimeSig(first, 0, project.TimeSignatureNumerator, project.TimeSignatureDenominator);
@@ -180,7 +180,7 @@ public static class MidiExportService
     {
         var events = new List<byte>();
         var track = project.Tracks[trackIndex];
-        WriteMeta(events, 0, 0x03, Encoding.ASCII.GetBytes(string.IsNullOrWhiteSpace(track.Name) ? "Track" : track.Name));
+        WriteMeta(events, 0, 0x03, Encoding.UTF8.GetBytes(string.IsNullOrWhiteSpace(track.Name) ? "Track" : track.Name));
         var markers = keepTechniques ? TechniqueMarkers(timeline) : null;
 
         var cursorTick = 0;

@@ -76,9 +76,9 @@ public sealed class ExporterFixesTests : IDisposable
         var path = Path.Combine(_folder, "s.txt");
         AsciiExportService.Export(song, path);
         var text = File.ReadAllText(path);
-        var tab = text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.StartsWith("e||") || l.StartsWith("B||") || l.StartsWith("E||")).ToList();
+        var tab = text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 3 && l[1..3] == "||").ToList();
         Assert.All(tab, l => Assert.Equal(1, l.Split("||").Length - 1));
-        Assert.Contains(tab, l => l.StartsWith("B||") && l.Contains("-7-"));
+        Assert.Contains(tab, l => l.StartsWith("G||") && l.Contains("-7-"));   // string 3 is labelled from the tuning
     }
 
     [Fact]

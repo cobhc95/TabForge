@@ -199,12 +199,20 @@ public sealed class DocumentController
     /// <paramref name="confirm"/> is asked only when the list is not empty, and the file is written atomically on a worker. The document is never changed.
     /// Returns the loss list, or null when the person cancelled the question (nothing is written).
     /// </summary>
-    public async Task<GpPreflightReport?> ExportLegacyCopyAsync(SongDocument document, string path, LegacyGpFormat format, Func<GpPreflightReport, Task<bool>> confirm, SaveHold hold)
+    public Task<GpPreflightReport?> ExportLegacyCopyAsync(SongDocument document, string path, LegacyGpFormat format, Func<GpPreflightReport, Task<bool>> confirm, SaveHold hold) =>
+        ExportCopyAsync(document, path, LegacyGpFormats.Extension(format), project => LegacyGpExport.Build(project, format), confirm, hold);
+
+    /// <summary>A TuxGuitar .tg copy, exactly like <see cref="ExportLegacyCopyAsync"/>: the format cannot hold the whole song, so the document is never changed.</summary>
+    public Task<GpPreflightReport?> ExportTuxGuitarCopyAsync(SongDocument document, string path, Func<GpPreflightReport, Task<bool>> confirm, SaveHold hold) =>
+        ExportCopyAsync(document, path, TuxGuitarImporter.Extension, TuxGuitarLosses.Build, confirm, hold);
+
+    private async Task<GpPreflightReport?> ExportCopyAsync(SongDocument document, string path, string extension, Func<SongProject, LegacyGpResult> build,
+        Func<GpPreflightReport, Task<bool>> confirm, SaveHold hold)
     {
         if (!ReferenceEquals(hold, _hold)) throw new InvalidOperationException("The save claim is no longer held; nothing was written.");
-        path = FilePathPolicy.OutputFile(path, "score file", LegacyGpFormats.Extension(format));
+        path = FilePathPolicy.OutputFile(path, "score file", extension);
         var capture = SaveCapture.Take(document);
-        var result = await RunOnWorker(capture, project => LegacyGpExport.Build(project, format));
+        var result = await RunOnWorker(capture, build);
         if (result.Report.Losses.Count > 0 && !await confirm(result.Report)) return null;   // the question may open a dialog: it continues on the UI context
         await Task.Run(() => FilePathPolicy.WriteAtomically(path, stream => stream.Write(result.Bytes)));
         return result.Report;
@@ -273,19 +281,17 @@ public sealed class DocumentController
         return capture;
     }
 
-    /// <summary>Saves the song to <paramref name="path"/> (.gp with the project embedded, .tforge, or TuxGuitar .tg): captured here, written on a worker, then the path and the clean baseline are set.</summary>
+    /// <summary>Saves the song to <paramref name="path"/> (.gp with the project embedded, or .tforge): captured here, written on a worker, then the path and the clean baseline are set.</summary>
     public async Task SaveToFileAsync(SongDocument document, string path)
     {
         var asGuitarPro = path.EndsWith(".gp", StringComparison.OrdinalIgnoreCase);
-        var asTux = FileTypes.IsTuxGuitar(Path.GetExtension(path));
-        path = asGuitarPro ? FilePathPolicy.OutputFile(path, "score file", ".gp") : asTux ? FilePathPolicy.OutputFile(path, "score file", Features.TuxGuitar.TuxGuitarImporter.Extension) : FilePathPolicy.OutputFile(path, "TabForge project", ".tforge");
+        path = asGuitarPro ? FilePathPolicy.OutputFile(path, "score file", ".gp") : FilePathPolicy.OutputFile(path, "TabForge project", ".tforge");
         var oldBase = document.Media.BaseDirectory;   // see SaveCleanPairAsync
         var (capture, contentHash) = await WriteCapturedAsync(document, project => MediaStoredPaths.Write(project, oldBase, path, () =>
         {
             // .gp: Guitar Pro 7/8 file with the full TabForge project embedded (see GuitarProExporter).
             if (asGuitarPro) GuitarProExporter.Save(project, path);
-            else if (asTux) Features.TuxGuitar.TuxGuitarExporter.Save(project, path);
-            return asGuitarPro || asTux ? ProjectService.ContentHash(project) : ProjectService.Save(path, project);
+            return asGuitarPro ? ProjectService.ContentHash(project) : ProjectService.Save(path, project);
         }));
         MarkSaved(document, path, contentHash!, capture);
     }

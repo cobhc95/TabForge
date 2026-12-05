@@ -114,10 +114,10 @@ public sealed partial class MainWindow
         var registry = windows ?? new TabWindowRegistry(new AppServices(playback?.Trust ?? new TabForge.Plugins.PluginTrust()));   // the windows song tabs move between, and the state they share (autosave, degraded mode)
         Func<SavePrompt, Task<PromptButton>> askSave = async prompt => { var ask = new SavePromptWindow(prompt); await ask.ShowDialog(this); return ask.Result; };
         var media = new MainWindowMediaCollect(this, dialogs, settings, topBar, showStatus);
-        Func<GpPreflightReport, string, LegacyGpFormat, Task<bool>> askLegacy = async (report, name, format) =>
+        Func<GpPreflightReport, string, string, Task<bool>> askLegacy = async (report, name, extension) =>
         {
             var choice = GpExportChoice.Cancel;
-            await new GpExportPreflightWindow(report, format, name, c => choice = c).ShowDialog(this);
+            await new GpExportPreflightWindow(report, extension, name, c => choice = c).ShowDialog(this);
             return choice == GpExportChoice.ExportCompatible;
         };
         var saving = new MainWindowSaving(dialogs, this, showStatus, SongPluginStates.ForEngine(playback?.Engine, () => settings?.Settings.Plugins.MonitorFx),

@@ -495,7 +495,7 @@ public static class TuxGuitarImporter
         return (denom, dots, enters, times);
     }
 
-    private static double DurationSlots(int denom, int dots, int enters, int times)
+    internal static double DurationSlots(int denom, int dots, int enters, int times)
     {
         var baseSlots = 16.0 / denom;
         if (dots == 1) baseSlots *= 1.5;

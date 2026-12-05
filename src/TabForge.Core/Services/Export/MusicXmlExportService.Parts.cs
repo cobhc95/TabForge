@@ -25,6 +25,7 @@ public static partial class MusicXmlExportService
         var octaveShift = 0;
         var previousEnding = 0;
         var partId = PartId(trackIndex);
+        var tieStarts = TieStarts(track);
         for (var b = 0; b < barCount; b++)
         {
             var model = b < track.Measures.Count ? track.Measures[b] : null;
@@ -58,7 +59,7 @@ public static partial class MusicXmlExportService
             if (markers.TryGetValue(b, out var section) && !string.IsNullOrWhiteSpace(section.Title)) WriteRehearsal(xml, section.Title, section.ColorIsExplicit ? section.ColorHex : null);
 
             if (model is not null && MusicXmlSidecar.BarData(model) is { } barData) xml.WriteProcessingInstruction(MusicXmlSidecar.BarTarget, barData);
-            WriteBarContent(xml, partId, project, track, model, slots, staves, drums, ref previousDynamic, ref tupletRun, ref octaveShift);
+            WriteBarContent(xml, partId, project, track, model, slots, staves, drums, ref previousDynamic, ref tupletRun, ref octaveShift, tieStarts);
 
             WriteRightBarline(xml, track, model, b, ending);
             previousEnding = ending;
@@ -153,7 +154,7 @@ public static partial class MusicXmlExportService
     }
 
     /// <summary>The voices of a bar on each staff (with the backups between them), or whole-bar rests when the track has no such bar.</summary>
-    private static void WriteBarContent(XmlWriter xml, string partId, SongProject project, TrackModel track, MeasureModel? model, int slots, int staves, bool drums, ref int previousDynamic, ref int tupletRun, ref int octaveShift)
+    private static void WriteBarContent(XmlWriter xml, string partId, SongProject project, TrackModel track, MeasureModel? model, int slots, int staves, bool drums, ref int previousDynamic, ref int tupletRun, ref int octaveShift, ISet<TabNote> tieStarts)
     {
         if (model is not null)
         {
@@ -166,7 +167,7 @@ public static partial class MusicXmlExportService
                     var voiceNumber = v + 1;   // numbered per staff: alphaTab numbers a part's voices in order of first appearance, so a tab staff on 5.. read back as a second voice
                     // String and fret only on the tab staff (the notation staff would get circled string numbers).
                     var advanced = WriteVoice(xml, partId, voices[v], slots, staff, voiceNumber, isTab, carry: isTab || staves == 1, drums, project, lyricsHere: v == 0 && !isTab,
-                        ref previousDynamic, ref tupletRun, ref octaveShift, writeDynamics: v == 0 && !isTab);
+                        ref previousDynamic, ref tupletRun, ref octaveShift, writeDynamics: v == 0 && !isTab, tieStarts);
                     var isLast = staff == staves && v == voices.Count - 1;
                     if (!isLast && advanced > 0) WriteBackup(xml, advanced);
                 }

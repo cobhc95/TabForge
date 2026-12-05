@@ -2,6 +2,7 @@ using System.Text;
 using TabForge.Models;
 using TabForge.Services.Files;
 using TabForge.Services.Import;
+using TabForge.Services.Music;
 using TabForge.Services.Project;
 
 namespace TabForge.Services.Export;
@@ -83,21 +84,29 @@ public static class GpExportPreflight
             var drums = track.IsDrumTrack;
             if (track.Reverb != 24 || track.Chorus != 0) Hit("Reverb / chorus sends", "not written to the .gp file; they reopen at the defaults", name, -1);
             if (track.Rig.Plugins.Count > 0 || track.AudioClips.Count > 0 || track.SoundSource != SoundSources.Midi) report.HasNativeOnlyAudioData = true;
+            if (track.PartialCapos is { Count: > 0 }) Hit("Partial capo", "not written; the track reopens without it", name, -1);
+            if (track.MidiBankMsb >= 0 || track.MidiBankLsb >= 0) Hit("Bank select", "not written; the track reopens without it", name, -1);
             for (var b = 0; b < track.Measures.Count; b++)
             {
+                if (track.Measures[b].FreeTime) Hit("Free-time bar", "written as a bar in its time signature", name, b);
                 foreach (var cells in new[] { track.Measures[b].Cells, track.Measures[b].Voice2Cells })
+                {
+                    if (UnwrittenAnnotation(cells, MusicTime.BarSlots(project, b)))
+                        Hit("Chord name, text or lyric inside a held note", "not written (a beat without notes is written as a rest only where nothing sounds)", name, b);
                     foreach (var cell in cells)
                     {
                         if (cell.Fermata) { if (!fermataBars.TryGetValue(b, out var set)) fermataBars[b] = set = new(); set.Add(t); }
-                        // Beat-level facts first, for a rest as much as for a note beat: the exporter writes a rest's whammy / tremolo picking like any beat's and
-                        // writes no mix change on any beat. (Only a beat counts: an unused grid slot is not written at all.)
+                        // Volume and pan changes are written on any cell (GpifAutomationWriter); the other mix-table values on none.
+                        if (cell.Mix is { } mix && (mix.Program is not null || mix.Chorus is not null || mix.Reverb is not null || mix.Phaser is not null || mix.Tremolo is not null))
+                            Hit("Sound or effect change on a beat (instrument, chorus, reverb, phaser, tremolo)", "not written; the track keeps its starting sound", name, b);
+                        // Beat-level facts, for a rest as much as for a note beat: the exporter writes a rest's whammy / tremolo picking like any beat's.
+                        // (Only a beat counts: an unused grid slot is not written at all.)
                         if (cell.Notes.Count == 0 && !cell.IsRest) continue;
                         if (cell.WhammyPoints.Count > 4) Hit("Whammy-bar curve over four points", "reduced to origin, two middle points and end", name, b);
-                        if (cell.Mix is { IsEmpty: false } mix && (mix.Volume is not null || mix.Pan is not null || mix.Program is not null || mix.Chorus is not null || mix.Reverb is not null || mix.Phaser is not null || mix.Tremolo is not null))
-                            Hit("Mix-table change on a beat (volume, pan, sound)", "not written; the track keeps its starting mix", name, b);
                         if (cell.TremoloPickDenominator >= 64) Hit("Tremolo picking at 1/64", "written as 1/32", name, b);
                         // Note-level facts: a rest has no notes.
                         if (cell.Notes.Count == 0) continue;
+                        if (cell.SoundDurationPercent != 100) Hit("Sound length of a beat (shorter or longer than written)", "not written; the notes sound their written length", name, b);
                         var dynamics = cell.Notes.Where(n => !n.IsGraceNote).Select(n => Dynamics.NearestIndex(n.Velocity)).Distinct().Count();
                         if (dynamics > 1) Hit("Different loudness inside one chord or drum beat", "every note takes the first note's dynamic", name, b);
                         // Guitar Pro 8 keeps a ghost mark only on a note with no <Accent> element (staccato, accent, heavy accent and tenuto each replaced it in a re-save).
@@ -122,8 +131,10 @@ public static class GpExportPreflight
                             }
                         }
                     }
+                }
             }
         }
+        if (!string.IsNullOrWhiteSpace(project.Lyrics)) Hit("Song lyrics (the lyrics sheet)", "not written; lyrics on beats are kept", "whole song", -1);
         // a fermata is a bar-position mark in Guitar Pro: on one track only, it shows on every track
         var notation = project.NotationTracks.ToList();
         for (var b = 0; b < (notation.Count == 0 ? 0 : notation.Max(t => t.Measures.Count)); b++)
@@ -136,6 +147,24 @@ public static class GpExportPreflight
         foreach (var (feature, (result, at)) in found)
             report.Losses.Add(new GpLoss(feature, result, at.Count, Describe(at)));
         return report;
+    }
+
+    /// <summary>True when a chord name, text or lyric on a beat without notes cannot be written as a rest (it sits inside a held note), walking the cells as the exporter does.</summary>
+    private static bool UnwrittenAnnotation(List<TabCell> cells, double barSlots)
+    {
+        var cursor = 0.0;
+        for (var i = 0; i < cells.Count; i++)
+        {
+            var cell = cells[i];
+            if (GuitarProExporter.IsAnnotationOnly(cell))
+            {
+                if (GuitarProExporter.AnnotationRest(cells, i, cursor, barSlots) is not { } carrier) return true;
+                cell = carrier;
+            }
+            else if (cell.Notes.Count == 0 && !cell.IsRest) continue;
+            cursor = (cell.RhythmicPosition ?? Math.Max(i, cursor)) + MusicTime.CellSlots(cell);
+        }
+        return false;
     }
 
     internal static string Describe(List<(string Track, int Bar)> at)

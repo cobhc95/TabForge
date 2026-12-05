@@ -68,14 +68,20 @@ public static class MidiExportRange
         return indexes;
     }
 
+    /// <summary>The ticked tracks by index (audio never): two tracks with one name stay apart; the saved names only remember the choice.</summary>
+    public static HashSet<int> TickedIndexes(SongProject project, IEnumerable<int> chosen) =>
+        chosen.Where(i => i >= 0 && i < project.Tracks.Count && !project.Tracks[i].IsAudio).ToHashSet();
+
     /// <summary>
     /// The performed timeline the range refers to and the slice to write. Selected bars use the white selection
     /// exactly like Render (the snipped copy compiled again); every other range maps source bars to performed
     /// passes through <see cref="RenderSpecBuilder.Bounds"/>, so repeats play as Render plays them.
+    /// <paramref name="tracks"/>: the ticked track indexes; null falls back to the saved names.
     /// </summary>
     public static (ScoreTimeline Timeline, MidiExportSlice Slice) Resolve(SongProject project, MidiExportSettings settings,
-        SelectionSnapshot? snip, (int StartBar, int StartCell, int EndBar, int EndCell)? selection = null)
+        SelectionSnapshot? snip, (int StartBar, int StartCell, int EndBar, int EndCell)? selection = null, IEnumerable<int>? tracks = null)
     {
+        var chosen = tracks is null ? TrackIndexes(project, settings.TrackNames) : TickedIndexes(project, tracks);
         var timeline = RenderSpecBuilder.Compile(project);
         var mode = ToBounds(settings.Bounds);
         var startBar = selection?.StartBar ?? 0; var startCell = selection?.StartCell ?? 0;
@@ -91,10 +97,10 @@ public static class MidiExportRange
         {
             var snipped = RenderSnip.Build(project, snip!);
             timeline = RenderSpecBuilder.Compile(snipped.Project);
-            return (timeline, new MidiExportSlice(TrackIndexes(project, settings.TrackNames), snipRange.StartMs, snipRange.EndMs));
+            return (timeline, new MidiExportSlice(chosen, snipRange.StartMs, snipRange.EndMs));
         }
         var (startMs, endMs) = RenderSpecBuilder.Bounds(timeline, mode, startBar, startCell, endBar, endCell,
             settings.CustomStartSec, settings.CustomEndSec);
-        return (timeline, new MidiExportSlice(TrackIndexes(project, settings.TrackNames), startMs, endMs));
+        return (timeline, new MidiExportSlice(chosen, startMs, endMs));
     }
 }

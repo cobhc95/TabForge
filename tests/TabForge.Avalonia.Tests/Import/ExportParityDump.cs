@@ -275,10 +275,10 @@ public class ExportParityDump
         var previousWasTab = false;
         foreach (var l in lines)
         {
-            var isTab = l.StartsWith("e||", StringComparison.Ordinal) || l.StartsWith("B||", StringComparison.Ordinal) || l.StartsWith("E||", StringComparison.Ordinal);
-            // after the first system every string line starts with all the string prefixes (e||B||B||..E||): counted, then stripped before counting bars and tokens
-            var body = isTab ? System.Text.RegularExpressions.Regex.Replace(l, "^([eEB]\\|\\|)+", "") : "";
-            if (isTab && body.Length < l.Length - 3) doubledPrefix++;
+            var isTab = System.Text.RegularExpressions.Regex.IsMatch(l, "^[A-Ga-g?]#? ?\\|\\|");
+            // after the first system every string line starts with all the string prefixes (e||B||G||..E||): counted, then stripped before counting bars and tokens
+            var body = isTab ? System.Text.RegularExpressions.Regex.Replace(l, "^([A-Ga-g?]#? ?\\|\\|)+", "") : "";
+            if (isTab && body.Length < l.Length - l.IndexOf("||", StringComparison.Ordinal) - 2) doubledPrefix++;
             foreach (var bar in body.Split("|", StringSplitOptions.RemoveEmptyEntries))
                 for (var i = 0; i + 2 <= bar.Length; i += 3) if (bar.Substring(i, 2) != "--") tokens++;
             if (isTab && !previousWasTab) bars += body.Count(c => c == 124);   // bars of one system, counted on its first string line

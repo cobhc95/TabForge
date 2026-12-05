@@ -17,7 +17,7 @@ using Xunit;
 
 namespace TabForge.Avalonia.Tests;
 
-/// <summary>Owns: the copies for older programs (.gp5 / .gp4 / .gp3) written by File > Export and by Save As (MainWindowSaving, DocumentSaveFlow, LegacyGpPreflightPresenter).</summary>
+/// <summary>Owns: the copies for other programs (.gp5 / .gp4 / .gp3 / .tg) written by File > Export and by Save As (MainWindowSaving, DocumentSaveFlow, LegacyGpPreflightPresenter).</summary>
 public sealed class MainWindowLegacyCopyTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"tf-legacy-{Guid.NewGuid():N}");
@@ -56,7 +56,7 @@ public sealed class MainWindowLegacyCopyTests : IDisposable
         return document;
     }
 
-    private static MainWindowSaving Saving(IFileDialogs dialogs, List<string> reports, Func<GpPreflightReport, string, LegacyGpFormat, Task<bool>>? ask) =>
+    private static MainWindowSaving Saving(IFileDialogs dialogs, List<string> reports, Func<GpPreflightReport, string, string, Task<bool>>? ask) =>
         new(dialogs, null, reports.Add, SongPluginStates.ForEngine(null, () => null), () => "tforge", _ => throw new InvalidOperationException("no question expected"), () => new DegradedSaveGate(), null, ask);
 
     /// <summary>The two-voice song as a file opened from <paramref name="name"/>: written there once, clean, with the file as its import source.</summary>
@@ -158,6 +158,52 @@ public sealed class MainWindowLegacyCopyTests : IDisposable
         Assert.Equal(dirty, document.IsDirty);
         var filter = dialogs.Asked.Single().Filter;
         foreach (var format in LegacyGpFormats.All) Assert.Contains(LegacyGpFormats.DialogFilter(format), filter);
+    }
+
+    [AvaloniaFact]
+    public async Task SaveAsTgWritesACopyAndKeepsTheSongsPathAndUnsavedState()
+    {
+        var path = Path.Combine(_folder, "as.tg");
+        var document = TwoVoiceSong();
+        DocumentEdits.Run(document, p => { p.Title = "Edited"; return true; });
+        var reports = new List<string>();
+        var saved = await Saving(new SaveTo(path), reports, (_, _, _) => Task.FromResult(true)).SaveAs(document);
+        Assert.False(saved);   // a copy is not a save of the song
+        Assert.Equal("Edited", TabForge.Features.TuxGuitar.TuxGuitarImporter.Import(path).Title);
+        Assert.Null(document.Path);
+        Assert.True(document.HasUnsavedChanges);
+        Assert.StartsWith("Exported as.tg", reports.Single());
+        Assert.False(DocumentSaveFlow.CanSaveInPlace(path));
+    }
+
+    [AvaloniaFact]
+    public async Task SaveOfAChangedTgGoesBackToItsOwnFileWhenNothingIsLost()
+    {
+        var path = Path.Combine(_folder, "edited.tg");
+        var document = TwoVoiceSong();
+        File.WriteAllBytes(path, TabForge.Features.TuxGuitar.TuxGuitarExporter.ToBytes(document.Project));
+        document.ImportSourcePath = path;
+        document.MarkClean();
+        DocumentEdits.Run(document, p => { p.Title = "Edited"; return true; });
+        var dialogs = new SaveTo(null);
+        var reports = new List<string>();
+        Assert.True(await Saving(dialogs, reports, null).Save(document));
+        Assert.Empty(dialogs.Asked);
+        Assert.False(document.HasUnsavedChanges);
+        Assert.Null(document.Path);
+        Assert.Equal("Saved edited.tg", reports.Single());
+        Assert.Equal("Edited", TabForge.Features.TuxGuitar.TuxGuitarImporter.Import(path).Title);
+    }
+
+    [AvaloniaFact]
+    public void TheTgPreflightWindowNamesTheTgCopy()
+    {
+        var report = new GpPreflightReport();
+        report.Losses.Add(new GpLoss("Chord names", "not written", 1, "Lead: bar 1"));
+        var window = new GpExportPreflightWindow(report, ".tg", "song.tg", _ => { });
+        window.Show();
+        Assert.Equal("Save .tg copy", window.Title);
+        Assert.Equal("A .tg file keeps the notes and the common marks, but these things are changed or left out:", LegacyGpPreflightPresenter.Intro(".tg"));
     }
 
     [AvaloniaFact]

@@ -103,14 +103,14 @@ internal sealed partial class LegacyGpWriter
 
     private static double StrokeLength(int code) => code switch { 1 => 30, 2 => 30, 3 => 60, 4 => 120, 5 => 240, _ => 480 };
 
-    /// <summary>A bend or tremolo-bar curve: a kind, its depth, and its points (position 0..12, value in 1/100 tone steps, vibrato off).</summary>
+    /// <summary>A bend or tremolo-bar curve: a kind, its depth, and its points (position 0..60 as the score reader takes it, value in 1/100 tone steps, vibrato off).</summary>
     private void WriteBendStructure(IList<BendPoint> points, int kind)
     {
         var peak = points.Select(p => Math.Abs(p.Value)).DefaultIfEmpty(0).Max();
         _w.Byte(kind); _w.Int((int)Math.Round(peak * 25)); _w.Int(points.Count);
         foreach (var point in points)
         {
-            _w.Int((int)Math.Clamp(Math.Round(point.Offset / 5.0), 0, 12));
+            _w.Int((int)Math.Clamp(Math.Round(point.Offset), 0, 60));
             _w.Int((int)Math.Round(point.Value * 25));
             _w.Bool(false);
         }

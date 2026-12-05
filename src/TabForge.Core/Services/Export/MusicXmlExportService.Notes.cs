@@ -10,10 +10,10 @@ public static partial class MusicXmlExportService
 {
     private static void WriteNote(XmlWriter xml, string partId, TabCell cell, TabNote? note, bool isChord, bool isGrace, int duration, int staff, int voice,
         bool isTab, bool carry, bool drums, SongProject project, bool lyrics, string? lyricText, ref int tupletRun,
-        Dictionary<int, string> pendingHopo, HashSet<int> pendingSlide, List<TabCell> cells, int cellIndex)
+        Dictionary<int, string> pendingHopo, HashSet<int> pendingSlide, List<TabCell> cells, int cellIndex, ISet<TabNote> tieStarts)
     {
         xml.WriteStartElement("note");
-        WriteNoteHead(xml, partId, cell, note, isChord, isGrace, duration, voice, drums, project, out var tieStop, out var tieStart);
+        WriteNoteHead(xml, partId, cell, note, isChord, isGrace, duration, voice, drums, project, tieStarts, out var tieStop, out var tieStart);
 
         var (tupNum, tupDen) = cell.Tuplet;
         var inTuplet = !isGrace && tupNum > 0;
@@ -56,7 +56,7 @@ public static partial class MusicXmlExportService
     }
 
     /// <summary>The start of a note element: grace and chord marks, pitch (or rest / unpitched), duration, ties, instrument, voice, type and dots.</summary>
-    private static void WriteNoteHead(XmlWriter xml, string partId, TabCell cell, TabNote? note, bool isChord, bool isGrace, int duration, int voice, bool drums, SongProject project, out bool tieStop, out bool tieStart)
+    private static void WriteNoteHead(XmlWriter xml, string partId, TabCell cell, TabNote? note, bool isChord, bool isGrace, int duration, int voice, bool drums, SongProject project, ISet<TabNote> tieStarts, out bool tieStop, out bool tieStart)
     {
         if (isGrace)
         {
@@ -90,7 +90,7 @@ public static partial class MusicXmlExportService
         if (!isGrace) xml.WriteElementString("duration", Num(duration));
 
         tieStop = note is not null && (note.Tied || cell.IsTied);
-        tieStart = note is not null && note.Techniques.Contains("Tie");
+        tieStart = note is not null && (note.Techniques.Contains("Tie") || tieStarts.Contains(note));
         if (tieStop) { xml.WriteStartElement("tie"); xml.WriteAttributeString("type", "stop"); xml.WriteEndElement(); }
         if (tieStart) { xml.WriteStartElement("tie"); xml.WriteAttributeString("type", "start"); xml.WriteEndElement(); }
         if (note is not null && drums)

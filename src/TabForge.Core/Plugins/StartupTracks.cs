@@ -33,7 +33,7 @@ public sealed class StartupTrack
 /// "Add as a track on startup" (FX window): a chain (plug-ins with their states, wiring and MIDI configuration, volume,
 /// audio input and monitor setting) is remembered in the app settings and added to every song that is opened or created,
 /// never armed. The added track is tagged (<see cref="TrackModel.StartupTemplateId"/>), does not make the song dirty and is
-/// left out of the saved file until the user unticks the option (it then becomes an ordinary track).
+/// left out of the saved file while it holds no notes and no audio clips, or until the user unticks the option (it then becomes an ordinary track).
 /// </summary>
 public static class StartupTracks
 {

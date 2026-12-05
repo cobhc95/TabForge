@@ -35,16 +35,19 @@ internal sealed partial class LegacyGpWriter
         var drums = Enumerable.Range(0, 4).Select(p => p * 16 + DrumChannelIndex).ToList();
         _channels = new (int, int, int)[_score.Tracks.Count];
         var next = 0;
-        int Take(List<int> pool) => pool.Count == 0 ? 0 : pool[next++ % pool.Count];
+        var primaries = new List<int>();
         for (var t = 0; t < _score.Tracks.Count; t++)
         {
             var track = _score.Tracks[t];
             int primary, effect;
-            if (StaffOf(track).IsPercussion) { primary = drums[Math.Min(drums.Count - 1, _score.Tracks.Take(t).Count(x => StaffOf(x).IsPercussion))]; effect = primary + 1; }
+            // A drum track's effects stay on its own percussion channel: the channel after it is another track's primary.
+            if (StaffOf(track).IsPercussion) { primary = drums[Math.Min(drums.Count - 1, _score.Tracks.Take(t).Count(x => StaffOf(x).IsPercussion))]; effect = primary; }
+            else if (next + 1 < free.Count) { primary = free[next++]; effect = free[next++]; primaries.Add(primary); }
             else
             {
-                if (next + 1 >= free.Count) { _track = NameOf(track, t); Hit("Mixer channels", "more tracks than the format has mixer channels: this track shares one"); }
-                primary = Take(free); effect = Take(free);
+                // Out of channels: share an earlier track's primary channel, effects included, so no track's effects land on another track's primary.
+                _track = NameOf(track, t); Hit("Mixer channels", "more tracks than the format has mixer channels: this track shares one");
+                primary = effect = primaries.Count > 0 ? primaries[(t - primaries.Count) % primaries.Count] : free[0];
             }
             var info = track.PlaybackInfo;
             var entry = ((int)info.Program, (int)info.Volume, (int)info.Balance, t < _extras.Chorus.Count ? Step(_extras.Chorus[t]) : 0, t < _extras.Reverb.Count ? Step(_extras.Reverb[t]) : 0);

@@ -8,7 +8,7 @@ namespace TabForge.Rendering;
 
 // Owns: the render plan (song-to-RenderSpec plus event file, bounds math).
 // Does not own: the render run (RenderJob) or the timeline compiler (MidiTimelineBuilder).
-// Tests: RenderParityTests.
+// Tests: RenderParityTests, ExportAuditFixTests (a note held across the range start).
 
 /// <summary>Turns a song into a <see cref="RenderSpec"/> and its event file.</summary>
 public static class RenderSpecBuilder
@@ -101,11 +101,15 @@ public static class RenderSpecBuilder
     }
 
     /// <summary>Sorted, slot-addressed events: setup (program, volume, pan...) at frame 0, notes only inside the range.</summary>
-    public static List<RenderEvent> Events(ScoreTimeline tl, SongProject project, AudioEngineClient engine, int rate, long startFrame, long endFrame)
+    public static List<RenderEvent> Events(ScoreTimeline tl, SongProject project, AudioEngineClient engine, int rate, long startFrame, long endFrame) =>
+        Events(tl, project.Tracks.Select(engine.SlotOf).ToArray(), rate, startFrame, endFrame);
+
+    /// <summary>The events with each track's engine slot given (-1: the track has none).</summary>
+    internal static List<RenderEvent> Events(ScoreTimeline tl, int[] slots, int rate, long startFrame, long endFrame)
     {
-        var slots = project.Tracks.Select(engine.SlotOf).ToArray();
         var setup = new List<RenderEvent>(); var events = new List<RenderEvent>();
         var seen = new HashSet<ScoreEvent>(ReferenceEqualityComparer.Instance);
+        var before = new List<(RenderEvent Event, bool On)>();
         foreach (var e in tl.ChannelSetup.Concat(tl.Events))
         {
             if (e.IsMetronome || e.TrackIndex < 0 || e.TrackIndex >= slots.Length || slots[e.TrackIndex] < 0 || !seen.Add(e)) continue;
@@ -113,12 +117,28 @@ public static class RenderSpecBuilder
             var kind = e.Status & 0xF0;
             var re = new RenderEvent { Frame = frame, Slot = slots[e.TrackIndex], Status = (byte)e.Status, Data1 = (byte)e.Data1, Data2 = (byte)e.Data2 };
             if (e.IsSetup || (frame < startFrame && kind != 0x80 && kind != 0x90)) { re.Frame = 0; setup.Add(re); continue; }
+            if ((frame < startFrame && e.IsNoteOn) || (frame <= startFrame && e.IsNoteOff)) before.Add((re, e.IsNoteOn));
             if (frame >= endFrame || frame < startFrame) continue;
             events.Add(re);
         }
+        if (startFrame < endFrame) events.AddRange(SoundingAt(before, startFrame));
         events = events.OrderBy(x => x.Frame).ToList();   // stable
         setup.AddRange(events);
         return setup;
+    }
+
+    /// <summary>Note-ons from before the range whose note-off falls after its start, moved to the start frame (as the MIDI export's range slices do).</summary>
+    private static IEnumerable<RenderEvent> SoundingAt(List<(RenderEvent Event, bool On)> before, long startFrame)
+    {
+        var open = new Dictionary<(int Slot, int Channel, int Pitch), Queue<RenderEvent>>();
+        // At one frame a note-off closes before the next note-on opens.
+        foreach (var (e, on) in before.OrderBy(x => x.Event.Frame).ThenBy(x => x.On))
+        {
+            var key = (e.Slot, e.Status & 0x0F, (int)e.Data1);
+            if (on) { if (!open.TryGetValue(key, out var queue)) open[key] = queue = new(); queue.Enqueue(e); }
+            else if (open.TryGetValue(key, out var queue) && queue.Count > 0) queue.Dequeue();
+        }
+        return open.Values.SelectMany(q => q).OrderBy(e => e.Frame).Select(e => e with { Frame = startFrame });
     }
 
     public static RenderSpec Build(SongProject project, ScoreTimeline tl, AudioEngineClient engine, int masterPercent, long startFrame, long endFrame,
