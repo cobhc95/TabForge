@@ -69,15 +69,20 @@ public sealed partial class ScorePreviewView : Control
         return width;
     }
 
-    // Page rows (top, bottom) drawn by the last Render: the viewer's rows plus one viewport above and below; null while no viewer shows the score.
+    // Page rows (top, bottom) the kept page drew: the viewer's rows plus one viewport above and below; null while no viewer shows the score.
     private (double Top, double Bottom)? _drawnRows;
 
-    private (double Top, double Bottom)? DrawnRows()
+    /// <summary>The rows a new page record draws, and whether the kept page's rows still hold every row the viewer shows.</summary>
+    private (double Top, double Bottom)? RowsToDraw(out bool keptRowsCover)
     {
-        if (this.FindAncestorOfType<ScrollViewer>() is not { } viewer || viewer.Viewport.Height <= 1) return _drawnRows = null;
-        var top = (viewer.Offset.Y - viewer.Viewport.Height) / Zoom;
-        var bottom = (viewer.Offset.Y + viewer.Viewport.Height * 2) / Zoom;
-        return _drawnRows = (top, bottom);
+        if (this.FindAncestorOfType<ScrollViewer>() is not { } viewer || viewer.Viewport.Height <= 1)
+        {
+            keptRowsCover = _drawnRows is null;
+            return null;
+        }
+        var (offset, height) = (viewer.Offset.Y, viewer.Viewport.Height);
+        keptRowsCover = _drawnRows is var (top, bottom) && offset / Zoom >= top && (offset + height) / Zoom <= bottom;
+        return ((offset - height) / Zoom, (offset + height * 2) / Zoom);
     }
 
     /// <summary>A scroll past the drawn rows repaints so the systems that came into view are drawn.</summary>

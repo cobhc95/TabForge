@@ -52,7 +52,7 @@ public sealed partial class ScorePreviewView : Control
     public ScorePreviewView(ContextMenuHost? contextMenus = null)
     {
         ContextMenus = contextMenus ?? new ContextMenuHost();
-        _retiredTextures = new(InvalidateVisual);
+        _retiredTextures = new(DropPageTiles);
         HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center;
         // Perf (startup): the probe starts blank (a short empty song, no demo compose); the shown song arrives
         // through Show (the window calls it with the active tab right after this), so startup pays no demo build.
@@ -414,6 +414,8 @@ public sealed partial class ScorePreviewView : Control
         _viewportSubscription = null;
         _revealSubscription?.Dispose();
         _revealSubscription = null;
+        DropPage();   // the render data's own reference goes with the visual; the tiles are freed by the view's next draw, as before
+        _pageStale = true;
     }
 
     /// <summary>Raised when a section name above a bar is clicked, with the section and whether Ctrl was held.</summary>
@@ -464,20 +466,13 @@ public sealed partial class ScorePreviewView : Control
 
     public override void Render(DrawingContext context)
     {
-        if (_audioPlaceholder) { DrawAudioPlaceholder(context); return; }
+        if (_audioPlaceholder) { DropPage(); DrawAudioPlaceholder(context); return; }
         // The paper belongs to the shown song (LightPaper), not to the theme: the document panes set it on every tab switch.
         // A view with no song (a proof, a standalone preview) has no override and follows the theme it is rendered in.
         if (_paperOverride is null) _probe.Light = ActualThemeVariant == ThemeVariant.Light;
         // An edit or a width change changed the page size; invalidating inside the render pass throws, so the reflow is queued after it.
         if (_probe.ContentSize() != _measuredPage) QueueReflow(force: true);
-        var rows = DrawnRows();
-        RetainedPicture.Draw(context, new Rect(Bounds.Size), RetainedPicture.OptionsOf(this), _retiredTextures, page =>
-        {
-            using (page.PushTransform(Matrix.CreateScale(Zoom, Zoom)))
-                _probe.DrawPage(_draw.Use(page), AllBars, withPlayhead: false, visibleRows: rows, withLitNotes: false);
-        });
-        // A page redrawn while playing (an edit, a zoom, a theme): its lit systems follow on the next pass, since invalidating inside the render pass throws.
-        if (_probe.Play.Active) global::Avalonia.Threading.Dispatcher.UIThread.Post(_litLayer.InvalidateVisual, global::Avalonia.Threading.DispatcherPriority.Render);
+        RenderPage(context);
         if (Marquee is { } box) MarqueePainter.Draw(_draw.Use(context), key => AvaloniaPalette.Get(key, ActualThemeVariant == ThemeVariant.Light), box.X, box.Y, box.Width, box.Height);
     }
 

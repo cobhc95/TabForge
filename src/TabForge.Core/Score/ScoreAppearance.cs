@@ -155,4 +155,18 @@ internal sealed class ScoreAppearance : IScoreLayoutSettings
 
     /// <summary>Also band the edit cursor's bar while playback is stopped.</summary>
     public bool PlayingBarWhenStopped { get => _barWhenStopped; set { if (_barWhenStopped == value) return; _barWhenStopped = value; _host.AppearanceChanged(ScoreAppearanceChange.Repaint); } }
+
+    /// <summary>A hash of every value above, so a kept page picture can tell that its look changed (most of them change without a notice).</summary>
+    internal int LookHash()
+    {
+        var h = new HashCode();
+        h.Add(LedgerLines); h.Add(DarkPaper); h.Add(DarkPaperColor); h.Add(LightPaperColor); h.Add(DarkInkColor); h.Add(LightInkColor);
+        h.Add(DarkStaffLineColor); h.Add(LightStaffLineColor); h.Add(AccentColor); h.Add(CursorColor); h.Add(_playbackColor); h.Add(_durationGlowColor);
+        h.Add(DurationGlowOpacity); h.Add(PlayheadThickness); h.Add(PlayheadFullRow); h.Add(_highlightBackground); h.Add(HighlightPlayedBeat);
+        h.Add(ShowSectionHeadings); h.Add(ShowBarNumbers); h.Add(BarNumberFrequency); h.Add(HoverHighlightIntensity); h.Add(ShowNoteOutline);
+        h.Add(DrawEmptyBarRests); h.Add(SelectionHighlightIntensity); h.Add(SelectionColor); h.Add(HoverColor); h.Add(_scoreSpacing);
+        h.Add(_systemVerticalSpacing); h.Add(_measureHorizontalSpacing); h.Add(_centerSystems); h.Add(_showDynamics); h.Add(_barEnabled);
+        h.Add(_barColor); h.Add(_barOpacity); h.Add(_barWhenStopped);
+        return h.ToHashCode();
+    }
 }

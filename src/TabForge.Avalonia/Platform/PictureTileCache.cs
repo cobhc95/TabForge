@@ -11,7 +11,7 @@ namespace TabForge.Avalonia.Platform;
 // Owns: one retained picture's raster, kept as GPU textures in device-pixel tiles at the exact scale and sub-pixel offset it is shown at, so a frame
 //     that redraws part of it copies tiles instead of rasterising thousands of lines and glyphs again. Textures live in GPU memory, not the process heap.
 //     Tiles are made only in a run of frames and dropped about 2 s after it (RetiredTextures), so a still app holds none; both paths draw the same picture.
-// Does not own: the picture (RetainedPicture's operation), the canvas, when a frame draws.
+// Does not own: the picture (RetainedPicture's shared picture), the canvas, when a frame draws.
 // Threads: render thread only (Draw), except Release, which only queues the textures; they are freed on the render thread, where the GPU context is current.
 internal sealed class PictureTileCache
 {
@@ -130,7 +130,8 @@ internal sealed class PictureTileCache
 
 /// <summary>
 /// GPU textures a view's retained pictures dropped; freed by the view's next render-thread draw, where the GPU context is current. Also the view's
-/// idle drop: about 2 s after the last frame drawn from tiles, <c>drop</c> (the view's repaint) records a new picture, which draws directly and holds no tiles.
+/// idle drop: about 2 s after the last frame drawn from tiles, <c>drop</c> makes the view's pictures let go of their tiles (a repaint recording a new
+/// picture, or a kept picture's <see cref="RetainedPicture.Handle.DropTiles"/> and a repaint), and the next draw frees them and draws directly.
 /// </summary>
 internal sealed class RetiredTextures
 {
@@ -144,7 +145,7 @@ internal sealed class RetiredTextures
     private int _live;
     private DispatcherTimer? _idle;   // UI thread only; made on the first frame drawn from tiles
 
-    /// <param name="drop">Repaints the view (UI thread): its new picture starts without tiles, and the old one's are freed by the next draw.</param>
+    /// <param name="drop">Drops the view's tiles and repaints it (UI thread); the dropped textures are freed by the next draw.</param>
     public RetiredTextures(Action drop)
     {
         _drop = drop;

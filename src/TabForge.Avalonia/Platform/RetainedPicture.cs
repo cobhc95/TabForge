@@ -14,13 +14,21 @@ namespace TabForge.Avalonia.Platform;
 //     managed replay of thousands of lines and glyph runs was most of the render thread's time, the picture's native replay culls to the changed area.
 // Does not own: what is drawn (the caller's callback, through the same Avalonia drawing code, so the look is unchanged), when the control repaints.
 //     On a GPU the raster is also kept as textures (PictureTileCache), so a frame redrawing part of it copies pixels instead of rasterising again.
-// Threads: recorded on the UI thread, replayed on the render thread (a picture is immutable); the operation disposes the picture when the render data drops it.
+// Threads: recorded on the UI thread, replayed on the render thread (a picture is immutable). The picture and its tiles are freed when the last
+//     reference goes: the caller's handle (UI thread) and one per operation the render data holds (dropped on either thread), counted under one gate.
 internal static class RetainedPicture
 {
     /// <summary>Records <paramref name="draw"/> (control coordinates, clipped to <paramref name="bounds"/>) and adds the picture to <paramref name="context"/>.</summary>
     public static void Draw(DrawingContext context, Rect bounds, RenderOptions options, RetiredTextures retired, Action<DrawingContext> draw)
     {
-        if (bounds.Width <= 0 || bounds.Height <= 0) return;
+        using var picture = Record(bounds, options, retired, draw);
+        picture?.AddTo(context);
+    }
+
+    /// <summary>Records <paramref name="draw"/> as <see cref="Draw"/> does into a picture the caller keeps for later frames (null for empty bounds).</summary>
+    public static Handle? Record(Rect bounds, RenderOptions options, RetiredTextures retired, Action<DrawingContext> draw)
+    {
+        if (bounds.Width <= 0 || bounds.Height <= 0) return null;
         using var recorder = new SKPictureRecorder();
         var canvas = recorder.BeginRecording(new SKRect((float)bounds.Left, (float)bounds.Top, (float)bounds.Right, (float)bounds.Bottom));
         var impl = global::Avalonia.Skia.Helpers.DrawingContextHelper.WrapSkiaCanvas(canvas, new Vector(96, 96));
@@ -28,7 +36,7 @@ internal static class RetainedPicture
         using (var recording = Wrap(impl))
         using (recording.PushRenderOptions(options))
             draw(recording);
-        context.Custom(new PictureOperation(recorder.EndRecording(), bounds, retired));
+        return new Handle(new SharedPicture(recorder.EndRecording(), retired), bounds);
     }
 
     /// <summary>The text, edge and bitmap options <paramref name="visual"/> draws with, so a recorded picture matches its direct drawing.</summary>
@@ -53,18 +61,62 @@ internal static class RetainedPicture
             .GetConstructor(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic, new[] { typeof(IDrawingContextImpl), typeof(bool) })
         ?? throw new MissingMethodException("Avalonia.Media.PlatformDrawingContext(IDrawingContextImpl, bool)");
 
-    private sealed class PictureOperation(SKPicture picture, Rect bounds, RetiredTextures retired) : ICustomDrawOperation
+    /// <summary>The caller's reference to a recorded picture: each <see cref="AddTo"/> draws the same picture and its tiles again; disposing lets it go.</summary>
+    internal sealed class Handle : IDisposable
     {
-        public Rect Bounds => bounds;
+        private readonly SharedPicture _picture;
+        private readonly Rect _bounds;
+        private int _disposed;
 
-        // The whole area counts as drawn, so the control stays hit-testable as it was with its paper or backdrop.
-        public bool HitTest(Point p) => bounds.Contains(p);
+        internal Handle(SharedPicture picture, Rect bounds) => (_picture, _bounds) = (picture, bounds);
 
-        public bool Equals(ICustomDrawOperation? other) => ReferenceEquals(this, other);
+        /// <summary>The recorded picture, for a test that compares it with a fresh record.</summary>
+        internal SKPicture Picture => _picture.Picture;
 
+        /// <summary>Adds the picture to <paramref name="context"/> as one operation, which holds its own reference until the render data drops it.</summary>
+        public void AddTo(DrawingContext context)
+        {
+            _picture.AddRef();
+            context.Custom(new PictureOperation(_picture, _bounds));
+        }
+
+        /// <summary>Drops the picture's GPU tiles now (they are freed by its next draw, which rasterises it directly until a new run of frames).</summary>
+        public void DropTiles() => _picture.DropTiles();
+
+        public void Dispose()
+        {
+            if (System.Threading.Interlocked.Exchange(ref _disposed, 1) == 0) _picture.Release();
+        }
+    }
+
+    /// <summary>One recorded picture and its tiles, shared by the handle and the operations over it; freed when the last reference goes.</summary>
+    internal sealed class SharedPicture(SKPicture picture, RetiredTextures retired)
+    {
         private readonly PictureTileCache _tiles = new(retired);
-        private readonly object _gate = new();   // the render thread draws while the render data may drop (dispose) the operation
-        private bool _disposed;
+        private readonly object _gate = new();   // the render thread draws while the UI thread or the render data may drop a reference
+        private int _references = 1;
+
+        internal SKPicture Picture => picture;
+
+        public void AddRef()
+        {
+            lock (_gate) _references++;
+        }
+
+        public void Release()
+        {
+            lock (_gate)
+            {
+                if (--_references > 0) return;
+                _tiles.Release();
+                picture.Dispose();
+            }
+        }
+
+        public void DropTiles()
+        {
+            lock (_gate) if (_references > 0) _tiles.Release();
+        }
 
         public void Render(ImmediateDrawingContext context)
         {
@@ -72,7 +124,7 @@ internal static class RetainedPicture
             using var lease = feature.Lease();
             lock (_gate)
             {
-                if (_disposed) return;
+                if (_references <= 0) return;
                 var canvas = lease.SkCanvas;
                 if (lease.CurrentOpacity >= 1 && lease.GrContext is { } gr
                     && _tiles.Draw(canvas, gr, picture, picture.CullRect, lease.SkSurface?.SurfaceProperties)) return;
@@ -81,16 +133,27 @@ internal static class RetainedPicture
                 canvas.DrawPicture(picture, paint);
             }
         }
+    }
+
+    private sealed class PictureOperation(SharedPicture picture, Rect bounds) : ICustomDrawOperation
+    {
+        private int _disposed;
+
+        public Rect Bounds => bounds;
+
+        // The whole area counts as drawn, so the control stays hit-testable as it was with its paper or backdrop.
+        public bool HitTest(Point p) => bounds.Contains(p);
+
+        public bool Equals(ICustomDrawOperation? other) => ReferenceEquals(this, other);
+
+        public void Render(ImmediateDrawingContext context)
+        {
+            if (System.Threading.Volatile.Read(ref _disposed) == 0) picture.Render(context);
+        }
 
         public void Dispose()
         {
-            lock (_gate)
-            {
-                if (_disposed) return;
-                _disposed = true;
-                _tiles.Release();
-                picture.Dispose();
-            }
+            if (System.Threading.Interlocked.Exchange(ref _disposed, 1) == 0) picture.Release();
         }
     }
 }

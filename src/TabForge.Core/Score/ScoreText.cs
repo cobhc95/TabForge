@@ -31,6 +31,9 @@ internal static class ScoreText
         }
     }
 
+    /// <summary>The current look as one object, replaced on every change: a kept page picture compares it to tell that the text style changed.</summary>
+    internal static object Style => _look;
+
     /// <summary>The configured score text size in points.</summary>
     internal static double TextSize => _look.TextSize;
 
