@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using TabForge.Platform;
 using TabForge.Presenters;
 using TabForge.Services.Settings;
@@ -25,6 +26,7 @@ public sealed partial class InstrumentPanelView
     private BoardKey? _boardKey;
     private RenderTargetBitmap? _boardBitmap;
     private AvaloniaImage? _boardImage;
+    private DispatcherTimer? _textureRelease;
 
     /// <summary>Draws the still board from its bitmap, building it when its key changed; false when this surface draws it live.</summary>
     private bool DrawCachedBoard(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout)
@@ -50,6 +52,7 @@ public sealed partial class InstrumentPanelView
                 return false;
             }
             _boardKey = key;
+            RestartTextureRelease();
         }
         d.Image(_boardImage!, 0, 0, Bounds.Width / scale, Bounds.Height / scale);   // inside the panel's drawing scale: exactly the panel, pixel for pixel
         return true;
@@ -82,8 +85,32 @@ public sealed partial class InstrumentPanelView
         return _boardBitmap!;
     }
 
+    // The textures are read only while the still board is built; a rebuild within the delay (an interactive resize) reuses them.
+    private void RestartTextureRelease()
+    {
+        if (_textureRelease is null)
+        {
+            _textureRelease = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            _textureRelease.Tick += (_, _) => ReleaseStillTextures();
+        }
+        _textureRelease.Stop();
+        _textureRelease.Start();
+    }
+
+    /// <summary>Lets the decoded wood, binding and inlay go once the still board holds them (the release timer's tick; tests call it directly).</summary>
+    internal void ReleaseStillTextures()
+    {
+        _textureRelease?.Stop();
+        _assets.ReleaseStill();
+    }
+
+    /// <summary>Whether a texture release is scheduled, and whether the textures are still held (test readers).</summary>
+    internal bool TextureReleasePending => _textureRelease?.IsEnabled == true;
+    internal bool HoldsStillTextures => _assets.HoldsStill;
+
     private void ReleaseBoardBitmap()
     {
+        _textureRelease?.Stop();
         _boardBitmap?.Dispose();
         _boardBitmap = null;
         _boardImage = null;

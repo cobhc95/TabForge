@@ -81,18 +81,20 @@ public sealed class EngineThreads
     /// <summary>Signalled when work is queued, so the main loop can sleep until then instead of waking on a short timer.</summary>
     public IntPtr WakeHandle => _wake.SafeWaitHandle.DangerousGetHandle();
 
-    /// <summary>Main thread: runs queued work (bounded per call so the message loop stays responsive).</summary>
-    public void RunPending(int max = 64)
+    /// <summary>Main thread: runs queued work (bounded per call so the message loop stays responsive); returns how many items ran.</summary>
+    public int RunPending(int max = 64)
     {
         // Parameter edits / resize requests VST2 plug-ins flagged from their callbacks (allocation-free there), raised here once.
         Plugins.Vst2Plugin.DeliverHostNotifications();
-        for (var i = 0; i < max && _queue.TryDequeue(out var action); i++)
+        var ran = 0;
+        for (; ran < max && _queue.TryDequeue(out var action); ran++)
         {
             if (Interlocked.Decrement(ref _queued) <= HighWaterMark) Volatile.Write(ref _warned, 0);
             try { action(); }
             catch (Exception ex) { _log.Write($"main-thread task failed: {ex.GetBaseException().Message}"); }
         }
         if (!_queue.IsEmpty) _wake.Set();   // more than one turn's worth: the next turn must not sleep on it
+        return ran;
     }
 }
 

@@ -72,6 +72,21 @@ public static partial class EngineHost
             return _session.Retired.Collect();
         }
 
+        /// <summary>The idle main loop's longest sleep now (see <see cref="EngineSession.QuietWaitMs"/>).</summary>
+        public static int QuietWaitMs => _session.QuietWaitMs();
+
+        /// <summary>Whether the session holds the 1 ms timer resolution now.</summary>
+        public static bool TimerHeld => _session.TimerHeld;
+
+        /// <summary>Re-judges the 1 ms timer need as the main loop does after work and on idle turns; returns whether it is held.</summary>
+        public static bool UpdateTimerNeed()
+        {
+            _session.UpdateTimerNeed();
+            return _session.TimerHeld;
+        }
+
+        public static void SetMidiLogWatch(int slot, bool watch) => _session.SetMidiLogWatch(slot, watch);
+
         /// <summary>The main loop's non-finite-output check: sends (here: drops) one PluginMisbehaved per newly caught plug-in; returns how many.</summary>
         public static int ReportMisbehaving() => _session.ReportMisbehaving();
 
@@ -113,6 +128,7 @@ public static partial class EngineHost
             s.Mix = null;
             foreach (var t in s.Transports) { t.SetPosition(false, 0, 0); t.SetTempo(120); t.SetMap(Array.Empty<TransportBar>()); }
             s.NudgeDisk();
+            s.UpdateTimerNeed();   // the nudge took the 1 ms resolution; nothing is left that needs it
             _shared = null;
             s.PluginFactory = null;
             s.SampleRate = 48000;

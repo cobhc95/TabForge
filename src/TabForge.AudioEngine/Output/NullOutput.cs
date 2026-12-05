@@ -33,6 +33,8 @@ public sealed class NullOutput : IWavePlayer, IResetRequestingOutput
     }
 
     public int BlockFrames { get; }
+    /// <summary>Paces itself on its own thread (sleeps 1 ms at a time), as opposed to the manual mode a test pumps.</summary>
+    internal bool Clocked => !_manual;
     /// <summary>Blocks read from the source so far.</summary>
     public long Blocks => Interlocked.Read(ref _blocks);
 

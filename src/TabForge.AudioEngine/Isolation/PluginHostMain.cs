@@ -69,10 +69,16 @@ public static class PluginHostMain
 
         var lastIdle = Stopwatch.GetTimestamp();
         Func<bool> engineAlive = () => !engine.HasExited;
+        // Every producer of main-thread work posts through threads (the command and audio threads; the quit wakes it too), so with no editor
+        // open the loop sleeps until then, the engine's exit or 250 ms (VST2 host notifications have no wake of their own).
+        editors.SetMainWake(threads.WakeHandle);
+        IntPtr engineExit;
+        try { engineExit = engine.SafeHandle.DangerousGetHandle(); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) { engineExit = IntPtr.Zero; }
         while (!host.Quit)
         {
             threads.RunPending();
-            if (!editors.PumpOnce(ref lastIdle, engineAlive)) break;
+            if (!editors.PumpOnce(ref lastIdle, engineAlive, 250, engineExit)) break;
         }
         host.Quit = true;
         editors.CloseAll();
@@ -189,6 +195,7 @@ public static class PluginHostMain
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or EndOfStreamException or ObjectDisposedException) { }
             _quit = true;
+            _threads.Post(static () => { });   // wakes the main loop, so it sees the quit at once instead of after its quiet wait
         }
 
         private void HandleCommand(byte type, BinaryReader r, uint id)

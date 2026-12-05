@@ -331,9 +331,10 @@ public sealed unsafe class EditorWindows : IPluginEditorHost
     /// <summary>
     /// One turn of a plug-in-hosting message loop (the engine's and the isolated plug-in host's): dispatches every pending window
     /// message; every <see cref="IdleIntervalMs"/> runs <see cref="Idle"/> and then <paramref name="idle"/>; then waits up to 10 ms
-    /// for the next message. Returns false once <paramref name="idle"/> does (the loop should end). Pass a delegate created once.
+    /// for the next message (with an editor open or no wake handle), else up to <paramref name="quietWaitMs"/> for a message, the main
+    /// wake or <paramref name="alsoWake"/>. Returns false once <paramref name="idle"/> does (the loop should end). Pass a delegate created once.
     /// </summary>
-    public bool PumpOnce(ref long lastIdle, Func<bool>? idle)
+    public bool PumpOnce(ref long lastIdle, Func<bool>? idle, int quietWaitMs = (int)IdleIntervalMs, IntPtr alsoWake = default)
     {
         while (PeekMessage(out var msg, IntPtr.Zero, 0, 0, 1))
         {
@@ -348,7 +349,11 @@ public sealed unsafe class EditorWindows : IPluginEditorHost
         }
         // With no editor open the loop sleeps until a message, queued work or the next idle turn; an open editor keeps the short wait.
         var wake = _mainWake;
-        if (wake != IntPtr.Zero && Open.Count == 0) MsgWaitForMultipleObjectsEx(1, (IntPtr)(&wake), (uint)IdleIntervalMs, 0x04FF, 0x0004);
+        if (wake != IntPtr.Zero && Open.Count == 0)
+        {
+            var handles = stackalloc IntPtr[2] { wake, alsoWake };
+            MsgWaitForMultipleObjectsEx(alsoWake != IntPtr.Zero ? 2u : 1u, (IntPtr)handles, (uint)Math.Max(0, quietWaitMs), 0x04FF, 0x0004);
+        }
         else MsgWaitForMultipleObjectsEx(0, IntPtr.Zero, 10, 0x04FF, 0x0004);
         return true;
     }

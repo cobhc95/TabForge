@@ -50,6 +50,16 @@ internal sealed class FretboardAssets
         return shadow ? _capoShadow : _capo;
     }
 
+    /// <summary>Drops this panel's hold on the wood, binding and inlay (read only while the still board is built); the capo is drawn live and stays.</summary>
+    internal void ReleaseStill()
+    {
+        _woodName = _bindingName = _inlayName = null;
+        _wood = _binding = _inlay = null;
+    }
+
+    /// <summary>Whether the wood, binding or inlay is held (a test reader).</summary>
+    internal bool HoldsStill => _wood is not null || _binding is not null || _inlay is not null;
+
     internal void Clear()
     {
         _woodName = _bindingName = _inlayName = _capoName = null;

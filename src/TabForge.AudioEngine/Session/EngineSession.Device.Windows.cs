@@ -353,10 +353,19 @@ internal sealed partial class EngineSession
     }
 #endif
 
+    /// <summary>The output paces itself with short sleeps: the clocked null output (1 ms) and DirectSound's refill thread.</summary>
+    private bool OutputSleepsInMilliseconds => Player is NullOutput { Clocked: true } or NAudio.Wave.DirectSoundOut;
+
     public void StopOutput()
     {
         AssertMain();
-        if (Player is not null && Config.PopGuard) Mix?.Fade?.FadeOutAndDrain((int)(Mix.OutputLatencyTicks * 1000 / Stopwatch.Frequency));   // bounded: silence reaches the device and what it buffered plays out before it stops
+        if (Player is not null && Config.PopGuard && Mix?.Fade is { } fade)
+        {
+            NativeTimer.Acquire();   // the drain sleeps 1 ms at a time
+            // Bounded: silence reaches the device and what it buffered plays out before it stops.
+            try { fade.FadeOutAndDrain((int)(Mix.OutputLatencyTicks * 1000 / Stopwatch.Frequency)); }
+            finally { NativeTimer.Release(); }
+        }
         FollowWindowsVolume(false);
         _lossWatch?.Dispose();
         _lossWatch = null;

@@ -40,7 +40,7 @@ public static partial class EngineHost
             }
 #endif
             case EngineCommand.Configure: { var c = r.ReadConfig(); Threads.Post(() => _session.Configure(c)); break; }
-            case EngineCommand.Shutdown: _exit = true; break;
+            case EngineCommand.Shutdown: RequestExit(); break;
             case EngineCommand.RenderCancel: _session.RenderCancel = true; break;   // reader thread: works while the engine renders
             case EngineCommand.RenderOffline:
             {

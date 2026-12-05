@@ -200,7 +200,7 @@ public sealed unsafe class X11EditorHost : IPluginEditorHost
     }
 
     /// <summary>One turn of the main loop: our window events, the ~30 Hz idle, then up to 10 ms waiting in the VST3 run loop (its timers and descriptors run there).</summary>
-    public bool PumpOnce(ref long lastIdle, Func<bool>? idle)
+    public bool PumpOnce(ref long lastIdle, Func<bool>? idle, int quietWaitMs = 33, IntPtr alsoWake = default)
     {
         DrainEvents();
         if (System.Diagnostics.Stopwatch.GetElapsedTime(lastIdle).TotalMilliseconds >= EditorWindows.IdleIntervalMs)

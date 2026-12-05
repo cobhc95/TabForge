@@ -230,6 +230,9 @@ public sealed unsafe partial class Vst2Plugin : IPluginInstance, IEditorResizeSo
         }
     }
 
+    /// <summary>Main thread: whether any VST2 plug-in lives in this process (its notifications have no wake, so the idle main loop keeps polling them).</summary>
+    internal static bool AnyLive => !Instances.IsEmpty;
+
     public Vst2Plugin(string path, double sampleRate, int maxBlock, EngineThreads threads) : this(path, LoadModule(path), IntPtr.Zero, sampleRate, maxBlock, threads) { }
 
     // Load flags: first the plug-in's own folder and the system folders only. A plug-in whose support DLLs sit in a vendor

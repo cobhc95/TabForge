@@ -45,9 +45,14 @@ internal sealed partial class EngineSession
     /// <summary>After a transport changed (reader thread, or a test harness): the disk thread learns whether any song plays now.</summary>
     public void NudgeDisk()
     {
-        var playing = false;
-        foreach (var transport in Transports) playing |= transport.Current.Playing;
-        Audio.DiskStreamer.Nudge(playing);
+        Audio.DiskStreamer.Nudge(AnyTransportPlaying());
+        lock (_timer) _timer.Set(true);   // a song may start now: hold at once; the main thread gives it back once nothing needs it
+    }
+
+    private bool AnyTransportPlaying()
+    {
+        foreach (var transport in Transports) if (transport.Current.Playing) return true;
+        return false;
     }
     private static SongTransport[] CreateTransports() { var t = new SongTransport[SongOwners.Max]; for (var i = 0; i < t.Length; i++) t[i] = new SongTransport(); return t; }
     /// <summary>Per-slot owner of the song whose position drives the slot's clips, kept across chain rebuilds.</summary>
@@ -431,6 +436,54 @@ internal sealed partial class EngineSession
         return sent;
     }
 
+    // ---- Idle pacing (main thread) ----
+
+    /// <summary>
+    /// Main thread: how long the idle main loop may sleep when no message, posted work or TabForge's exit wakes it. Work with no wake of its own
+    /// keeps its pace: retired items and a playing song (misbehaving plug-in notices, the audio-hung watchdog) 33 ms; an open input 40 ms (the
+    /// tuner is switched on through the shared block, with no wake; input faults); a watched MIDI log 50 ms; a due memory trim, VST2 host
+    /// notifications and the followed Windows volume 250 ms.
+    /// </summary>
+    internal int QuietWaitMs()
+    {
+        if (Retired.Count > 0 || AnyTransportPlaying()) return 33;
+        if (Input is not null) return 40;
+        if (LogWatch.Count > 0) return 50;
+        return MemoryTrimDue != 0 || FollowingWindowsVolume || Vst2Plugin.AnyLive ? 250 : 1000;
+    }
+
+    /// <summary>This session's share of the 1 ms timer resolution: held only while something here waits in milliseconds (<see cref="NeedsFineTimer"/>).</summary>
+    private readonly NativeTimer.Hold _timer = new();
+
+    /// <summary>Whether this session holds the 1 ms timer resolution now.</summary>
+    internal bool TimerHeld => _timer.IsHeld;
+
+    /// <summary>Main thread, after posted work ran and on each idle turn: takes or gives back the 1 ms timer resolution. Never the audio thread.</summary>
+    internal void UpdateTimerNeed()
+    {
+        lock (_timer) _timer.Set(NeedsFineTimer());   // the lock orders it with NudgeDisk's hold on the reader thread
+    }
+
+    /// <summary>
+    /// Whatever sleeps or waits with a millisecond budget: editor pump (10 ms), render pacing and workers, recorder and master-tap drains (5 ms),
+    /// the input and MIDI-log main-loop cadence, retiring items, a playing song, streamed clips (hungry rings sleep 1 ms), the clocked null
+    /// output, DirectSound's refill, and any plug-in not built in: an isolated one waits with a millisecond budget on the audio thread, and an
+    /// in-process one may time its own threads on the resolution the engine always held.
+    /// </summary>
+    private bool NeedsFineTimer()
+    {
+        if (Editors.OpenCount > 0 || RenderActive || Recorder is not null || _draining.Count > 0 || Tap.On || Input is not null || LogWatch.Count > 0
+            || Retired.Count > 0 || AnyTransportPlaying() || Audio.DiskStreamer.Count > 0 || OutputSleepsInMilliseconds)
+            return true;
+        foreach (var chain in Loaded.Values)
+            for (var i = 0; i < chain.Plugins.Count; i++) if (NotBuiltIn(chain.Plugins[i])) return true;
+        foreach (var parked in Parked.Values)
+            foreach (var plugin in parked.Values) if (NotBuiltIn(plugin)) return true;
+        return false;
+    }
+
+    private static bool NotBuiltIn(IPluginInstance plugin) => plugin is not (Builtin.BuiltinEffect or GmSynth);
+
     /// <summary>Main thread, at the end of the run: ends a render, recording, input, editors and the device, then disposes every chain and retired object.</summary>
     public void Shutdown()
     {
@@ -447,6 +500,7 @@ internal sealed partial class EngineSession
         try { Input?.Dispose(); } catch (Exception ex) { Log.Write($"shutdown: input: {ex.Message}"); }
         try { Editors.CloseAll(); } catch (Exception ex) { Log.Write($"shutdown: editors: {ex.Message}"); }
         try { StopOutput(); } catch (Exception ex) { Log.Write($"shutdown: player: {ex.Message}"); }
+        lock (_timer) _timer.Set(false);
         // A render stuck inside a plug-in still uses the chains: leave them for the process exit instead of disposing them under it.
         if (!renderEnded) { Log.Write("shutdown: a render did not end in time; its chains are left to the process exit"); return; }
         foreach (var chain in Loaded.Values) { try { chain.Dispose(); } catch (Exception ex) { Log.Write($"dispose failed: {ex.Message}"); } }
