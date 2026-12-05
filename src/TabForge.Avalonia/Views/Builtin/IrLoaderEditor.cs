@@ -9,6 +9,7 @@ using Avalonia.Platform.Storage;
 using IrLoaderEffect = TabForge.Audio.Contracts.Builtin.IrLoaderParameters;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
+using TabForge.Avalonia.Platform.DragDrop;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
@@ -181,10 +182,8 @@ public sealed partial class IrLoaderEditor : UserControl
 
     private static string? DroppedWav(DragEventArgs e)
     {
-#pragma warning disable CS0618 // Avalonia 11.3 marks the IDataObject drag API obsolete; it still delivers the dropped file list (as MainWindowFileDrop).
-        foreach (var item in e.Data.GetFiles() ?? Array.Empty<global::Avalonia.Platform.Storage.IStorageItem>())
-            if (item.Path.IsFile && item.Path.LocalPath.EndsWith(".wav", StringComparison.OrdinalIgnoreCase)) return item.Path.LocalPath;
-#pragma warning restore CS0618
+        foreach (var path in DroppedFileUris.StorageFiles(e))
+            if (path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase)) return path;
         return null;
     }
 }

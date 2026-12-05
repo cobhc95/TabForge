@@ -607,6 +607,32 @@ public sealed class ArchitectureGuardTests
         Assert.True(hits.Count == 0, "Editor code names TabForge.AudioEngine outside Program, Diagnostics and SelfTests (share pure code through Audio.Contracts instead):\n" + string.Join("\n", hits.Take(20)) + (hits.Count > 20 ? $"\n... and {hits.Count - 20} more" : string.Empty));
     }
 
+    private const string DragAdapter = AppSource + "Platform/DragDrop/DroppedFileUris.cs";
+    // An obsolete API is silenced only in these files, each for the one API named: a pragma elsewhere would also hide the next obsolete API used there.
+    private static readonly string[] ObsoleteSilencedIn =
+    {
+        DragAdapter,   // Avalonia's IDataObject drag API: every read of drag data goes through this file, so the move to the new drag API is here only
+        AppSource + "Platform/AvaloniaUiThread.cs",   // DispatcherPriority.DataBind
+        CoreSource + "Services/Export/GuitarProExporter.cs",   // alphaTab's master-bar double bar
+        CoreSource + "Services/Export/LegacyGp/LegacyGpWriter.MasterBars.cs",   // alphaTab's master-bar double bar
+    };
+    private static readonly Regex ObsoleteSilencedPattern = new(@"#pragma\s+warning\s+disable\b[^\n]*\bCS0618\b", RegexOptions.Compiled);
+    private static readonly Regex DragDataPattern = new(@"\bI?DataObject\b", RegexOptions.Compiled);
+
+    [Fact]
+    public void ObsoleteApisAreSilencedOnlyInTheListedFilesAndDragDataIsReadInOne()
+    {
+        var repo = ArchitectureScan.RepoRoot();
+        var files = ScannedSources(repo, "ObsoleteSilenced");
+        ArchitectureScan.ScanCounts(repo, files, ObsoleteSilencedPattern, stripStrings: true, static _ => true, out var silenced, out _);
+        ArchitectureScan.ScanCounts(repo, files, DragDataPattern, stripStrings: true, static _ => true, out var drags, out _);
+        Assert.All(ObsoleteSilencedIn, allowed => Assert.True(silenced.ContainsKey(allowed), $"{allowed} is on the allow-list but silences nothing: remove its entry"));
+        var extra = silenced.Keys.Except(ObsoleteSilencedIn).Order(StringComparer.Ordinal).ToList();
+        Assert.True(extra.Count == 0, "CS0618 is silenced outside the allow-list (use the current API, or go through the listed file):\n" + string.Join("\n", extra));
+        var named = drags.Keys.Where(rel => rel != DragAdapter).Order(StringComparer.Ordinal).ToList();
+        Assert.True(named.Count == 0, "Drag data is read only through DroppedFileUris; these files name IDataObject / DataObject:\n" + string.Join("\n", named));
+    }
+
     [Fact]
     public void DebugWriteLineOnlyShrinks()
     {

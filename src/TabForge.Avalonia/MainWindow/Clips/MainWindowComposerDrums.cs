@@ -1,4 +1,3 @@
-#pragma warning disable CS0618 // Avalonia 11.3 marks the IDataObject drag API obsolete; it still carries an in-app drag.
 using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -120,15 +119,13 @@ internal sealed class MainWindowComposerDrums
 
     private async Task DragAsync(DrumSample sample, PointerEventArgs trigger)
     {
-        var data = new DataObject();
-        data.Set(DataFormat, sample.Id);
         _status($"Drop '{sample.Name}' on a track at the bar to start from (Esc cancels)");
-        var effect = await DragDrop.DoDragDrop(trigger, data, DragDropEffects.Copy);
+        var effect = await DroppedFileUris.StartDrag(trigger, DataFormat, sample.Id, DragDropEffects.Copy);
         if (effect == DragDropEffects.None) _status("Drag cancelled: nothing was added");
     }
 
     private static DrumSample? SampleOf(DragEventArgs e) =>
-        e.Data.Contains(DataFormat) && e.Data.Get(DataFormat) is string id ? DrumSamples.ById(id) : null;
+        DroppedFileUris.TextOf(e, DataFormat) is { } id ? DrumSamples.ById(id) : null;
 
     private void Attach(ArrangementView arrangement)
     {
@@ -281,4 +278,3 @@ internal sealed class MainWindowComposerDrums
         _status(result.Status);
     }
 }
-#pragma warning restore CS0618

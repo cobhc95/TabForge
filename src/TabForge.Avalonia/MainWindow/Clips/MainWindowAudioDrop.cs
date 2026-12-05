@@ -1,4 +1,3 @@
-#pragma warning disable CS0618 // Avalonia 11.3 marks the IDataObject drag API obsolete; it still delivers the dropped file list.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -127,7 +126,7 @@ internal sealed class MainWindowAudioDrop
 
     private void OnDragOver(ArrangementView arrangement, DragEventArgs e)
     {
-        var files = MainWindowFileDrop.LocalFiles(e.Data).ToList();
+        var files = DroppedFileUris.LocalFiles(e).ToList();
         if (files.Count == 0) return;
         if (Hover(arrangement, files, visual => e.GetPosition(visual), e.KeyModifiers.HasFlag(KeyModifiers.Alt)) is not { } effects)
         {
@@ -176,7 +175,7 @@ internal sealed class MainWindowAudioDrop
 
     private void OnDrop(ArrangementView arrangement, DragEventArgs e)
     {
-        var files = MainWindowFileDrop.LocalFiles(e.Data).ToList();
+        var files = DroppedFileUris.LocalFiles(e).ToList();
         if (files.Count == 0) return;
         HandleDrop(arrangement, files, visual => e.GetPosition(visual), e.KeyModifiers.HasFlag(KeyModifiers.Alt), e);
     }
@@ -439,4 +438,3 @@ internal sealed class MainWindowAudioDrop
 
     private readonly record struct AudioDropHit(AudioDropHitKind Kind, TrackModel? Track, double Seconds);
 }
-#pragma warning restore CS0618

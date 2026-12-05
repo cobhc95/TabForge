@@ -1,4 +1,3 @@
-#pragma warning disable CS0618 // Avalonia 11.3 marks the IDataObject drag API obsolete; it still delivers the dropped file list.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,7 +5,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Platform.Storage;
 using TabForge.Avalonia.Platform.DragDrop;
 using TabForge.Services.Audio;
 using TabForge.Services.Files;
@@ -74,7 +72,7 @@ public sealed class MainWindowFileDrop
     private void OnDragEnter(object? sender, DragEventArgs e)
     {
         _hintKey = "";
-        if (Trace.IsOn(Trace.Ui)) DroppedFileUris.TraceDrag("enter", e, LocalFiles(e.Data).ToList(), "n/a");
+        if (Trace.IsOn(Trace.Ui)) DroppedFileUris.TraceDrag("enter", e, DroppedFileUris.LocalFiles(e).ToList(), "n/a");
     }
 
     private void OnDragLeave(object? sender, DragEventArgs e) => _hintKey = "";
@@ -82,31 +80,16 @@ public sealed class MainWindowFileDrop
     /// <summary>The paths of the song files among the given paths, in their order.</summary>
     public static string[] SongPaths(IEnumerable<string> paths) => paths.Where(path => FileTypes.IsOpenable(Path.GetExtension(path))).ToArray();
 
-    /// <summary>The local file paths carried by a drag, in their order.</summary>
-    internal static IEnumerable<string> LocalFiles(IDataObject data)
-    {
-        var found = false;
-        foreach (var item in data.GetFiles() ?? Array.Empty<IStorageItem>())
-            if (item.Path.IsFile)
-            {
-                found = true;
-                yield return item.Path.LocalPath;
-            }
-        if (found) yield break;
-        // X11 file managers may offer only text/uri-list: parse it when the storage list is empty.
-        foreach (var path in DroppedFileUris.FromData(data)) yield return path;
-    }
-
     /// <summary>The local folders carried by a drag, in their order (a dropped folder is a storage item whose path is a directory).</summary>
-    internal static IEnumerable<string> LocalFolders(IDataObject data) =>
-        FoldersAmong(LocalFiles(data));
+    internal static IEnumerable<string> LocalFolders(DragEventArgs e) =>
+        FoldersAmong(DroppedFileUris.LocalFiles(e));
 
     /// <summary>The paths among <paramref name="paths"/> that are existing folders, in their order (null entries are not local paths).</summary>
     internal static IEnumerable<string> FoldersAmong(IEnumerable<string?> paths) => paths.OfType<string>().Where(Directory.Exists);
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
-        var files = LocalFiles(e.Data).ToList();
+        var files = DroppedFileUris.LocalFiles(e).ToList();
         e.DragEffects = HoverFiles(files, out var kind);
         if (kind != _lastTracedKind) { _lastTracedKind = kind; DroppedFileUris.TraceDrag("over", e, files, kind.ToString()); }
         e.Handled = true;
@@ -138,7 +121,7 @@ public sealed class MainWindowFileDrop
     private void OnDrop(object? sender, DragEventArgs e)
     {
         _lastTracedKind = null;
-        var files = LocalFiles(e.Data).ToList();
+        var files = DroppedFileUris.LocalFiles(e).ToList();
         if (Trace.IsOn(Trace.Ui)) DroppedFileUris.TraceDrag("drop", e, files, SongPaths(files).Length > 0 ? "songs accepted" : "no song; audio/refusal path");
         if (DropFiles(files, e)) e.Handled = true;
     }
@@ -182,4 +165,3 @@ public sealed class MainWindowFileDrop
         }
     }
 }
-#pragma warning restore CS0618

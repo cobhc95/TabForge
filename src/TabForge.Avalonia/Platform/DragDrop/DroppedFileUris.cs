@@ -1,20 +1,22 @@
-#pragma warning disable CS0618 // Avalonia 11.3 marks the IDataObject drag API obsolete; it still delivers the dropped data.
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using TabForge.Services.Audio;
 using TabForge.Services.Files;
 using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Platform.DragDrop;
 
-// Owns: the portable fallback for a file drag whose GetFiles() is empty (X11 file managers offer only text/uri-list or
-//   x-special/gnome-copied-files): the file:// URI parsing (percent-decoding, UTF-8, comments, the copy/cut word line) and the drag trace line.
+// Owns: every read of drag data (the one file that names Avalonia's obsolete IDataObject drag API; ArchitectureGuardTests): the files and the
+//   in-app text of a drag, starting an in-app drag, and the portable fallback for a file drag whose GetFiles() is empty (X11 file managers offer only
+//   text/uri-list or x-special/gnome-copied-files): the file:// URI parsing (percent-decoding, UTF-8, comments, the copy/cut word line) and the drag trace line.
 // Does not own: the drop decisions (MainWindowFileDrop, MainWindowAudioDrop).
 // Tests: TabForge.Avalonia.Tests.DroppedFileUrisTests.
-/// <summary>Reads local file paths out of uri-list text. Pure and thread-safe.</summary>
+/// <summary>Reads the data of a drag, and local file paths out of uri-list text. The parsing is pure and thread-safe; the drag members are UI thread only.</summary>
 public static class DroppedFileUris
 {
     private static string[] Formats => new[] { "text/uri-list", "x-special/gnome-copied-files", "text/plain", "UTF8_STRING", "text" };
@@ -50,23 +52,6 @@ public static class DroppedFileUris
         return path;
     }
 
-    /// <summary>The local paths a drag carries as uri-list text (empty when it carries none); never throws.</summary>
-    public static IReadOnlyList<string> FromData(IDataObject data)
-    {
-        foreach (var format in Formats)
-        {
-            try
-            {
-                var value = data.Get(format);
-                var text = value switch { string s => s, byte[] b => Encoding.UTF8.GetString(b), _ => null };
-                var paths = Parse(text);
-                if (paths.Count > 0) return paths;
-            }
-            catch (Exception ex) { Trace.Write(Trace.Ui, $"drop: format {format} unreadable: {ex.GetType().Name}"); }
-        }
-        return Array.Empty<string>();
-    }
-
     /// <summary>One opt-in trace line (TABFORGE_TRACE=ui) about what a drop did or why it did nothing. Never throws.</summary>
     public static void Note(string line)
     {
@@ -88,6 +73,56 @@ public static class DroppedFileUris
         catch (Exception ex) { return "describe failed: " + ex.GetType().Name; }
     }
 
+#pragma warning disable CS0618 // Avalonia 11.3 marks the IDataObject drag API obsolete; it still delivers the dropped data.
+    /// <summary>The local paths of the storage items a drag carries that are files, in their order (no uri-list fallback).</summary>
+    internal static IEnumerable<string> StorageFiles(DragEventArgs e)
+    {
+        foreach (var item in e.Data.GetFiles() ?? Array.Empty<IStorageItem>())
+            if (item.Path.IsFile) yield return item.Path.LocalPath;
+    }
+
+    /// <summary>The local file paths carried by a drag, in their order.</summary>
+    internal static IEnumerable<string> LocalFiles(DragEventArgs e)
+    {
+        var found = false;
+        foreach (var path in StorageFiles(e))
+        {
+            found = true;
+            yield return path;
+        }
+        if (found) yield break;
+        // X11 file managers may offer only text/uri-list: parse it when the storage list is empty.
+        foreach (var path in FromData(e.Data)) yield return path;
+    }
+
+    /// <summary>Starts an in-app drag that carries <paramref name="text"/> under <paramref name="format"/>; the task ends with the drop's effect.</summary>
+    internal static Task<DragDropEffects> StartDrag(PointerEventArgs trigger, string format, string text, DragDropEffects allowed)
+    {
+        var data = new DataObject();
+        data.Set(format, text);
+        return global::Avalonia.Input.DragDrop.DoDragDrop(trigger, data, allowed);
+    }
+
+    /// <summary>The text an in-app drag carries under <paramref name="format"/>; null when it carries none.</summary>
+    internal static string? TextOf(DragEventArgs e, string format) => e.Data.Contains(format) && e.Data.Get(format) is string text ? text : null;
+
+    /// <summary>The local paths a drag carries as uri-list text (empty when it carries none); never throws.</summary>
+    private static IReadOnlyList<string> FromData(IDataObject data)
+    {
+        foreach (var format in Formats)
+        {
+            try
+            {
+                var value = data.Get(format);
+                var text = value switch { string s => s, byte[] b => Encoding.UTF8.GetString(b), _ => null };
+                var paths = Parse(text);
+                if (paths.Count > 0) return paths;
+            }
+            catch (Exception ex) { Trace.Write(Trace.Ui, $"drop: format {format} unreadable: {ex.GetType().Name}"); }
+        }
+        return Array.Empty<string>();
+    }
+
     /// <summary>Opt-in trace (TABFORGE_TRACE=ui) of one drag step: the offered formats, the effect, the paths and the decision. Never throws.</summary>
     public static void TraceDrag(string step, DragEventArgs e, IReadOnlyCollection<string> paths, string decision)
     {
@@ -99,5 +134,5 @@ public static class DroppedFileUris
         }
         catch (Exception ex) { Trace.Write(Trace.Ui, $"drop {step}: trace failed {ex.GetType().Name}"); }
     }
-}
 #pragma warning restore CS0618
+}

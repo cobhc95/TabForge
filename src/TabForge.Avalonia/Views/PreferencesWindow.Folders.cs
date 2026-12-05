@@ -1,4 +1,3 @@
-#pragma warning disable CS0618 // Avalonia 11.3 marks the IDataObject drag API obsolete; it still delivers the dropped folder list.
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -68,8 +67,8 @@ public sealed partial class PreferencesWindow
         list.SelectionChanged += (_, _) => remove.IsEnabled = list.SelectedItem is not null;
         list.KeyDown += (_, e) => { if (e.Key == Key.Delete) { RemoveSelected(); e.Handled = true; } };
         DragDrop.SetAllowDrop(list, true);
-        list.AddHandler(DragDrop.DragOverEvent, (_, e) => e.DragEffects = MainWindowFileDrop.LocalFolders(e.Data).Any() ? DragDropEffects.Copy : DragDropEffects.None);
-        list.AddHandler(DragDrop.DropEvent, (_, e) => AddAll(MainWindowFileDrop.LocalFolders(e.Data).ToArray()));
+        list.AddHandler(DragDrop.DragOverEvent, (_, e) => e.DragEffects = MainWindowFileDrop.LocalFolders(e).Any() ? DragDropEffects.Copy : DragDropEffects.None);
+        list.AddHandler(DragDrop.DropEvent, (_, e) => AddAll(MainWindowFileDrop.LocalFolders(e).ToArray()));
         if (row.Key == CommonFoldersKey)
         {
             var reset = new Button { Content = "Reset to defaults", Name = "ResetFoldersButton", Classes = { AvaloniaFormControlStyles.PrefsFieldClass } };
@@ -90,4 +89,3 @@ public sealed partial class PreferencesWindow
         _actions?.PickFolders is { } pick ? pick(this)
             : await _dialogs.PickFoldersAsync(new TabForge.Platform.FileDialogOptions { Key = start is null ? TabForge.Services.Settings.DialogKeys.SettingsFolder : null, InitialDirectory = start, Title = multiple ? "Add folders: " + title : title, Multiselect = multiple }, this);
 }
-#pragma warning restore CS0618
