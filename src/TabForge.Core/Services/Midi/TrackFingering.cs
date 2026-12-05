@@ -1,20 +1,28 @@
 using TabForge.Models;
 
-namespace TabForge.Services.Fingering;
+using TabForge.Services.Fingering;
+
+namespace TabForge.Services.Midi;
 
 // Owns: running the fingering engine over bars of a track: both voices merged into one time-ordered event list, technique marks read as
 //   flags, string and fret written back. Techniques that no longer fit a moved note are not pruned here: NoteMapper.PruneAfterRefret lives
 //   in Services.Editing, which this namespace may not name (cycle guard), so callers prune. Harmonics and fingered notes are kept as they are.
 // Does not own: the search (FingeringEngine) and the callers (imports, Re-finger).
+// Lives beside the MIDI import, its first caller: the engine (Services.Fingering) names nothing else in TabForge, so callers reach it without a namespace cycle.
 // Tests: FingeringTrackTests.
 public static class TrackFingering
 {
+    /// <summary>The neck of <paramref name="track"/>: sounding open pitch per string (full and partial capo included) and its highest fret.</summary>
+    public static Fretboard Board(TrackModel track) => new(
+        Enumerable.Range(0, track.StringTunings.Count).Select(s => track.StringTunings[s] + track.EffectiveCapo(s)).ToArray(),
+        track.NumberOfFrets > 0 ? track.NumberOfFrets : 24);
+
     private const int ContextBars = 2;
     private const float LowConfidence = 0.25f;
     private const double LetRingQuarters = 2.0;
     private const double GraceLead = 1.0 / 16;
     private static readonly IReadOnlyList<string> LegatoMarks = [TechniqueNames.Hopo, TechniqueNames.HopoOrigin, "Legato"];
-    private static readonly IReadOnlyList<string> SlideMarks = ["Slide", TechniqueNames.LegatoSlide, TechniqueNames.ShiftSlide];
+    internal static readonly IReadOnlyList<string> SlideMarks = ["Slide", TechniqueNames.LegatoSlide, TechniqueNames.ShiftSlide];
 
     /// <summary>Fingers bars <paramref name="firstBar"/>..<paramref name="lastBar"/> of the track. Notes for which <paramref name="pinned"/>
     /// is true keep their string and fret, as do harmonics and notes with a left-hand finger. With <see cref="FingeringOptions.KeepExisting"/>
@@ -45,7 +53,7 @@ public static class TrackFingering
         var groups = onsets.Values.ToList();
         var events = onsets.Select(o => new FingerEvent { Start = o.Key / 960.0, Notes = o.Value.Select(x => x.Finger).ToArray() }).ToArray();
         for (var e = 1; e < events.Length; e++) MarkGlides(groups[e - 1], events[e]);
-        FingeringEngine.Solve(Fretboard.Of(track), events, options, check);
+        FingeringEngine.Solve(Board(track), events, options, check);
         return Write(groups, events);
     }
 

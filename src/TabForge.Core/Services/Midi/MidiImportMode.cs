@@ -3,12 +3,19 @@ using TabForge.Services.Files;
 
 namespace TabForge.Services.Midi;
 
-// Owns: how a MIDI file becomes tracks: the two import modes (tab and notation tracks, or MIDI tracks), the stored setting values, the look at a file
-//   before the question (track count, which mode fits), and the import's report line.
+// Owns: how a MIDI file becomes tracks: the two import modes (tab and notation tracks, or MIDI tracks), the fingering and tuning options of tab
+//   tracks, the stored setting values, the look at a file before the question (track count, which mode fits), and the import's report line.
 // Does not own: the conversion (MidiToSong), the question window (MidiImportPromptWindow) or the setting row (SettingsCatalog.Tabs).
 // Tests: no dedicated test class.
 /// <summary>Whether a MIDI file's tracks become tab and notation tracks or MIDI tracks (piano roll). Never both for the same notes.</summary>
 public enum MidiImportMode { Tab, Midi }
+
+/// <summary>How a MIDI import picks string and fret on guitar and bass tab tracks: the lowest fret per note, or the fingering engine over the
+/// whole track (design D section 6).</summary>
+public enum MidiFingering { LowestFret, Engine }
+
+/// <summary>The tuning of guitar and bass tab tracks from a MIDI file: standard, or detected from the notes (design D section 6.1).</summary>
+public enum MidiTuning { Standard, Detect }
 
 /// <summary>The stored "MIDI import" setting: ask each time, or always one of the two modes.</summary>
 public static class MidiImportModes
@@ -59,11 +66,16 @@ public sealed record MidiImportPreview(int TrackCount, bool HasTabInstrument)
 /// <summary>The line the import reports once it is done.</summary>
 internal static class MidiImportNotice
 {
-    public static string Text(MidiImportMode mode, int tracks, int sections, int droppedControllers)
+    private const int NamedTunings = 4;
+
+    /// <summary><paramref name="tunings"/>: "tuning (track)" for each track whose detected tuning is not standard.</summary>
+    public static string Text(MidiImportMode mode, int tracks, int sections, int droppedControllers, IReadOnlyList<string> tunings)
     {
         var text = $"{tracks} track{(tracks == 1 ? "" : "s")} as {(mode == MidiImportMode.Tab ? "tab and notation tracks" : "MIDI tracks")}";
         if (sections > 0) text += $", {sections} section{(sections == 1 ? "" : "s")} found";
         text += ".";
+        if (tunings.Count > 0)
+            text += $" Detected tuning: {string.Join(", ", tunings.Take(NamedTunings))}{(tunings.Count > NamedTunings ? $" and {tunings.Count - NamedTunings} more" : "")}.";
         if (mode == MidiImportMode.Tab && droppedControllers > 0) text += " Controllers and pitch bends are kept only in MIDI mode.";
         return text;
     }

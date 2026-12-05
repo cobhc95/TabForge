@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TabForge.Models;
 using TabForge.Services.Fingering;
+using TabForge.Services.Midi;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -11,7 +12,7 @@ public sealed class FingeringModelTests
     [Fact]
     public void TheNeckOfAStandardTrackIsItsTuning()
     {
-        var board = Fretboard.Of(new TrackModel());
+        var board = TrackFingering.Board(new TrackModel());
         Assert.Equal(new[] { 64, 59, 55, 50, 45, 40 }, board.OpenPitch);
         Assert.Equal(6, board.StringCount);
         Assert.Equal(24, board.MaxFret);
@@ -20,7 +21,7 @@ public sealed class FingeringModelTests
     [Fact]
     public void ACapoRaisesEveryOpenStringAndFretsCountFromIt()
     {
-        var board = Fretboard.Of(new TrackModel { Capo = 2 });
+        var board = TrackFingering.Board(new TrackModel { Capo = 2 });
         Assert.Equal(new[] { 66, 61, 57, 52, 47, 42 }, board.OpenPitch);
         Assert.Equal(0, board.FretOf(0, 66));
         Assert.Equal(-1, board.FretOf(5, 41));
@@ -30,17 +31,17 @@ public sealed class FingeringModelTests
     public void APartialCapoRaisesOnlyTheStringsItCovers()
     {
         var track = new TrackModel { PartialCapos = new List<PartialCapo> { new() { Fret = 2, StringMask = 0b011110 } } };
-        Assert.Equal(new[] { 64, 61, 57, 52, 47, 40 }, Fretboard.Of(track).OpenPitch);
+        Assert.Equal(new[] { 64, 61, 57, 52, 47, 40 }, TrackFingering.Board(track).OpenPitch);
     }
 
     [Fact]
     public void TheFretRangeEndsAtTheTracksLastFret()
     {
-        var board = Fretboard.Of(new TrackModel { NumberOfFrets = 21 });
+        var board = TrackFingering.Board(new TrackModel { NumberOfFrets = 21 });
         Assert.Equal(21, board.MaxFret);
         Assert.Equal(21, board.FretOf(0, 85));
         Assert.Equal(-1, board.FretOf(0, 86));
-        Assert.Equal(24, Fretboard.Of(new TrackModel { NumberOfFrets = 0 }).MaxFret);
+        Assert.Equal(24, TrackFingering.Board(new TrackModel { NumberOfFrets = 0 }).MaxFret);
     }
 
     [Fact]

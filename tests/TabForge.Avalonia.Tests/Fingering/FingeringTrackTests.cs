@@ -3,6 +3,7 @@ using System.Linq;
 using TabForge.Models;
 using TabForge.Presets;
 using TabForge.Services.Fingering;
+using TabForge.Services.Midi;
 using Xunit;
 using Xunit.Abstractions;
 

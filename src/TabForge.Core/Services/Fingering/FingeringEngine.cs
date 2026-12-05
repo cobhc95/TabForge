@@ -20,9 +20,9 @@ public static class FingeringEngine
         SolveCore(board, events, options, check);
 
     /// <summary>The index of the candidate neck the events are easiest to play on (notes that fit nowhere weigh heavily); ties go to the
-    /// earlier candidate. The events are not changed.</summary>
+    /// earlier candidate. The events are not changed. <paramref name="prior"/>: an extra cost per event for each candidate.</summary>
     public static int ChooseTuning(IReadOnlyList<Fretboard> candidates, IReadOnlyList<FingerEvent> events, FingeringOptions options,
-        Action? check = null)
+        Action? check = null, IReadOnlyList<double>? prior = null)
     {
         var best = 0;
         var bestCost = double.PositiveInfinity;
@@ -30,7 +30,7 @@ public static class FingeringEngine
         {
             check?.Invoke();
             var copy = events.Select(e => new FingerEvent { Start = e.Start, Notes = (FingerNote[])e.Notes.Clone() }).ToArray();
-            var cost = SolveCore(candidates[c], copy, options, check);
+            var cost = SolveCore(candidates[c], copy, options, check) + (prior?[c] ?? 0) * events.Count;
             if (cost < bestCost) { bestCost = cost; best = c; }
         }
         return best;

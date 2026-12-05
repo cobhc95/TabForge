@@ -30,7 +30,8 @@ internal static partial class MidiToSong
         public int Voice;
     }
 
-    private sealed class Lost { public int Notes; public int Controllers; }
+    /// <summary>What the import could not keep, and the tunings it detected ("tuning (track)").</summary>
+    private sealed class Lost { public int Notes; public int Controllers; public int? Below; public List<string> Tunings = new(); }
 
     private static readonly IReadOnlyList<(double Slots, int Den, int Dots, int Tuplet)> Straight = new (double Slots, int Den, int Dots, int Tuplet)[]
         { (16, 1, 0, 0), (12, 2, 1, 0), (8, 2, 0, 0), (6, 4, 1, 0), (4, 4, 0, 0), (3, 8, 1, 0), (2, 8, 0, 0), (1, 16, 0, 0) };
@@ -69,8 +70,9 @@ internal static partial class MidiToSong
         ApplyMasterBars(project, smf, bars);
         MidiSectionImport.ApplySections(project, smf, bars.Select(b => (b.Start, b.Length)).ToList());
         if (lost.Notes > 0)
-            context.DamageNotice = $"{lost.Notes:N0} MIDI note{(lost.Notes == 1 ? "" : "s")} could not be written: more than two overlapping lines in a track, or no string can play them.";
-        context.MidiNotice = MidiImportNotice.Text(context.MidiMode, project.Tracks.Count, project.Markers.Count, lost.Controllers);
+            context.DamageNotice = $"{lost.Notes:N0} MIDI note{(lost.Notes == 1 ? "" : "s")} could not be written: more than two overlapping lines in a track, or no string can play them."
+                + (lost.Below is int low && context.MidiTuning == MidiTuning.Detect ? $" The lowest, {NoteNames.Name(low)}, is below every tuning tried." : "");
+        context.MidiNotice = MidiImportNotice.Text(context.MidiMode, project.Tracks.Count, project.Markers.Count, lost.Controllers, lost.Tunings);
         ProjectValidator.Validate(project);
         project.IsDirty = false;
         return project;
@@ -142,6 +144,9 @@ internal static partial class MidiToSong
             MidiImportExtras.AddMidiClip(track, source, smf, partChannel, drums, notes);
             return track;
         }
+        var strings = track.Kind is TrackKind.Guitar or TrackKind.Bass;
+        if (strings && context.MidiTuning == MidiTuning.Detect && DetectTuning(track, notes, division, context) is string tuning)
+            lost.Tunings.Add($"{tuning} ({name})");
         var pointer = 0;
         var carry = new List<Ev>();
         for (var b = 0; b < bars.Count; b++)
@@ -153,6 +158,7 @@ internal static partial class MidiToSong
             if (raw.Count == 0 && carry.Count == 0) continue;
             carry = BuildBar(track, track.Measures[b], bar, raw, carry, division, drums, budget, lost);
         }
+        if (strings && context.MidiFingering == MidiFingering.Engine) Refinger(track, bars, context);
         GuitarProImporter.LinkTieOrigins(track);
         lost.Controllers += MidiImportExtras.CountControllers(source, partChannel, drums);   // a tab track has no lane for them: dropped, and said so
         return track;
@@ -295,7 +301,12 @@ internal static partial class MidiToSong
             {
                 if (!seen.Add(n.Pitch)) continue;
                 var note = drums ? (n.Pitch is >= 27 and <= 87 ? MidiClipToTab.DrumNote(n.Pitch) : null) : MidiClipToTab.StringNote(track, n.Pitch, used);
-                if (note is null) { lost.Notes++; continue; }
+                if (note is null)
+                {
+                    lost.Notes++;
+                    if (track.Kind is TrackKind.Guitar or TrackKind.Bass && n.Pitch < track.StringTunings.Min()) lost.Below = Math.Min(lost.Below ?? n.Pitch, n.Pitch);
+                    continue;
+                }
                 note.Velocity = MidiLimits.ClampVelocity(n.Velocity);
                 TechniqueMarker.Apply(note, n.Marker);
                 used.Add(note.StringIndex);

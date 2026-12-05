@@ -86,6 +86,10 @@ public sealed class ImportContext
 
     /// <summary>How a MIDI file's tracks are made: tab and notation tracks (default) or MIDI tracks. Set by the caller before the import.</summary>
     public MidiImportMode MidiMode { get; set; } = MidiImportMode.Tab;
+    /// <summary>How a MIDI import fingers guitar and bass tab tracks; lowest fret per note unless the caller sets it before the import.</summary>
+    public MidiFingering MidiFingering { get; set; } = MidiFingering.LowestFret;
+    /// <summary>The tuning a MIDI import gives guitar and bass tab tracks; standard unless the caller sets it before the import.</summary>
+    public MidiTuning MidiTuning { get; set; } = MidiTuning.Standard;
     /// <summary>The report line of the last MIDI import (tracks, sections found, data a tab track cannot keep), or null.</summary>
     public string? MidiNotice { get; internal set; }
     /// <summary>The report of the last PDF import: tracks and bars read, then the bars that need review and why; null for other files.</summary>

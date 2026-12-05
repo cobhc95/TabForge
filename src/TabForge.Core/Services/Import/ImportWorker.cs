@@ -74,7 +74,7 @@ public static class ImportWorker
     private const byte FrameRequest = 1, FrameData = 2, FrameResult = 3, FrameError = 4, FrameNotice = 5;
     private const int MaxRequestBytes = 64 * 1024;
     private const int MaxErrorBytes = 8 * 1024;
-    private const int FlagTestHang = 1, FlagMidiTracks = 2;
+    private const int FlagTestHang = 1, FlagMidiTracks = 2, FlagMidiEngine = 4, FlagMidiDetect = 8;
 
     /// <summary>
     /// Imports <paramref name="path"/> in a worker process. Runs its waits on the calling thread: call it on a worker
@@ -136,7 +136,7 @@ public static class ImportWorker
                 using var deadline = new Timer(_ => { timedOut = true; Kill(); }, null, budget + options.KillGrace, Timeout.InfiniteTimeSpan);
                 try
                 {
-                    return ExchangeWithWorker(pipe, path, raw, options, budget, notices, Kill, context?.MidiMode ?? MidiImportMode.Tab);
+                    return ExchangeWithWorker(pipe, path, raw, options, budget, notices, Kill, MidiFlags(context));
                 }
                 catch (Exception ex) when (ex is IOException or ObjectDisposedException)
                 {
@@ -153,6 +153,11 @@ public static class ImportWorker
             }
         }
     }
+
+    /// <summary>The MIDI import options of <paramref name="context"/> as request flags (none: the defaults).</summary>
+    private static int MidiFlags(ImportContext? context) => context is null ? 0
+        : (context.MidiMode == MidiImportMode.Midi ? FlagMidiTracks : 0) | (context.MidiFingering == MidiFingering.Engine ? FlagMidiEngine : 0)
+          | (context.MidiTuning == MidiTuning.Detect ? FlagMidiDetect : 0);
 
     /// <summary>Starts the worker process with its pipe name and launch token.</summary>
     private static Process StartWorkerProcess(string exe, string pipeName, string pipeToken)
@@ -175,10 +180,10 @@ public static class ImportWorker
     }
 
     /// <summary>Sends the request and the file, reads the notices and the reply, and restores the project the worker returned.</summary>
-    private static SongProject ExchangeWithWorker(NamedPipeServerStream pipe, string path, byte[] raw, ImportWorkerOptions options, TimeSpan budget, List<string>? notices, Action kill, MidiImportMode midiMode)
+    private static SongProject ExchangeWithWorker(NamedPipeServerStream pipe, string path, byte[] raw, ImportWorkerOptions options, TimeSpan budget, List<string>? notices, Action kill, int midiFlags)
     {
         var request = new byte[8 + Encoding.UTF8.GetByteCount(path)];
-        BinaryPrimitives.WriteInt32LittleEndian(request, (options.TestHang ? FlagTestHang : 0) | (midiMode == MidiImportMode.Midi ? FlagMidiTracks : 0));
+        BinaryPrimitives.WriteInt32LittleEndian(request, (options.TestHang ? FlagTestHang : 0) | midiFlags);
         BinaryPrimitives.WriteInt32LittleEndian(request.AsSpan(4), (int)Math.Min(int.MaxValue, budget.TotalMilliseconds));
         Encoding.UTF8.GetBytes(path, request.AsSpan(8));
         if (request.Length > MaxRequestBytes) throw new InvalidDataException("The score file's path is too long.");
@@ -236,7 +241,12 @@ public static class ImportWorker
             {
                 if (!GuitarProImporter.SupportedExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
                     throw new InvalidDataException("This is not a score file.");
-                var context = new ImportContext(new ImportGuard(CancellationToken.None, TimeSpan.FromMilliseconds(budgetMs))) { MidiMode = (flags & FlagMidiTracks) != 0 ? MidiImportMode.Midi : MidiImportMode.Tab };
+                var context = new ImportContext(new ImportGuard(CancellationToken.None, TimeSpan.FromMilliseconds(budgetMs)))
+                {
+                    MidiMode = (flags & FlagMidiTracks) != 0 ? MidiImportMode.Midi : MidiImportMode.Tab,
+                    MidiFingering = (flags & FlagMidiEngine) != 0 ? MidiFingering.Engine : MidiFingering.LowestFret,
+                    MidiTuning = (flags & FlagMidiDetect) != 0 ? MidiTuning.Detect : MidiTuning.Standard,
+                };
                 SongProject project;
                 project = GuitarProImporter.ImportBytes(data, path, context);
                 data = Array.Empty<byte>();
