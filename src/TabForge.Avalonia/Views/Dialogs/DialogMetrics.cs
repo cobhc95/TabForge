@@ -359,6 +359,15 @@ internal static class DialogMetrics
     public const double MidiExportTechniqueNameWidth = 128, MidiExportTechniqueCountWidth = 112, MidiExportTechniqueStatusMaxWidth = 260,
         MidiExportTechniqueSelectorWidth = 216, MidiExportTechniqueReserve = 56;
 
+    /// <summary>The Export PDF window: its width, the track list's tallest height before it scrolls, the page 1 thumbnail's width (A4 tall),
+    /// the thumbnail's raster pixels per screen pixel, the size glyphs' small and large text, and the wait after a change before page 1 redraws (ms).</summary>
+    public const double PdfExportWidth = 900, PdfExportListMaxHeight = 260, PdfPreviewWidth = 190, PdfPreviewHeight = PdfPreviewWidth * 842 / 595,
+        PdfPreviewDensity = 2, PdfSizeGlyphSmall = 10, PdfSizeGlyphLarge = 17, PdfPreviewDelayMs = 150;
+
+    /// <summary>The Export PDF window: the gap between its two columns, after each track link, around an output option and above the Show box.</summary>
+    public static readonly Thickness PdfExportColumnGap = new(0, 0, 8, 0), PdfExportLinkGap = new(0, 6, 12, 0), PdfExportOptionGap = new(0, 3, 0, 3),
+        PdfExportShowGap = new(0, 8, 0, 0);
+
     /// <summary>The gap around each part of a MIDI export row that flows onto a second line when the window is narrow.</summary>
     public static readonly Thickness MidiExportPartGap = new(0, 3, 8, 3);
 

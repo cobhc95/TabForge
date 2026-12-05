@@ -179,8 +179,12 @@ internal sealed class ScoreGeometryProbe : IScoreLayoutHost, IScoreRenderHost, I
     internal double SystemBandHeight => SystemHeight;
 
     /// <summary>The rows a PDF page split works from: the header block's height, one system's height, and the systems of the shown track.</summary>
-    internal (double HeaderHeight, double SystemHeight, int Systems) PrintRows() =>
-        (HeaderHeight, SystemHeight, _track.IsAudio ? 1 : _layout.GetLayout(_track).SystemCount);
+    internal (double HeaderHeight, double SystemHeight, int Systems) PrintRows()
+    {
+        // Laid out before the height is read: the layout finds the marks above and below the staves, and the system height grows with them.
+        var systems = _track.IsAudio ? 1 : _layout.GetLayout(_track).SystemCount;
+        return (HeaderHeight, SystemHeight, systems);
+    }
 
     /// <summary>Shows <paramref name="project"/> (an undo step restored a new song object): its first track, laid out again.</summary>
     internal void ReplaceSong(SongProject project)

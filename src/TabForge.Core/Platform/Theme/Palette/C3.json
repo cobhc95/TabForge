@@ -6,6 +6,7 @@
   { "name": "FollowPlayhead", "dark": "#FF3FB950", "light": "#FF1F7A38" },
   { "name": "ScoreDarkPaperDefault", "value": "#FF15181D" },
   { "name": "ScoreLightPaperDefault", "value": "#FFFAFAF7" },
+  { "name": "ScorePrintPaper", "dark": "#FF15181D", "light": "#FFFFFFFF" },
   { "name": "ScoreDarkInkDefault", "value": "#FFE7EAEF" },
   { "name": "ScoreLightInkDefault", "value": "#FF111111" },
   { "name": "ScoreDarkStaffLineDefault", "value": "#FF343940" },

@@ -24,7 +24,7 @@ public static class ResetAppSettingsFile
             "Plugins.ApprovedPluginPaths", "Plugins.TrustRecords", "Plugins.ScanCache", "Plugins.Probed", "Plugins.Quarantined", "Plugins.CrashProne",
         },
         // Render is handled separately: it mixes last-used options with the SafetyLimiter Settings row.
-        ResetAppSettingsGroup.Recents => new[] { "RememberedFolders", "MidiExport", "Video", "Plugins.RecentImpulseFiles" },
+        ResetAppSettingsGroup.Recents => new[] { "RememberedFolders", "MidiExport", "ScorePdf", "Video","Plugins.RecentImpulseFiles" },
         _ => Array.Empty<string>(),
     };
 

@@ -70,6 +70,8 @@ public sealed class AppSettings
     public Rendering.RenderSettings Render { get; set; } = new();
     /// <summary>Last-used File > Export MIDI options.</summary>
     public Rendering.MidiExportSettings MidiExport { get; set; } = new();
+    /// <summary>Last-used File > Export PDF options.</summary>
+    public ScorePdfExportSettings ScorePdf { get; set; } = new();
     /// <summary>Last-used File > Export > Video options.</summary>
     public TabForge.Features.Video.VideoSettings Video { get; set; } = new();
     public HotkeySettings Hotkeys { get; set; } = new();
