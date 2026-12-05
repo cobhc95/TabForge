@@ -59,6 +59,8 @@ public sealed partial class AudioEngineClient : IDisposable
     public AudioEngineClient(IPluginLoadGate trust)
     {
         Trust = trust ?? throw new ArgumentNullException(nameof(trust));
+        _asio = new AudioEngineClientAsioProbe(_gate);
+        _pluginInfo = new AudioEngineClientPluginInfo(_gate);
         MediaAccess.Changed += OnMediaApprovalChanged; MediaAccess.Resolved += OnMediaResolved;
     }
 

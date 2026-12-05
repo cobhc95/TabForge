@@ -16,6 +16,7 @@
 - **Namespace cycles** are guarded per dependency: every using between two namespaces that reach each other is listed in CycleEdgeBaseline.txt, and the list only shrinks (ArchitectureGuardTests). A new dependency inside a tangle fails, and so does a new cycle.
 - **Line length**: no source line is over 300 characters, and the number of lines over 200 only goes down (ArchitectureGuardTests, LongLineBaseline.txt), so the 800-line file budget is not met by packing statements onto long lines.
 - **Drag data** is read only through Platform/DragDrop/DroppedFileUris.cs, the one file that names Avalonia's obsolete IDataObject drag API, and CS0618 is silenced only in the files ArchitectureGuardTests lists, so the move to Avalonia's new drag API is a one-file change.
+- **Broad types**: the field counts of PlaybackEngine and AudioEngineClient only shrink (BroadTypeGuardTests, BroadTypeFieldBaseline.txt); state one partial file owns lives in a small sealed collaborator class that keeps its fields private (PlaybackEngineResume, AudioEngineClientAsioProbe).
 
 ## Folder owners
 

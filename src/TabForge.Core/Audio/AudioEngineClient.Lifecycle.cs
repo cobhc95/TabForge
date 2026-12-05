@@ -232,10 +232,8 @@ public sealed partial class AudioEngineClient
         {
             foreach (var request in _stateRequests.Values) request.Done.TrySetResult(false);   // unanswered plug-ins report as timed out
             _stateRequests.Clear();
-            foreach (var request in _infoRequests.Values) request.Done.TrySetResult(false);   // unanswered: not available
-            _infoRequests.Clear();
-            foreach (var panel in _panelAsked.Values) panel.Asked.TrySetResult("The audio engine stopped before the control panel was shown.");   // a pending ShowAsioPanelAsync must not wait for a reply that cannot come
-            _panelAsked.Clear();
+            _pluginInfo.FailAllLocked();   // unanswered: not available
+            _asio.FailPanelsLocked("The audio engine stopped before the control panel was shown.");   // a pending ShowAsioPanelAsync must not wait for a reply that cannot come
         }
         lock (_sendGate)
         {

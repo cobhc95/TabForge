@@ -5,7 +5,7 @@ using TabForge.Services.Files;
 namespace TabForge.Audio;
 
 // Owns: asking the engine what each loaded plug-in of a track's chain reports about itself (ids, pin counts, names).
-// Does not own: plug-in states (CollectStatesAsync), what is done with the answer (RfxChainExporter).
+// Does not own: the table of waiting requests (AudioEngineClientPluginInfo), plug-in states (CollectStatesAsync), what is done with the answer (RfxChainExporter).
 // Tests: no dedicated test class.
 public sealed partial class AudioEngineClient
 {
@@ -22,8 +22,7 @@ public sealed partial class AudioEngineClient
 
     /// <summary>Longer than a plug-in in its own process takes to describe itself (one second), which the engine waits for before it answers the next one.</summary>
     internal const int DefaultPerPluginMs = 1500;
-    private int _nextInfoRequest;   // its own counter: an info reply is only matched in _infoRequests, never against a state request id
-    private readonly Dictionary<int, InfoRequest> _infoRequests = new();   // guarded by _gate
+    private readonly AudioEngineClientPluginInfo _pluginInfo;   // the requests waiting for replies, under _gate (made in the constructor)
 
     /// <summary>
     /// One entry per plug-in of <paramref name="plugins"/> (default: the track's chain as it is now), in order: what the loaded plug-in reports,
@@ -57,7 +56,7 @@ public sealed partial class AudioEngineClient
         var id = BeginInfoRequest(slot, out var request);
         Send(EngineCommand.GetPluginInfo, new GetPluginInfoMessage(slot, id).Write);
         await WaitForRepliesAsync(request, plugins.Count, perPluginMs);
-        lock (_gate) _infoRequests.Remove(id);
+        _pluginInfo.End(id);
         lock (request)
         {
             if (request.Mismatch) return result;
@@ -86,9 +85,9 @@ public sealed partial class AudioEngineClient
 
     internal int BeginInfoRequest(int slot, out InfoRequest request)
     {
-        var id = Interlocked.Increment(ref _nextInfoRequest);
+        var id = _pluginInfo.NextId();
         request = new InfoRequest { Slot = slot, PluginIds = _sentChainIds.GetValueOrDefault(slot) };
-        lock (_gate) _infoRequests[id] = request;
+        _pluginInfo.Add(id, request);
         return id;
     }
 
@@ -98,8 +97,7 @@ public sealed partial class AudioEngineClient
         var slot = r.ReadInt32(); var requestId = r.ReadInt32(); var index = r.ReadInt32();
         var count = Math.Clamp(r.ReadInt32(), 0, InputLimits.MaxPluginsPerTrack);
         var info = LoadedPluginInfo.Read(r);
-        InfoRequest? request;
-        lock (_gate) if (!_infoRequests.TryGetValue(requestId, out request) || request.Slot != slot) return;
+        if (_pluginInfo.Find(requestId, slot) is not { } request) return;
         lock (request)
         {
             request.Expected = count;

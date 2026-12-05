@@ -5,17 +5,13 @@ namespace TabForge.Playback;
 /// <summary>
 /// Restart in place: a recompile that keeps the run's start (mixer, routing, plug-in steps) resumes at the exact
 /// position in the new timeline and skips every event already sent, so no note is played twice or rewound.
-/// Owns: the captured resume point and its mapping onto the new timeline. Does not own: compiling or dispatch.
+/// Owns: the restart entry point and the first event the new run plays. Does not own: the captured resume point and its mapping
+/// onto the new timeline (PlaybackEngineResume), compiling or dispatch.
 /// Tests: no dedicated test class.
 /// </summary>
 public sealed partial class PlaybackEngine
 {
-    private readonly record struct ResumePoint(ScoreTimeline Timeline, int BarIndex, double Ms, double SentThroughMs);
-
-    private ResumePoint? _resume;
-    private bool _resumeMapped;
-    /// <summary>Events at or before this stream time were already sent by the previous run (NaN: none).</summary>
-    private double _resumeSkipThroughMs = double.NaN;
+    private readonly PlaybackEngineResume _resume = new();
     /// <summary>Latest event time the scheduler has dispatched (the dispatch lead runs ahead of the reported position).</summary>
     private double _sentThroughMs;
 
@@ -27,29 +23,15 @@ public sealed partial class PlaybackEngine
         var ms = Volatile.Read(ref _currentStreamMs);
         var bar = BarIndexAt(old, ms);
         if (bar < 0) return false;
-        _resume = new ResumePoint(old, bar, ms, Math.Max(ms, Volatile.Read(ref _sentThroughMs)));
-        _resumeMapped = false;
+        _resume.Capture(old, bar, ms, Math.Max(ms, Volatile.Read(ref _sentThroughMs)));
         RestartKeepingState(project, opts, _paused);
-        _resume = null;
-        return _resumeMapped;
+        return _resume.Release();
     }
 
     /// <summary>Called by Start once the new timeline is compiled: maps the captured point onto it.</summary>
     private void ApplyResume(ScoreTimeline timeline)
     {
-        _resumeSkipThroughMs = double.NaN;
-        if (_resume is not { } r) return;
-        var i = r.BarIndex;
-        if (timeline.Bars.Count != r.Timeline.Bars.Count || timeline.Bars[i].Bar != r.Timeline.Bars[i].Bar) return;
-        var o = r.Timeline.Bars[i];
-        var n = timeline.Bars[i];
-        var oldLength = Math.Max(1e-6, o.EndMs - o.StartMs);
-        var scale = (n.EndMs - n.StartMs) / oldLength;
-        _startMs = n.StartMs + (r.Ms - o.StartMs) * scale;
-        // The previous run is stopped by now; anything it sent after the capture counts too.
-        var sent = Math.Max(r.SentThroughMs, Volatile.Read(ref _sentThroughMs));
-        _resumeSkipThroughMs = _startMs + (sent - r.Ms) * scale;
-        _resumeMapped = true;
+        if (_resume.TryMap(timeline, Volatile.Read(ref _sentThroughMs), out var startMs)) _startMs = startMs;
     }
 
     private static int BarIndexAt(ScoreTimeline timeline, double ms)
@@ -64,7 +46,7 @@ public sealed partial class PlaybackEngine
     private int FirstIndexToPlay(List<ScoreEvent> events, double startMs)
     {
         var index = FirstIndexAtOrAfter(events, startMs);
-        var skip = _resumeSkipThroughMs;
+        var skip = _resume.SkipThroughMs;
         if (double.IsNaN(skip)) return index;
         while (index < events.Count && events[index].TimeMs <= skip + SeekToleranceMs) index++;
         return index;

@@ -63,9 +63,9 @@ public sealed partial class PlaybackEngine : IDisposable, IPlaybackEngine
             }
             var built = request.Timeline!;
             Publish(built, request.Project, request.Snapshot);
-            ClearProgramPreviews();   // the rebuilt timeline carries the programs of the song as it is now
+            _programPreview.Clear();   // the rebuilt timeline carries the programs of the song as it is now
             _scheduleReuse = request.Reuse;   // captured from the rebuild's own song copy and options, so the next seek on this timeline need not compile again
-            _resumeSkipThroughMs = double.NaN;
+            _resume.ClearSkip();
             if (_pendingSeek is { } pending) _pendingSeek = pending with { TargetMs = request.StartMs };
             _anchorMs = request.StartMs;
             _currentStreamMs = request.StartMs;

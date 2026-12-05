@@ -298,7 +298,7 @@ public sealed partial class PlaybackEngine
                 RemapTrackState(PublishedTrackIds, loopSwap.Snapshot.TrackIds);
                 Publish(s.Timeline, loopSwap.Project, loopSwap.Snapshot);
             }
-            ClearProgramPreviews();   // the whole song, recompiled, carries the programs as they are now
+            _programPreview.Clear();   // the whole song, recompiled, carries the programs as they are now
             _scheduleReuse = null;
             s.Events = s.Timeline.Events;
             (s.LoopStartMs, s.LoopEndMs, s.LoopAvailable) = ComputeLoopBounds(s.Timeline, s.Opts);

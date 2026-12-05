@@ -186,7 +186,7 @@ public sealed partial class PlaybackEngine
             Volatile.Write(ref _audible, null);
         }
         Publish(timeline, project, snapshot);
-        ClearProgramPreviews();   // a start compiles the programs of the song as it is now
+        _programPreview.Clear();   // a start compiles the programs of the song as it is now
         _scheduleReuse = PlaybackScheduleReuse.Capture(project, snapshot, options, timeline);
         lock (_gate)
         {

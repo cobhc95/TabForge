@@ -66,7 +66,7 @@ public sealed partial class PlaybackEngine
         if ((e.Status & 0xF0) == MidiStatus.ControlChange && data1 == MidiCc.Volume && !e.IsMetronome && e.TrackIndex >= 0 && Focus is { IsOn: true } focus
             && (timeline.TrackIds ?? Volatile.Read(ref _song)?.TrackIds) is { } ids && e.TrackIndex < ids.Length)
             data2 = focus.Scale(ids[e.TrackIndex], data2);
-        return (ProgramFor(e.Status, data1), MasterScaled(e.Status, data1, data2));
+        return (_programPreview.For(e.Status, data1), MasterScaled(e.Status, data1, data2));
     }
 
     /// <summary>The track's value for a setup message the song models; false for the others (bend range, wheel, expression).</summary>
