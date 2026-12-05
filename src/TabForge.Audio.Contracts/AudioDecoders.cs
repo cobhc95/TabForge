@@ -3,7 +3,8 @@ using NVorbis;
 
 namespace TabForge.Audio.Contracts;
 
-// Owns: the portable compressed-audio decode seam (IAudioDecoder) and the managed decoders behind it: NLayer for MP3, NVorbis for OGG.
+// Owns: the portable compressed-audio decode seam (IAudioDecoder) and the decoders behind it: NLayer for MP3, NVorbis for OGG, and on macOS
+//     the system decoder for FLAC and M4A (MacAudioFileDecoder); the message for a format this system cannot read.
 // Does not own: the fallback for everything else (WAV/AIFF/FLAC/AAC/M4A/WMA stay on NAudio and, on Windows, Media Foundation: callers try this first, then their old reader).
 // Tests: AudioDecoderTests.
 
@@ -29,10 +30,10 @@ public static class AudioDecoders
         return ext.Equals(".mp3", StringComparison.OrdinalIgnoreCase) || ext.Equals(".ogg", StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Opens <paramref name="file"/> with a managed decoder, or returns null when its format is not one of them or the decoder rejects it (the caller then uses its fallback reader).</summary>
+    /// <summary>Opens <paramref name="file"/> with a managed decoder (on macOS also the system one for FLAC and M4A), or returns null when its format is not one of them or the decoder rejects it (the caller then uses its fallback reader).</summary>
     public static IAudioDecoder? TryOpenManaged(string file)
     {
-        if (!IsManagedFormat(file)) return null;
+        if (!IsManagedFormat(file)) return TryOpenSystem(file);
         FileStream? stream = null;
         try
         {
@@ -44,6 +45,32 @@ public static class AudioDecoders
             stream?.Dispose();
             return null; // not decodable by the managed reader (corrupt, wrong container, locked): the fallback reader reports or plays it
         }
+    }
+
+    /// <summary>True for the formats only a system decoder reads (FLAC, M4A, WMA): Media Foundation on Windows, AudioToolbox on macOS for the first two.</summary>
+    public static bool IsSystemFormat(string file)
+    {
+        var ext = Path.GetExtension(file);
+        return ext.Equals(".flac", StringComparison.OrdinalIgnoreCase) || ext.Equals(".m4a", StringComparison.OrdinalIgnoreCase) || ext.Equals(".wma", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Off Windows, throws a plain message for a FLAC, M4A or WMA file no decoder here could open, before the caller's fallback reader
+    /// fails on the missing Windows library. Does nothing on Windows and for every other format.
+    /// </summary>
+    public static void ThrowIfUnreadableHere(string file)
+    {
+        if (OperatingSystem.IsWindows() || !IsSystemFormat(file)) return;
+        var kind = Path.GetExtension(file).TrimStart('.').ToUpperInvariant();
+        throw new NotSupportedException($"{kind} files cannot be read on this system. Convert the file to WAV, MP3 or OGG and add it again.");
+    }
+
+    // macOS reads FLAC and M4A through its own decoder; null elsewhere, for other formats, or when it rejects the file.
+    private static IAudioDecoder? TryOpenSystem(string file)
+    {
+        if (!OperatingSystem.IsMacOS() || !IsSystemFormat(file) || Path.GetExtension(file).Equals(".wma", StringComparison.OrdinalIgnoreCase)) return null;
+        try { return new Platform.MacAudioFileDecoder(file); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }   // missing framework, unreadable or damaged file: the caller reports it
     }
 
     private sealed class Mp3Decoder : IAudioDecoder

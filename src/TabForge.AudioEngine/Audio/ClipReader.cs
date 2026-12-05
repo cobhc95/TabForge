@@ -13,7 +13,11 @@ internal sealed class ClipReader : ISampleProvider, IDisposable
     public ClipReader(string path)
     {
         _decoder = AudioDecoders.TryOpenManaged(path);
-        if (_decoder is null) _file = new AudioFileReader(path);
+        if (_decoder is null)
+        {
+            AudioDecoders.ThrowIfUnreadableHere(path);
+            _file = new AudioFileReader(path);
+        }
         WaveFormat = _decoder is { } d ? WaveFormat.CreateIeeeFloatWaveFormat(d.SampleRate, d.Channels) : _file!.WaveFormat;
     }
 

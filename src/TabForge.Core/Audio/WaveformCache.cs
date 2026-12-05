@@ -29,6 +29,7 @@ internal sealed class NAudioMediaSource : IMediaSource
     {
         _decoder = AudioDecoders.TryOpenManaged(file); // MP3/OGG decode the same way on every OS; anything it rejects takes the readers below
         if (_decoder is not null) { _reader = _decoder; _total = _decoder.TotalTime; return; }
+        AudioDecoders.ThrowIfUnreadableHere(file);
         try
         {
             var reader = new AudioFileReader(file);
