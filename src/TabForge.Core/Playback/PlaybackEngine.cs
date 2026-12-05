@@ -120,6 +120,9 @@ public sealed partial class PlaybackEngine : IDisposable
     public ScoreTimeline? Timeline => _timeline;
     /// <summary>Self-test: the published song's copy, its track ids and the loop bounds the drawn playhead is held within.</summary>
     internal SongProject? PublishedSongCopy => Volatile.Read(ref _song)?.Snapshot?.Song;
+    /// <summary>Test view: the published snapshot (whether it still holds its decoded copy) and the seek rebuild that sets the copy's release delay.</summary>
+    internal SongSnapshot? PublishedSnapshot => Volatile.Read(ref _song)?.Snapshot;
+    internal PlaybackSeekRebuild SeekRebuild => _seekRebuild;
     internal Guid[] PublishedTrackIds => Volatile.Read(ref _song)?.TrackIds ?? Array.Empty<Guid>();
     internal LoopPlayheadHold LoopBoundsHold => _loopHold;
     public double TotalMs => _timeline?.TotalMs ?? 0;
@@ -129,7 +132,7 @@ public sealed partial class PlaybackEngine : IDisposable
     public void Start(SongProject project, PlaybackOptions options, Action<PlaybackPosition> onPosition, Action onFinished, bool startPaused = false)
     {
         var stamp = TabForge.Services.Log.Trace.IsOn(TabForge.Services.Log.Trace.Playback) ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
-        Stop();
+        Halt();   // a restart keeps the decoded copy it is about to compile from again
         var generation = ++_generation;
         options = options.Clone();
         options.OutputDevices = GetDevices();   // the tracks' saved device names resolve against these (index fallback)

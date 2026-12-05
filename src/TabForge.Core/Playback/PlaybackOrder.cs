@@ -59,14 +59,19 @@ public static partial class PlaybackOrder
     /// The loop's inclusive source-bar range: both loop bars clamped to the song, in ascending order.
     /// A song without bars gives (0, 0).
     /// </summary>
-    public static (int startBar, int endBar) LoopRange(SongProject project, PlaybackOptions opt)
+    public static (int startBar, int endBar) LoopRange(SongProject project, PlaybackOptions opt) => LoopRange(BarStructure.CountBars(project), opt);
+
+    private static (int startBar, int endBar) LoopRange(int barCount, PlaybackOptions opt)
     {
         opt ??= new PlaybackOptions();
-        var last = Math.Max(0, BarStructure.CountBars(project) - 1);
+        var last = Math.Max(0, barCount - 1);
         var a = Math.Clamp(opt.LoopStartBar, 0, last);
         var b = Math.Clamp(opt.LoopEndBar, 0, last);
         return a <= b ? (a, b) : (b, a);
     }
+
+    /// <summary>The number of source bars the order walks (what <see cref="LoopRange(SongProject, PlaybackOptions)"/> clamps to).</summary>
+    internal static int CountBars(SongProject project) => BarStructure.CountBars(project);
 
     /// <summary>
     /// The loop's start and end in milliseconds inside a compiled timeline. The loop starts at the selected
@@ -74,10 +79,14 @@ public static partial class PlaybackOrder
     /// of the last performance of its last bar. Not available when either bar is missing from the timeline or
     /// the span is empty.
     /// </summary>
-    public static (double startMs, double endMs, bool available) LoopBounds(ScoreTimeline timeline, SongProject project, PlaybackOptions opt)
+    public static (double startMs, double endMs, bool available) LoopBounds(ScoreTimeline timeline, SongProject project, PlaybackOptions opt) =>
+        LoopBounds(timeline, BarStructure.CountBars(project), opt);
+
+    /// <summary><see cref="LoopBounds(ScoreTimeline, SongProject, PlaybackOptions)"/> from the song's bar count alone (the scheduler thread reads no song).</summary>
+    internal static (double startMs, double endMs, bool available) LoopBounds(ScoreTimeline timeline, int barCount, PlaybackOptions opt)
     {
         opt ??= new PlaybackOptions();
-        var (startBar, endBar) = LoopRange(project, opt);
+        var (startBar, endBar) = LoopRange(barCount, opt);
 
         ScoreBar? first = null;
         ScoreBar? last = null;

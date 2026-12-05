@@ -40,7 +40,15 @@ public sealed partial class PlaybackEngine : IDisposable
         if (Preferences.CountInOnSeek) RequestRecordCountIn();   // playing on from a pause counts in too
     }
 
+    /// <summary>Ends playback and releases the decoded song copy (it idles without it).</summary>
     public void Stop()
+    {
+        Halt();
+        _seekRebuild.ReleaseCopy();
+    }
+
+    /// <summary>Stop without releasing the copy: the stop a start or restart makes on its way to playing the same snapshot again.</summary>
+    private void Halt()
     {
         var generation = ++_generation;
         Volatile.Write(ref _pendingStart, null);

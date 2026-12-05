@@ -9,18 +9,18 @@ namespace TabForge.Playback;
 /// <summary>Compares the song copy that is playing with the copy taken after an edit.</summary>
 internal static class PlaybackEditDiff
 {
-    /// <param name="playing">The copy the playing timeline was compiled from (decoded: the compile read it).</param>
+    /// <param name="playing">The copy the playing timeline was compiled from (its facts, kept from the compile's decode).</param>
     /// <param name="now">The copy taken after the edit.</param>
     /// <param name="live">The live song, read on the owner thread.</param>
     public static bool SoundChanged(SongSnapshot playing, SongSnapshot now, SongProject live)
     {
         if (ReferenceEquals(playing, now)) return false;
-        var was = playing.Song;
-        if (was.Tempo != live.Tempo || was.TimeSignatureNumerator != live.TimeSignatureNumerator || was.TimeSignatureDenominator != live.TimeSignatureDenominator) return true;
-        if (was.Tracks.Count != live.Tracks.Count) return false;   // a track added, deleted or moved: AvaloniaPlaybackSessions.TracksChanged re-plans it
-        for (var i = 0; i < was.Tracks.Count; i++)
+        var was = playing.Facts;
+        if (was.Tempo != live.Tempo || was.TimeSigNum != live.TimeSignatureNumerator || was.TimeSigDenom != live.TimeSignatureDenominator) return true;
+        if (was.Tracks.Length != live.Tracks.Count) return false;   // a track added, deleted or moved: AvaloniaPlaybackSessions.TracksChanged re-plans it
+        for (var i = 0; i < was.Tracks.Length; i++)
             if (was.Tracks[i].Id != live.Tracks[i].Id) return false;
-        for (var i = 0; i < was.Tracks.Count; i++)
+        for (var i = 0; i < was.Tracks.Length; i++)
         {
             var before = was.Tracks[i];
             var after = live.Tracks[i];

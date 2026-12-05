@@ -40,6 +40,7 @@ public sealed partial class PlaybackEngine
             if (seek is { } seekRequest && StepSeek(ref s, generation, seekRequest) == LoopStep.Continue) continue;
 
             RefreshLoopBoundsIfChanged(ref s);
+            Volatile.Read(ref _song)?.Snapshot?.ReleaseCopyIfUnused(Environment.TickCount64, _seekRebuild.CopyReleaseAfterMs);   // compare and volatile write only
             if (StepArrangementSwap(ref s) == LoopStep.Continue) continue;
             if (_paused) { StepPaused(ref s, generation); continue; }
             StepRearm(ref s, generation);

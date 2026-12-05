@@ -28,6 +28,12 @@ internal sealed class PlaybackSeekRebuild
     private string? _lastMix;
     private SongSnapshot? _lastSnapshot;
 
+    /// <summary>How long the playing snapshot keeps its decoded copy unused before the scheduler releases it (ms); a test shortens it.</summary>
+    internal long CopyReleaseAfterMs { get; set; } = 2000;
+
+    /// <summary>Stop: the cached copy's decoded song is released (its facts and undo state stay); a later start or seek decodes it again.</summary>
+    internal void ReleaseCopy() => _lastSnapshot?.ReleaseCopy();
+
     /// <summary>One seek's rebuild: the song copy and options it compiles from, and the finished timeline or the failure.</summary>
     internal sealed class Request
     {

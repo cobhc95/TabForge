@@ -3,28 +3,39 @@ using TabForge.Models;
 
 namespace TabForge.Playback;
 
-// Owns: the immutable thread-safe song copy for background compile and clock mapping (undo-state backed, decoded on first use).
+// Owns: the immutable thread-safe song copy for background compile and clock mapping (undo-state backed, decoded on demand, released when unused).
 // Does not own: the live song (ProjectState) or the encoder (ProjectStateEncoder).
-// Tests: SongSnapshotCostTests, ExportFromCopyTests.
+// Tests: SongSnapshotCostTests, ExportFromCopyTests, PlaybackSongCopyReleaseTests.
 
 /// <summary>
 /// An immutable copy of a song, taken on the thread that owns the song (the thread that edits it) and readable from any thread.
 /// Work that runs elsewhere (compiling a timeline in the background, mapping song time for the audio clock) reads the copy instead of
 /// the live song, so an edit made meanwhile can never show up half-applied. The copy is the undo state of the song
-/// (<see cref="ProjectState"/>): it holds everything that sounds, and it is decoded on first use.
+/// (<see cref="ProjectState"/>): it holds everything that sounds, and it is decoded on demand: after the compile only <see cref="Facts"/> are kept for long.
 /// </summary>
 internal sealed class SongSnapshot : IScoreQuery
 {
-    private readonly Lazy<SongProject> _copy;
+    private readonly RuntimeState _runtime;
+    private readonly object _decodeGate = new();
+    // The decoded copy; dropped when unused for a while (ReleaseCopyIfUnused) or on Stop, and decoded again from State on demand.
+    private SongProject? _copy;
+    private CopyFacts? _facts;
+    private long _lastUseTicks;
+    private int _decodes;   // written under _decodeGate
 
     private SongSnapshot(ProjectState state, RuntimeState runtime, int revision, int contentRevision)
     {
         State = state;
+        _runtime = runtime;
         Revision = revision;
         ContentRevision = contentRevision;
-        // Decoded by whichever thread asks first; a decoder of its own keeps the owner's encoder (and its baseline) untouched.
-        _copy = new Lazy<SongProject>(() => runtime.ApplyTo(new ProjectStateEncoder().Restore(state, null, validate: false)), LazyThreadSafetyMode.ExecutionAndPublication);
     }
+
+    /// <summary>The few facts of the copy that playback reads after the compile, kept when the copy itself is released (filled at the first decode).</summary>
+    internal sealed record CopyFacts(Guid[] TrackIds, int BarCount, int Tempo, int TimeSigNum, int TimeSigDenom, TrackFacts[] Tracks);
+
+    /// <summary>The per-track sound facts <see cref="PlaybackEditDiff"/> compares.</summary>
+    internal sealed record TrackFacts(Guid Id, int Capo, int Transpose, int[] StringTunings, PartialCapo[]? PartialCapos);
 
     /// <summary>The undo state the copy decodes from (its bar chunks are what <see cref="PlaybackEditDiff"/> compares).</summary>
     internal ProjectState State { get; }
@@ -36,19 +47,78 @@ internal sealed class SongSnapshot : IScoreQuery
     public int ContentRevision { get; }
 
     /// <summary>The copy. Never edit it. Playback code outside the snapshot and the compiler reads it through <see cref="IScoreQuery"/>, not directly.</summary>
-    internal SongProject Song => _copy.Value;
+    /// <remarks>Decoded again after a release; the decode equals the first one, since both restore the same <see cref="State"/>.</remarks>
+    internal SongProject Song
+    {
+        get
+        {
+            if (Volatile.Read(ref _copy) is not { } copy) return Decode();
+            Volatile.Write(ref _lastUseTicks, Environment.TickCount64);
+            return copy;
+        }
+    }
 
-    public Guid[] TrackIds => Song.Tracks.Select(track => track.Id).ToArray();
+    /// <summary>The copy's facts; decodes only when the copy was never decoded (the compile always decodes it first).</summary>
+    internal CopyFacts Facts
+    {
+        get
+        {
+            if (Volatile.Read(ref _facts) is { } facts) return facts;
+            Decode();
+            return Volatile.Read(ref _facts)!;
+        }
+    }
+
+    /// <summary>Test view: true while the decoded copy is held.</summary>
+    internal bool HoldsCopy => Volatile.Read(ref _copy) is not null;
+
+    /// <summary>Test view: how many times the copy was decoded.</summary>
+    internal int Decodes => Volatile.Read(ref _decodes);
+
+    private SongProject Decode()
+    {
+        lock (_decodeGate)   // two threads asking at once get one decode
+        {
+            if (Volatile.Read(ref _copy) is { } copy) return copy;
+            // A decoder of its own keeps the owner's encoder (and its baseline) untouched.
+            copy = _runtime.ApplyTo(new ProjectStateEncoder().Restore(State, null, validate: false));
+            if (Volatile.Read(ref _facts) is null) Volatile.Write(ref _facts, FactsOf(copy));
+            Volatile.Write(ref _decodes, _decodes + 1);
+            Volatile.Write(ref _lastUseTicks, Environment.TickCount64);
+            Volatile.Write(ref _copy, copy);
+            return copy;
+        }
+    }
+
+    private static CopyFacts FactsOf(SongProject copy) => new(
+        copy.Tracks.Select(track => track.Id).ToArray(), PlaybackOrder.CountBars(copy), copy.Tempo, copy.TimeSignatureNumerator, copy.TimeSignatureDenominator,
+        copy.Tracks.Select(track => new TrackFacts(track.Id, track.Capo, track.Transpose, track.StringTunings.ToArray(),
+            track.PartialCapos?.Select(partial => partial.Clone()).ToArray())).ToArray());
+
+    /// <summary>Drops the decoded copy (the facts stay); the next <see cref="Song"/> decodes it again.</summary>
+    internal void ReleaseCopy() => Volatile.Write(ref _copy, null);
+
+    /// <summary>Scheduler thread: drops the copy when unused for <paramref name="afterTicks"/> ms. One timestamp compare and one volatile write: no lock, no allocation.</summary>
+    internal void ReleaseCopyIfUnused(long nowTicks, long afterTicks)
+    {
+        if (Volatile.Read(ref _copy) is null || nowTicks - Volatile.Read(ref _lastUseTicks) < afterTicks) return;
+        Volatile.Write(ref _copy, null);
+    }
+
+    public Guid[] TrackIds => Facts.TrackIds;
 
     public bool[] AudibleMask(bool liveSolo = false) => PlaybackEngine.AudibleMask(Song, liveSolo);
 
-    public ScoreTimeline Compile(PlaybackOptions options, out int loopCompileStart, CancellationToken cancel = default) =>
-        MidiTimelineBuilder.Build(Song, PlaybackSeekRebuild.CompilerOptionsFor(Song, options, out loopCompileStart), cancel);
+    public ScoreTimeline Compile(PlaybackOptions options, out int loopCompileStart, CancellationToken cancel = default)
+    {
+        var song = Song;
+        return MidiTimelineBuilder.Build(song, PlaybackSeekRebuild.CompilerOptionsFor(song, options, out loopCompileStart), cancel);
+    }
 
     public double LoopEntryMs(ScoreTimeline timeline, PlaybackOptions options, int loopCompileStart, double fallbackMs) =>
         PlaybackSeekRebuild.LoopEntryMs(Song, timeline, options, loopCompileStart, fallbackMs);
 
-    public (double startMs, double endMs, bool available) LoopBounds(ScoreTimeline timeline, PlaybackOptions options) => PlaybackOrder.LoopBounds(timeline, Song, options);
+    public (double startMs, double endMs, bool available) LoopBounds(ScoreTimeline timeline, PlaybackOptions options) => PlaybackOrder.LoopBounds(timeline, Facts.BarCount, options);
 
     public ArrangementRefreshCompiler.Plan CompileFuture(ScoreTimeline current, PlaybackOptions options, int[] baseToCurrentBar, ScoreBar activeBar, int? continueAtBar) =>
         ArrangementRefreshCompiler.CompileFuture(current, Song, options, baseToCurrentBar, activeBar, continueAtBar);

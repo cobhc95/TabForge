@@ -55,7 +55,7 @@ public sealed partial class PlaybackEngine
     /// </summary>
     public void BeginStart(SongProject project, PlaybackOptions options, Action<PlaybackPosition> onPosition, Action onFinished, bool startPaused = false)
     {
-        Stop();
+        Halt();   // a restart keeps the decoded copy it is about to compile from again
         var generation = ++_generation;
         var opts = options.Clone();
         opts.OutputDevices = GetDevices();   // the tracks' saved device names resolve against these (index fallback)
