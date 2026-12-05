@@ -69,50 +69,47 @@ internal static class FingeringCost
     /// <summary>True when a fretted note at <paramref name="fret"/> lies under the hand at position <paramref name="p"/>.</summary>
     public static bool InReach(FingeringWeights w, int p, int fret) => fret <= 0 || p <= 0 || (fret >= p && fret <= p + w.Reach(p));
 
-    /// <summary>The move from one event's state to the next. Hard rules give <see cref="Impossible"/>, or <see cref="FingeringWeights.BrokenRule"/>
-    /// when <paramref name="relaxed"/> (the event had no state otherwise). Carried notes are earlier notes still ringing at this event.</summary>
-    public static double Transition(FingeringWeights w, Fretboard board, in Move m, bool relaxed)
+    /// <summary>The part of the move from one event's state to the next shape that does not depend on the new hand position; <see cref="Finish"/>
+    /// adds the rest. Hard rules give <see cref="Impossible"/>, or <see cref="FingeringWeights.BrokenRule"/> when <paramref name="relaxed"/> (the
+    /// event had no state otherwise). Carried notes are earlier notes still ringing at this event.</summary>
+    public static MovePart Part(FingeringWeights w, Fretboard board, in Move m, bool relaxed)
     {
-        var cost = 0.0;
+        var part = new MovePart();
         var broken = relaxed ? w.BrokenRule : Impossible;
         for (var c = 0; c < m.CarriedStrings.Length; c++)
         {
             var s = m.CarriedStrings[c];
             if (s < 0) continue;
             var reused = m.Strings.IndexOf(s);
-            if (reused >= 0) { if (m.Notes[reused].Pitch != m.CarriedPitches[c]) cost += broken; }   // the same pitch again is a restrike
-            else if (!InReach(w, m.Pos, m.CarriedFrets[c])) cost += w.CarryRelease;
-            if (double.IsInfinity(cost)) return cost;
+            if (reused < 0) part.Released |= 1 << c;
+            else if (m.Notes[reused].Pitch != m.CarriedPitches[c]) part.Fixed += broken;   // the same pitch again is a restrike
         }
+        if (double.IsInfinity(part.Fixed)) return part;
 
-        var glide = false;
         for (var i = 0; i < m.Notes.Length; i++)
         {
             var s = m.Strings[i];
             if (s < 0) continue;
             var flags = m.Notes[i].Flags;
-            if ((flags & FingerFlags.TieFromPrevious) != 0) cost += TieCost(m, i, broken);
+            if ((flags & FingerFlags.TieFromPrevious) != 0) part.Fixed += TieCost(m, i, broken);
             if ((flags & (FingerFlags.LegatoFromPrevious | FingerFlags.SlideFromPrevious)) == 0) continue;
-            glide = true;
+            part.Glide = true;
             var onString = m.PrevStrings.IndexOf(s) >= 0;
             var legato = (flags & FingerFlags.LegatoFromPrevious) != 0 && (flags & FingerFlags.SlideFromPrevious) == 0;
-            if (!onString || (legato && !InReach(w, m.PrevPos, FretAt(board, m.Notes[i], s)))) cost += relaxed ? w.LegatoRun : Impossible;
-            if (double.IsInfinity(cost)) return cost;
+            if (!onString || (legato && !InReach(w, m.PrevPos, FretAt(board, m.Notes[i], s)))) part.Fixed += relaxed ? w.LegatoRun : Impossible;
+            if (double.IsInfinity(part.Fixed)) return part;
         }
-
-        var speed = 1 / (0.25 + Math.Max(0, m.Dt));
-        if (!glide && m.PrevPos > 0 && m.Pos > 0 && m.PrevPos != m.Pos)
-            cost += (1.5 + Math.Abs(m.Pos - m.PrevPos)) * speed * w.Shift * (m.PrevAllOpen ? 0.5 : 1);
 
         var ps = Single(m.PrevStrings);
         var cs = Single(m.Strings);
         if (ps >= 0 && cs >= 0)
         {
             var skip = Math.Abs(m.Strings[cs] - m.PrevStrings[ps]);
-            cost += Math.Max(0, skip - 1) * speed * w.StringChange;
-            if (m.Notes[cs].Pitch == m.PrevNotes[ps].Pitch && skip != 0) cost += w.RepeatedPitch;
+            part.Single = true;
+            part.StringSkip = Math.Max(0, skip - 1) * Speed(m.Dt) * w.StringChange;
+            part.Repeated = m.Notes[cs].Pitch == m.PrevNotes[ps].Pitch && skip != 0;
             var f = FretAt(board, m.Notes[cs], m.Strings[cs]);
-            if (skip == 1 && f > 0 && f == FretAt(board, m.PrevNotes[ps], m.PrevStrings[ps]) && m.Dt < FastGap) cost += w.FingerRoll;
+            part.Roll = skip == 1 && f > 0 && f == FretAt(board, m.PrevNotes[ps], m.PrevStrings[ps]) && m.Dt < FastGap;
         }
         else if (Placed(m.Strings) > 1 && Placed(m.PrevStrings) > 1)
         {
@@ -121,10 +118,44 @@ internal static class FingeringCost
                 var s = m.Strings[i];
                 if (s < 0) continue;
                 var f = FretAt(board, m.Notes[i], s);
-                if (f > 0 && !Holds(board, m, s, f)) cost += w.ChordFingerChange;
+                if (f > 0 && !Holds(board, m, s, f)) part.ChordChanges++;
             }
         }
+        return part;
+    }
+
+    /// <summary>The whole move to hand position <paramref name="pos"/>, given its <see cref="Shift"/>. The fixed part is a sum of whole weights, so adding the released
+    /// notes after it gives the same number as adding them in note order.</summary>
+    public static double Finish(FingeringWeights w, in MovePart part, ReadOnlySpan<int> carriedFrets, int pos, double shift)
+    {
+        var cost = part.Fixed;
+        if (part.Released != 0)
+            for (var c = 0; c < carriedFrets.Length; c++)
+                if (((part.Released >> c) & 1) != 0 && !InReach(w, pos, carriedFrets[c])) cost += w.CarryRelease;
+        if (double.IsInfinity(cost)) return cost;
+        if (!part.Glide) cost += shift;
+        if (part.Single)
+        {
+            cost += part.StringSkip;
+            if (part.Repeated) cost += w.RepeatedPitch;
+            if (part.Roll) cost += w.FingerRoll;
+        }
+        else for (var c = 0; c < part.ChordChanges; c++) cost += w.ChordFingerChange;
         return cost;
+    }
+
+    public static double Speed(double dt) => 1 / (0.25 + Math.Max(0, dt));
+
+    /// <summary>What moving the hand costs (0 when it stays or a position is not known). Every other part of a move costs >= 0, so this is
+    /// also a lower bound of a move without hammer-on, pull-off or slide.</summary>
+    public static double Shift(FingeringWeights w, int prevPos, bool prevAllOpen, int pos, double speed) =>
+        prevPos > 0 && pos > 0 && prevPos != pos ? (1.5 + Math.Abs(pos - prevPos)) * speed * w.Shift * (prevAllOpen ? 0.5 : 1) : 0;
+
+    /// <summary>True when a note of the event starts with a hammer-on, pull-off or slide (the move then may not pay a shift).</summary>
+    public static bool Glides(ReadOnlySpan<FingerNote> notes)
+    {
+        foreach (var n in notes) if ((n.Flags & (FingerFlags.LegatoFromPrevious | FingerFlags.SlideFromPrevious)) != 0) return true;
+        return false;
     }
 
     private static double TieCost(in Move m, int i, double broken)
@@ -166,19 +197,28 @@ internal static class FingeringCost
     }
 }
 
-/// <summary>Everything one transition looks at: the earlier event's notes, strings and hand position, this event's, the notes still
-/// ringing from before, and the time between the two events in quarter notes.</summary>
-internal readonly ref struct Move
+/// <summary>What the position-free part of a move looks at: the earlier event's notes, strings and hand position, this event's notes and
+/// strings, the notes still ringing from before, and the time between the two events in quarter notes.</summary>
+internal ref struct Move
 {
-    public ReadOnlySpan<FingerNote> PrevNotes { get; init; }
-    public ReadOnlySpan<int> PrevStrings { get; init; }
-    public int PrevPos { get; init; }
-    public bool PrevAllOpen { get; init; }
-    public ReadOnlySpan<FingerNote> Notes { get; init; }
-    public ReadOnlySpan<int> Strings { get; init; }
-    public int Pos { get; init; }
-    public ReadOnlySpan<int> CarriedStrings { get; init; }
-    public ReadOnlySpan<int> CarriedFrets { get; init; }
-    public ReadOnlySpan<int> CarriedPitches { get; init; }
-    public double Dt { get; init; }
+    public ReadOnlySpan<FingerNote> PrevNotes;
+    public ReadOnlySpan<int> PrevStrings;
+    public int PrevPos;
+    public ReadOnlySpan<FingerNote> Notes;
+    public ReadOnlySpan<int> Strings;
+    public ReadOnlySpan<int> CarriedStrings;
+    public ReadOnlySpan<int> CarriedFrets;
+    public ReadOnlySpan<int> CarriedPitches;
+    public double Dt;
+}
+
+/// <summary>The position-free part of a move (<see cref="FingeringCost.Part"/>): hard-rule and ringing costs, the ringing notes (bit per
+/// carried note) that are cut unless the new hand reaches them, whether a hammer-on or slide waives the shift, and the string-change terms.</summary>
+internal struct MovePart
+{
+    public double Fixed;
+    public int Released;
+    public bool Glide, Single, Repeated, Roll;
+    public double StringSkip;
+    public int ChordChanges;
 }

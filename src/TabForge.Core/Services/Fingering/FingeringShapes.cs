@@ -31,8 +31,12 @@ internal sealed class FingeringShapes(Fretboard board, FingeringWeights w)
         var strings = board.StringCount;
         _notes = notes;
         Grow(n, strings);
-        for (var i = 0; i < n; i++) _order[i] = i;
-        Array.Sort(_order, 0, n, Comparer<int>.Create((a, b) => notes[a].Pitch != notes[b].Pitch ? notes[a].Pitch.CompareTo(notes[b].Pitch) : a.CompareTo(b)));
+        for (var i = 0; i < n; i++)   // lowest pitch first, then note order; chords are small, so an insertion sort
+        {
+            var k = i;
+            for (; k > 0 && notes[_order[k - 1]].Pitch > notes[i].Pitch; k--) _order[k] = _order[k - 1];
+            _order[k] = i;
+        }
         for (var k = 0; k < n; k++) Candidates(k, exclude);
         _best.Clear();
         _budget = NodeBudget;
