@@ -88,6 +88,8 @@ public sealed class ImportContext
     public MidiImportMode MidiMode { get; set; } = MidiImportMode.Tab;
     /// <summary>The report line of the last MIDI import (tracks, sections found, data a tab track cannot keep), or null.</summary>
     public string? MidiNotice { get; internal set; }
+    /// <summary>The report of the last PDF import: tracks and bars read, then the bars that need review and why; null for other files.</summary>
+    public string? PdfNotice { get; internal set; }
     /// <summary>The open notice when a TuxGuitar import approximated or dropped file data (null when nothing was lost).</summary>
     public string? TuxGuitarNotice { get; internal set; }
 
@@ -112,6 +114,7 @@ public sealed class ImportContext
         if (KeyswitchNotice is { } keyswitches) notices.Add(keyswitches);
         if (MidiNotice is { } midi) notices.Add(midi);
         if (TuxGuitarNotice is { } tux) notices.Add(tux);
+        if (PdfNotice is { } pdf) notices.Add(pdf);
     }
 }
 

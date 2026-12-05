@@ -106,6 +106,12 @@ public static class GuitarProImporter
             context.DamageNotice = null;
             return MidiToSong.Convert(SmfReader.Read(raw, context), path, context);
         }
+        if (FileTypes.IsPdf(Path.GetExtension(path)))   // a tab PDF has its own reader (File > Import > PDF only)
+        {
+            context.EmbeddedRejection = null;
+            context.DamageNotice = null;
+            return PdfScoreImport.Read(raw, path, context).Project;
+        }
         // Container / header checks on the raw bytes, before anything unpacks or parses them.
         GuitarProPreParse.Validate(WithoutLeadingJunk(raw), context);
         context.Check();
@@ -164,6 +170,7 @@ public static class GuitarProImporter
         context.Gp3To5 = false;
         context.Gp3To4 = false;
         context.MidiNotice = null;
+        context.PdfNotice = null;
         context.ChannelBlock = null;
         context.RawMixes = null;
         context.Check();

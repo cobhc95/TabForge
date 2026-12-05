@@ -20,7 +20,7 @@ using TabForge.Services.Project;
 
 namespace TabForge.Avalonia;
 
-// Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab),
+// Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File > Import > PDF (the same open with a PDF-only dialog),
 //   File > Export MIDI, File > Export ASCII tab and File > Export MusicXML (the save dialog, then the Core exporter of that format), File > New from template (the template picker, then UserTemplates.Create as an
 //   untitled tab) and File > Save as template (the name prompt, then UserTemplates.Save) of the Avalonia window; a failure is reported and opens nothing.
 // Does not own: reading the files (DocumentController, GuitarProImporter, ProjectService), writing MIDI (MidiExportService), the template list and
@@ -34,8 +34,8 @@ public sealed class MainWindowFile
     private const string SaveTemplateTitle = "Save as template";
     private const string SaveTemplateLabel = "Template name";
 
-    /// <summary>The ids of the commands this class handles (File > New from template, File > Save as template, File > Export ASCII tab and File > Export MusicXML).</summary>
-    public static readonly IReadOnlyList<string> Commands = new[] { CommandIds.File.NewFromTemplate, "File.SaveAsTemplate", "File.ExportAscii", "File.ExportMusicXml" };
+    /// <summary>The ids of the commands this class handles (File > New from template, File > Save as template, File > Import > PDF, File > Export ASCII tab and File > Export MusicXML).</summary>
+    public static readonly IReadOnlyList<string> Commands = new[] { CommandIds.File.NewFromTemplate, "File.SaveAsTemplate", "File.ImportPdf", "File.ExportAscii", "File.ExportMusicXml" };
 
     private readonly ScoreOpenFlow _scores = new(new DocumentController());
     private readonly IFileDialogs _dialogs;
@@ -70,23 +70,31 @@ public sealed class MainWindowFile
 
     /// <summary>Asks for score files and opens each in order: in a new tab, or in place of the shown tab when the open-in-current-tab setting is on
     /// and <paramref name="inNewTab"/> is not set.</summary>
-    public async Task Open(bool inNewTab = false)
+    public Task Open(bool inNewTab = false) => PickAndOpen(new FileDialogOptions
+    {
+        Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = "Open TabForge or .gp file",
+        Filter = "Supported scores|*.tforge;*.gp3;*.gp4;*.gp5;*.gpx;*.gp;*.tg;*.musicxml;*.mxl;*.xml;*.mid;*.midi" +
+            "|TabForge project (*.tforge)|*.tforge|GP files (*.gp3;*.gp4;*.gp5;*.gpx;*.gp)|*.gp3;*.gp4;*.gp5;*.gpx;*.gp" +
+            "|TuxGuitar files (*.tg)|*.tg|MusicXML (*.musicxml;*.mxl;*.xml)|*.musicxml;*.mxl;*.xml|MIDI (*.mid;*.midi)|*.mid;*.midi",
+        Multiselect = true,
+    }, () => !inNewTab && _tabs.OpenReplacesActive);
+
+    /// <summary>File > Import > PDF: asks for tab PDFs and imports each into a new tab through the import worker; the review list arrives as the import notice.</summary>
+    public Task ImportPdf() => PickAndOpen(new FileDialogOptions
+    {
+        Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = "Import PDF", Filter = "Tab PDF (*.pdf)|*.pdf", Multiselect = true,
+    }, static () => false);
+
+    private async Task PickAndOpen(FileDialogOptions options, Func<bool> replaceActive)
     {
         // Key repeat can arrive while the picker is still resolving its start folder.
         if (_opening) return;
         _opening = true;
         try
         {
-            var chosen = await _dialogs.OpenFilesAsync(new FileDialogOptions
-            {
-                Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = "Open TabForge or .gp file",
-                Filter = "Supported scores|*.tforge;*.gp3;*.gp4;*.gp5;*.gpx;*.gp;*.tg;*.musicxml;*.mxl;*.xml;*.mid;*.midi" +
-                    "|TabForge project (*.tforge)|*.tforge|GP files (*.gp3;*.gp4;*.gp5;*.gpx;*.gp)|*.gp3;*.gp4;*.gp5;*.gpx;*.gp" +
-                    "|TuxGuitar files (*.tg)|*.tg|MusicXML (*.musicxml;*.mxl;*.xml)|*.musicxml;*.mxl;*.xml|MIDI (*.mid;*.midi)|*.mid;*.midi",
-                Multiselect = true,
-            }, _owner);
+            var chosen = await _dialogs.OpenFilesAsync(options, _owner);
             if (chosen is null) return;
-            foreach (var path in chosen) await OpenPath(path, !inNewTab && _tabs.OpenReplacesActive);
+            foreach (var path in chosen) await OpenPath(path, replaceActive());
         }
         catch (Exception ex)
         {

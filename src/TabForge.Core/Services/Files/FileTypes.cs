@@ -18,14 +18,17 @@ public static class FileTypes
     public static readonly string[] Midi = { ".mid", ".midi" };
     /// <summary>TuxGuitar files; read by its own reader in Core, not by the worker. Not in <see cref="AllOpenable"/> and not in <see cref="Importable"/>; FileAssociations adds their Explorer association.</summary>
     public static readonly IReadOnlyList<string> TuxGuitar = new[] { ".tg" };
-    /// <summary>Everything the import worker reads (Guitar Pro, MusicXML and MIDI).</summary>
-    public static readonly string[] Importable = GuitarPro.Concat(MusicXml).Concat(Midi).ToArray();
+    /// <summary>Tab PDFs, read only through File &gt; Import &gt; PDF: not in <see cref="AllOpenable"/>, <see cref="OpenInApp"/> or drag-drop.</summary>
+    public static readonly IReadOnlyList<string> Pdf = new[] { ".pdf" };
+    /// <summary>Everything the import worker reads (Guitar Pro, MusicXML, MIDI and tab PDFs).</summary>
+    public static readonly string[] Importable = GuitarPro.Concat(MusicXml).Concat(Midi).Concat(Pdf).ToArray();
     /// <summary>Everything File &gt; Open, drag-drop and the command line accept.</summary>
     public static readonly string[] OpenInApp = AllOpenable.Concat(MusicXml).Concat(Midi).Concat(TuxGuitar).ToArray();
 
     public static bool IsOpenable(string extension) => Array.Exists(OpenInApp, e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
     public static bool IsMusicXml(string extension) => Array.Exists(MusicXml, e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
     public static bool IsMidi(string extension) => Array.Exists(Midi, e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
+    public static bool IsPdf(string extension) => Pdf.Any(e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
     public static bool IsTuxGuitarGtp(string extension) => TuxGuitarGtp.Equals(extension, StringComparison.OrdinalIgnoreCase);
     public static bool IsTuxGuitar(string extension) => TuxGuitar.Any(e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
 }

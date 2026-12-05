@@ -408,7 +408,7 @@ internal static partial class MidiToSong
     }
 
     /// <summary>Plain note values (dots, 3:2 tuplets) that add up to a span, each chosen by the grid of the beat it starts in.</summary>
-    private static List<(double Position, (double Slots, int Den, int Dots, int Tuplet) Option)> Pieces(double from, double length, int[] grid)
+    internal static List<(double Position, (double Slots, int Den, int Dots, int Tuplet) Option)> Pieces(double from, double length, int[] grid)
     {
         var result = new List<(double, (double, int, int, int))>();
         var p = from;

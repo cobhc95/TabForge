@@ -249,7 +249,7 @@ public static class ImportWorker
                 }
                 if (context.DamageNotice is { } damaged)
                     WriteFrame(pipe, FrameNotice, Encoding.UTF8.GetBytes(damaged.Length > 2_000 ? damaged[..2_000] : damaged));
-                foreach (var report in new[] { context.KeyswitchNotice, context.MidiNotice })
+                foreach (var report in new[] { context.KeyswitchNotice, context.MidiNotice, context.PdfNotice })
                     if (report is not null) WriteFrame(pipe, FrameNotice, Encoding.UTF8.GetBytes(report.Length > 2_000 ? report[..2_000] : report));
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)

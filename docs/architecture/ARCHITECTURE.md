@@ -191,6 +191,7 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 | `Source/src/TabForge.Core/Services/Fingering/` | String and fret choice for pitch-only notes; names only Models (Editing and Midi will call it) |
 | `Source/src/TabForge.Core/Services/Hotkeys/` | Command key catalogue and bindings |
 | `Source/src/TabForge.Core/Services/Import/` | File routes and format readers |
+| `Source/src/TabForge.Core/Services/Import/Pdf/` | Tab PDF reader (File > Import > PDF, in the import worker); shares the Import namespace |
 | `Source/src/TabForge.Core/Services/Instruments/` | Sound banks, instruments and mappings |
 | `Source/src/TabForge.Core/Services/Log/` | Trace routing and logging |
 | `Source/src/TabForge.Core/Services/Media/` | Per-document media resolution, access and collection |

@@ -42,6 +42,17 @@ public static class InputLimits
     public const int MaxStringsPerTrack = 16;
     /// <summary>Highest fret number a note may carry: its own limit (127), not tied to the MIDI value range.</summary>
     public const int MaxFrets = 127;
+    /// <summary>PDF import (File &gt; Import &gt; PDF): pages, indirect objects, inflated bytes per stream and in all, inflated bytes per file byte,
+    /// content operators and glyphs per page, form nesting and page-tree depth.</summary>
+    public const int MaxPdfPages = 500;
+    public const int MaxPdfObjects = 500_000;
+    public const long MaxPdfStreamBytes = 64L * 1024 * 1024;
+    public const long MaxPdfInflatedBytes = 512L * 1024 * 1024;
+    public const int MaxPdfInflateRatio = 200;
+    public const int MaxPdfOperatorsPerPage = 5_000_000;
+    public const int MaxPdfGlyphsPerPage = 200_000;
+    public const int MaxPdfFormNesting = 16;
+    public const int MaxPdfPageTreeDepth = 64;
     public const int MaxPluginsPerTrack = 64;
     /// <summary>Largest saved plug-in state kept in a song, in base64 characters: the one system-wide contract (16 MiB raw, see PluginStateLimits).</summary>
     public const int MaxPluginStateChars = TabForge.Audio.Contracts.PluginStateLimits.MaxBase64Chars;

@@ -154,6 +154,20 @@ public class MainWindowMenuTests
         Assert.Equal(SettingsCatalog.Appearance, MainWindowOptionsMenu.ResolvePage(SettingsCatalog.Appearance));
     }
 
+    // File > Import sits right after Open and holds only PDF for now; its command has a catalogue entry without a default key.
+    [Fact]
+    public void FileImportFollowsOpenAndHoldsOnlyPdf()
+    {
+        var rows = MainMenuTable.Groups.First(g => g.Menu == "_File").Rows.Where(r => !r.IsSeparator).ToList();
+        var import = rows[rows.FindIndex(r => r.CommandId == TabForge.Menus.CommandIds.File.Open) + 1];
+        Assert.True(import.IsSubmenu);
+        Assert.Equal("Import", import.Header);
+        Assert.Equal(new[] { "File.ImportPdf" }, import.Children!.Select(r => r.CommandId));
+        var action = TabForge.Services.Hotkeys.HotkeyCatalog.ById("File.ImportPdf");
+        Assert.NotNull(action);
+        Assert.Equal("", action!.DefaultGesture);
+    }
+
     [AvaloniaFact]
     public void TheReleaseMenuHasNoDevelopmentSubmenusAndExitClosesTheWindow()
     {

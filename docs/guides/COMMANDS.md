@@ -7,7 +7,7 @@ Do not edit by hand: regenerate with
 python Source/tools/command-map.py
 ```
 
-**337 command ids** in 70 files (all distinct). Generated from the `Commands` arrays of `MainWindow*.cs` files in the window and feature folders and from the inline `commands.Add` / `commands.AddWhen` registrations whose id is a literal or a constant. Not listed: the command table's own handler map (`File.Exit`, `View.ResetPanels`), ids built at run time from a prefix (`ContextMenuRows.ScoreLayoutIdPrefix` rows), and ids passed through a loop variable already covered by a `Commands` array.
+**338 command ids** in 70 files (all distinct). Generated from the `Commands` arrays of `MainWindow*.cs` files in the window and feature folders and from the inline `commands.Add` / `commands.AddWhen` registrations whose id is a literal or a constant. Not listed: the command table's own handler map (`File.Exit`, `View.ResetPanels`), ids built at run time from a prefix (`ContextMenuRows.ScoreLayoutIdPrefix` rows), and ids passed through a loop variable already covered by a `Commands` array.
 
 | Command id | Registered in |
 |---|---|
@@ -175,6 +175,7 @@ python Source/tools/command-map.py
 | `Media.ManageApprovals` | `MainWindow/File/MainWindowApprovalNotices.cs` |
 | `File.ExportAscii` | `MainWindow/File/MainWindowFile.cs` |
 | `File.ExportMusicXml` | `MainWindow/File/MainWindowFile.cs` |
+| `File.ImportPdf` | `MainWindow/File/MainWindowFile.cs` |
 | `File.NewFromTemplate` | `MainWindow/File/MainWindowFile.cs` |
 | `File.SaveAsTemplate` | `MainWindow/File/MainWindowFile.cs` |
 | `File.ExportVideo` | `MainWindow/File/MainWindowFileExports.cs` |

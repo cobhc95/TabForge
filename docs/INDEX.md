@@ -5,7 +5,7 @@ Start with the README and the source map.
 | Doc | What lives there |
 |---|---|
 | [Architecture and source map](architecture/ARCHITECTURE.md) | Layers, folder owners, registrations and shared controls |
-| [COMMANDS](guides/COMMANDS.md) | 337 main-window command ids and where they are registered (generated) |
+| [COMMANDS](guides/COMMANDS.md) | 338 main-window command ids and where they are registered (generated) |
 | [TOOLS_AND_HOTKEYS](guides/TOOLS_AND_HOTKEYS.md) | Palette tools, hotkeys, bindings |
 | [TESTING](guides/TESTING.md) | The two test suites and how to run them |
 | [RELEASING](guides/RELEASING.md) | One-command release and release conventions |

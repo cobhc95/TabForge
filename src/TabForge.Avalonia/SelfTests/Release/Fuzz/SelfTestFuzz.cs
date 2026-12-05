@@ -133,6 +133,17 @@ public static partial class SelfTest
                 (r, s) => FuzzMutateJson(r, r.Next(3) switch { 0 => s, 1 => beatClip, _ => legacyClip }), Controlled);
 
             // MusicXML is written by TabForge, never read: there is no MusicXML importer to fuzz.
+
+            // ---- tab PDF (File > Import > PDF): a generated Guitar Pro-like page, plain and Flate content, plus deep array nesting ----
+            var pdf = SyntheticTabPdf.Write();
+            var pdfFlate = SyntheticTabPdf.Write(new SyntheticTabPdf.Options { Compress = true });
+            FuzzGroup("pdf", 11, count, seed, root, pdf, bytes => GuitarProImporter.ImportBytes(bytes, "fuzz.pdf"),
+                (r, s) => r.Next(8) switch
+                {
+                    0 => s[..(s.Length / 2)].Concat(Enumerable.Repeat((byte)'[', 100_000)).Concat(s[(s.Length / 2)..]).ToArray(),
+                    1 or 2 => FuzzMutateBinary(r, pdfFlate, hotBytes: 64),
+                    _ => FuzzMutateBinary(r, s, hotBytes: 64),
+                }, Controlled);
         }
         finally
         {

@@ -267,6 +267,7 @@ public sealed partial class MainWindow
         commands.Add(CommandIds.File.New, songs.New);
         commands.Add(CommandIds.File.Open, () => _ = files.Open());
         commands.Add("File.OpenInNewTab", () => _ = files.Open(inNewTab: true));
+        commands.Add("File.ImportPdf", () => _ = files.ImportPdf());
         // The local files closure, not the _files field: the field is assigned after this method returns, so the drop
         // handler would capture null and every dropped song would fail inside its fire-and-forget open.
         // Background score/audio imports live on the top bar (sticky Info with Cancel); the footer keeps only its readouts.
