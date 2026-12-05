@@ -91,7 +91,7 @@ public class LiveStripSliderTests
         Assert.Equal(LiveStripRules.DefaultGainDb, knobs.Gain.Default);
         Assert.Contains("TrackRowCells.DrawSlider(", Source("Platform", "MiniSlider.cs"));
         Assert.Contains("TrackRowCells.SliderValueAt(", Source("Platform", "MiniSlider.cs"));
-        Assert.Contains("TrackHeaderColumn.DrawToggle(", Source("Views", "Fx", "LiveStripToggle.cs"));
+        Assert.Contains("TrackHeaderColumn.DrawToggle(", Source("Features", "LiveInput", "LiveStripToggle.cs"));
     }
 
     [AvaloniaFact]
