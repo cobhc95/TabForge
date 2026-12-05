@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using TabForge.Models;
 using TabForge.Services.Files;
 
@@ -18,7 +19,7 @@ public static partial class ProjectService
         WriteIndented = true,
         PropertyNameCaseInsensitive = true,
         MaxDepth = InputLimits.MaxJsonDepth,
-        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver { Modifiers = { OmitInitialValues, OmitViewState } }
+        TypeInfoResolver = SongJsonContext.Default.WithAddedModifier(OmitInitialValues).WithAddedModifier(OmitViewState)
     };
 
     /// <summary>The unsaved-changes hash: the compact form.</summary>
@@ -27,10 +28,7 @@ public static partial class ProjectService
         WriteIndented = true,
         PropertyNameCaseInsensitive = true,
         MaxDepth = InputLimits.MaxJsonDepth,
-        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver
-        {
-            Modifiers = { OmitInitialValues, OmitViewState }
-        }
+        TypeInfoResolver = SongJsonContext.Default.WithAddedModifier(OmitInitialValues).WithAddedModifier(OmitViewState)
     };
 
     /// <summary>
@@ -49,10 +47,7 @@ public static partial class ProjectService
         WriteIndented = false,
         PropertyNameCaseInsensitive = true,
         MaxDepth = InputLimits.MaxJsonDepth,
-        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver
-        {
-            Modifiers = { info => { if (info.Type == typeof(TabCell)) OmitInitialValues(info); } }
-        },
+        TypeInfoResolver = SongJsonContext.Default.WithAddedModifier(info => { if (info.Type == typeof(TabCell)) OmitInitialValues(info); }),
     };
 
     /// <summary>
@@ -68,6 +63,7 @@ public static partial class ProjectService
     /// Tens of thousands of beat cells and notes mostly hold initial values; skipping them roughly
     /// quarters the JSON, and with it the time of every undo snapshot and unsaved-changes check.
     /// Used only in memory (undo, clipboard, hashing, embedded .gp snapshots), never for the .tforge files on disk.
+    /// Reflection metadata, for the clipboard's own types (ScoreClip); the song options use the same modifier on SongJsonContext.
     /// </summary>
     internal static System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver LosslessCompactResolver() =>
         new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver { Modifiers = { OmitInitialValues } };
@@ -279,7 +275,7 @@ public static partial class ProjectService
         WriteIndented = false,
         PropertyNameCaseInsensitive = true,
         MaxDepth = InputLimits.MaxJsonDepth,
-        TypeInfoResolver = LosslessCompactResolver()
+        TypeInfoResolver = SongJsonContext.Default.WithAddedModifier(OmitInitialValues)
     };
 
     /// <summary>

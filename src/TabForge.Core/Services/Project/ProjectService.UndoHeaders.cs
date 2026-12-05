@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using TabForge.Models;
 using TabForge.Services.Files;
 
@@ -22,7 +23,8 @@ public static partial class ProjectService
         WriteIndented = false,
         PropertyNameCaseInsensitive = true,
         MaxDepth = InputLimits.MaxJsonDepth,
-        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver { Modifiers = { OmitInitialValues, OmitScoreBody, OmitViewState, OmitArmState } }
+        TypeInfoResolver = SongJsonContext.Default.WithAddedModifier(OmitInitialValues).WithAddedModifier(OmitScoreBody)
+            .WithAddedModifier(OmitViewState).WithAddedModifier(OmitArmState)
     };
 
     /// <summary>

@@ -267,7 +267,7 @@ public static class SettingsMigration
     }
 
     public static AppSettings Clone(AppSettings settings) =>
-        JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(settings)) ?? new AppSettings();
+        JsonSerializer.Deserialize(JsonSerializer.Serialize(settings, AppJsonContext.Default.AppSettings), AppJsonContext.Default.AppSettings) ?? new AppSettings();
 
     private static bool IsColour(string value)
     {

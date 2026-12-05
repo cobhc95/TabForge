@@ -14,14 +14,16 @@ public static class SettingsFileService
     private static readonly JsonSerializerOptions ReadOptions = new()
     {
         PropertyNameCaseInsensitive = true,
-        MaxDepth = InputLimits.MaxJsonDepth
+        MaxDepth = InputLimits.MaxJsonDepth,
+        TypeInfoResolver = AppJsonContext.Default
     };
 
     private static readonly JsonSerializerOptions WriteOptions = new()
     {
         WriteIndented = true,
         MaxDepth = InputLimits.MaxJsonDepth,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        TypeInfoResolver = AppJsonContext.Default
     };
 
 

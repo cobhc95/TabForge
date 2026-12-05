@@ -22,7 +22,7 @@ public static class AudioDataFile
     /// <summary>The one size limit of a .tfaudio, for writing and reading alike (a file TabForge writes can always be read back).</summary>
     public const long MaxBytes = 64L * 1024 * 1024;
 
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, MaxDepth = 32 };
+    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, MaxDepth = 32, TypeInfoResolver = SongJsonContext.Default };
 
     public sealed class TrackAudio
     {

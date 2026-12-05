@@ -60,7 +60,7 @@ public static class Palette
         foreach (var res in asm.GetManifestResourceNames().Where(n => n.Contains(".Theme.Palette.", StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal)).OrderBy(n => n, StringComparer.Ordinal))
         {
             using var stream = asm.GetManifestResourceStream(res)!;
-            foreach (var e in JsonSerializer.Deserialize<List<PaletteEntry>>(stream) ?? new List<PaletteEntry>())
+            foreach (var e in JsonSerializer.Deserialize(stream, ThemeJsonContext.Default.ListPaletteEntry) ?? new List<PaletteEntry>())
             {
                 var dark = Parse(e.Value ?? e.Dark ?? throw new FormatException($"Colour '{e.Name}' has no value."));
                 var light = e.Value is not null ? dark : Parse(e.Light ?? throw new FormatException($"Colour '{e.Name}' has a dark value but no light one."));

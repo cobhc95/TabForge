@@ -66,7 +66,7 @@ public static class LookTable
         foreach (var name in asm.GetManifestResourceNames().Where(n => n.Contains(".Theme.Looks.", StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal)).OrderBy(n => n, StringComparer.Ordinal))
         {
             using var stream = asm.GetManifestResourceStream(name)!;
-            foreach (var look in JsonSerializer.Deserialize<List<Look>>(stream) ?? new List<Look>())
+            foreach (var look in JsonSerializer.Deserialize(stream, ThemeJsonContext.Default.ListLook) ?? new List<Look>())
                 looks.Add(look.Name, look);
         }
         return looks;

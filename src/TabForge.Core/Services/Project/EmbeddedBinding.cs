@@ -27,7 +27,7 @@ internal static class EmbeddedBinding
     internal static readonly string StaleReason = "the score was changed in another program after TabForge saved this file";
     private const long MaxScoreBytes = 256L * 1024 * 1024;
 
-    private sealed class Record
+    internal sealed class Record
     {
         public int Version { get; set; }
         public string ScoreSha256 { get; set; } = "";
@@ -35,7 +35,8 @@ internal static class EmbeddedBinding
     }
 
     internal static byte[] Serialize(byte[] scoreBytes, byte[] projectBytes) =>
-        JsonSerializer.SerializeToUtf8Bytes(new Record { Version = Version, ScoreSha256 = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(scoreBytes), ProjectSha256 = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(projectBytes) });
+        JsonSerializer.SerializeToUtf8Bytes(new Record { Version = Version, ScoreSha256 = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(scoreBytes), ProjectSha256 = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(projectBytes) },
+            SongJsonContext.Default.Record);
 
     /// <summary>Null when the project may be used (record matches, or there is no record); otherwise the reason it must not be.</summary>
     internal static string? Check(ZipArchive zip, byte[] projectBytes)
@@ -49,7 +50,7 @@ internal static class EmbeddedBinding
         {
             if (entry.Length > 4096) return "the data is damaged or invalid";
             using var stream = entry.Open();
-            record = JsonSerializer.Deserialize<Record>(stream, new JsonSerializerOptions { MaxDepth = 4 });
+            record = JsonSerializer.Deserialize<Record>(stream, new JsonSerializerOptions { MaxDepth = 4, TypeInfoResolver = SongJsonContext.Default });
         }
         catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException) { return "the data is damaged or invalid"; } // Not logged: damaged binding: the reason is returned to the caller
         if (record is null || record.Version != Version) return "it was saved by a newer or unknown version of TabForge";

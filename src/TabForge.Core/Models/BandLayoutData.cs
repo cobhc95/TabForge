@@ -13,15 +13,20 @@ internal sealed class TolerantBandLayoutConverter : JsonConverter<BandLayoutData
     {
         using var document = JsonDocument.ParseValue(ref reader);
         if (document.RootElement.ValueKind != JsonValueKind.Object) return null;
-        try { return JsonSerializer.Deserialize<BandLayoutData>(document.RootElement.GetRawText()); }
+        try { return JsonSerializer.Deserialize(document.RootElement.GetRawText(), BandLayoutJsonContext.Default.BandLayoutData); }
         catch (Exception ex) when (ex is JsonException or NotSupportedException or FormatException) { return null; } // Not logged: layout probe: null means no saved layout
     }
 
     public override void Write(Utf8JsonWriter writer, BandLayoutData? value, JsonSerializerOptions options)
     {
-        if (value is null) writer.WriteNullValue(); else JsonSerializer.Serialize(writer, value);
+        if (value is null) writer.WriteNullValue(); else JsonSerializer.Serialize(writer, value, BandLayoutJsonContext.Default.BandLayoutData);
     }
 }
+
+/// <summary>The layout's compile-time JSON metadata with default options (the song's own options do not apply inside the converter).</summary>
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
+[JsonSerializable(typeof(BandLayoutData))]
+internal sealed partial class BandLayoutJsonContext : JsonSerializerContext;
 
 /// <summary>Saved with the song in .tforge and in the project embedded in a .gp. Null on the song until the Band layout is changed.</summary>
 public sealed class BandLayoutData
