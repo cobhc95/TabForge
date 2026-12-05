@@ -235,6 +235,8 @@ public sealed class ClipPlayer : IDisposable
             }
             var sourcePos = Spec.OffsetSec + intoClip;
             _reader.CurrentTime = TimeSpan.FromSeconds(Math.Min(sourcePos, _reader.TotalTime.TotalSeconds));
+            // Disk thread, once per seek: where the clip was asked to read and where the decoder landed (diagnoses a clip heard from the wrong place).
+            Log.Write($"audio clip seek: song {songSec:0.000} s, clip at {Spec.StartSec:0.000} s, source {sourcePos:0.000} s, decoder at {_reader.CurrentTime.TotalSeconds:0.000} of {_reader.TotalTime.TotalSeconds:0.000} s: {Path.GetFileName(Spec.File)}");
             ISampleProvider provider = _reader;
             if (provider.WaveFormat.Channels == 1) provider = new MonoToStereoSampleProvider(provider);
             else if (provider.WaveFormat.Channels > 2) provider = new MultiplexingSampleProvider(new[] { provider }, 2);

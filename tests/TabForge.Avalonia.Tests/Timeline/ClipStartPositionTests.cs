@@ -210,6 +210,43 @@ public class ClipStartPositionTests
         finally { File.Delete(file); }
     }
 
+    [Fact]
+    public void AnMp3ClipIsReadFromTheSongPositionNotFromItsStart()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        const int rate = 44100;
+        var wav = Path.Combine(Path.GetTempPath(), "tf-ramp-" + Guid.NewGuid().ToString("N") + ".wav");
+        var mp3 = Path.ChangeExtension(wav, ".mp3");
+        try
+        {
+            // A 440 Hz tone whose level rises with the source second, so the level heard tells where the clip was read from.
+            using (var writer = new WaveFileWriter(wav, new WaveFormat(rate, 16, 2)))
+                for (var i = 0; i < 60 * rate; i++)
+                {
+                    var v = (short)(32000 * (0.05 + 0.9 * i / (60.0 * rate)) * Math.Sin(2 * Math.PI * 440 * i / rate));
+                    writer.WriteSample(v / 32768f); writer.WriteSample(v / 32768f);
+                }
+            try
+            {
+                NAudio.MediaFoundation.MediaFoundationApi.Startup();
+                using var reader = new WaveFileReader(wav);
+                MediaFoundationEncoder.EncodeToMp3(reader, mp3, 128000);
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or NotSupportedException or IOException) { return; }   // no MP3 encoder (N editions)
+            Assert.InRange(Peak(new ClipSpec(mp3, 0, 0, 60, 0, 0, 1), rate, songSec: 20), 0.30, 0.39);   // source 20 s: 0.976 * (0.05 + 0.9 * 20 / 60); from the clip start it would be 0.05
+            Assert.InRange(Peak(new ClipSpec(mp3, 10, 5, 50, 0, 0, 1), rate, songSec: 40), 0.52, 0.61);   // trimmed 5 s at 10 s, song 40 s: source 35 s
+        }
+        finally { File.Delete(wav); if (File.Exists(mp3)) File.Delete(mp3); }
+    }
+
+    private static double Peak(ClipSpec spec, int rate, double songSec)
+    {
+        using var player = new ClipPlayer(spec, rate, new EngineLogWriter(), offline: true);
+        var left = new float[4096];
+        player.Mix(left, new float[4096], 4096, songSec, playing: true, speed: 1);
+        return left.Skip(2400).Max(Math.Abs);   // past the first MP3 frame after the seek, which decodes without its bit reservoir
+    }
+
     private static float FirstSample(ClipSpec spec, int rate, double songSec)
     {
         using var player = new ClipPlayer(spec, rate, new EngineLogWriter(), offline: true);

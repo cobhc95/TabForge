@@ -124,8 +124,9 @@ public sealed partial class MainWindow
     private static double PlaybackDropSeconds(MainWindowTabs songs, Transport.AvaloniaPlaybackSessions? playback)
     {
         var song = songs.Active;
-        if (playback?.Existing(song) is { IsPlaying: true } session && !double.IsNaN(session.SchedulerSec))
-            return Math.Max(0, session.SchedulerSec);
+        // The performed song second (as a recording lands), not the scheduler's own clock, which restarts at the bar playback started from.
+        if (playback?.Existing(song) is { IsPlaying: true } session && session.PerformedSec is var sec && !double.IsNaN(sec))
+            return Math.Max(0, sec);
         var bars = AudioClipTimelineRules.BarCount(song.Project);
         var bar = bars == 0 ? 0 : Math.Clamp(song.CursorBar, 0, bars - 1);
         var fraction = song.CursorCell / (double)Math.Max(1, MusicTime.BarSlots(song.Project, bar));
