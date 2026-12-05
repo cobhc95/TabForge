@@ -6,6 +6,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ### Changed
 
+- The macOS package is now ad-hoc signed. It had no signature at all, which made macOS report a downloaded copy as damaged; with a signature macOS asks for confirmation instead, and System Settings > Privacy & Security > Open Anyway lets it start. It is still not signed with an Apple Developer ID or notarised.
 - Settings > Import settings no longer brings plug-in approvals, approved linked-audio folders, the plug-in list or the list of plug-ins switched off after a crash from the file; yours stay as they are, so a settings file from someone else cannot approve a plug-in on your computer. Export settings no longer writes them, so an exported file holds your preferences only.
 
 ### Fixed
