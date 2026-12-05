@@ -27,7 +27,7 @@ internal sealed class PictureTileCache
     private static readonly SKSurfaceProperties LcdText = new(SKPixelGeometry.RgbHorizontal);
 
     /// <summary>The longest gap between two draws of one run of frames (a playhead, a scroll, a drag).</summary>
-    private static readonly long RunGap = Stopwatch.Frequency / 4;
+    private static readonly long RunGap = Stopwatch.Frequency / 2;   // half a second: a slow remote session (4 frames a second) still counts as a run
 
     private readonly Dictionary<(int X, int Y), SKImage> _tiles = new();
     private GRContext? _gr;

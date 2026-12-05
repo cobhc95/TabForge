@@ -24,9 +24,9 @@ public class PictureTileIdleTests
         Assert.False(PictureTileCache.InRun(start + Ms(16), ref last, ref streak));
         Assert.True(PictureTileCache.InRun(start + Ms(32), ref last, ref streak));
         Assert.True(PictureTileCache.InRun(start + Ms(48), ref last, ref streak));
-        Assert.False(PictureTileCache.InRun(start + Ms(400), ref last, ref streak));   // a gap over 250 ms starts a new run
-        Assert.False(PictureTileCache.InRun(start + Ms(416), ref last, ref streak));
-        Assert.True(PictureTileCache.InRun(start + Ms(432), ref last, ref streak));
+        Assert.False(PictureTileCache.InRun(start + Ms(700), ref last, ref streak));   // a gap over 500 ms starts a new run
+        Assert.False(PictureTileCache.InRun(start + Ms(716), ref last, ref streak));
+        Assert.True(PictureTileCache.InRun(start + Ms(732), ref last, ref streak));
     }
 
     [Fact]
