@@ -283,7 +283,10 @@ public static class TuxGuitarExporter
         var grace = cell.Notes.FirstOrDefault(n => n.IsGraceNote && n.StringIndex == note.StringIndex);
         if (grace is not null)
         {
-            element.Add(new XElement("grace", new XAttribute("dead", grace.Dead ? "true" : "false"), new XAttribute("duration", 64), new XAttribute("dynamic", MidiLimits.Clamp(grace.Velocity)), new XAttribute("fret", grace.Fret), new XAttribute("onBeat", grace.GraceBeforeBeat ? "false" : "true"), new XAttribute("transition", grace.Techniques.Contains("Slide") ? "slide" : grace.Techniques.Contains("Bend") ? "bend" : "none")));
+            element.Add(new XElement("grace", new XAttribute("dead", grace.Dead ? "true" : "false"), new XAttribute("duration", 64),
+                new XAttribute("dynamic", MidiLimits.Clamp(grace.Velocity)), new XAttribute("fret", grace.Fret),
+                new XAttribute("onBeat", grace.GraceBeforeBeat ? "false" : "true"),
+                new XAttribute("transition", grace.Techniques.Contains("Slide") ? "slide" : grace.Techniques.Contains("Bend") ? "bend" : "none")));
         }
         if (cell.Accent == 1 && note.Techniques.Contains("Accent")) element.Add(new XElement("accentuatedNote"));
         else if (cell.Accent == 2 && note.Techniques.Contains("HeavyAccent")) element.Add(new XElement("heavyAccentuatedNote"));

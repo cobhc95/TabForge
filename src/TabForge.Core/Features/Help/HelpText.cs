@@ -12,7 +12,9 @@ public static class HelpText
     /// <summary>A word in a text: where it starts, how long it is as written, and its lower-case text.</summary>
     public readonly record struct Token(int Start, int Length, string Word);
 
-    public static bool IsStopWord(string word) => word is "a" or "an" or "and" or "are" or "as" or "at" or "be" or "by" or "can" or "do" or "does" or "for" or "from" or "how" or "i" or "if" or "in" or "into" or "is" or "it" or "its" or "me" or "my" or "of" or "on" or "or" or "so" or "that" or "the" or "then" or "this" or "to" or "was" or "what" or "when" or "where" or "which" or "with" or "you" or "your";
+    public static bool IsStopWord(string word) => word is "a" or "an" or "and" or "are" or "as" or "at" or "be" or "by" or "can" or "do" or "does" or "for"
+        or "from" or "how" or "i" or "if" or "in" or "into" or "is" or "it" or "its" or "me" or "my" or "of" or "on" or "or" or "so"
+        or "that" or "the" or "then" or "this" or "to" or "was" or "what" or "when" or "where" or "which" or "with" or "you" or "your";
 
     /// <summary>Splits text into word tokens: letters and digits (an apostrophe inside a word stays out: "cant" and "can't" meet), lower-cased. Punctuation separates.</summary>
     public static List<Token> Tokenize(string text)

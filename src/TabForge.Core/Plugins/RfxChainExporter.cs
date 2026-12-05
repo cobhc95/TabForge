@@ -117,7 +117,9 @@ public static class RfxChainExporter
                     continue;
                 }
                 total++;
-                if (item.FileName.Length == 0 || item.Info is not { Format: LoadedPluginInfo.Vst2 or LoadedPluginInfo.Vst3 or LoadedPluginInfo.Clap } info || info.Format != ExpectedFormat(item) || (info.Format == LoadedPluginInfo.Vst3 && !IsClassId(info.ClassId)) || (info.Format == LoadedPluginInfo.Clap && info.ClassId.Length == 0))
+                if (item.FileName.Length == 0 || item.Info is not { Format: LoadedPluginInfo.Vst2 or LoadedPluginInfo.Vst3 or LoadedPluginInfo.Clap } info
+                    || info.Format != ExpectedFormat(item) || (info.Format == LoadedPluginInfo.Vst3 && !IsClassId(info.ClassId))
+                    || (info.Format == LoadedPluginInfo.Clap && info.ClassId.Length == 0))
                 {
                     var gap = item.Info is null ? RfxExportGap.NoAnswer : item.Info.Format == LoadedPluginInfo.None ? item.Unloaded : RfxExportGap.Unsupported;
                     AddGap(item, gap);

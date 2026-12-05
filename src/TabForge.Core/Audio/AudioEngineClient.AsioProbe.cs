@@ -49,7 +49,9 @@ public sealed partial class AudioEngineClient
         lock (_gate) return _asioKnown.GetValueOrDefault(driver);
     }
 
-    /// <summary>Drops the remembered answers that list fewer than two rates (a driver that is running may report only its current rate); multi-rate answers stay, and so do the channel names. Called when the engine (re)starts or publishes a device, and when the driver or device changes: no other time, so asking cannot loop.</summary>
+    /// <summary>Drops the remembered answers that list fewer than two rates (a driver that is running may report only its current rate); multi-rate answers
+    /// stay, and so do the channel names. Called when the engine (re)starts or publishes a device, and when the driver or device changes: no other time, so
+    /// asking cannot loop.</summary>
     internal void ForgetSingleRateAsio()
     {
         lock (_gate)

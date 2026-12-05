@@ -74,7 +74,8 @@ public sealed partial class BandTrackPanel : Border
     private readonly Border _tick = new() { Width = TickWidth, Height = TickHeight, CornerRadius = new CornerRadius(TickRadius), Margin = new Thickness(TickLeftMargin, 0, TickGap, 0), VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _title = new() { VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold, FontSize = NameSize, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly Canvas _fretboardIcon = BandFretboardIcon.Build();
-    private readonly Button _fretboardToggle = new() { Width = BandFretboardIcon.Width + 4, Height = BandFretboardIcon.Height + 4, Padding = new Thickness(0), Margin = new Thickness(0, 0, ToggleRightMargin, 0), CornerRadius = new CornerRadius(ToggleRadius), VerticalAlignment = VerticalAlignment.Center };
+    private readonly Button _fretboardToggle = new() { Width = BandFretboardIcon.Width + 4, Height = BandFretboardIcon.Height + 4, Padding = new Thickness(0),
+        Margin = new Thickness(0, 0, ToggleRightMargin, 0), CornerRadius = new CornerRadius(ToggleRadius), VerticalAlignment = VerticalAlignment.Center };
     private readonly Grid _body = new();
     private readonly ScrollViewer _staffScroll;
     private readonly BandFretboardGrip _grip;

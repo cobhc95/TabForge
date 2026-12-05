@@ -129,7 +129,9 @@ public static class ChromeMetrics
     public const double HelpBlockGap = 8, HelpSectionGap = 22, HelpPagePadding = 24, HelpCardPadding = 12, HelpRowGap = 2;
 
     /// <summary>The Help window's accent marks: a callout's left bar, a step badge and a bullet dot (DIP), and the opacity of a callout's tint (the colour behind the text at this strength).</summary>
-    public const double HelpCalloutBar = 4, HelpBadgeSize = 20, HelpBulletDot = 6, HelpCalloutTint = 0.16, HelpNavRowHeight = 30, HelpNavBar = 3, HelpKeyCapPad = 6, HelpBulletTop = 8, HelpNavSize = 13, HelpIndent = 16, HelpNavIndent = 14, HelpPairGap = 4, HelpCalloutPadV = 6, HelpDivider = 1, HelpNavRowInset = 4, HelpBadgeCorner = 10;
+    public const double HelpCalloutBar = 4, HelpBadgeSize = 20, HelpBulletDot = 6, HelpCalloutTint = 0.16, HelpNavRowHeight = 30, HelpNavBar = 3,
+        HelpKeyCapPad = 6, HelpBulletTop = 8, HelpNavSize = 13, HelpIndent = 16, HelpNavIndent = 14, HelpPairGap = 4, HelpCalloutPadV = 6, HelpDivider = 1,
+        HelpNavRowInset = 4, HelpBadgeCorner = 10;
 
     /// <summary>The strip's Separator line in the vertical strip: its width and height in DIPs, and its opacity.</summary>
     public const double LeftStripSeparatorWidth = 18, LeftStripSeparatorHeight = 1, LeftStripSeparatorOpacity = 0.4;

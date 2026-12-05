@@ -311,7 +311,9 @@ public static class PluginStateLimits
 /// Isolate: this plug-in already ended the engine once, so load it in the existing isolation host even when "run each plug-in
 /// separately" is off (crash-prone routing; the first fault still ends the engine, later ones only lose the plug-in).
 /// </remarks>
-public sealed record PluginSpec(string Path, string Format, bool IsInstrument, bool Enabled, int Wet, string? State, string Name = "", string Pins = "Stereo", double OutputDb = 0, string Id = "", bool Skip = false, bool Untrusted = false, string ExpectedSha256 = "", bool LocationTrusted = false, bool Isolate = false, string ExpectedDependencies = "");
+public sealed record PluginSpec(string Path, string Format, bool IsInstrument, bool Enabled, int Wet, string? State, string Name = "", string Pins = "Stereo",
+    double OutputDb = 0, string Id = "", bool Skip = false, bool Untrusted = false, string ExpectedSha256 = "", bool LocationTrusted = false,
+    bool Isolate = false, string ExpectedDependencies = "");
 
 /// <summary>One MIDI processor of a plug-in's list as sent to the engine: type name, enabled, and its parameters as a flat JSON object.</summary>
 public sealed record MidiProcSpec(string Type, bool Enabled, string ParamsJson);
@@ -319,7 +321,9 @@ public sealed record MidiProcSpec(string Type, bool Enabled, string ParamsJson);
 /// <summary>Audio device settings sent to the engine.</summary>
 /// <remarks>ASIO: inputs on/off with the first and last channel (0-based, 1 or 2 channels); the output pair starts at AsioOutput.</remarks>
 /// <remarks><c>SampleRate</c> 0 = the device default: the Windows mix rate in WASAPI shared mode, the device's own accepted rate in exclusive mode, else 48000 (<c>AudioOutputFactory.SampleRateFor</c>).</remarks>
-public sealed record EngineConfig(string Driver, string Device, int SampleRate, int BufferSize, bool SeparateProcessPerPlugin, string InputDevice = "", int AsioInput = 0, int AsioOutput = 0, int AsioInputLast = 1, bool AsioInputs = true, bool FollowWindowsVolume = true, int AsioOutputLast = 1, bool AllInputs = true, bool PopGuard = true);
+public sealed record EngineConfig(string Driver, string Device, int SampleRate, int BufferSize, bool SeparateProcessPerPlugin, string InputDevice = "",
+    int AsioInput = 0, int AsioOutput = 0, int AsioInputLast = 1, bool AsioInputs = true, bool FollowWindowsVolume = true, int AsioOutputLast = 1,
+    bool AllInputs = true, bool PopGuard = true);
 
 /// <summary>One audio clip to play on a track: file, song position and processing.</summary>
 public sealed record ClipSpec(string File, double StartSec, double OffsetSec, double SourceLengthSec, double GainDb, double Pitch, double Speed, double FadeInSec = 0, double FadeOutSec = 0);

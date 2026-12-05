@@ -1,4 +1,5 @@
-// Owns: the project settings dialog's logic without UI types: the key and time-signature choices, the checks on tempo and beats per bar, the edited values as a result, the read-only summary (tracks, bars, sections, approximate length) and the list of pending changes against the song as it was opened.
+// Owns: the project settings dialog's logic without UI types: the key and time-signature choices, the checks on tempo and beats per bar, the edited values as a
+//   result, the read-only summary (tracks, bars, sections, approximate length) and the list of pending changes against the song as it was opened.
 // Does not own: the window and its tabs, the text boxes and combo boxes, the discard prompt, or applying the result to the song with undo (the caller does that).
 // Tests: no dedicated test class.
 

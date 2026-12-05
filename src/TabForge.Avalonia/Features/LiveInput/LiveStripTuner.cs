@@ -25,7 +25,9 @@ public sealed class LiveStripTuner : Grid
     private readonly TextBlock _cents = new() { Name = "TunerCents", VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right, FontSize = ChromeMetrics.LiveStripFontSize };
     private readonly LiveCentsBar _bar = new() { Name = "TunerNeedle", Height = ChromeMetrics.LiveStripControlHeight, VerticalAlignment = VerticalAlignment.Center };
     private readonly LiveStripToggle _switch = new(LiveStripToggle.Look.Lit, SwitchText, ChromeMetrics.LiveStripTunerToggleWidth, ChromeMetrics.LiveStripControlHeight) { Name = "TunerSwitch", VerticalAlignment = VerticalAlignment.Center };
-    private readonly ComboBox _window = new() { Name = "TunerWindow", Height = ChromeMetrics.LiveStripControlHeight, MinHeight = ChromeMetrics.LiveStripControlHeight, FontSize = ChromeMetrics.LiveStripFontSize, VerticalAlignment = VerticalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
+    private readonly ComboBox _window = new() { Name = "TunerWindow", Height = ChromeMetrics.LiveStripControlHeight,
+        MinHeight = ChromeMetrics.LiveStripControlHeight, FontSize = ChromeMetrics.LiveStripFontSize, VerticalAlignment = VerticalAlignment.Center,
+        VerticalContentAlignment = VerticalAlignment.Center };
     private string _pendingCents = "", _shownCents = "";
     private double _centsAt = double.NegativeInfinity;
     private bool _setting;

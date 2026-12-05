@@ -214,7 +214,10 @@ internal sealed partial class ScoreLayoutEngine
             right = Math.Max(right, width / 2 + 2);
         }
         if (beat.Cell.Fermata || beat.Cell.IsGrace) right = Math.Max(right, 13);
-        if (beat.GraceNotes.Count > 0) left = Math.Max(left, StaffNotationGeometry.GraceOffset(beat, StaffNotationGeometry.GhostRoom(notation.StaffTop, beat)) + 9 * (Math.Min(3, beat.GraceNotes.Count) - 1) + 6 + (beat.Cell.Notes.Any(g => ScoreMarkText.GraceTransitionShown(track, beat.Cell, g)) ? 6 : 0));   // a line / arc between the grace fret and the main fret needs room
+        if (beat.GraceNotes.Count > 0)
+            left = Math.Max(left, StaffNotationGeometry.GraceOffset(beat, StaffNotationGeometry.GhostRoom(notation.StaffTop, beat))
+                + 9 * (Math.Min(3, beat.GraceNotes.Count) - 1) + 6
+                + (beat.Cell.Notes.Any(g => ScoreMarkText.GraceTransitionShown(track, beat.Cell, g)) ? 6 : 0));   // a line / arc between the grace fret and the main fret needs room
         if (beat.Cell.Dots > 0) right = Math.Max(right, 11 + beat.Cell.Dots * 4);
     }
 

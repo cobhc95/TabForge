@@ -35,7 +35,9 @@ public sealed class StatusAudioInterface
         return new AudioDeviceStatus(true, ConfiguredText(settings, _lastReport), null);
     }
 
-    /// <summary>The tooltip facts for the state <see cref="Status"/> just decided: the running output's, else the configured interface's with the last report. The channels line names the chosen ASIO input and output channels from <paramref name="asioChannels"/> (the driver's names; null: not known, so no line).</summary>
+    /// <summary>The tooltip facts for the state <see cref="Status"/> just decided: the running output's, else the configured interface's with the last report.
+    /// The channels line names the chosen ASIO input and output channels from <paramref name="asioChannels"/> (the driver's names; null: not known, so no
+    /// line).</summary>
     public AudioDeviceTip Tip(PluginSettings settings, (string Driver, string Device, int Rate, int Buffer, int LatencyMs)? running, (IReadOnlyList<string> Inputs, IReadOnlyList<string> Outputs)? asioChannels)
     {
         var channels = settings.Driver == AudioDrivers.Asio && asioChannels is { } names ? ChannelsLine(settings, names.Inputs, names.Outputs) : null;

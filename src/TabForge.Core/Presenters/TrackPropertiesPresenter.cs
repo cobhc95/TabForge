@@ -17,7 +17,9 @@ public static class TrackPropertiesPresenter
 
     public static string Title(string trackName, bool adding) => adding ? "Add track" : $"Track properties — {trackName}";
 
-    /// <summary>The first failing field message, or null when program, bank, channel, frets and capo are all in range (channel 9, shown as 10, is for drum tracks only, and a drum track stays on it). A bank of -1 means off. An audio track has no MIDI channel, program, bank, frets or capo, so none of them can refuse the save.</summary>
+    /// <summary>The first failing field message, or null when program, bank, channel, frets and capo are all in range (channel 9, shown as 10, is for drum
+    /// tracks only, and a drum track stays on it). A bank of -1 means off. An audio track has no MIDI channel, program, bank, frets or capo, so none of them
+    /// can refuse the save.</summary>
     public static string? FieldError(string program, string bankMsb, string bankLsb, string channel, string frets, string capo, bool isDrumTrack, bool isAudioTrack = false)
     {
         if (isAudioTrack) return null;

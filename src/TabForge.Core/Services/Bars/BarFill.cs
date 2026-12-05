@@ -111,7 +111,9 @@ public static class BarFill
         }
     }
 
-    /// <summary>A voice with no notes and no beat text becomes a clean grid of <paramref name="slots"/> beats: one whole-bar rest (<paramref name="wholeRest"/>) or empty. Tuplets, off-grid positions and extra beats go too. Returns the result's first and last cell; null when the voice still holds notes.</summary>
+    /// <summary>A voice with no notes and no beat text becomes a clean grid of <paramref name="slots"/> beats: one whole-bar rest
+    /// (<paramref name="wholeRest"/>) or empty. Tuplets, off-grid positions and extra beats go too. Returns the result's first and last cell; null when the
+    /// voice still holds notes.</summary>
     public static (int First, int Last)? ResetEmptyVoice(List<TabCell> cells, int slots, bool wholeRest)
     {
         if (slots <= 0 || cells.Any(cell => cell.Notes.Count > 0 || cell.HasAnnotation)) return null;

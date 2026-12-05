@@ -49,7 +49,8 @@ public static class LeftStripItems
     private const string Tuning = "M6,4 V20 M10,4 V20 M14,4 V20 M18,4 V20 M4,8 H8 M8,13 H12 M12,10 H16 M16,15 H20";
     private const string Lyrics = "M4,6 H20 M4,11 H20 M4,16 H14 M17,14 V20 A1.5,1.5 0 1 1 15.5,18.5";
     private const string ChordFinder = "M5,3 V21 M10,3 V21 M15,3 V21 M5,7 H15 M5,11 H15 M10,9 A1,1 0 1 0 10.01,9 M19,15 A2.5,2.5 0 1 0 19.01,15 M20.8,16.8 L22.5,18.5";
-    private const string FocusTrack = "M0,0 H16.8 V22.8 H0 Z M0,6 H16.8 M4.2,3 H4.3 M8.4,3 H8.5 M12.6,3 H12.7 M8.4,9.96 A5.04,5.04 0 1 0 8.41,9.96 M8.4,15 H8.5";   // an upright combo amp: three knobs above one round speaker. Drawn from the origin: the strip centres a glyph by its bounds from (0,0), so any offset would push it off-centre
+    private const string FocusTrack = "M0,0 H16.8 V22.8 H0 Z M0,6 H16.8 M4.2,3 H4.3 M8.4,3 H8.5 M12.6,3 H12.7 M8.4,9.96 A5.04,5.04 0 1 0 8.41,9.96 M8.4,15 H8.5";   // an upright combo amp: three knobs
+        // above one round speaker. Drawn from the origin: the strip centres a glyph by its bounds from (0,0), so any offset would push it off-centre
     private const string About = "M12,3 A9,9 0 1 0 12.01,3 M12,11 V17 M12,7.5 V8";
 
     /// <summary>Every icon the strip can show, in the Available list's order.</summary>

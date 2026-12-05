@@ -20,7 +20,9 @@ public static class BarRangeGaps
 {
     private const double Eps = 0.0005;
 
-    /// <summary>The WRITTEN timeline time [From, To) in seconds of bars <paramref name="start"/>..<paramref name="end"/> (start of the first bar to end of the last, no repeat expansion), or null when a bar is not on the timeline. The one place bar-range edits, capture, paste and clip impact get their time from.</summary>
+    /// <summary>The WRITTEN timeline time [From, To) in seconds of bars <paramref name="start"/>..<paramref name="end"/> (start of the first bar to end of the
+    /// last, no repeat expansion), or null when a bar is not on the timeline. The one place bar-range edits, capture, paste and clip impact get their time
+    /// from.</summary>
     public static (double From, double To)? Span(SongProject project, int start, int end) => Spans(project, new[] { (start, end) }) is { Count: 1 } one ? one[0] : null;
 
     /// <summary>The written spans of several bar ranges from one timeline build; a range whose bars are not on the timeline is left out.</summary>

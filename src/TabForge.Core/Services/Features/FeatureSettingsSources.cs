@@ -15,7 +15,10 @@ public interface IFeatureSettingsSource
     void Normalize(AppSettings settings) { }
 }
 
-/// <summary>The app calls the settings rows make: theme preset, audio device and ASIO channel names (driver; null = still being asked, none = unknown; device lists: null = still being listed, then DeviceNamesSettled(driver; empty = the recording devices) completes when they are in), standard VST folders, the sample rates of an output (driver, device; none = unknown, null = still being asked, then SampleRatesSettled completes when the answer is in) and its preferred buffer size (0 = unknown).</summary>
+/// <summary>The app calls the settings rows make: theme preset, audio device and ASIO channel names (driver; null = still being asked, none = unknown; device
+/// lists: null = still being listed, then DeviceNamesSettled(driver; empty = the recording devices) completes when they are in), standard VST folders, the
+/// sample rates of an output (driver, device; none = unknown, null = still being asked, then SampleRatesSettled completes when the answer is in) and its
+/// preferred buffer size (0 = unknown).</summary>
 public sealed record CatalogPlatform(
     Action<AppearanceSettings, string> ApplyThemePreset,
     Func<string, (IReadOnlyList<string> Inputs, IReadOnlyList<string> Outputs)?> AsioChannelNames,

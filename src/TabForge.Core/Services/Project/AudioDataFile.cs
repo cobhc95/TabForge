@@ -70,7 +70,9 @@ public static class AudioDataFile
             FormatVersion = 2,
             GpSha256 = gpSha256,
             Mixer = project.Mixer,
-            Tracks = project.Tracks.Select((t, i) => new TrackAudio { Index = i, Name = t.Name, Id = t.Id.ToString("N"), Volume = t.Volume, Pan = t.Pan, SoundSource = t.SoundSource, MidiSound = t.MidiSound, MidiSoundManualOn = t.MidiSoundManualOn, MidiSoundManualOff = t.MidiSoundManualOff, MixerGroup = t.MixerGroup, Rig = t.Rig, AudioClips = t.AudioClips, Lanes = t.Lanes }).ToList()
+            Tracks = project.Tracks.Select((t, i) => new TrackAudio { Index = i, Name = t.Name, Id = t.Id.ToString("N"), Volume = t.Volume, Pan = t.Pan,
+                SoundSource = t.SoundSource, MidiSound = t.MidiSound, MidiSoundManualOn = t.MidiSoundManualOn, MidiSoundManualOff = t.MidiSoundManualOff,
+                MixerGroup = t.MixerGroup, Rig = t.Rig, AudioClips = t.AudioClips, Lanes = t.Lanes }).ToList()
         };
         var bytes = JsonSerializer.SerializeToUtf8Bytes(contents, Options);
         if (bytes.LongLength > MaxBytes) throw new InvalidDataException(TooLargeMessage(project, bytes.LongLength));

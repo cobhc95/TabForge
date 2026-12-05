@@ -35,7 +35,9 @@ public sealed class ScoreEvent
     /// <summary>Count-in clicks remain enabled even when the playback metronome is toggled off.</summary>
     public bool IsCountInClick;
     public bool IsMetronomeAccent;
-    /// <summary>An articulation keyswitch or controller the compiler sent before a note (see ScoreToMidiCompiler.Articulations): it belongs to its track's instrument, so a muted track still sends it (the latched state stays right); a MIDI file export leaves it out unless the dialog's articulation-map option is on.</summary>
+    /// <summary>An articulation keyswitch or controller the compiler sent before a note (see ScoreToMidiCompiler.Articulations): it belongs to its track's
+    /// instrument, so a muted track still sends it (the latched state stays right); a MIDI file export leaves it out unless the dialog's articulation-map
+    /// option is on.</summary>
     public bool IsArticulation;
     /// <summary>Tick within the beat on a 12-tick grid, allowing 1, 2, 3 or 4 subdivisions per beat.</summary>
     public int MetronomeTick;

@@ -41,7 +41,9 @@ public sealed partial class AudioEngineClient : IDisposable
         // Tracks whose MIDI plays through plug-ins, or that have audio (clips, or an armed input).
         var wanted = tracks.Where(t => MixerGroups.MidiInEngine(t, Mixer) || MixerGroups.UsesEngineAudio(t)).ToList();
         AudioInputs.SetHidden(settings.HiddenInputs); LiveInput.AddWanted(wanted, settings);   // live input: its stand-in track while it is on, whichever song syncs
-        var config = _fallback.Apply(new EngineConfig(settings.Driver, settings.Device, settings.SampleRate, settings.BufferSize, settings.SeparateProcessPerPlugin, settings.InputDevice, settings.AsioInputChannel, settings.AsioOutputChannel, settings.AsioInputLastChannel, settings.AsioInputsEnabled, settings.FollowWindowsVolume, settings.AsioOutputLastChannel, settings.UseAllInputs, settings.ProtectFromPops));
+        var config = _fallback.Apply(new EngineConfig(settings.Driver, settings.Device, settings.SampleRate, settings.BufferSize,
+            settings.SeparateProcessPerPlugin, settings.InputDevice, settings.AsioInputChannel, settings.AsioOutputChannel, settings.AsioInputLastChannel,
+            settings.AsioInputsEnabled, settings.FollowWindowsVolume, settings.AsioOutputLastChannel, settings.UseAllInputs, settings.ProtectFromPops));
         _ruleDriver = config.Driver;
         _ruleDevice = config.Device;   // the opened device's friendly name follows in OnReady when this is the Windows default
         // Multi-tab playback: tracks of other documents that are still playing stay live (never parked or removed here).
@@ -66,7 +68,14 @@ public sealed partial class AudioEngineClient : IDisposable
         // Sent before the device is configured: the engine builds every chain it has been asked for before it opens the output, so the
         // first audible block already runs through the Monitor FX (sent after, the master would reach the device dry until it loaded).
         if (monitors.Count > 0) SyncTrackChains(monitors, owner, quarantined, settings, mix, media);
-        if (!ownIdle && _config != config) { var changing = _config is not null && config.PopGuard; if (_config is null || _config.Driver != config.Driver || _config.Device != config.Device) ForgetSingleRateAsio(); _config = config; if (changing) DeviceChanging?.Invoke(); if (!Send(EngineCommand.Configure, w => w.Write(config))) _config = null; }   // not delivered: the next sync configures the device again
+        if (!ownIdle && _config != config)
+        {
+            var changing = _config is not null && config.PopGuard;
+            if (_config is null || _config.Driver != config.Driver || _config.Device != config.Device) ForgetSingleRateAsio();
+            _config = config;
+            if (changing) DeviceChanging?.Invoke();
+            if (!Send(EngineCommand.Configure, w => w.Write(config))) _config = null;
+        }   // not delivered: the next sync configures the device again
         if (!ownIdle) SyncWindowsPathOffset(config);
         if (EngineProcessId is int enginePid && _limiterSent != (enginePid, settings.LiveLimiter))
         {
@@ -163,7 +172,8 @@ public sealed partial class AudioEngineClient : IDisposable
         // taking over from a bypassed instrument or a switched-off chain needs no rebuild, so it stays in time.
         // With SoundNone there is no synth at all (not even loaded): every track is silent unless a VST instrument plays it.
         var useSynth = !track.IsBus && !Mixer.SoundNone && (Click.Owns(track) || MixerGroups.MidiInEngine(track, Mixer));
-        var key = $"{useSynth}|{track.Name}|{(track.BusSlot == MixerBuses.MonitorSlot ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(track.Bus) : 0)}|" + string.Join("|", specs.Select(s => $"{s.Id}:{s.Path}:{s.Skip}:{s.Wet}:{s.IsInstrument}:{s.Pins}"));   // OutputDb and Enabled are not part of the key: SetPluginGain / SetPluginEnabled change them live
+        var key = $"{useSynth}|{track.Name}|{(track.BusSlot == MixerBuses.MonitorSlot ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(track.Bus) : 0)}|"
+            + string.Join("|", specs.Select(s => $"{s.Id}:{s.Path}:{s.Skip}:{s.Wet}:{s.IsInstrument}:{s.Pins}"));   // OutputDb and Enabled are not part of the key: SetPluginGain / SetPluginEnabled change them live
         if (!(_sentChains.TryGetValue(slot, out var sent) && sent == key))
         {
             _sentChains[slot] = key;
@@ -486,7 +496,8 @@ public sealed partial class AudioEngineClient : IDisposable
         var armed = track.RecordArm && armMode >= 0;   // MIDI input is recorded by the editor, not the engine
         var ownerId = !LiveInput.Owns(track) && !Click.Owns(track) && _slotOwners.TryGetValue(slot, out var slotOwner) ? OwnerIdOf(slotOwner) : 0;   // the live input and click stand-ins are no song's: the same key whichever song syncs
         var gainDb = LiveInput.Owns(track) ? LiveInput.GainDb : 0;   // the live input's gain into its chain (other tracks have none)
-        var key = $"{ownerId}|{mix.Volume}|{mix.Pan}|{armed}|{armMode}|{track.MonitorInput}|{gainDb}|" + string.Join("|", clips.Select(c => $"{c.File}@{c.StartSec:0.###}+{c.OffsetSec:0.###}/{c.SourceLengthSec:0.###}/{c.GainDb:0.##}/{c.Pitch:0.##}/{c.Speed:0.###}/{c.FadeInSec:0.###}/{c.FadeOutSec:0.###}"));
+        var key = $"{ownerId}|{mix.Volume}|{mix.Pan}|{armed}|{armMode}|{track.MonitorInput}|{gainDb}|"
+            + string.Join("|", clips.Select(c => $"{c.File}@{c.StartSec:0.###}+{c.OffsetSec:0.###}/{c.SourceLengthSec:0.###}/{c.GainDb:0.##}/{c.Pitch:0.##}/{c.Speed:0.###}/{c.FadeInSec:0.###}/{c.FadeOutSec:0.###}"));
         if (_sentAudio.TryGetValue(slot, out var sent) && sent == key) return;
         _sentAudio[slot] = key;
         _sentTrackMix[slot] = (mix.Volume, mix.Pan);

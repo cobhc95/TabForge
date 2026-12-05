@@ -36,7 +36,9 @@ public static partial class SelfTest
         var keys = ArticulationEvents(timeline).Where(e => e.IsNoteOn).ToList();
         var noteOns = timeline.Events.Where(e => e.IsNoteOn && !e.IsArticulation && !e.IsMetronome).OrderBy(e => e.TimeMs).ToList();
         Check("articulations: latched palm mute sends normal, palm mute, normal (24, 26, 24)", string.Join(",", keys.Select(e => e.Data1)) == "24,26,24", string.Join(",", keys.Select(e => e.Data1)));
-        Check("articulations: the palm mute keyswitch is sent 10 ms before the note", keys.Count == 3 && noteOns.Count == 4 && System.Math.Abs(noteOns[1].TimeMs - keys[1].TimeMs - 10) < 0.5, $"keys {string.Join(",", keys.Select(e => e.TimeMs))} notes {string.Join(",", noteOns.Select(e => e.TimeMs))}");
+        Check("articulations: the palm mute keyswitch is sent 10 ms before the note",
+            keys.Count == 3 && noteOns.Count == 4 && System.Math.Abs(noteOns[1].TimeMs - keys[1].TimeMs - 10) < 0.5,
+            $"keys {string.Join(",", keys.Select(e => e.TimeMs))} notes {string.Join(",", noteOns.Select(e => e.TimeMs))}");
         Check("articulations: the keyswitch is released and flagged, the written notes are unchanged", ArticulationEvents(timeline).Count(e => e.IsNoteOff) == 3 && noteOns.All(e => e.Data1 == 52));
         var first = timeline.Events.FindIndex(e => e.IsArticulation && e.IsNoteOn);
         Check("articulations: the first keyswitch comes before the first note even at time zero", first >= 0 && first < timeline.Events.FindIndex(e => e.IsNoteOn && !e.IsArticulation && !e.IsMetronome));

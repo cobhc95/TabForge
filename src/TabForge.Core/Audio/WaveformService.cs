@@ -439,7 +439,8 @@ public sealed partial class WaveformService : IDisposable
             var seconds = reader.TotalSeconds;
             return seconds > 0 && seconds <= MaxSecondsOverride ? seconds : 0;
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or ArgumentException or FormatException or NotSupportedException) { return 0; } // Not logged: device or file probe: the caller uses its fallback value
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException
+            or System.Runtime.InteropServices.COMException or ArgumentException or FormatException or NotSupportedException) { return 0; } // Not logged: device or file probe: the caller uses its fallback value
     }
 
 }

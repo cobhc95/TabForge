@@ -17,7 +17,8 @@ using TabForge.Services.Sections;
 namespace TabForge.Avalonia.Views;
 
 /// <summary>
-/// The "Stretch Chorus by 4 bars?" prompt: a muted line (where the section and the next one end up), four clickable radio cards (the backward prompt has a fifth, add a new named section second, with name and colour fields inside it) (add empty bars, default; repeat the section's last bars; add a repeat sign,
+/// The "Stretch Chorus by 4 bars?" prompt: a muted line (where the section and the next one end up), four clickable radio cards (the backward prompt has a
+/// fifth, add a new named section second, with name and colour fields inside it) (add empty bars, default; repeat the section's last bars; add a repeat sign,
 /// disabled with a reason line when a repeat is in the way; stop at the next section), "Remember my choice" with its hint and Cancel / Stretch. Enter stretches, Esc cancels.
 /// <see cref="Answer"/> is null on cancel.
 /// Owns: the window's controls and reading them back. Does not own: the words (SectionStretchPromptPresenter), the edit (SectionStretch) or the stored setting.

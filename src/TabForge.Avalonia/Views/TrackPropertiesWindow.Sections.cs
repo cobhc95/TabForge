@@ -20,7 +20,9 @@ namespace TabForge.Avalonia.Views;
 /// <summary>
 /// The track properties sections beyond the fields: the instrument button (its badge, name and Change button),
 /// the colour and tint, the tuning preset box, the keep-frets box and the drum notation card.
-/// Owns: building those controls and writing them on OK; the instrument picker keeps its pick with no undo step (OK commits it with everything else as one step, Cancel restores the song) and refreshes the form only, resetting the tuning draft only when it really changed the strings and keeping typed banks (always) and channel/capo unless the choice moved them.
+/// Owns: building those controls and writing them on OK; the instrument picker keeps its pick with no undo step (OK commits it with everything else as one
+/// step, Cancel restores the song) and refreshes the form only, resetting the tuning draft only when it really changed the strings and keeping typed banks
+/// (always) and channel/capo unless the choice moved them.
 /// Does not own: the rules (TrackSetup, DrumMaps, ColourHex, TuningPresets) or the icon art (TrackIconArt).
 /// Tests: TabForge.Avalonia.Tests.TrackPropertiesWindowTests, TrackPropertiesWindowConcurrencyTests.
 /// </summary>

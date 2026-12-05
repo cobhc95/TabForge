@@ -37,13 +37,17 @@ public static class MainWindowTrackMenu
     /// <param name="status">The status notice deleting the last track shows; null stays silent (the Compose call leaves it unset).</param>
     /// <param name="picker">How the Track properties window's Change instrument button sounds the choice; null stays silent.</param>
     /// <summary>The Track menu command ids this class handles, and the track row menu's Delete and Properties ids.</summary>
-    public static readonly IReadOnlyList<string> Commands = new[] { CommandIds.Track.Add, "Track.Properties", "Track.AddBass", "Track.AddDrums", "Track.AddKeys", "Track.AddAudio", "Track.Delete", "Track.MoveUp", "Track.MoveDown", "Track.Next", "Track.Previous", "TrackRow.Delete", "TrackRow.Properties" };
+    public static readonly IReadOnlyList<string> Commands = new[] { CommandIds.Track.Add, "Track.Properties", "Track.AddBass", "Track.AddDrums",
+        "Track.AddKeys", "Track.AddAudio", "Track.Delete", "Track.MoveUp", "Track.MoveDown", "Track.Next", "Track.Previous", "TrackRow.Delete",
+        "TrackRow.Properties" };
 
     /// <param name="landed">Called with the new track after an add landed (the shared insert refresh: the rows reload, the track is shown); null does nothing more.</param>
     /// <param name="playback">The sessions a string ring sounds through; null keeps the Add and Properties windows silent.</param>
     /// <param name="settingsGetter">The settings the Track properties window saves the person's tunings in; null keeps them in that window only.</param>
     /// <param name="saveSettings">Writes the settings after the Track properties window saves a tuning; null writes nothing.</param>
-    public static void Register(MainWindowCommands commands, MainWindowTabs songs, Window owner, ContextMenuHost rows, Action<string>? status = null, InstrumentPickerFlow? picker = null, Action<TrackModel>? landed = null, Transport.AvaloniaPlaybackSessions? playback = null, Func<AppSettings>? settingsGetter = null, Action? saveSettings = null)
+    public static void Register(MainWindowCommands commands, MainWindowTabs songs, Window owner, ContextMenuHost rows, Action<string>? status = null,
+        InstrumentPickerFlow? picker = null, Action<TrackModel>? landed = null, Transport.AvaloniaPlaybackSessions? playback = null,
+        Func<AppSettings>? settingsGetter = null, Action? saveSettings = null)
     {
         Action<string> say = status ?? (_ => { });
         void Adding(Func<TrackModel?> add) { if (add() is { } track) landed?.Invoke(track); }

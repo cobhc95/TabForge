@@ -25,7 +25,8 @@ namespace TabForge.Avalonia.Views;
 public sealed class LinkedAudioReviewWindow : Window
 {
     public const string TitleText = "Linked audio";
-    public const string IntroText = "A song can link audio files on network locations or removable drives. TabForge does not read them until you allow the folder (and its subfolders) for this song. Tick folders and choose Allow selected, or tick approvals you gave before and choose Revoke selected.";
+    public const string IntroText =
+        "A song can link audio files on network locations or removable drives. TabForge does not read them until you allow the folder (and its subfolders) for this song. Tick folders and choose Allow selected, or tick approvals you gave before and choose Revoke selected.";
     public const string WaitingHeading = "Waiting for approval";
     public const string AllowedThisSongHeading = "Allowed for this song";
     public const string AllowedOtherSongsHeading = "Allowed for other songs";

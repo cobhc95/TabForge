@@ -81,7 +81,9 @@ internal static partial class StaffNotationLayoutBuilder
     }
 
     /// <summary>One beat per cell that holds notes, a rest or an annotation: its position, flags and the written notes with their pitch spelling and height on the staff.</summary>
-    private static List<StaffNotationBeat> BuildBeats(TrackModel? track, MeasureModel measure, int measureIndex, IReadOnlyList<TabCell> sourceCells, int voiceIndex, bool twoVoices, bool isDrum, ClefInfo clef, int[] keyAlterations, int keySignature, double x, double staffTop, double slotWidth, Func<double, double>? centerOf)
+    private static List<StaffNotationBeat> BuildBeats(TrackModel? track, MeasureModel measure, int measureIndex, IReadOnlyList<TabCell> sourceCells,
+        int voiceIndex, bool twoVoices, bool isDrum, ClefInfo clef, int[] keyAlterations, int keySignature, double x, double staffTop, double slotWidth,
+        Func<double, double>? centerOf)
     {
         var beats = new List<StaffNotationBeat>();
         var staffBottom = staffTop + 4 * StaffGap;

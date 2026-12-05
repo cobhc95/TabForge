@@ -138,7 +138,9 @@ public sealed partial class PlaybackEngine : IDisposable
         // A loop compiles from its start and begins at the requested bar inside it (see PlaybackSeekRebuild.CompilerOptionsFor).
         var snapshot = _seekRebuild.TakeSnapshot(project);   // cached by content revision (every song edit, mixer included, bumps it); the timeline compiles from it and is published with it
         var timeline = snapshot.Compile(options, out var loopCompileStart);
-        if (stamp != 0) TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Playback, $"start sync compile {timeline.Events.Count} events / {timeline.Notes.Count} notes in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms (snapshot+compile)");
+        if (stamp != 0)
+            TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Playback,
+                $"start sync compile {timeline.Events.Count} events / {timeline.Notes.Count} notes in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms (snapshot+compile)");
         StartCompiled(project, options, timeline, snapshot, loopCompileStart, generation, onPosition, onFinished, startPaused);
     }
 

@@ -111,7 +111,9 @@ public static class AvaloniaPalette
         ["MenuFlyoutSubItemChevronPointerOver"] = "TextBrush",
     };
 
-    /// <summary>Fluent text box and combo box resource names to the theme brush they take, so every text box and combo box paints the colours (App.xaml TextBox: window fill, general border, focus border) and Fluent's own state fills never show. The combo box is the exception: its hover and press take the strong HoverBrush and PressBrush so the pointer-over fill is visible, as the owner expects of a hot control.</summary>
+    /// <summary>Fluent text box and combo box resource names to the theme brush they take, so every text box and combo box paints the colours (App.xaml
+    /// TextBox: window fill, general border, focus border) and Fluent's own state fills never show. The combo box is the exception: its hover and press take
+    /// the strong HoverBrush and PressBrush so the pointer-over fill is visible, as the owner expects of a hot control.</summary>
     public static IReadOnlyDictionary<string, string> FluentFieldBrushNames { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["ListBoxItemForegroundDisabled"] = "DisabledInkBrush",

@@ -138,7 +138,10 @@ internal sealed class TrackStringRow : Grid
 
     private static ToggleButton Speaker(int index)
     {
-        var body = new Path { Data = Geometry.Parse(SpeakerShape), Stretch = Stretch.Uniform, Width = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackStringSpeakerIconSize, Height = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackStringSpeakerIconSize, StrokeThickness = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackStringSpeakerStroke };
+        var body = new Path { Data = Geometry.Parse(SpeakerShape), Stretch = Stretch.Uniform,
+            Width = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackStringSpeakerIconSize,
+            Height = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackStringSpeakerIconSize,
+            StrokeThickness = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackStringSpeakerStroke };
         body[!Shape.FillProperty] = new DynamicResourceExtension("TextPrimary");
         body[!Shape.StrokeProperty] = new DynamicResourceExtension("TextPrimary");
         var toggle = new ToggleButton

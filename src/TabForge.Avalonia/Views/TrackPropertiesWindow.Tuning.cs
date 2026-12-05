@@ -93,7 +93,9 @@ public sealed partial class TrackPropertiesWindow
         AutomationProperties.SetName(_countBox, "String count");
         for (var n = TuningUserRules.FewestStrings; n <= TuningUserRules.MostStrings; n++) _countBox.Items.Add($"{n} strings");
         _countBox.SelectionChanged += (_, _) => { if (!_syncingHeader) ChangeCount(TuningUserRules.FewestStrings + _countBox.SelectedIndex); };
-        _presetButton = new Button { Name = "TuningPresetButton", MinWidth = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackTuningCountBoxWidth, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center, Flyout = BuildPresetFlyout(), HorizontalContentAlignment = HorizontalAlignment.Left };
+        _presetButton = new Button { Name = "TuningPresetButton", MinWidth = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackTuningCountBoxWidth,
+            HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center, Flyout = BuildPresetFlyout(),
+            HorizontalContentAlignment = HorizontalAlignment.Left };
         AutomationProperties.SetName(_presetButton, "Tuning preset");
         ToolTip.SetTip(_presetButton, "Pick a tuning preset; editing a string makes it Custom");
         var all = new UniformGrid { Columns = 2 };

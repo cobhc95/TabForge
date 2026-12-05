@@ -37,7 +37,9 @@ public sealed class MainWindowTabs : IDisposable
     /// <param name="whenSaved">Completes when no save is running; closing waits on it, so the unsaved question sees the song as the save leaves it. Null: nothing saves in the background.</param>
     /// <param name="strip">The tab strip to redraw after every change; null in tests.</param>
     /// <param name="settings">The tab look, the last-tab rule, the settings a new tab follows (its position, the notation and track grouping of new songs); null uses the defaults.</param>
-    public MainWindowTabs(SongDocument first, Func<SavePrompt, Task<PromptButton>> ask, Func<SongDocument, Task<bool>> save, TabStripView? strip = null, double stripWidth = 1320, AppSettings? settings = null, Action<string>? report = null, TabForge.Avalonia.Transport.AvaloniaPlaybackSessions? playback = null, TabForge.Audio.WaveformService? waveforms = null, Func<Task>? whenSaved = null)
+    public MainWindowTabs(SongDocument first, Func<SavePrompt, Task<PromptButton>> ask, Func<SongDocument, Task<bool>> save, TabStripView? strip = null,
+        double stripWidth = 1320, AppSettings? settings = null, Action<string>? report = null,
+        TabForge.Avalonia.Transport.AvaloniaPlaybackSessions? playback = null, TabForge.Audio.WaveformService? waveforms = null, Func<Task>? whenSaved = null)
     {
         Waveforms = waveforms ?? new TabForge.Audio.WaveformService();
         _ask = ask;

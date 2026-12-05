@@ -76,7 +76,9 @@ public sealed partial class PlaybackEngine
             {
                 pending.Timeline = snapshot.Compile(compileOptions, out var loopCompileStart);
                 pending.LoopCompileStart = loopCompileStart;
-                if (stamp != 0 && pending.Timeline is { } compiled) TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Playback, $"start compile {compiled.Events.Count} events / {compiled.Notes.Count} notes in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms");
+                if (stamp != 0 && pending.Timeline is { } compiled)
+                    TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Playback,
+                        $"start compile {compiled.Events.Count} events / {compiled.Notes.Count} notes in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms");
             }
             catch (Exception ex)
             {

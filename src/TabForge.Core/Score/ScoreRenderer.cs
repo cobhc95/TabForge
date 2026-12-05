@@ -75,7 +75,9 @@ internal sealed partial class ScoreRenderer
         DrawFadePassages(d, fadePassages, track, systemLayout, staffTop, tabTop, ink, showTab);
     }
 
-    /// <summary>The playing-bar band and the lit notation of only <paramref name="measures"/> (the playback highlight): the system frame, lines, barlines and crossing passages redraw, so ties and markings that cross a highlighted bar stay. Zero measures draws nothing. Returns the drawn measure count.</summary>
+    /// <summary>The playing-bar band and the lit notation of only <paramref name="measures"/> (the playback highlight): the system frame, lines, barlines and
+    /// crossing passages redraw, so ties and markings that cross a highlighted bar stay. Zero measures draws nothing. Returns the drawn measure
+    /// count.</summary>
     internal int DrawLitMeasures(IDrawContext d, TrackModel track, ScoreSystemPosition systemLayout, IReadOnlyCollection<int> measures, UiColor ink, UiColor faint, UiColor line, UiColor accent, UiColor cursorColor, UiColor playColor, UiColor errorColor,
         IReadOnlyList<PalmMutePassage> palmMutePassages, IReadOnlyList<FadePassage> fadePassages)
     {
@@ -127,7 +129,10 @@ internal sealed partial class ScoreRenderer
         if (showStaff) for (var l = 0; l < 5; l++) d.Line(thin, systemLayout.X, staffTop + l * _host.StaffGap, systemRight, staffTop + l * _host.StaffGap);
         if (showTab) for (var s = 0; s < strings; s++) d.Line(thin, systemLayout.X, tabTop + s * _host.StringGap, systemRight, tabTop + s * _host.StringGap);
 
-        if (showStaff) DrawClef(d, ScoreClefKey.SystemClef(track, systemLayout.Measures.Count > 0 ? track.Measures[systemLayout.Measures[0].MeasureIndex].Clef : null), track.Kind == TrackKind.Drums ? systemLayout.X + (systemLayout.Measures.Count > 0 && track.Measures[systemLayout.Measures[0].MeasureIndex].RepeatStart ? 17 : 7) : _host.GridLeft - 26, staffTop, 22, ink);   // the narrow percussion clef sits inside the staff, between the opening barline (or its repeat dots) and the signatures of the bar
+        if (showStaff)
+            DrawClef(d, ScoreClefKey.SystemClef(track, systemLayout.Measures.Count > 0 ? track.Measures[systemLayout.Measures[0].MeasureIndex].Clef : null),
+                track.Kind == TrackKind.Drums ? systemLayout.X + (systemLayout.Measures.Count > 0 && track.Measures[systemLayout.Measures[0].MeasureIndex].RepeatStart ? 17 : 7) : _host.GridLeft - 26,
+                staffTop, 22, ink);   // the narrow percussion clef sits inside the staff, between the opening barline (or its repeat dots) and the signatures of the bar
         if (!showTab) return;
         if (track.Kind == TrackKind.Drums && DrumMaps.LineNames(track.DrumMapPreset) is { } lineNames)
         {

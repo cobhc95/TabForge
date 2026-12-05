@@ -92,7 +92,8 @@ internal sealed class MainWindowAudioDrop
         _ = ImportAsync(arrangement, usable, AudioDropTarget.On(track), startSec);
     }
 
-    /// <summary>Insert > Audio file / MIDI file: <paramref name="files"/> land from <paramref name="startSec"/> on <paramref name="track"/> (one new lane, the drop's own import) or, with a null track, on a new audio / MIDI track. Audio and MIDI files both land; the task ends when the clips are in.</summary>
+    /// <summary>Insert > Audio file / MIDI file: <paramref name="files"/> land from <paramref name="startSec"/> on <paramref name="track"/> (one new lane, the
+    /// drop's own import) or, with a null track, on a new audio / MIDI track. Audio and MIDI files both land; the task ends when the clips are in.</summary>
     internal Task InsertAtAsync(IEnumerable<string> files, TrackModel? track, double startSec)
     {
         if (_panes.Arrangement is not { } arrangement)

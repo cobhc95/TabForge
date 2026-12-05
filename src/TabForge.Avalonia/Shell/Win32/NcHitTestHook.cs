@@ -188,7 +188,9 @@ public sealed class NcHitTestHook
             }
             // The press never reached us (the first click that activates the window can be eaten): a lone release on empty caption still opens the tab.
             // A release long after activation is the end of a drag that began in another app, so it does nothing.
-            case WmNcMButtonUp or WmMButtonUp when _window.WindowState != WindowState.FullScreen && !_middleCaptionPressed && AcceptsLoneRelease(Environment.TickCount64, _activatedAt) && WindowRectOf(hwnd) is { } rect && GetCursorPos(out var loneAt) && MiddleClickAlone(new PixelPoint(loneAt.X, loneAt.Y), rect):
+            case WmNcMButtonUp or WmMButtonUp when _window.WindowState != WindowState.FullScreen && !_middleCaptionPressed
+                    && AcceptsLoneRelease(Environment.TickCount64, _activatedAt) && WindowRectOf(hwnd) is { } rect
+                    && GetCursorPos(out var loneAt) && MiddleClickAlone(new PixelPoint(loneAt.X, loneAt.Y), rect):
                 _bar?.NativeMiddleClick();
                 handled = true;
                 return IntPtr.Zero;

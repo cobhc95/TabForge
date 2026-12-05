@@ -1,0 +1,6 @@
+# Long lines (ArchitectureGuardTests.LongLinesOnlyShrink): total-over-200 is the number of src lines over 200 characters; a file entry is its count of lines over 300. Shrink only.
+total-over-200|1854
+# One interpolated string handed to string.Create(InvariantCulture, ...): it cannot be split with + and a string literal is not broken across lines.
+Source/src/TabForge.Avalonia/Transport/PlayheadTrace.cs|3
+# One interpolated string (the save warning) whose middle hole alone is over 300 characters.
+Source/src/TabForge.Core/Audio/StateCollection.cs|1

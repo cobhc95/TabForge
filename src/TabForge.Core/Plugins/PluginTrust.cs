@@ -476,7 +476,8 @@ public sealed class PluginTrust
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in file info: " + ex.Message); return null; }
     }
 
-    /// <summary>SHA-256 and valid Authenticode signer of a binary, cached by (path, size, last-write); null when unreadable. <paramref name="fresh"/> (approve and scan, the moments a baseline is taken) ignores the cache: a file replaced with the same size and time must not inherit an older hash.</summary>
+    /// <summary>SHA-256 and valid Authenticode signer of a binary, cached by (path, size, last-write); null when unreadable. <paramref name="fresh"/> (approve
+    /// and scan, the moments a baseline is taken) ignores the cache: a file replaced with the same size and time must not inherit an older hash.</summary>
     private PluginFingerprint? FingerprintOf(string bin, IPluginFileTrust files, bool fresh = false)
     {
         if (Stat(bin) is not { } stat) return null;

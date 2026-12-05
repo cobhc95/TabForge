@@ -175,7 +175,15 @@ public sealed partial class VideoEncoder : IVideoEncoder
             var probe = options with { Encoder = VideoEncoderChoices.Hardware, HardwareResult = null, SimulateFinalizeHang = false, FinalizeTimeout = TimeSpan.FromSeconds(5) };
             using var encoder = Open(path, width, height, fps, null, live: true, options: probe);
             var frame = new byte[width * height * 4];
-            for (var i = 0; i < frame.Length; i += 4) { var x = i / 4 % width; var y = i / 4 / width; frame[i] = (byte)(x * 255 / Math.Max(1, width)); frame[i + 1] = (byte)(y * 255 / Math.Max(1, height)); frame[i + 2] = (byte)(((x / 16 + y / 16) & 1) * 200 + 30); frame[i + 3] = 255; }   // a known non-black picture, not a black one
+            for (var i = 0; i < frame.Length; i += 4)
+            {
+                var x = i / 4 % width;
+                var y = i / 4 / width;
+                frame[i] = (byte)(x * 255 / Math.Max(1, width));
+                frame[i + 1] = (byte)(y * 255 / Math.Max(1, height));
+                frame[i + 2] = (byte)(((x / 16 + y / 16) & 1) * 200 + 30);
+                frame[i + 3] = 255;
+            }   // a known non-black picture, not a black one
             for (var i = 0; i < 12; i++) { encoder.WriteFrame(frame, TimeSpan.FromTicks(i * 10_000_000L / fps)); Thread.Sleep(40); }
             encoder.Finish();
             passed = new FileInfo(path).Length > 0;

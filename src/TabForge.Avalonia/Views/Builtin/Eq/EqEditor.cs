@@ -57,10 +57,15 @@ public sealed class EqEditor : BuiltinEffectPanel
         var top = new StackPanel { Orientation = Orientation.Horizontal, Children = { head, Switch(EqEffect.BandId(band, EqEffect.OnField), "On", $"Band {n} on or off.").WithMargin(DialogMetrics.FxButtonGap) } };
         var column = new StackPanel { Children = { top.WithMargin(DialogMetrics.FxBandHeadGap) } };
         if (EqEffect.HasType(band))
-            column.Children.Add(Choice(band == 0 ? EqEffect.Band1TypeId : EqEffect.Band4TypeId, "Type", band == 0 ? "A low shelf lifts or cuts everything below the frequency; a bell works around it." : "A high shelf lifts or cuts everything above the frequency; a bell works around it.", TypeNames, compact: true).WithMargin(DialogMetrics.FxRowGap));
+            column.Children.Add(Choice(band == 0 ? EqEffect.Band1TypeId : EqEffect.Band4TypeId, "Type",
+                band == 0 ? "A low shelf lifts or cuts everything below the frequency; a bell works around it."
+                    : "A high shelf lifts or cuts everything above the frequency; a bell works around it.",
+                TypeNames, compact: true).WithMargin(DialogMetrics.FxRowGap));
         column.Children.Add(Slider(EqEffect.BandId(band, EqEffect.FreqField), "Freq", $"Band {n} frequency.", ParamScale.Log, compact: true, text: ParamSlider.Hertz).WithMargin(DialogMetrics.FxRowGap));
         column.Children.Add(Slider(EqEffect.BandId(band, EqEffect.GainField), "Gain", $"Band {n} boost or cut in dB.", compact: true).WithMargin(DialogMetrics.FxRowGap));
-        column.Children.Add(Slider(EqEffect.BandId(band, EqEffect.QField), "Q", $"Band {n} width: a higher Q is narrower. The mouse wheel on the curve changes it too.", ParamScale.Log, compact: true, text: q => q.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)).WithMargin(DialogMetrics.FxRowGap));
+        column.Children.Add(Slider(EqEffect.BandId(band, EqEffect.QField), "Q",
+            $"Band {n} width: a higher Q is narrower. The mouse wheel on the curve changes it too.", ParamScale.Log, compact: true,
+            text: q => q.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)).WithMargin(DialogMetrics.FxRowGap));
         return column.WithMargin(band < EqEffect.Bands - 1 ? DialogMetrics.FxColumnGap : default);
     }
 

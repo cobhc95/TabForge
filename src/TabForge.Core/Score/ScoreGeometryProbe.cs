@@ -75,7 +75,9 @@ internal sealed class ScoreGeometryProbe : IScoreLayoutHost, IScoreRenderHost, I
         finally { _pageOnly = false; }
     }
 
-    /// <summary>The bars holding the playing bar or a lit note, redrawn over their rows with the notes lit: all a note change repaints, so the rest of the page stays retained. No full-system redraw is used for highlighting alone; each affected system redraws only its lit measures (frame, lines and crossing passages still redraw, so ties and markings that cross a lit bar stay).</summary>
+    /// <summary>The bars holding the playing bar or a lit note, redrawn over their rows with the notes lit: all a note change repaints, so the rest of the page
+    /// stays retained. No full-system redraw is used for highlighting alone; each affected system redraws only its lit measures (frame, lines and crossing
+    /// passages still redraw, so ties and markings that cross a lit bar stay).</summary>
     internal void DrawLitSystems(IDrawContext d)
     {
         if (!Play.Active || _track.IsAudio) return;

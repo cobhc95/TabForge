@@ -234,7 +234,9 @@ public readonly record struct AsioProbedMessage(int RequestId, int PreferredBuff
     }
 }
 
-/// <summary>An ASIO driver's channel names on the wire (the probe answer and the Ready event): a count, then that many names. The writer keeps to <see cref="Max"/> names of <see cref="MaxNameChars"/> characters and the reader accepts exactly that, so the two always agree on how many bytes belong to the list.</summary>
+/// <summary>An ASIO driver's channel names on the wire (the probe answer and the Ready event): a count, then that many names. The writer keeps to
+/// <see cref="Max"/> names of <see cref="MaxNameChars"/> characters and the reader accepts exactly that, so the two always agree on how many bytes belong to
+/// the list.</summary>
 public static class AsioChannelNames
 {
     /// <summary>The most names per direction (the settings allow channels 0 to 62).</summary>

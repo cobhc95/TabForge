@@ -250,7 +250,13 @@ internal sealed partial class ScoreLayoutEngine
                 _incremental.MeasureScanBottom = Math.Max(_incremental.MeasureScanBottom, n.Y + 6);
             }
             if (beat.IsDrum)
-                foreach (var y in StaffNotationGeometry.DrumHeadYs(beat)) { _scanTop = Math.Min(_scanTop, y - 7); _scanBottom = Math.Max(_scanBottom, y + 7); _incremental.MeasureScanTop = Math.Min(_incremental.MeasureScanTop, y - 7); _incremental.MeasureScanBottom = Math.Max(_incremental.MeasureScanBottom, y + 7); }
+                foreach (var y in StaffNotationGeometry.DrumHeadYs(beat))
+                {
+                    _scanTop = Math.Min(_scanTop, y - 7);
+                    _scanBottom = Math.Max(_scanBottom, y + 7);
+                    _incremental.MeasureScanTop = Math.Min(_incremental.MeasureScanTop, y - 7);
+                    _incremental.MeasureScanBottom = Math.Max(_incremental.MeasureScanBottom, y + 7);
+                }
             if (beat.HasStem)
             {
                 var top = Math.Min(beat.StemStartY, beat.StemEndY) - (beat.Flags > 0 ? 2 : 0);
@@ -265,7 +271,15 @@ internal sealed partial class ScoreLayoutEngine
         }
         // Voice 2's marks go below voice 1's at the same beat (the drawing offsets them by voice 1's extent - 8).
         var voiceOneMax = layout.IsSecondVoice ? measure.Cells.Select(c => ScoreMarkText.FingeringExtent(c) > 0 ? ScoreMarkText.FingeringExtent(c) - 8 : 0).DefaultIfEmpty(0).Max() : 0;
-        foreach (var b in layout.Beats) { var ext = ScoreMarkText.FingeringExtent(b.Cell); if (ext > 0) { _scanTabBelow = Math.Max(_scanTabBelow, ext + voiceOneMax + 2); _incremental.MeasureScanTabBelow = Math.Max(_incremental.MeasureScanTabBelow, ext + voiceOneMax + 2); } }   // finger rings / letters / harmonic values reach this far under the strings
+        foreach (var b in layout.Beats)
+        {
+            var ext = ScoreMarkText.FingeringExtent(b.Cell);
+            if (ext > 0)
+            {
+                _scanTabBelow = Math.Max(_scanTabBelow, ext + voiceOneMax + 2);
+                _incremental.MeasureScanTabBelow = Math.Max(_incremental.MeasureScanTabBelow, ext + voiceOneMax + 2);
+            }
+        }   // finger rings / letters / harmonic values reach this far under the strings
         var lyricLines = 0; var fingering = 0.0;
         foreach (var b in layout.Beats)
         {
@@ -273,7 +287,11 @@ internal sealed partial class ScoreLayoutEngine
             lyricLines = Math.Max(lyricLines, Math.Min(3, b.Cell.Lyrics.Split('\n').Length));
             fingering = Math.Max(fingering, layout.Beats.Max(o => Math.Abs(o.CenterX - b.CenterX) < 60 ? ScoreMarkText.FingeringHeight(o.Cell) : 0));
         }
-        if (lyricLines > 0) { _scanTabBelow = Math.Max(_scanTabBelow, 29 + fingering + (lyricLines - 1) * 14.5); _incremental.MeasureScanTabBelow = Math.Max(_incremental.MeasureScanTabBelow, 29 + fingering + (lyricLines - 1) * 14.5); }   // first row 13 px under the strings + fingering, 14.5 px per row, 14 px of text
+        if (lyricLines > 0)
+        {
+            _scanTabBelow = Math.Max(_scanTabBelow, 29 + fingering + (lyricLines - 1) * 14.5);
+            _incremental.MeasureScanTabBelow = Math.Max(_incremental.MeasureScanTabBelow, 29 + fingering + (lyricLines - 1) * 14.5);
+        }   // first row 13 px under the strings + fingering, 14.5 px per row, 14 px of text
         var cell = measure;
         var kinds = 0;
         bool Any(Func<TabCell, bool> test) => layout.Beats.Any(b => test(b.Cell));

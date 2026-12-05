@@ -25,7 +25,8 @@ public sealed class KeyboardPlayAlongStub
     public double NowMs { get; }
     public ScoreTimeline Timeline { get; }
 
-    /// <summary>Writes the riff over four bars from <paramref name="bar"/> of track <paramref name="trackIndex"/> (it becomes a keyboard track) and builds the state at <paramref name="fraction"/> of that bar; <paramref name="heldKeys"/> false leaves the player's keys up (the wait-mode capture).</summary>
+    /// <summary>Writes the riff over four bars from <paramref name="bar"/> of track <paramref name="trackIndex"/> (it becomes a keyboard track) and builds the
+    /// state at <paramref name="fraction"/> of that bar; <paramref name="heldKeys"/> false leaves the player's keys up (the wait-mode capture).</summary>
     public static KeyboardPlayAlongStub Build(SongProject project, int trackIndex, int bar, double fraction, bool heldKeys = true)
     {
         var track = project.Tracks[trackIndex];

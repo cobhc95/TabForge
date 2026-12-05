@@ -59,6 +59,7 @@ public sealed partial class RemotePlugin
             helperBlock != maxBlock || helperRate != sampleRate || helperSlots != Math.Clamp(bufferSlots, 1, 2) ||
             arch != expectedArch || token.Length != expected.Length || !CryptographicOperations.FixedTimeEquals(token, expected))
             throw new InvalidOperationException(
-                $"The Windows plug-in helper refused the session (magic 0x{magic:X8}, version {version}, header {headerSize}, block {helperBlock}, rate {helperRate}, slots {helperSlots}, arch {arch} (expected {expectedArch}), flags {flags}, token {(token.Length == expected.Length && CryptographicOperations.FixedTimeEquals(token, expected) ? "ok" : "mismatch")}).");
+                $"The Windows plug-in helper refused the session (magic 0x{magic:X8}, version {version}, header {headerSize}, block {helperBlock}, rate {helperRate}, slots {helperSlots}, " +
+                $"arch {arch} (expected {expectedArch}), flags {flags}, token {(token.Length == expected.Length && CryptographicOperations.FixedTimeEquals(token, expected) ? "ok" : "mismatch")}).");
     }
 }

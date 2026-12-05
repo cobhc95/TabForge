@@ -283,7 +283,9 @@ public sealed partial class ScoreEditCommands
         });
     }
 
-    /// <summary>Delete: clears the beat under the cursor (with the rest fill on it becomes a rest, merged when the setting says so). A selection's beats are removed and the following beats move left, as GP5, and the selection ends. One selected beat that holds notes is cleared where it stands (it becomes a rest) and nothing after it moves.</summary>
+    /// <summary>Delete: clears the beat under the cursor (with the rest fill on it becomes a rest, merged when the setting says so). A selection's beats are
+    /// removed and the following beats move left, as GP5, and the selection ends. One selected beat that holds notes is cleared where it stands (it becomes a
+    /// rest) and nothing after it moves.</summary>
     public void DeleteBeat()
     {
         void Clear(IReadOnlyList<TabCell> cells)
@@ -304,7 +306,17 @@ public sealed partial class ScoreEditCommands
         if (cell.Notes.Count > 0 && cell.Notes.All(n => n.StringIndex != _c.SelectedString)) return;
         // Cursor on an empty beat or rest: the beat itself is removed and the following beats move left.
         if (NoNotes(new[] { cell }) && !cell.HasAnnotation && CurrentMeasure() is { } bar)
-        { var cells = _c.CellsFor(bar, create: true); var slots = _c.SlotsFor(_c.SelectedMeasure); RunEdit(() => { Services.Editing.EditCommands.DeleteBeatsAt(cells, _c.SelectedCell, _c.SelectedCell, slots); if (_c.Tools.FillBarsWithRests) NormaliseRests(cells.Skip(_c.SelectedCell).ToList()); return true; }); return; }
+        {
+            var cells = _c.CellsFor(bar, create: true);
+            var slots = _c.SlotsFor(_c.SelectedMeasure);
+            RunEdit(() =>
+            {
+                Services.Editing.EditCommands.DeleteBeatsAt(cells, _c.SelectedCell, _c.SelectedCell, slots);
+                if (_c.Tools.FillBarsWithRests) NormaliseRests(cells.Skip(_c.SelectedCell).ToList());
+                return true;
+            });
+            return;
+        }
         RunEdit(() => { Clear(new[] { cell }); return true; });
     }
 
@@ -339,7 +351,16 @@ public sealed partial class ScoreEditCommands
     /// <summary>Delete the beat(s) at the cursor, or the selected beats of every selected bar, shifting the rest of each bar left.</summary>
     public void DeleteBeats()
     {
-        if (_c.HasSelection) { EditSelectedBars((cells, first, last, slots) => { var hadNotes = cells.Skip(first).Take(last - first + 1).Any(c => c.Notes.Count > 0); Services.Editing.EditCommands.DeleteBeatsAt(cells, first, last, slots); if (hadNotes) Services.Editing.EditCommands.TidyAfterRemoval(cells, slots, wholeRest: _c.ActiveVoiceIndex != 1); }); return; }
+        if (_c.HasSelection)
+        {
+            EditSelectedBars((cells, first, last, slots) =>
+            {
+                var hadNotes = cells.Skip(first).Take(last - first + 1).Any(c => c.Notes.Count > 0);
+                Services.Editing.EditCommands.DeleteBeatsAt(cells, first, last, slots);
+                if (hadNotes) Services.Editing.EditCommands.TidyAfterRemoval(cells, slots, wholeRest: _c.ActiveVoiceIndex != 1);
+            });
+            return;
+        }
         var measure = CurrentMeasure(); if (measure is null) return;
         var cells = _c.CellsFor(measure, create: true);
         var slots = _c.SlotsFor(_c.SelectedMeasure);

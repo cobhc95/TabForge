@@ -76,7 +76,8 @@ public sealed class BarHighlight
     /// <summary>The number of cells outside the rectangle.</summary>
     public int ExtraCount => _extras.Count;
 
-    /// <summary>Ctrl+click: the cell joins the highlight, or leaves it when it is in. Leaving a rectangle turns it into single cells (the first remaining cell becomes the rectangle); a set that is a full rectangle again is stored as the rectangle with no extras, so Copy and Cut see it whole.</summary>
+    /// <summary>Ctrl+click: the cell joins the highlight, or leaves it when it is in. Leaving a rectangle turns it into single cells (the first remaining cell
+    /// becomes the rectangle); a set that is a full rectangle again is stored as the rectangle with no extras, so Copy and Cut see it whole.</summary>
     public bool Toggle(int track, int bar)
     {
         if (!Has) return Set(track, bar);

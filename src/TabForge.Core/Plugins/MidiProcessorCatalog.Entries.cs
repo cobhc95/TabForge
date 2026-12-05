@@ -207,14 +207,19 @@ public static partial class MidiProcessorCatalog
         new("velVariation", "Velocity variation", "Velocity",
             "Base velocity with random variation and an accent pattern advanced by each note-on.",
             "velocity variation accent pattern random humanize dynamics",
-            new[] { InCh(), Num("Base", "Base velocity (0 = keep)", 0, 127, 0), Num("Variation", "Variation", 0, 100, 20, "", 1, " %"), new MidiParamInfo("Accent", "Accent pattern (1 = accent)", MidiParamKind.Text, DefaultText: "1 0 0 0"), Num("AccentAmount", "Accent amount", 0, 127, 25), Num("Low", "Lowest note", 0, 127, 0), Num("High", "Highest note", 0, 127, 127) }),
+            new[] { InCh(), Num("Base", "Base velocity (0 = keep)", 0, 127, 0), Num("Variation", "Variation", 0, 100, 20, "", 1, " %"),
+                new MidiParamInfo("Accent", "Accent pattern (1 = accent)", MidiParamKind.Text, DefaultText: "1 0 0 0"),
+                Num("AccentAmount", "Accent amount", 0, 127, 25), Num("Low", "Lowest note", 0, 127, 0), Num("High", "Highest note", 0, 127, 127) }),
         new("lfo", "LFO (CC / pitch wheel)", "Controllers",
             "A low-frequency oscillator into a controller or the pitch wheel, in Hz or cycles per beat. Only changes are sent; incoming notes pass through unchanged.",
             "lfo cc pitch wheel bend modulation oscillator sine triangle saw square random sample hold tempo sync",
             new[]
             {
                 Choice("Target", "Target", 0, "", (0, "Controller (CC)"), (1, "Pitch wheel")), new MidiParamInfo("Channel", "Channel", MidiParamKind.Choice, 1, 16, 1, "", Choices: Channel16),
-                Num("Cc", "Controller", 0, 127, 1, "Controller target: which controller the LFO writes"), Num("Center", "Centre", 0, 127, 64, "Controller target: the middle value (the pitch wheel uses Max bend instead)"), Num("Range", "Range (+/-)", 0, 127, 63, "Controller target: how far each way (the pitch wheel uses Max bend instead)"), Num("MaxBend", "Max bend (pitch wheel)", 0, 100, 50, "Pitch-wheel target: how far each way, percent of full bend", 1, " %"),
+                Num("Cc", "Controller", 0, 127, 1, "Controller target: which controller the LFO writes"),
+                Num("Center", "Centre", 0, 127, 64, "Controller target: the middle value (the pitch wheel uses Max bend instead)"),
+                Num("Range", "Range (+/-)", 0, 127, 63, "Controller target: how far each way (the pitch wheel uses Max bend instead)"),
+                Num("MaxBend", "Max bend (pitch wheel)", 0, 100, 50, "Pitch-wheel target: how far each way, percent of full bend", 1, " %"),
                 Choice("Shape", "Shape", 0, "", (0, "Sine"), (1, "Triangle"), (2, "Saw"), (3, "Square"), (4, "Sample and hold")),
                 Num("Freq", "Frequency", 0, 32, 1, "", 100), Choice("Sync", "Frequency in", 1, "", (0, "Hz"), (1, "Cycles per beat")),
                 Num("Updates", "Updates per beat", 1, 512, 64), Num("OffValue", "Value when stopped (-1 = none)", -1, 127, -1, "Sent when stopping for the Controller target only; the pitch wheel recentres instead"), Check("OnlyPlaying", "Only while playing", true), Check("Enabled", "On", true),
@@ -267,7 +272,8 @@ public static partial class MidiProcessorCatalog
                 Num("Level", "Level", -60, 12, 0, "", 1, " dB"),
             }),
         new("looper", "Synchronized looper (Super8 style)", "Audio",
-            "Several loop tracks that share one loop length (the first recording, rounded to beats). Control with notes: record/overdub from the base note, play/stop 8 notes higher, clear 16 higher; track number adds one. Control notes also reach the instrument: put a note range filter before this processor to silence them.",
+            "Several loop tracks that share one loop length (the first recording, rounded to beats). Control with notes: record/overdub from the base note, play/stop 8 notes higher, clear 16 higher; track number adds one. " +
+            "Control notes also reach the instrument: put a note range filter before this processor to silence them.",
             "looper super8 loop record overdub play clear tracks tempo sync synchronized audio",
             new[]
             {

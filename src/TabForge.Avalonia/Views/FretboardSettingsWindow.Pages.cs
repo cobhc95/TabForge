@@ -52,14 +52,18 @@ public sealed partial class FretboardSettingsWindow
         {
             case 0:
                 var wood = Card("Wood and binding");
-                Chips(wood, "Look preset", "FretboardLook", FretboardStyles.PresetNames, () => FretboardStyles.PresetOf(FretboardStyles.LookOf(ed)), v => FretboardStyles.Apply(ed, FretboardStyles.OfPreset(v)), disabled: FretboardStyles.Custom, description: "Apply a complete wood, binding and inlay combination at once.");
+                Chips(wood, "Look preset", "FretboardLook", FretboardStyles.PresetNames, () => FretboardStyles.PresetOf(FretboardStyles.LookOf(ed)),
+                    v => FretboardStyles.Apply(ed, FretboardStyles.OfPreset(v)), disabled: FretboardStyles.Custom,
+                    description: "Apply a complete wood, binding and inlay combination at once.");
                 Chips(wood, "Fingerboard wood", "FretboardWood", FretboardStyles.Woods, () => ed.FretboardWood, v => ed.FretboardWood = v, description: "Surface texture used for the neck.");
                 Chips(wood, "Binding", "FretboardBinding", FretboardStyles.Bindings, () => ed.FretboardBinding, v => ed.FretboardBinding = v, description: "Edge trim along the top and bottom of the neck.", last: true);
                 var inlays = Card("Inlays");
                 Chips(inlays, "Inlay shape", "FretboardInlayShape", FretboardStyles.InlayShapes, () => ed.FretboardInlayShape, v => ed.FretboardInlayShape = v, description: "Marker style on fret positions 3, 5, 7, 9, 12…");
                 Chips(inlays, "Inlay material", "FretboardInlayMaterial", FretboardStyles.InlayMaterials, () => ed.FretboardInlayMaterial, v => ed.FretboardInlayMaterial = v, description: "Surface finish for position markers.");
                 Chips(inlays, "Position inlay brightness", "FretboardMarkerBrightness", FretMarkerLevels.All, () => ed.FretMarkerBrightness, v => ed.FretMarkerBrightness = v, description: "How strongly fret inlays stand out against the wood.", last: true);
-                Slide(Card("Board"), "Fretboard brightness", "FretboardBrightness", FretboardStyles.MinBrightness, FretboardStyles.MaxBrightness, FretboardStyles.BrightnessStep, e => e.FretboardBrightness, v => ed.FretboardBrightness = v, "%", description: "Overall brightness of the neck surface.", last: true);
+                Slide(Card("Board"), "Fretboard brightness", "FretboardBrightness", FretboardStyles.MinBrightness, FretboardStyles.MaxBrightness,
+                    FretboardStyles.BrightnessStep, e => e.FretboardBrightness, v => ed.FretboardBrightness = v, "%",
+                    description: "Overall brightness of the neck surface.", last: true);
                 break;
             case 1:
                 var ahead = Card("Look-ahead");
@@ -69,7 +73,9 @@ public sealed partial class FretboardSettingsWindow
                 var dots = Card("Note dots");
                 Switch(dots, "FretboardTechniqueTags", "Show technique labels", ed.FretboardTechniqueTags, v => ed.FretboardTechniqueTags = v, description: "Label hammer-ons, pull-offs, slides and other techniques beside playing notes.");
                 Chips(dots, "Note dot label", "FretboardDotSays", new[] { "Fret number", "Note name" }, () => ed.ShowNoteNames ? "Note name" : "Fret number", v => ed.ShowNoteNames = v == "Note name", description: "Labels cursor, playback and pointer-preview notes.");
-                Slide(dots, "Note brightness", "FretboardNoteBrightness", FretboardStyles.MinBrightness, FretboardStyles.MaxBrightness, FretboardStyles.BrightnessStep, e => e.FretboardNoteBrightness, v => ed.FretboardNoteBrightness = v, "%", description: "Brightness of playing and cursor note dots.");
+                Slide(dots, "Note brightness", "FretboardNoteBrightness", FretboardStyles.MinBrightness, FretboardStyles.MaxBrightness,
+                    FretboardStyles.BrightnessStep, e => e.FretboardNoteBrightness, v => ed.FretboardNoteBrightness = v, "%",
+                    description: "Brightness of playing and cursor note dots.");
                 Slide(dots, "Dot and number size", "FretboardMarkerSize", SettingRanges.FretMarkerSizePercentMin, SettingRanges.FretMarkerSizePercentMax, 10, e => e.FretMarkerSizePercent, v => ed.FretMarkerSizePercent = v, "%", description: "Overall scale of note dots on the fretboard.");
                 Chips(dots, "Number size", "FretboardNumberSize", FretNumberSizes.All, () => ed.FretNumberSize, v => ed.FretNumberSize = v, description: "Text size inside each note dot.", last: true);
                 NoteColoursCard(Card("Note colours"));
@@ -96,7 +102,9 @@ public sealed partial class FretboardSettingsWindow
                 var highlight = Card("Highlight");
                 Chips(highlight, "Style", "ScaleStyle", ScaleHighlightStyles.All, () => ScaleHighlightStyles.Normalize(ed.ScaleHighlightStyle), v => ed.ScaleHighlightStyle = v, description: "Marker shape used for scale tones.");
                 ScaleColours(highlight);
-                Slide(highlight, "Highlight opacity", "ScaleHighlightOpacity", ScaleHighlightStyles.MinOpacity, ScaleHighlightStyles.MaxOpacity, ScaleHighlightStyles.OpacityStep, e => e.ScaleHighlightOpacity, v => ed.ScaleHighlightOpacity = v, "%", description: "Transparency of scale highlight markers.");
+                Slide(highlight, "Highlight opacity", "ScaleHighlightOpacity", ScaleHighlightStyles.MinOpacity, ScaleHighlightStyles.MaxOpacity,
+                    ScaleHighlightStyles.OpacityStep, e => e.ScaleHighlightOpacity, v => ed.ScaleHighlightOpacity = v, "%",
+                    description: "Transparency of scale highlight markers.");
                 Switch(highlight, "ScaleEmphasiseRoot", "Emphasise the root", ed.ScaleEmphasiseRoot, v => ed.ScaleEmphasiseRoot = v, description: "Give the root note a distinct marker.");
                 Switch(highlight, "ScaleDimOutside", "Dim notes outside the scale", ed.ScaleDimOutside, v => ed.ScaleDimOutside = v, description: "Subtly fade frets that are not in the active scale.");
                 Switch(highlight, "ScaleOnlyInView", "Only on the frets in view", ed.ScaleOnlyInView, v => ed.ScaleOnlyInView = v, description: "Restrict scale markers to the currently visible fret range.", last: true);
@@ -277,7 +285,8 @@ public sealed partial class FretboardSettingsWindow
                     (d.FretboardFrets, d.LeftHanded, d.FretStringSpacing, da.FretboardPosition, da.FretboardAtBottom, da.LockInstrumentSize); break;
             case 3: (ed.FretboardStringLook, ed.FretboardCapoLook, ed.FretboardVibration, ed.FretboardVibrationSpeed, ed.FretboardStringNumbers) =
                     (d.FretboardStringLook, d.FretboardCapoLook, d.FretboardVibration, d.FretboardVibrationSpeed, d.FretboardStringNumbers); break;
-            default: (ed.ScaleHighlightStyle, ed.ScaleHighlightColour, ed.ScaleHighlightCustomColour, ed.ScaleHighlightOpacity, ed.ScaleEmphasiseRoot, ed.ScaleDimOutside, ed.ScaleOnlyInView) = (d.ScaleHighlightStyle, d.ScaleHighlightColour, d.ScaleHighlightCustomColour, d.ScaleHighlightOpacity, d.ScaleEmphasiseRoot, d.ScaleDimOutside, d.ScaleOnlyInView); break;
+            default: (ed.ScaleHighlightStyle, ed.ScaleHighlightColour, ed.ScaleHighlightCustomColour, ed.ScaleHighlightOpacity, ed.ScaleEmphasiseRoot, ed.ScaleDimOutside, ed.ScaleOnlyInView) =
+                    (d.ScaleHighlightStyle, d.ScaleHighlightColour, d.ScaleHighlightCustomColour, d.ScaleHighlightOpacity, d.ScaleEmphasiseRoot, d.ScaleDimOutside, d.ScaleOnlyInView); break;
         }
     }
 }

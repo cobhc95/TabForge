@@ -42,7 +42,9 @@ internal sealed class X11FileDrop : IXdndHost, IDisposable
         _thread = new Thread(Run) { IsBackground = true, Name = "TabForge X11 drop" };
     }
 
-    /// <summary>Starts the drop target for <paramref name="window"/> once it is open and stops it when it closes; <paramref name="drop"/> gets the paths and the window point (DIPs) on the UI thread; <paramref name="hover"/> (true: the window would take them) and <paramref name="clearHover"/> draw and clear the drop preview. Does nothing off Linux.</summary>
+    /// <summary>Starts the drop target for <paramref name="window"/> once it is open and stops it when it closes; <paramref name="drop"/> gets the paths and
+    /// the window point (DIPs) on the UI thread; <paramref name="hover"/> (true: the window would take them) and <paramref name="clearHover"/> draw and clear
+    /// the drop preview. Does nothing off Linux.</summary>
     public static void Attach(Window window, Action<IReadOnlyList<string>, Point> drop, Func<IReadOnlyList<string>, Point, bool>? hover = null, Action? clearHover = null)
     {
         if (!OperatingSystem.IsLinux()) return;

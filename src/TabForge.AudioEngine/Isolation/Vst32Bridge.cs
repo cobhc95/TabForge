@@ -147,7 +147,8 @@ public static class Vst32Bridge
             var sixtyFour = vst3 ? IsWineVst3Candidate(spec, sixtyFourBit: true) : Is64BitVst2(spec);
             var runtime = wine ?? WineRuntime.Locate(helperFolder: helperFolder)
                 ?? throw new InvalidOperationException(
-                    $"{(vst3 ? (sixtyFour ? WineBridgeSupport.NoWineVst3_64Text : WineBridgeSupport.NoWineVst3Text) : (sixtyFour ? WineBridgeSupport.NoWine64Text : WineBridgeSupport.MissingText))} Expected: {WineBridgeSupport.WineExecutable() ?? "wine"} and {(sixtyFour ? HelperPath64(helperFolder) : HelperPath(helperFolder))}");
+                    $"{(vst3 ? (sixtyFour ? WineBridgeSupport.NoWineVst3_64Text : WineBridgeSupport.NoWineVst3Text) : (sixtyFour ? WineBridgeSupport.NoWine64Text : WineBridgeSupport.MissingText))} " +
+                    $"Expected: {WineBridgeSupport.WineExecutable() ?? "wine"} and {(sixtyFour ? HelperPath64(helperFolder) : HelperPath(helperFolder))}");
             var helper = sixtyFour ? runtime.HelperPath64 : runtime.HelperPath;
             if (!File.Exists(helper)) throw new InvalidOperationException($"{(vst3 ? (sixtyFour ? WineBridgeSupport.MissingVst3_64Text : WineBridgeSupport.MissingVst3Text) : (sixtyFour ? Missing64Text : MissingText))} Expected: {helper}");
             if (wine is null) runtime.EnsureReady();   // lazy first run; the engine main thread is the only caller

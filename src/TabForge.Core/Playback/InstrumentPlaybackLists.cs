@@ -98,7 +98,9 @@ public static class InstrumentPlaybackLists
         }
     }
 
-    /// <summary>The song time at which <paramref name="target"/> (filled for <paramref name="nowMs"/>) next changes membership: the next onset, the next sounding end, or the next recent-hold expiry. The caller may reuse the snapshot while moving forward before it (with the onset tolerance), while vibration and fade still follow the clock. Positive infinity when nothing changes again.</summary>
+    /// <summary>The song time at which <paramref name="target"/> (filled for <paramref name="nowMs"/>) next changes membership: the next onset, the next
+    /// sounding end, or the next recent-hold expiry. The caller may reuse the snapshot while moving forward before it (with the onset tolerance), while
+    /// vibration and fade still follow the clock. Positive infinity when nothing changes again.</summary>
     public static double NextChangeMs(InstrumentPlaybackSnapshot target, NoteEvent[] notes, double nowMs, double holdMs = DefaultHoldMs)
     {
         var lo = NoteTimeline.FirstIndexAfter(notes, nowMs);

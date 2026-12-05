@@ -9,7 +9,8 @@ namespace TabForge.AudioEngine;
 internal sealed partial class EngineSession
 {
     /// <summary>
-    /// One <see cref="EngineEvent.PluginInfo"/> frame per plug-in of the chain, bypassed ones too; a plug-in that is not loaded answers "unavailable"; one in its own process is asked there (one second at most). Main thread only; each read carries the plug-in breadcrumb like every main-thread plug-in call.
+    /// One <see cref="EngineEvent.PluginInfo"/> frame per plug-in of the chain, bypassed ones too; a plug-in that is not loaded answers "unavailable"; one in
+    /// its own process is asked there (one second at most). Main thread only; each read carries the plug-in breadcrumb like every main-thread plug-in call.
     /// </summary>
     public void SendPluginInfo(int slot, int requestId)
     {

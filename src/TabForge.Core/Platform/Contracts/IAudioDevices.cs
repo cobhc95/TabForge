@@ -18,6 +18,8 @@ public interface IAudioDevices
     /// <summary>The installed ASIO driver names.</summary>
     IReadOnlyList<string> AsioDriverNames();
 
-    /// <summary>The rates in <c>AudioDrivers.SampleRates</c> an output supports: the WASAPI mix rate (exclusive: the ones the device accepts), DirectSound's usual rates. ASIO is not answered here (none): only the engine process opens an ASIO driver, see AudioEngineClient.ProbeAsioAsync (and ShowAsioPanelAsync for its control panel). Errors propagate.</summary>
+    /// <summary>The rates in <c>AudioDrivers.SampleRates</c> an output supports: the WASAPI mix rate (exclusive: the ones the device accepts), DirectSound's
+    /// usual rates. ASIO is not answered here (none): only the engine process opens an ASIO driver, see AudioEngineClient.ProbeAsioAsync (and
+    /// ShowAsioPanelAsync for its control panel). Errors propagate.</summary>
     IReadOnlyList<int> SupportedSampleRates(string driver, string device);
 }

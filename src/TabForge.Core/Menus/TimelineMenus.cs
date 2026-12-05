@@ -196,7 +196,8 @@ public static class TimelineMenus
         list.Add(Item(TimelineCommand.PasteSectionAfter, "Paste section", key(CommandIds.Edit.Paste), s.CanPaste));
         list.Add(Item(TimelineCommand.DuplicateSection, "Duplicate section"));
         list.Add(Item(TimelineCommand.RemoveSectionLabel, "Remove label (keep bars)", toolTip: "Removes only the section name and marker; all bars, notes and clips stay and the previous section extends over them. Undo restores it."));
-        list.Add(Item(TimelineCommand.DeleteSection, "Delete section and its bars…", toolTip: "Removes the section marker and its bars and notes from every track. Asks first (Preferences > Timeline and Tracks > Confirm section deletion); Undo restores it. To remove only the marker use Remove in the Sections panel."));
+        list.Add(Item(TimelineCommand.DeleteSection, "Delete section and its bars…",
+            toolTip: "Removes the section marker and its bars and notes from every track. Asks first (Preferences > Timeline and Tracks > Confirm section deletion); Undo restores it. To remove only the marker use Remove in the Sections panel."));
         list.Add(MenuSpec.Separator());
         list.Add(Check(TimelineCommand.LoopSection, "Loop section", s.Looped, "transport state (not saved as a preference)", key(CommandIds.Transport.Loop)));
         list.Add(Item(TimelineCommand.RenameSection, "Rename / recolour section…"));

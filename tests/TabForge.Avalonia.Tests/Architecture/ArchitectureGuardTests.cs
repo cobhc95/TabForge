@@ -9,8 +9,8 @@ namespace TabForge.Avalonia.Tests;
 
 // Owns: the Phase 1 architecture seams guard: no new static mutable state or static events, no new
 //   dependency inside or forming a TabForge namespace cycle, no Core to Avalonia reference, no Core folder naming a layer above its own, no new namespace off its folder
-//   path, no engine to Core reference, no engine name in editor code, no new Debug.WriteLine outside the log facade and no new untagged empty
-//   catch block. Each rule is a shrink-only baseline or allows nothing.
+//   path, no engine to Core reference, no engine name in editor code, no new Debug.WriteLine outside the log facade, no new untagged empty
+//   catch block and no source line over 300 characters (nor more lines over 200). Each rule is a shrink-only baseline or allows nothing.
 // Does not own: product code, the theme/drawing/layout token rules (their own test files) or docs truth.
 // Tests: ArchitectureGuardTests (this file).
 public sealed class ArchitectureGuardTests
@@ -675,5 +675,47 @@ public sealed class ArchitectureGuardTests
             }
         }
         ArchitectureScan.AssertCountRatchet(counts, lines, BaselinePath(repo, "BareCatchBaseline.txt"), WriteBaselineEnvVar, "EmptyCatch");
+    }
+
+    private const string LongLineTotalKey = "total-over-200";
+    private const int LongLineSlack = 25;   // the total is re-recorded only after it fell by more than this
+
+    // No source line is over 300 characters, but for the per-file counts in LongLineBaseline.txt. Its total-over-200 entry is the number of
+    // lines over 200 characters: it never grows, so a file budget is not met by packing statements onto long lines.
+    [Fact]
+    public void LongLinesOnlyShrink()
+    {
+        var repo = ArchitectureScan.RepoRoot();
+        var baseline = BaselinePath(repo, "LongLineBaseline.txt");
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var lines = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+        int over200 = 0;
+        foreach (var file in ScannedSources(repo, "LongLines"))
+        {
+            string[] split;
+            try
+            {
+                split = ArchitectureScan.ReadText(file).Split('\n');
+            }
+            catch (IOException)
+            {
+                continue;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                continue;
+            }
+            var hits = Enumerable.Range(1, split.Length).Where(n => split[n - 1].TrimEnd('\r').Length > 300).ToList();
+            over200 += split.Count(line => line.TrimEnd('\r').Length > 200);
+            if (hits.Count == 0)
+                continue;
+            var rel = ArchitectureScan.Relative(repo, file);
+            counts[rel] = hits.Count;
+            lines[rel] = hits;
+        }
+        bool seed = Environment.GetEnvironmentVariable(WriteBaselineEnvVar) == "1";
+        int recorded = !seed && File.Exists(baseline) ? ArchitectureScan.LoadCountBaseline(baseline).GetValueOrDefault(LongLineTotalKey, -1) : -1;
+        counts[LongLineTotalKey] = over200 <= recorded && over200 >= recorded - LongLineSlack ? recorded : over200;
+        ArchitectureScan.AssertCountRatchet(counts, lines, baseline, WriteBaselineEnvVar, "LongLines");
     }
 }

@@ -13,7 +13,9 @@ namespace TabForge.Score;
 
 internal sealed partial class ScoreRenderer
 {
-    private void DrawMeasure(IDrawContext d, TrackModel track, MeasureModel measure, int measureIndex, double x, double measureWidth, double staffTop, double tabTop, double slotWidth, int slots, int strings, UiColor ink, UiColor faint, UiColor staffLine, UiColor accent, UiColor playColor, bool showStaff, bool showTab,
+    private void DrawMeasure(IDrawContext d, TrackModel track, MeasureModel measure, int measureIndex, double x, double measureWidth, double staffTop,
+        double tabTop, double slotWidth, int slots, int strings, UiColor ink, UiColor faint, UiColor staffLine, UiColor accent, UiColor playColor,
+        bool showStaff, bool showTab,
         IReadOnlyList<TabCell> cells, bool inactiveVoice)
     {
         // A simile bar shows only its sign (the notes behind it are a copy kept for playback and export).
@@ -75,7 +77,9 @@ internal sealed partial class ScoreRenderer
     }
 
     /// <summary>A beat with notes: chord name, vibrato, mix point, texts, fermata, accent marks, lyrics, the technique label and the fret numbers.</summary>
-    private void DrawNotedBeat(IDrawContext d, TrackModel track, MeasureModel measure, int measureIndex, IReadOnlyList<TabCell> cells, StaffNotationMeasureLayout layout, StaffNotationBeat beat, double x, double measureWidth, int slots, double staffTop, double tabTop, int strings, UiColor ink, UiColor faint, UiColor accent, UiColor bg, UiColor playColor, bool showStaff, bool showTab)
+    private void DrawNotedBeat(IDrawContext d, TrackModel track, MeasureModel measure, int measureIndex, IReadOnlyList<TabCell> cells,
+        StaffNotationMeasureLayout layout, StaffNotationBeat beat, double x, double measureWidth, int slots, double staffTop, double tabTop, int strings,
+        UiColor ink, UiColor faint, UiColor accent, UiColor bg, UiColor playColor, bool showStaff, bool showTab)
     {
         var cell = beat.Cell;
         var cx = beat.CenterX;
@@ -155,7 +159,8 @@ internal sealed partial class ScoreRenderer
     }
 
     /// <summary>A rest beat: its rest sign (tab only), chord name, beat text and fermata.</summary>
-    private void DrawRestBeat(IDrawContext d, MeasureModel measure, IReadOnlyList<TabCell> cells, StaffNotationMeasureLayout layout, StaffNotationBeat beat, double x, double measureWidth, double staffTop, double tabTop, int strings, UiColor ink, UiColor faint, UiColor accent, bool showStaff, bool showTab)
+    private void DrawRestBeat(IDrawContext d, MeasureModel measure, IReadOnlyList<TabCell> cells, StaffNotationMeasureLayout layout, StaffNotationBeat beat,
+        double x, double measureWidth, double staffTop, double tabTop, int strings, UiColor ink, UiColor faint, UiColor accent, bool showStaff, bool showTab)
     {
         var cell = beat.Cell;
         var i = beat.CellIndex;

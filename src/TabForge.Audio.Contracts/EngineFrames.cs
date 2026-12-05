@@ -118,7 +118,9 @@ public static class Frames
 
     public static void Write(this BinaryWriter w, EngineConfig c)
     {
-        w.WriteString(c.Driver); w.WriteString(c.Device); w.Write(c.SampleRate); w.Write(c.BufferSize); w.Write(c.SeparateProcessPerPlugin); w.WriteString(c.InputDevice); w.Write(c.AsioInput); w.Write(c.AsioOutput); w.Write(c.AsioInputLast); w.Write(c.AsioInputs); w.Write(c.FollowWindowsVolume); w.Write(c.AsioOutputLast); w.Write(c.AllInputs); w.Write(c.PopGuard);
+        w.WriteString(c.Driver); w.WriteString(c.Device); w.Write(c.SampleRate); w.Write(c.BufferSize); w.Write(c.SeparateProcessPerPlugin);
+        w.WriteString(c.InputDevice); w.Write(c.AsioInput); w.Write(c.AsioOutput); w.Write(c.AsioInputLast); w.Write(c.AsioInputs);
+        w.Write(c.FollowWindowsVolume); w.Write(c.AsioOutputLast); w.Write(c.AllInputs); w.Write(c.PopGuard);
     }
 
     /// <summary>The tail (<see cref="EngineConfig.AllInputs"/>, then <see cref="EngineConfig.PopGuard"/>) is absent from an older sender: each missing field is on.</summary>
@@ -130,7 +132,9 @@ public static class Frames
     private static bool TailBool(BinaryReader r) => r.BaseStream.Position >= r.BaseStream.Length || r.ReadBoolean();
 
     private static EngineConfig ReadConfigHead(BinaryReader r) =>
-        new(r.ReadBoundedString(64), r.ReadBoundedString(256), ReadRate(r), Math.Clamp(r.ReadInt32(), 16, 16384), r.ReadBoolean(), r.ReadBoundedString(256), Math.Clamp(r.ReadInt32(), 0, 62), Math.Clamp(r.ReadInt32(), 0, 62), Math.Clamp(r.ReadInt32(), 0, 63), r.ReadBoolean(), r.ReadBoolean(), Math.Clamp(r.ReadInt32(), 0, 63));
+        new(r.ReadBoundedString(64), r.ReadBoundedString(256), ReadRate(r), Math.Clamp(r.ReadInt32(), 16, 16384), r.ReadBoolean(), r.ReadBoundedString(256),
+            Math.Clamp(r.ReadInt32(), 0, 62), Math.Clamp(r.ReadInt32(), 0, 62), Math.Clamp(r.ReadInt32(), 0, 63), r.ReadBoolean(), r.ReadBoolean(),
+            Math.Clamp(r.ReadInt32(), 0, 63));
 
     /// <summary>The owner id at the tail of SetPosition, SetClips and SetTransport: absent (an older sender) or out of range is owner 0.</summary>
     public static int ReadOwnerTail(this BinaryReader r)
@@ -192,7 +196,9 @@ public static class Frames
         w.Write(chain.Count);
         foreach (var p in chain)
         {
-            w.WriteString(p.Path); w.WriteString(p.Format); w.Write(p.IsInstrument); w.Write(p.Enabled); w.Write(p.Wet); w.WriteString(p.State); w.WriteString(p.Name); w.WriteString(p.Pins); w.Write(p.OutputDb); w.WriteString(p.Id); w.Write(p.Skip); w.Write(p.Untrusted); w.WriteString(p.ExpectedSha256); w.Write(p.LocationTrusted); w.Write(p.Isolate); w.WriteString(p.ExpectedDependencies);
+            w.WriteString(p.Path); w.WriteString(p.Format); w.Write(p.IsInstrument); w.Write(p.Enabled); w.Write(p.Wet); w.WriteString(p.State);
+            w.WriteString(p.Name); w.WriteString(p.Pins); w.Write(p.OutputDb); w.WriteString(p.Id); w.Write(p.Skip); w.Write(p.Untrusted);
+            w.WriteString(p.ExpectedSha256); w.Write(p.LocationTrusted); w.Write(p.Isolate); w.WriteString(p.ExpectedDependencies);
         }
     }
 

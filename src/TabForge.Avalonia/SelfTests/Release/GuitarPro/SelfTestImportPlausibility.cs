@@ -117,7 +117,10 @@ public static partial class SelfTest
         Damage(ImportPlausibility.WarnThreshold, n => n.MidiValue = -5);
         var atThreshold = ImportPlausibility.Notice(project);
         Check($"damaged-file notice: {ImportPlausibility.WarnThreshold} impossible pitches warn, with the count, the first bar and the track name",
-            atThreshold is not null && atThreshold.Contains($"{ImportPlausibility.WarnThreshold} notes", StringComparison.Ordinal) && atThreshold.Contains($"first at bar {notes[0].bar + 1}", StringComparison.Ordinal) && atThreshold.Contains($"track '{notes[0].track.Name}'", StringComparison.Ordinal), atThreshold);
+            atThreshold is not null && atThreshold.Contains($"{ImportPlausibility.WarnThreshold} notes", StringComparison.Ordinal)
+                && atThreshold.Contains($"first at bar {notes[0].bar + 1}", StringComparison.Ordinal)
+                && atThreshold.Contains($"track '{notes[0].track.Name}'", StringComparison.Ordinal),
+                atThreshold);
         Reset();
         Damage(ImportPlausibility.WarnThreshold, n => n.StringIndex = 9);
         Check("damaged-file notice: a note on a string the track does not have counts", ImportPlausibility.Scan(project).ByKind.GetValueOrDefault("string") == ImportPlausibility.WarnThreshold && ImportPlausibility.Notice(project) is not null);

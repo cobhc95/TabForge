@@ -5,7 +5,9 @@ using TabForge.Platform;
 namespace TabForge.Features.Video;
 
 // Owns: Desktop Duplication of the output under the region: acquiring a frame, copying only the region's rectangle on the GPU into a staging
-// texture (halved on the GPU first, as mip levels, when the frame is at most half the region's size, so less crosses the bus), mapping it, turning it upright on a rotated (portrait) display and scaling it (bilinear, parallel rows) into the caller's top-down BGRA buffer with the same fit-and-black-bars layout as ScreenRegionGrabber.
+// texture (halved on the GPU first, as mip levels, when the frame is at most half the region's size, so less crosses the bus), mapping it, turning it upright
+// on a rotated (portrait) display and scaling it (bilinear, parallel rows) into the caller's top-down BGRA buffer with the same fit-and-black-bars layout as
+// ScreenRegionGrabber.
 // Does not own: choosing the region, timing, encoding, or the fallback when DXGI cannot be used (DesktopRegionGrabber). Any thread may call Grab (one at a time).
 // Tests: LiveVideoRecordTests.
 /// <summary>

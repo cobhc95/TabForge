@@ -188,7 +188,9 @@ public static class FxChainRows
         check.IsCheckedChanged += (_, _) => { if (check.IsChecked != c.Enabled) setEnabled(c, check.IsChecked == true); };
         DockPanel.SetDock(check, Dock.Left);
         row.Children.Add(check);
-        var folder = new Path { Data = Geometry.Parse(FolderClosed), Tag = false, StrokeThickness = FolderStroke, StrokeJoin = PenLineJoin.Round, Width = FolderWidth, Height = FolderHeight, VerticalAlignment = VerticalAlignment.Center, Name = "ContainerFolder" }.WithMargin(DialogMetrics.FxRowFolderGap);
+        var folder = new Path { Data = Geometry.Parse(FolderClosed), Tag = false, StrokeThickness = FolderStroke, StrokeJoin = PenLineJoin.Round,
+            Width = FolderWidth, Height = FolderHeight, VerticalAlignment = VerticalAlignment.Center,
+            Name = "ContainerFolder" }.WithMargin(DialogMetrics.FxRowFolderGap);
         folder[!Shape.StrokeProperty] = new DynamicResourceExtension("IconActiveBrush");
         DockPanel.SetDock(folder, Dock.Left);
         row.Children.Add(folder);

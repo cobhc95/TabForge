@@ -207,13 +207,17 @@ public sealed partial class TimelineInputController
     /// <summary>Raised after a plain click on a lane cell (no drag, no Shift, no clip) with its track row and bar: the score goes to that track's staff and bar.</summary>
     public event Action<int, int>? CellClicked;
 
-    /// <summary>Raised with the track row and lane after a plain click on empty space in a take lane (no clip under it): the host shows the piano roll on that lane or the score, by the track's type and the "Clicking an empty take lane shows" setting. Without a listener the click raises <see cref="ScoreRequested"/> as before.</summary>
+    /// <summary>Raised with the track row and lane after a plain click on empty space in a take lane (no clip under it): the host shows the piano roll on that
+    /// lane or the score, by the track's type and the "Clicking an empty take lane shows" setting. Without a listener the click raises
+    /// <see cref="ScoreRequested"/> as before.</summary>
     public event Action<int, int>? EmptyLaneClicked;
 
     /// <summary>Raised with the track row after a plain click on the track's header or on its lane away from any clip (its tab / notation): the host shows that track's score again if a MIDI take had opened its piano roll.</summary>
     public event Action<int>? ScoreRequested;
 
-    /// <summary>Maps a clip-click point (+ lane slice for RV12 repeat passes) to the pass-aware seek position: inside a repeat region with a folded clip, N&lt;=3 takes the slice under the pointer (folded clips only) and N&gt;=4 takes the shown pass; ruler, empty-space and notation clicks stay pass 1.</summary>
+    /// <summary>Maps a clip-click point (+ lane slice for RV12 repeat passes) to the pass-aware seek position: inside a repeat region with a folded clip,
+    /// N&lt;=3 takes the slice under the pointer (folded clips only) and N&gt;=4 takes the shown pass; ruler, empty-space and notation clicks stay pass
+    /// 1.</summary>
     internal RepeatPosition ResolveClickPosition(double x, double y, TimelineClipSelection? clip)
     {
         var bar = _view.BarAtX(x);

@@ -214,14 +214,17 @@ public static partial class SettingsCatalog
         (Score, "What is shown", "score.defaultnotation score.pagelayout score.scrolling score.barnumbers score.sectionheadings score.dynamics score.barnumberfrequency* score.ledger*"),
         (Score, "Spacing and size", "appearance.spacing score.systemspacing* score.measurespacing*"),
         (Score, "Text and fonts", "appearance.scorefont appearance.scorefontsize score.textfonts appearance.scorebold* appearance.scoreitalic*"),
-        (Score, "Appearance", "appearance.paper appearance.scorepaper.dark* appearance.scorepaper.light* appearance.scoreink.dark* appearance.scoreink.light* appearance.scorelines.dark* appearance.scorelines.light* appearance.cursor* score.staffopacity* appearance.selection* appearance.hover* score.hoverintensity* score.noteoutline* score.selectionintensity*"),
+        (Score, "Appearance", "appearance.paper appearance.scorepaper.dark* appearance.scorepaper.light* appearance.scoreink.dark* appearance.scoreink.light* " +
+            "appearance.scorelines.dark* appearance.scorelines.light* appearance.cursor* score.staffopacity* appearance.selection* appearance.hover* score.hoverintensity* score.noteoutline* score.selectionintensity*"),
 
         (Fretboard, "Panel", "appearance.fretboard fretboard.position fretboard.instrumentview fretboard.showallas fretboard.dockposition fretboard.locksize"),
         (Fretboard, "Guitar fretboard", "editing.frets editing.lefthanded editing.notenames"),
         (Fretboard, "Keyboard", "fretboard.keyboardkeys fretboard.keyboardcolours*"),
         (Fretboard, "Practice aids", "editing.horizon.enabled editing.scale follow.fretboard editing.horizon*"),   // audio.fretboardstyle: unbuilt, row hidden
-        (Fretboard, "Appearance", "fretboard.scalestyle* fretboard.scalecolour* fretboard.scalestrength* fretboard.scaleroot* fretboard.scaledimoutside* fretboard.scaleonlyinview* fretboard.markerbrightness* fretboard.numbersize* fretboard.markersize* fretboard.notecolour.now* fretboard.notecolour.next* fretboard.notecolour.upcoming* fretboard.dotstyle* fretboard.stringspacing*"),
-        (Fretboard, "Scale readout", "scalereadout.readfrom scalereadout.listento scalereadout.prefercommon scalereadout.fretboard scalereadout.family.major* scalereadout.family.minor* scalereadout.family.pentatonic* scalereadout.family.blues* scalereadout.family.harmonic-minor* scalereadout.family.melodic-minor* scalereadout.family.modes* scalereadout.family.exotic*"),
+        (Fretboard, "Appearance", "fretboard.scalestyle* fretboard.scalecolour* fretboard.scalestrength* fretboard.scaleroot* fretboard.scaledimoutside* fretboard.scaleonlyinview* " +
+            "fretboard.markerbrightness* fretboard.numbersize* fretboard.markersize* fretboard.notecolour.now* fretboard.notecolour.next* fretboard.notecolour.upcoming* fretboard.dotstyle* fretboard.stringspacing*"),
+        (Fretboard, "Scale readout", "scalereadout.readfrom scalereadout.listento scalereadout.prefercommon scalereadout.fretboard scalereadout.family.major* scalereadout.family.minor* " +
+            "scalereadout.family.pentatonic* scalereadout.family.blues* scalereadout.family.harmonic-minor* scalereadout.family.melodic-minor* scalereadout.family.modes* scalereadout.family.exotic*"),
 
         (Timeline, "Track list", "timeline.autofittimeline.trackgroups* timeline.addtracklane* timeline.mastertrack* timeline.mastertrackcolours* timeline.mastertrackcolour* timeline.mastertrackopacity*"),
         (Timeline, "Clip lanes", "timeline.removeemptylanes*"),

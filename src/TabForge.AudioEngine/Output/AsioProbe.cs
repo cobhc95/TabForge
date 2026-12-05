@@ -12,7 +12,10 @@ internal sealed record AsioOffer(IReadOnlyList<int> Rates, int Buffer, IReadOnly
 /// <summary>One driver's answer; TabForge's own process never opens ASIO (a driver takes one client at a time and the engine may hold it).</summary>
 internal static class AsioProbe
 {
-    /// <summary>What <paramref name="driver"/> offers: from the open driver (<paramref name="readHeld"/>) when <paramref name="heldName"/> (the open driver name, read here so a failure answers too) is that driver (<paramref name="resolveName"/> turns the asked name into an installed one), else by opening it briefly (<paramref name="openBriefly"/>); answers are remembered per driver name in <paramref name="known"/> (the engine's cache). Never throws: a driver that cannot be read answers nothing.</summary>
+    /// <summary>What <paramref name="driver"/> offers: from the open driver (<paramref name="readHeld"/>) when <paramref name="heldName"/> (the open driver
+    /// name, read here so a failure answers too) is that driver (<paramref name="resolveName"/> turns the asked name into an installed one), else by opening it
+    /// briefly (<paramref name="openBriefly"/>); answers are remembered per driver name in <paramref name="known"/> (the engine's cache). Never throws: a
+    /// driver that cannot be read answers nothing.</summary>
     public static AsioProbedMessage Answer(int requestId, string driver, Func<string?> heldName, Func<string, string> resolveName, Func<AsioOffer> readHeld, Func<string, AsioOffer> openBriefly, Dictionary<string, AsioOffer> known, EngineLogWriter log)
     {
         try
@@ -33,7 +36,8 @@ internal static class AsioProbe
         }
     }
 
-    /// <summary>Shows the control panel of <paramref name="driver"/>: through the open driver (<paramref name="showHeld"/>) when <paramref name="heldName"/> is that driver, else by opening it for the panel (<paramref name="showBriefly"/>). Never throws: the answer says why a panel could not be shown.</summary>
+    /// <summary>Shows the control panel of <paramref name="driver"/>: through the open driver (<paramref name="showHeld"/>) when <paramref name="heldName"/> is
+    /// that driver, else by opening it for the panel (<paramref name="showBriefly"/>). Never throws: the answer says why a panel could not be shown.</summary>
     public static AsioPanelShownMessage ShowPanel(int requestId, string driver, string? heldName, Func<string, string> resolveName, Action showHeld, Action<string> showBriefly, EngineLogWriter log)
     {
         try

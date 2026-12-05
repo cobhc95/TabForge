@@ -38,7 +38,9 @@ public static class DropdownCaption
     {
         var chevron = new Path
         {
-            Name = ChevronName, Data = Geometry.Parse(ChevronData), Width = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.DropdownCaptionChevronWidth, Height = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.DropdownCaptionChevronHeight, Stretch = Stretch.None, StrokeThickness = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.DropdownCaptionChevronStroke,
+            Name = ChevronName, Data = Geometry.Parse(ChevronData), Width = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.DropdownCaptionChevronWidth,
+            Height = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.DropdownCaptionChevronHeight, Stretch = Stretch.None,
+            StrokeThickness = global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.DropdownCaptionChevronStroke,
             StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round, VerticalAlignment = VerticalAlignment.Center,
         };
         chevron[!Shape.StrokeProperty] = new DynamicResourceExtension(ForegroundKey);

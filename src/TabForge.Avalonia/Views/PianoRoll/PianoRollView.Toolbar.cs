@@ -93,7 +93,9 @@ public sealed partial class PianoRollView
         ToolTip.SetTip(_grid, "Note value of the snap grid: Bar down to 1/32 and the triplets 1/4T, 1/8T, 1/16T (the same snap grid as the timeline)");
         AutomationProperties.SetName(_grid, "Snap note value");
         _grid.SelectionChanged += (_, _) => { if (!_refreshing && _grid.SelectedItem is string g && _host.Snap() is { } snap) { snap.Grid = g; Surface.InvalidateVisual(); } };
-        var quantize = PianoRollToolbarLayout.StyleButton(new Button { Focusable = false, Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = PianoRollToolbarLayout.InnerGap, Children = { Icon(IconGeometry.Quantize), new TextBlock { Text = "Quantize", VerticalAlignment = VerticalAlignment.Center } } } });
+        var quantize = PianoRollToolbarLayout.StyleButton(new Button { Focusable = false,
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = PianoRollToolbarLayout.InnerGap,
+                Children = { Icon(IconGeometry.Quantize), new TextBlock { Text = "Quantize", VerticalAlignment = VerticalAlignment.Center } } } });
         ToolTip.SetTip(quantize, "Quantize selected notes (or all) to the snap grid (Q)");
         quantize.Click += (_, _) => Quantize();
         var options = PianoRollToolbarLayout.StyleButton(new Button { Content = "▾", Focusable = false });

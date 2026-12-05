@@ -8,7 +8,8 @@ using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia;
 
-// Owns: the commands on the grey timeline highlight: Highlight.Copy (exactly the highlighted cells, never asks; a non-rectangular Ctrl-selection shows "Copy needs a rectangular selection" and does nothing), Highlight.Delete and Highlight.Cut (the question "Clear the notes in N highlighted bars? The bars stay."
+// Owns: the commands on the grey timeline highlight: Highlight.Copy (exactly the highlighted cells, never asks; a non-rectangular Ctrl-selection shows "Copy
+//   needs a rectangular selection" and does nothing), Highlight.Delete and Highlight.Cut (the question "Clear the notes in N highlighted bars? The bars stay."
 //   unless "Don't ask again" was ticked, then one undo step that clears the notes of the highlighted tab cells), Highlight.Paste (the copied cells overwrite from the top-left highlighted cell, bars are added past the
 //   end, one undo step) and Highlight.SelectBars (the highlighted bars become the all-tracks range selection).
 // Does not own: the highlight (BarHighlight), the cell rules (HighlightEdits), the paste rules (RangePaste), the question window (PromptWindow) or the key routing (EditRouting, MainWindowEditRouting).

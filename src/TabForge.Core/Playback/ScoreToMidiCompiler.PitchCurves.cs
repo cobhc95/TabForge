@@ -193,7 +193,9 @@ internal sealed partial class ScoreToMidiCompiler
     private const double BendReachedAt = 0.5;
     private const double SlideOutStart = 0.25;
 
-    /// <summary>The curve's semitones at <paramref name="fraction"/> of the note: each stretch between two bend points eases in and out like a string bend (the tremolo bar's stay straight). The wheel covers +/-12 semitones (PitchBendRangeSemitones), so the editor's -6..+4 tone tremolo axis and 3 tone bend axis fit.</summary>
+    /// <summary>The curve's semitones at <paramref name="fraction"/> of the note: each stretch between two bend points eases in and out like a string bend (the
+    /// tremolo bar's stay straight). The wheel covers +/-12 semitones (PitchBendRangeSemitones), so the editor's -6..+4 tone tremolo axis and 3 tone bend axis
+    /// fit.</summary>
     private static double BendAt((double Fraction, double Semitones)[] points, double fraction, bool eased = true)
     {
         if (fraction < points[0].Fraction) return points[0].Fraction <= 0 ? points[0].Semitones : 0;
