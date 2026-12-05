@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
+using TabForge.Avalonia.Views.PianoRoll;
 using TabForge.Documents;
 using TabForge.Menus;
 using TabForge.Platform;

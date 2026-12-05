@@ -6,7 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using TabForge.Avalonia.Views;
+using TabForge.Avalonia.Views.PianoRoll;
 using TabForge.Documents;
 using TabForge.Presenters.PianoRoll;
 using TabForge.Services.Settings;

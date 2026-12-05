@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using TabForge.Avalonia.Views.Docking;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Metrics;
 
 /// <summary>Dialog positions belong to this process only, never to the saved application settings.</summary>
 internal sealed class DialogWindowPlacement

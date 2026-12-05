@@ -10,13 +10,14 @@ using IrLoaderEffect = TabForge.Audio.Contracts.Builtin.IrLoaderParameters;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Plugins;
 using TabForge.Text;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the IR Loader's own window: the IR file row (or Left and Right rows) with Browse, Separate Left / Right, Mix and Gain sliders,
 //   Auto level, Trim silence, the A/B bypass button, the read-only latency / CPU / length / auto-gain line, the status line (a missing file in red),

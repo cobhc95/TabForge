@@ -8,7 +8,7 @@ using Avalonia;
 using Avalonia.Controls;
 using TabForge.Services.Log;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Linux;
 
 // Owns: the Linux/X11 file drop target. Avalonia 11.3 has no XDND support, so the window is never offered a file drag. This opens our own Xlib connection
 //   and a window P (XdndAware + XdndProxy = P), marks the main window XdndAware and has X11EventRelay pass the XDND messages Avalonia's connection gets

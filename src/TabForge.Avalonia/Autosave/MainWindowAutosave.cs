@@ -10,7 +10,7 @@ using TabForge.Documents;
 using TabForge.Platform;
 using TabForge.Services.Project;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Autosave;
 
 // Owns: one window's autosave: the clock (a cheap tick; the interval setting is read live), the pass over the window's songs through AutosaveRunner,
 //     the notice bar that says while autosave is failing (with a retry), and the start-up offer to reopen the songs a crashed session left behind

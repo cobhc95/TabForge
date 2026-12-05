@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Input;
+using TabForge.Avalonia.Platform;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll surface's pointer gestures: per tool (Select: click, Shift-click adds, Ctrl-click toggles, box select (Shift adds, Ctrl
 //       toggles), move, Ctrl+drag copy, Alt-drag velocity, edge resize, double-click to add; Draw: click adds a note of the snap length, drag sets

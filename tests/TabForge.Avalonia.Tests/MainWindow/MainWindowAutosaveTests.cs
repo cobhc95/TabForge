@@ -4,6 +4,7 @@ using System.IO;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using TabForge.Autosave;
+using TabForge.Avalonia.Autosave;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Models;

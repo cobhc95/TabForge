@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using TabForge.Avalonia;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Settings;
 using TabForge.Documents;
 using TabForge.Services.Settings;
 using Xunit;

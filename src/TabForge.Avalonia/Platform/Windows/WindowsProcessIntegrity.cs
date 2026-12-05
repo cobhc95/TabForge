@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Windows;
 
 // Owns: the Windows token calls that read this process's integrity level (advapi32 / kernel32), behind IProcessIntegrity.
 // Tests: TabForge.Avalonia.Tests.ProcessIntegrityTests.

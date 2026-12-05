@@ -1,6 +1,6 @@
 using System;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: how one host's greyed section reaches another host's panel: whether the other area is on screen and how to open its panel. The window sets them once.
 // Does not own: the panels (ScalePanel) or the hosts' own state.

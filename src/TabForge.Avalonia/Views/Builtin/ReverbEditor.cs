@@ -4,10 +4,11 @@ using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Builtin;
 using ReverbEffect = TabForge.Audio.Contracts.Builtin.ReverbParameters;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the reverb window: Size, Predelay, Mix, high cut and low cut on the tail, width and bypass.
 // Does not own: the poll and the engine talk (BuiltinEffectPanel), the sound (ReverbEffect).

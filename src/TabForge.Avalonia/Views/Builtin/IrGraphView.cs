@@ -7,7 +7,7 @@ using TabForge.Audio.Contracts.Builtin;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the IR Loader window's picture: the impulse response's waveform (top) and its frequency-response shape from 20 Hz to 20 kHz (bottom, the loudest
 //   frequency at 0 dB down to -54 dB, with the 0 dB line and the 100 Hz / 1 kHz / 10 kHz marks), or the drop hint while there is no IR. Geometry is rebuilt only when the data or the size changes.

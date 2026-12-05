@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
+using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Views;
 using TabForge.Services.Log;
 using TabForge.Services.Settings;

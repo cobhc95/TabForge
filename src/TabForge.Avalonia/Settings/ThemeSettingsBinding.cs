@@ -4,12 +4,13 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
+using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Platform.Theme;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Settings;
 
 // Owns: applying the Appearance settings to the preview window (theme variant, where System follows the OS; UI scale; interface font family and size;
 //     the density's control padding) and to each arrangement pane (track row tint and muted track dimming). Applied at start-up and on every settings change.

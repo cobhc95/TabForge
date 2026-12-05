@@ -7,7 +7,7 @@ using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll toolbar's shared wrapping flow, control height, corner, gaps, group frames and sizing helpers.
 // Does not own: the buttons' paint (PianoRollToolLook), which control is active (PianoRollView.RefreshTools), the clicks (PianoRollView.BuildToolbar).

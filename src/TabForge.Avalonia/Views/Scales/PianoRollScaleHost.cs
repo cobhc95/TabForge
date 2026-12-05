@@ -7,7 +7,7 @@ using TabForge.Presenters.PianoRoll;
 using TabForge.Services.Music;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the piano roll's view of the master scale panel: the ONE shared scale pick (the same readout and pick as the status bar and the fretboard; a pick sticks to the
 //   section and track), plus its own extras (highlight the scale on the grid, SHOW ROWS: all pitches / scale pitches only / pitches used by the notes, lock to scale) and the

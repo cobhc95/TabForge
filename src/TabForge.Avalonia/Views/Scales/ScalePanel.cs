@@ -10,8 +10,9 @@ using TabForge.Presenters;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Services.Music;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Views.TransportPopups;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the ONE master scale panel every host shows (status bar, fretboard, piano roll): the header and context line, the Auto / Manual badge, the detected
 //     candidates as radio cards with a confidence bar, the inline Pick another list, READ FROM, TRACKS TO ANALYSE and SCALES TO CONSIDER, then the host's extra

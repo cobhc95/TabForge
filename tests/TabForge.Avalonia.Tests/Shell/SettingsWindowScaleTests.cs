@@ -1,7 +1,9 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Settings;
 using TabForge.Avalonia.Views;
 using TabForge.Platform.Theme;
 using TabForge.Services.Settings;

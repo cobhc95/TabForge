@@ -16,6 +16,7 @@ using TabForge.Platform;
 using TabForge.Presets;
 using TabForge.Score;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Settings;
 
 namespace TabForge.Avalonia.Platform;
 

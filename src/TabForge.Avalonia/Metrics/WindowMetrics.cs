@@ -8,7 +8,7 @@ using Avalonia.Controls;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Platform.Theme;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Metrics;
 
 /// <summary>
 /// A named window size in inner DIPs with its minimum. Settings and SongInfo read their owners; SmallDialog reads the

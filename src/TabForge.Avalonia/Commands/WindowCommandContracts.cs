@@ -1,7 +1,6 @@
 using System;
-using TabForge.Avalonia.Views;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Commands;
 
 public interface IWindowCommandRegistration
 {

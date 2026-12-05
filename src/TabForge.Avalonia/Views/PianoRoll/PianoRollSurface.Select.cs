@@ -5,7 +5,7 @@ using Avalonia.Input;
 using TabForge.Avalonia.Platform;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll's selection and tool-drag gestures: the Select tool's (Pointer) left-drag box marquee and Alt-drag
 //       freehand lasso (Shift adds, Ctrl toggles), the Split line drag (every crossed note cut at the snap), the Glue

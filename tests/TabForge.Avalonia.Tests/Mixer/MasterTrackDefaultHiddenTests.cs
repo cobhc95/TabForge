@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Settings;
 using TabForge.Avalonia.Views;
 using TabForge.Menus;
 using TabForge.Models;

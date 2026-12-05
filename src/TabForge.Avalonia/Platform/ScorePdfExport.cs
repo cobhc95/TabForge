@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using TabForge.Avalonia.Settings;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Score;

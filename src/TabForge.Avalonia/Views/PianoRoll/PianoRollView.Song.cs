@@ -11,7 +11,7 @@ using TabForge.Presenters.PianoRoll;
 using TabForge.Services.Sections;
 using TabForge.Services.Timeline;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: what the piano roll reads from the song besides the notes, refreshed after every reload: the loop region on its clock (bars and sixteenth
 //       cells, so a loop can start and end inside a bar) and making one, the section chips of the ruler, the rows (fold and scale highlight),

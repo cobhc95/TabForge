@@ -5,7 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
-using TabForge.Avalonia.Views;
+using TabForge.Avalonia.Views.PianoRoll;
 using TabForge.Documents;
 using TabForge.Services.Settings;
 using Xunit;

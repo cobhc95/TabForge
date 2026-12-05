@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Platform.DragDrop;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Presets;

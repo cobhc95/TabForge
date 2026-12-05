@@ -1,4 +1,4 @@
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Commands;
 
 /// <summary>Runs the commands a right-click menu row names, by command id.</summary>
 public interface IMenuCommandRunner

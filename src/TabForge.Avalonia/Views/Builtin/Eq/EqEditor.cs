@@ -7,10 +7,11 @@ using Avalonia.Media;
 using TabForge.Audio.Contracts;
 using EqEffect = TabForge.Audio.Contracts.Builtin.EqParameters;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the EQ window: the frequency curve with four draggable band points above, then one column per band (on, shelf or bell, frequency, gain, Q), the low cut
 //   and high cut rows (frequency and slope), the output gain and the bypass. A point dragged on the curve and a slider of the same band set the same parameter.

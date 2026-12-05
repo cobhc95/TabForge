@@ -12,6 +12,7 @@ using TabForge.Playback;
 using TabForge.Features.Video;
 using TabForge.Score;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Settings;
 
 namespace TabForge.Avalonia.Features.Video;
 

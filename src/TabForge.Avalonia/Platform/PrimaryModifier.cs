@@ -1,7 +1,7 @@
 using System;
 using global::Avalonia.Input;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Platform;
 
 // Owns: which key counts as "the primary modifier" (Ctrl on Windows and Linux, Cmd on macOS): the one place that names KeyModifiers.Control.
 // Does not own: the shortcut catalogue or its labels (Core HotkeyCatalog).

@@ -4,7 +4,7 @@ using TabForge.Platform.Theme;
 using TabForge.Services.Log;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Metrics;
 
 // Owns: the toolbar icon size the Appearance setting gives, kept on the application's resources (written once per Apply, read by every icon site).
 // Does not own: the clamp rule (UiFonts.ClampedIconSize) or the icons themselves.

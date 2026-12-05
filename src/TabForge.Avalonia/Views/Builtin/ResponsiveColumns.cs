@@ -2,7 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: a panel that lays its children out in equal columns, as many as fit the width at MinColumnWidth (at most MaxColumns, and a count that divides the children evenly:
 //   4 bands go 4, 2, then 1 per row), each row as tall as its tallest child. Used by the built-in effect editors so control groups wrap instead of being cut off.

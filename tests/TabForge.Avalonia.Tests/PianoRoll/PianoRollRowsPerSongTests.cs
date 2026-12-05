@@ -4,7 +4,7 @@ using System.IO.Compression;
 using System.Text.Json.Nodes;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using TabForge.Avalonia.Views;
+using TabForge.Avalonia.Views.PianoRoll;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presenters.PianoRoll;

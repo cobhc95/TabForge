@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using TabForge.Services.Music;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the fretboard's view of the master scale panel: its FRETBOARD LOOK extra (show on / off, five styles, colours, opacity, extras, Clear highlight) and the
 //   muted piano roll section with its link. A pick made here always sticks to the section and track and lights the fretboard at once.

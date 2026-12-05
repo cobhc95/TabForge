@@ -11,7 +11,7 @@ using TabForge.Audio.Contracts.Midi;
 using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Builtin;
 using TabForge.AudioEngine.Builtin.IrLoader;
-using TabForge.Avalonia.Views.Fx;
+using TabForge.Avalonia.Views.Builtin;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Plugins;

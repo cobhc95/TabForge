@@ -5,7 +5,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the small row builders the master scale panel and the host extras share: a wrapped check box and a labelled segmented button row.
 // Does not own: the panel or the settings they change.

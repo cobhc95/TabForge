@@ -3,7 +3,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Services.Music;
 using Avalonia.Controls;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the status bar's view of the master scale panel: its extras (keep my choice for this section, musical key names, prefer common scales) and the muted
 //   fretboard and piano roll sections with their links. A pick is kept in the song only when "Keep my choice" is ticked, else for this session.

@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using TabForge.Avalonia.Metrics;
 using TabForge.Platform;
 using TabForge.Services.Settings;
 

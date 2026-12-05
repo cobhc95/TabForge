@@ -9,15 +9,16 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
-using TabForge.Avalonia.Views.TransportPopups;
+using TabForge.Avalonia.Views.Scales;
 using TabForge.Platform.Theme;
 using TabForge.Presenters.PianoRoll;
 using TabForge.Services.Hotkeys;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll's toolbar in one shared wrapping flow. Captioned groups: TOOL (the six tools keys 1-6 and Legato), SNAP (the magnet,
 //       the transport's own SnapSettings: toggling either lights both, right-click opens the snap settings; the note value; the new-note length; Quantize and its options

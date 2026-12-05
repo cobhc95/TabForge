@@ -17,6 +17,7 @@ using TabForge.Services.Audio;
 using TabForge.Services.Media;
 using TabForge.Services.Files;
 using TabForge.Services.Midi;
+using TabForge.Avalonia.Platform.DragDrop;
 
 namespace TabForge.Avalonia;
 

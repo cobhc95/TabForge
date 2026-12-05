@@ -12,7 +12,7 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll surface's drawing, in theme tokens (Palette PianoRoll*, the loop and marquee tokens, the theme brushes): rows (black-key rows
 //       darker, C rows with a stronger line), bar, beat and snap-subdivision lines, the loop tint, the notes (track colour, brighter = louder; a thin

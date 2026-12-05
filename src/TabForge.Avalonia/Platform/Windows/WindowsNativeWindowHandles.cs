@@ -3,7 +3,7 @@ using global::Avalonia.Controls;
 using global::Avalonia.Controls.Platform;
 using TabForge.Avalonia.Shell.Win32;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Windows;
 
 // Owns: reading a window's HWND, wrapping a child HWND for a native control host, and the native repaint of a window, behind INativeWindowHandles.
 /// <summary>The Windows adapter of <see cref="INativeWindowHandles"/>.</summary>

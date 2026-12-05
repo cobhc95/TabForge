@@ -8,7 +8,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using TabForge.Avalonia.Platform;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the look of every piano roll toolbar button (tools, commands, toggles, dropdowns): a flat icon button, transparent at rest, the hover
 //   fill under the pointer, the pressed fill while held, and a checked toggle in the Tools pane's selected look (the same SelectedTint fill and

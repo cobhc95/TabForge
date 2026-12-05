@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TabForge.Avalonia.Platform.DragDrop;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Linux;
 
 // Owns: the XDND (X11 drag and drop) target state machine: Enter / Position / Leave / Drop in, Status / Finished out, the offered-type check, and
 //   the hand-over of the dropped paths. Pure: every X call goes through IXdndHost, so it is tested with a fake.

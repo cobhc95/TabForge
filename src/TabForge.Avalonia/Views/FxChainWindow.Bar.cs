@@ -7,7 +7,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using TabForge.Avalonia.Platform.Controls;
-using TabForge.Avalonia.Views.Fx;
 using TabForge.Avalonia.Views.Presets;
 using TabForge.Documents;
 using TabForge.Models;
@@ -15,6 +14,7 @@ using TabForge.Plugins;
 using TabForge.Presets;
 using TabForge.Presenters;
 using TabForge.Services.Log;
+using TabForge.Avalonia.Views.Builtin;
 
 namespace TabForge.Avalonia.Views;
 

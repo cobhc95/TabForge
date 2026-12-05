@@ -21,6 +21,8 @@ using TabForge.Documents;
 using TabForge.Presenters;
 using TabForge.Services.Export;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Settings;
+using TabForge.Avalonia.Features;
 
 namespace TabForge.Avalonia;
 

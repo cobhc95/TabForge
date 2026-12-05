@@ -15,7 +15,7 @@ using TabForge.AudioEngine.Builtin.Compressor;
 using TabForge.AudioEngine.Builtin.Eq;
 using TabForge.AudioEngine.Builtin.Gate;
 using TabForge.AudioEngine.Builtin.Limiter;
-using TabForge.Avalonia.Views.Fx;
+using TabForge.Avalonia.Views.Builtin;
 using TabForge.Models;
 using TabForge.Plugins;
 using Xunit;
@@ -55,8 +55,8 @@ public sealed class BuiltinEditorWindowTests
         foreach (var info in BuiltinEffects.All)
         {
             var slot = new PluginSlot { Path = info.Id, Format = PluginFormats.Builtin };
-            Assert.True(TabForge.Avalonia.Views.Fx.BuiltinEditors.HasWindow(slot), info.Name);
-            Assert.True(TabForge.Avalonia.Views.Fx.BuiltinEditors.IsBuiltin(slot));
+            Assert.True(TabForge.Avalonia.Views.Builtin.BuiltinEditors.HasWindow(slot), info.Name);
+            Assert.True(TabForge.Avalonia.Views.Builtin.BuiltinEditors.IsBuiltin(slot));
             using var effect = BuiltinEffectFactory.Create(info.Id, Rate, 512);
             var list = effect.GetParameters();
             Assert.NotEmpty(list);

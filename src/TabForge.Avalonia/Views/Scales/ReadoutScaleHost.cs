@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using TabForge.Services.Music;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the part of a scale host that reads the status bar's scale readout (the section at the playhead, the one shared pick): the readout, the settings, the
 //   refresh event and the pick calls. The status bar and the fretboard hosts derive from it and add their extras, their greyed sections and how a pick is kept.

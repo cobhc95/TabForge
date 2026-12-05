@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Input;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the velocity lane's gestures: a press sets the bar under it; a sweep paints (each bar the pointer passes takes its height); Shift draws a
 //       straight ramp from the press to the pointer; with a selection only the selected bars are shaped; a drag held on a selected bar moves every

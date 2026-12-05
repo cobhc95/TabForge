@@ -16,7 +16,7 @@ using TabForge.Presenters.PianoRoll;
 using TabForge.Services.Hotkeys;
 using TabForge.Text;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the 'Move notes' popup (T with notes selected), a light-dismiss Popup centred over the piano roll on the app's dark card (theme brushes; its logical parent is the
 //   anchor, as the other popups do, so it gets the theme and control templates): the title and 'n notes selected', 'How should they move?' with the Half steps / Stay in the

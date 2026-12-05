@@ -20,6 +20,7 @@ using TabForge.Presenters;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Audio.Contracts;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia.Views;
 

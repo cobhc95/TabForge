@@ -9,7 +9,7 @@ using TabForge.Audio.Contracts.Builtin;
 using EqEffect = TabForge.Audio.Contracts.Builtin.EqParameters;
 using TabForge.Avalonia.Views.Dialogs;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the EQ frequency curve (20 Hz to 20 kHz, plus and minus 18 dB) computed from the filter coefficients (EqDesign, the same as the sound), and the four band
 //   points on it: drag = frequency and gain, mouse wheel = Q, double-click = reset the band; a coloured dot per band (hollow when the band is off), the last

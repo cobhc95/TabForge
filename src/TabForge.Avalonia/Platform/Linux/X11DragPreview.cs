@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Linux;
 
 // Owns: carrying the X thread hover / cancel events to the UI thread for the drop preview: only the latest point is kept per UI turn (the UI never queues
 //   a backlog), a cancel always lands after the hovers before it, and the last hover result feeds the next XdndStatus reply.

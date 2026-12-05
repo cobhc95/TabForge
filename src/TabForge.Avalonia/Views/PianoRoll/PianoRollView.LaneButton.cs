@@ -11,7 +11,7 @@ using TabForge.Avalonia.Platform.Controls;
 using TabForge.Menus;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the lane button at the left end of the lane strip under the grid: a toolbar-size dropdown button (PianoRollToolbarLayout, PianoRollToolLook's
 //   field look: a filled, bordered button, the accent edge while open or focused) labelled "LANE: <NAME>" (the compact mode caption's DropdownCaption: upper case, drawn chevron after the label), in the accent-tinted look

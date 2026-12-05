@@ -69,6 +69,8 @@ public sealed class ArchitectureGuardTests
     {
         // One static partial class SelfTest spans every self-test folder, and a partial type has one namespace: the bare TabForge.
         ("TabForge.Avalonia/SelfTests/", "TabForge.Core"),
+        // The class TabForge.Avalonia.MainWindow: a namespace cannot share the name of a type, so its folder keeps the project's namespace.
+        ("TabForge.Avalonia/MainWindow/", "TabForge.Avalonia"),
         // The per-OS halves of the platform ports: the Windows folder is left out of the portable build, so users import the one namespace every target has.
         ("TabForge.Audio.Contracts/Platform/", "TabForge.Audio.Contracts/Platform"),
         // Partial parts of SettingsCatalog that sit with their feature: a partial type has one namespace, the one of its home folder.
@@ -507,6 +509,7 @@ public sealed class ArchitectureGuardTests
     [InlineData("TabForge.Audio.Contracts/Midi/Processors/X.cs", "TabForge.Audio.Contracts.Midi.Processors", "TabForge.Audio.Contracts.Midi.Processors")]
     [InlineData("TabForge.Audio.Contracts/Platform/Windows/X.cs", "TabForge.Audio.Contracts.Platform", "TabForge.Audio.Contracts.Platform")]
     [InlineData("TabForge.Avalonia/SelfTests/Release/Fuzz/X.cs", "TabForge", "TabForge")]
+    [InlineData("TabForge.Avalonia/MainWindow/Menus/X.cs", "TabForge.Avalonia", "TabForge.Avalonia")]
     [InlineData("TabForge.Core/Features/Video/VideoSettingsRows.cs", "TabForge.Services.Settings", "TabForge.Services.Settings")]
     [InlineData("TabForge.AudioEngine/Session/X.cs", "TabForge.AudioEngine", "TabForge.AudioEngine")]
     public void NamespaceRuleMapsFoldersToNamespaces(string path, string twoLevels, string wholePath)

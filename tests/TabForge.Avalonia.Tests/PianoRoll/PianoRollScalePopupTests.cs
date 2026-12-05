@@ -4,7 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Avalonia.Platform.Controls;
-using TabForge.Avalonia.Views;
+using TabForge.Avalonia.Views.PianoRoll;
 using TabForge.Avalonia.Views.TransportPopups;
 using TabForge.Documents;
 using TabForge.Presenters.PianoRoll;

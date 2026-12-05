@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Platform.Linux;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

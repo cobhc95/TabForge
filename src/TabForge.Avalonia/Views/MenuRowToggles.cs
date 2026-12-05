@@ -11,6 +11,7 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using TabForge.Platform.Theme;
 using TabForge.Menus;
+using TabForge.Avalonia.Metrics;
 
 
 namespace TabForge.Avalonia.Views;

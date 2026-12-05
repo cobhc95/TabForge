@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Platform.DragDrop;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;

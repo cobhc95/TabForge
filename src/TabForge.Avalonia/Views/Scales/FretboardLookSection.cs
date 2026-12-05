@@ -8,10 +8,9 @@ using Avalonia.Layout;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
-using TabForge.Avalonia.Views;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the FRETBOARD LOOK section of the fretboard popup: the style chips, the colour swatches (Custom… opens the colour picker),
 //   the opacity slider, the extras and the Clear highlight / Done buttons. Every change is written to the editing settings and applies live to the fretboard and keyboard.

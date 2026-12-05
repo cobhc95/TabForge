@@ -9,7 +9,7 @@ using TabForge.Documents;
 using TabForge.Presenters;
 using TabForge.Services.Project;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Autosave;
 
 // Owns: the window's side of its autosave: its tabs, the process's windows (for the songs that left a window), the autosave interval, whether a song
 //     plays, the recovery question and the tab a recovered song opens in.

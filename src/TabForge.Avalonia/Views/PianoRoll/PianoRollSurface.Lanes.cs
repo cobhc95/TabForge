@@ -7,7 +7,7 @@ using Avalonia.Input;
 using TabForge.Platform;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the controller lanes (CC, pitch bend, program change and channel aftertouch on a MIDI track: a drag draws a line of points on the
 //       snap step (a stepped program point from its beat), the Erase tool erases a span, committed on release as one step, drawn as held steps

@@ -14,6 +14,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.PianoRoll;
 
 namespace TabForge.Avalonia.Views.Midi;
 

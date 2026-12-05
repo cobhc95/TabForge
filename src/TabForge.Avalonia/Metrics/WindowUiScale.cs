@@ -4,11 +4,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
+using TabForge.Avalonia.Settings;
 using TabForge.Avalonia.Views;
 using TabForge.Platform.Theme;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Metrics;
 
 // Owns: the one way a window follows the Appearance UI scale: a LayoutTransformControl around its content, the subscription to
 //     ThemeSettingsBinding.UiScaleChanged with detach on close, and the outer-DIP size maths (scale, working area, default size).

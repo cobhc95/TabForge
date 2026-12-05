@@ -24,6 +24,7 @@ using TabForge.Services.Music;
 using TabForge.Services.Sections;
 using TabForge.Services.Timeline;
 using TabForge.Services.Tracks;
+using TabForge.Avalonia.Platform.DragDrop;
 
 namespace TabForge.Avalonia.Platform;
 

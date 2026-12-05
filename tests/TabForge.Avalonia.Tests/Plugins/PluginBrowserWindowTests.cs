@@ -15,6 +15,7 @@ using TabForge.Platform;
 using TabForge.Plugins;
 using TabForge.Presenters;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Metrics;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

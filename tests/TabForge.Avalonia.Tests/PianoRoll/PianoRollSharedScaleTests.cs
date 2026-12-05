@@ -5,10 +5,10 @@ using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using TabForge.Avalonia.Views;
-using TabForge.Avalonia.Views.TransportPopups;
 using TabForge.Services.Settings;
 using TabForge.Services.Music;
+using TabForge.Avalonia.Views.PianoRoll;
+using TabForge.Avalonia.Views.Scales;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

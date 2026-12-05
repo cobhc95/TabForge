@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Windows;
 
 // Owns: attaching a double-clicked (console-less) Windows process to its parent's console so a start-up failure can be printed.
 internal static class WindowsConsole

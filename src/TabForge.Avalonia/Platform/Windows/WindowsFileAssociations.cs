@@ -4,7 +4,7 @@ using Microsoft.Win32;
 using TabForge.Platform;
 using TabForge.Services.Files;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Windows;
 
 // Owns: the Avalonia app's Windows adapter for the file-association port: the per-user (HKCU\Software\Classes) reads and writes of TabForge's
 //   ProgIDs and "Open with" entries, and the Explorer refresh (SHChangeNotify).

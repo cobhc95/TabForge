@@ -6,13 +6,13 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
-using TabForge.Avalonia.Views.TransportPopups;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presets;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Services.Music;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Views.Scales;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

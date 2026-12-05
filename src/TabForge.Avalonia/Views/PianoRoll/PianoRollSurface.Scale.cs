@@ -3,7 +3,7 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll surface's scale lock display: while the lock is on, the rows outside the locked scale dim so the in-key rows stand out.
 // Does not own: the rows (PianoRollSurface), the scale table (PianoRollScale) or the snap (PianoRollScaleLock).

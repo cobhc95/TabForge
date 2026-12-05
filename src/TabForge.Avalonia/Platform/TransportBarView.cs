@@ -18,6 +18,7 @@ using TabForge.Menus;
 using TabForge.Presenters;
 using TabForge.Services.Hotkeys;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia.Platform;
 

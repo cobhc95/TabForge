@@ -6,7 +6,7 @@ using Avalonia.Styling;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the brushes and text the drawn controls of the built-in effect windows share: a theme resource by key, a palette colour (Success, Warning, Danger, Accent)
 //   of the theme on screen, and a small muted label. Every colour is a theme or palette key, so both themes and any accent follow.

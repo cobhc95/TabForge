@@ -9,7 +9,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Audio.Contracts.Builtin;
 using TabForge.Audio.Contracts.Plugins;
-using TabForge.Avalonia.Views.Fx;
+using TabForge.Avalonia.Views.Builtin;
 using TabForge.Models;
 using TabForge.Plugins;
 using Xunit;

@@ -10,6 +10,7 @@ using TabForge.Presenters;
 using TabForge.Avalonia.Playback;
 using TabForge.Services.Settings;
 using TabForge.Services.App;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia;
 

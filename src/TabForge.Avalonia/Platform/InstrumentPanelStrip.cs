@@ -16,6 +16,7 @@ using TabForge.Menus;
 using TabForge.Services.Settings;
 using TabForge.Services.Instruments;
 using TabForge.Services.Tracks;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia.Platform;
 

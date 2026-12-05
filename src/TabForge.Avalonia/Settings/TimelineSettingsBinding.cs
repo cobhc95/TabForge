@@ -5,7 +5,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Services.Settings;
 using TabForge.Services.Timeline;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Settings;
 
 // Owns: copying the Timeline and Tracks rows of the Settings window onto every arrangement pane: the ruler bar numbers, the section names, brackets,
 //   glow and bracket thickness, the hide-empty-grid, bar glow, track line, playhead style, row height, Add-track lane, master lane and similar section

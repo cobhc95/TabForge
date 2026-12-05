@@ -12,6 +12,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using TabForge.Avalonia.Views;
 using TabForge.Menus;
+using TabForge.Avalonia.Commands;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

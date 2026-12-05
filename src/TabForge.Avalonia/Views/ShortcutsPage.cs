@@ -14,6 +14,7 @@ using TabForge.Presenters;
 using TabForge.Platform.Theme;
 using TabForge.Services.Hotkeys;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Platform;
 
 namespace TabForge.Avalonia.Views;
 

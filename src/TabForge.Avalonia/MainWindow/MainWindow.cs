@@ -18,6 +18,8 @@ using TabForge.Presenters;
 using TabForge.Services.Files;
 using TabForge.Services.Instruments;
 using TabForge.Services.Project;
+using TabForge.Avalonia.Autosave;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia;
 

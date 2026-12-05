@@ -7,6 +7,8 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using TabForge.Avalonia.Metrics;
+using TabForge.Avalonia.Settings;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Views.Midi;

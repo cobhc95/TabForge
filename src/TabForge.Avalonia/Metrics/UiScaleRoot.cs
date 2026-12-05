@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Metrics;
 
 /// <summary>
 /// Avalonia's LayoutTransformControl gives a scaled child the largest rectangle its transform fits, which for a scale below 1 in a

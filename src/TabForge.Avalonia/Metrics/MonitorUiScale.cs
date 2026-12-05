@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using TabForge.Platform.Theme;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Metrics;
 
 // Owns: reading the monitor a window is on (working area in DIPs and display scaling) for the interface-size recommendation, and applying
 //     that recommendation while the user has not chosen a size of their own.

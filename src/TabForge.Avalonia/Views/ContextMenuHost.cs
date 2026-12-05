@@ -1,4 +1,5 @@
 using System;
+using TabForge.Avalonia.Commands;
 using TabForge.Services.Editing;
 
 namespace TabForge.Avalonia.Views;

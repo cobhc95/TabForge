@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Presenters;
 using Xunit;

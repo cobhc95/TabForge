@@ -1,4 +1,5 @@
 using TabForge.Avalonia;
+using TabForge.Avalonia.Platform.DragDrop;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

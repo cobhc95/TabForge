@@ -9,7 +9,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the toolbar's selection fields: how many notes are selected and their Start, End, Length, Pitch, Velocity and Muted, as numbers you can
 //       type, followed by Audition, Follow playback, zoom, Ghosts and the track chip in the shared flow. One note shows its own values; several show a range ("C4 … G4"), and a typed start, pitch or velocity shifts them all by the same

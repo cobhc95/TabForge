@@ -27,6 +27,7 @@ using TabForge.Services.Editing;
 using TabForge.Services.Instruments;
 using TabForge.Services.Settings;
 using TabForge.Presets.FullDemoSong;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia.Tests;
 

@@ -3,35 +3,11 @@
 TabForge.AudioEngine/Host|TabForge.AudioEngine|3
 # Video's Windows COM declarations: the portable build leaves this folder out, and VideoEncoderFactory names them in code only the Windows build compiles.
 TabForge.Core/Platform/Windows|TabForge.Features.Video|2
-# The app.
+# The app. App: a namespace TabForge.Avalonia.App would share the name of the App class and hide it at every use.
 TabForge.Avalonia/App|TabForge.Avalonia|3
-TabForge.Avalonia/Autosave|TabForge.Avalonia|2
-TabForge.Avalonia/Commands|TabForge.Avalonia|1
-TabForge.Avalonia/Commands|TabForge.Avalonia.Views|1
-TabForge.Avalonia/Features|TabForge.Avalonia|1
-TabForge.Avalonia/MainWindow/Clips|TabForge.Avalonia|13
-TabForge.Avalonia/MainWindow/Editing|TabForge.Avalonia|8
-TabForge.Avalonia/MainWindow/File|TabForge.Avalonia|9
-TabForge.Avalonia/MainWindow/Menus|TabForge.Avalonia|17
-TabForge.Avalonia/MainWindow/Timeline|TabForge.Avalonia|10
-TabForge.Avalonia/MainWindow/Tools|TabForge.Avalonia|6
-TabForge.Avalonia/MainWindow/Tracks|TabForge.Avalonia|14
-TabForge.Avalonia/MainWindow/Transport|TabForge.Avalonia|2
-TabForge.Avalonia/MainWindow|TabForge.Avalonia|27
-TabForge.Avalonia/Metrics|TabForge.Avalonia|9
+# UiMetrics.cs: two Recording feature files call its extension methods, and a using of a Metrics namespace there would add entries to RecordingFeatureBaseline.txt.
+TabForge.Avalonia/Metrics|TabForge.Avalonia|1
+# ArmedInputPill.cs declares the Recording view namespace from the shared controls folder: moving the file or renaming its namespace would add an entry to RecordingFeatureBaseline.txt.
 TabForge.Avalonia/Platform/Controls|TabForge.Avalonia.Features.Recording.View|1
-TabForge.Avalonia/Platform/DragDrop|TabForge.Avalonia|2
-TabForge.Avalonia/Platform/Linux|TabForge.Avalonia.Platform|5
-TabForge.Avalonia/Platform/Windows|TabForge.Avalonia.Platform|5
-TabForge.Avalonia/Platform|TabForge.Avalonia|1
-TabForge.Avalonia/Settings|TabForge.Avalonia|4
-TabForge.Avalonia/Views/Builtin/Compressor|TabForge.Avalonia.Views.Fx|2
-TabForge.Avalonia/Views/Builtin/Delay|TabForge.Avalonia.Views.Fx|1
-TabForge.Avalonia/Views/Builtin/Eq|TabForge.Avalonia.Views.Fx|2
-TabForge.Avalonia/Views/Builtin/Gate|TabForge.Avalonia.Views.Fx|1
-TabForge.Avalonia/Views/Builtin/Limiter|TabForge.Avalonia.Views.Fx|1
-TabForge.Avalonia/Views/Builtin|TabForge.Avalonia.Views.Fx|13
+# A namespace Views.Dock would hide Avalonia's Dock enum (Dock.Top) in every file under TabForge.Avalonia.Views: about 150 uses in 60 files.
 TabForge.Avalonia/Views/Dock|TabForge.Avalonia.Views.Docking|13
-TabForge.Avalonia/Views/PianoRoll|TabForge.Avalonia.Views|28
-TabForge.Avalonia/Views/Presets|(global)|1
-TabForge.Avalonia/Views/Scales|TabForge.Avalonia.Views.TransportPopups|12

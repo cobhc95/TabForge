@@ -5,7 +5,7 @@ using TabForge.Models;
 using TabForge.Services.Music;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the one shared scale pick: the section's scale read through ScaleReadoutEngine, the picks kept in the song (one undo step) or for the session, the
 //   keep-this-pick choice, whether the scale is shown on the fretboard (through the editing settings), the deferred settings save and the Refreshed event, and the links the

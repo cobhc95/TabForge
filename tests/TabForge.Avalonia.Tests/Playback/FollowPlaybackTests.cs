@@ -9,6 +9,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Settings;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;

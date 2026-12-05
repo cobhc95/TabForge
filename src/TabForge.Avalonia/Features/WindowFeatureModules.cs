@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Avalonia.Controls;
+using TabForge.Avalonia.Commands;
 using TabForge.Avalonia.Features.Help;
 using TabForge.Avalonia.Features.LiveInput;
 using TabForge.Avalonia.Features.Lyrics;
@@ -9,7 +10,7 @@ using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Documents;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Features;
 
 internal sealed record WindowTransportFeatureContext(
     MainWindowCommands Commands,

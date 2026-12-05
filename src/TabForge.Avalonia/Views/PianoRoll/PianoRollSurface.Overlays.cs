@@ -8,7 +8,7 @@ using TabForge.Platform.Theme;
 using TabForge.Presenters.PianoRoll;
 using TabForge.Services.Music;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll's hover overlays and their state: the Write tool's ghost note (what a click would write: the snapped cell at the pointer's row, the
 //       Length choice, the chord stack, the scale lock's pitch; translucent track colour, dashed accent edge, the row tinted), the Erase tool's

@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the Piano / Names radio pair above the key strip (the ruler's top-left corner): exactly one on, the accent
 //   look while on (PianoRollToolLook, as the toolbar toggles), keyboard-focusable with tooltips; Piano shows piano

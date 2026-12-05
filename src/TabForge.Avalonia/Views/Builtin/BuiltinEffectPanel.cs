@@ -8,12 +8,13 @@ using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Builtin;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Plugins;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: what the editors of the built-in effects (EQ, Compressor, Limiter, Delay, Noise Gate) share: a panel that the FX chain window embeds (BuiltinEditorHost) or a BuiltinEditorWindow holds (title, preferred size),
 //   the poll of the effect parameters at ChromeMetrics.BuiltinPollMs (about 30 times a second, the master meter's rate: the readouts move with the sound) (one question at a time, asked again after FxParameterPane.LostAfterTicks), handing each answer to the

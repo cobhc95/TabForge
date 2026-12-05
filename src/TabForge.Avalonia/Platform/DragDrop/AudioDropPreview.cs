@@ -6,7 +6,7 @@ using TabForge.Presenters;
 using TabForge.Services.Audio;
 using TabForge.Services.Timeline;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Platform.DragDrop;
 
 // Owns: the landing a file drop previews on the arrangement timeline (the track or a new track, the lane, the span from the
 //   measured lengths or the one-bar estimate, one ghost clip per file, the block's label and the "Bar 17.3 · 0:32.4" readout), so the timeline draws where the files would land before the drop.

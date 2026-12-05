@@ -10,6 +10,8 @@ using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 
+namespace TabForge.Avalonia.Views.Presets;
+
 // Owns: the small icons of a user preset row: the pencil (Rename) and bin (Delete) buttons and the grip of the drag handle. They are 14 DIP ink
 //   shapes with no box behind them: full-contrast theme ink at rest, the accent (pencil) or the danger colour (bin) under the pointer, a softer ink
 //   while pressed; the tooltip and the automation name name the action and the preset.

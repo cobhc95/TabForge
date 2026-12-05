@@ -9,7 +9,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the Piano / Tab pills in the main menu row (right side, left of the layout icons; MainWindowMenu docks them): the lit pill is the view
 //       shown for the current track, a click on the other switches that track's view (the same command as the right-click rows). Hover and pressed

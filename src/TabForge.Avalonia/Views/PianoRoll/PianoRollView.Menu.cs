@@ -4,11 +4,12 @@ using System.Globalization;
 using System.Linq;
 using Avalonia.Controls;
 using TabForge.Audio.Contracts;
+using TabForge.Avalonia.Commands;
 using TabForge.Avalonia.Platform;
 using TabForge.Menus;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll's right-click menu: the rows (Core PianoRollMenus) for the note or empty grid under the pointer, Clear loop on top inside the
 //       loop, and running them: the piano roll's own rows here (the Velocity and Transpose values asked for first), Clear loop and Show in score

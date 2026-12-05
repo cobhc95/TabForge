@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TabForge.Avalonia.Settings;
 using TabForge.Services.Settings;
 using Xunit;
 

@@ -12,6 +12,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Avalonia.Views.Midi;
+using TabForge.Avalonia.Views.PianoRoll;
 using TabForge.Models;
 using TabForge.Platform;
 using TabForge.Platform.Theme;

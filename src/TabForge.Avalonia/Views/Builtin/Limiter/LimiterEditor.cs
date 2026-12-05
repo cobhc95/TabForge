@@ -5,10 +5,11 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using TabForge.Audio.Contracts;
 using LimiterEffect = TabForge.Audio.Contracts.Builtin.LimiterParameters;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the limiter window: input gain, ceiling (dBTP), release and auto release, bypass, the gain-reduction and output-level meters, and the look-ahead / latency line.
 // Does not own: the poll and the engine talk (BuiltinEffectPanel), the sound (LimiterEffect).

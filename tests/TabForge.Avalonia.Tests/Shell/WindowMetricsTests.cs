@@ -5,6 +5,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using TabForge.Avalonia.Metrics;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

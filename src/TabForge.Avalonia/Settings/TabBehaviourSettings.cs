@@ -7,7 +7,7 @@ using TabForge.Platform;
 using TabForge.Services.Settings;
 using TabForge.Shell;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Settings;
 
 // Owns: the tab-behaviour decisions the Tabs settings drive: what a middle-click on a tab does, and a middle-click on empty
 //   title-bar space that opens a tab.

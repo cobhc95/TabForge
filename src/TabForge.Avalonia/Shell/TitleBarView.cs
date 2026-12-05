@@ -17,6 +17,7 @@ using TabForge.Services.Features;
 using TabForge.Shell;
 using TabForge.Menus;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Settings;
 using Buttons = TabForge.Avalonia.Shell.CaptionButtons;
 
 namespace TabForge.Avalonia.Shell;

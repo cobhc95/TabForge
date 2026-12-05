@@ -6,7 +6,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: Shift+wheel while notes are selected (0.8.6): the shown lane's values move by one per wheel notch (ten with Ctrl), clamped to the lane's
 //       range: the selected notes' velocities, or a controller lane's points inside the selected notes' time span (pitch bend and program too).

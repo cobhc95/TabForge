@@ -7,7 +7,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Presenters;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll's live layer over the surface, repainted alone (each playback frame, each coalesced MIDI key change) so the notes under it
 //       are not redrawn: the ruler's playhead triangle and the playback needle under it (setting; stopped too, at the stop position; both in the Playback highlight colour), and the piano keys lit live: the keys

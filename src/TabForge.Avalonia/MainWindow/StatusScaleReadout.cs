@@ -1,6 +1,6 @@
 using System;
 using TabForge.Avalonia.Views;
-using TabForge.Avalonia.Views.TransportPopups;
+using TabForge.Avalonia.Views.Scales;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Services.Music;

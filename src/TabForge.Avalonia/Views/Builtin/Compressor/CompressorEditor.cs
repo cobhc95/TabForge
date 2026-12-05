@@ -7,12 +7,13 @@ using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Builtin;
 using CompressorEffect = TabForge.Audio.Contracts.Builtin.CompressorParameters;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Avalonia.Views.Presets;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Presets;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the compressor window: the transfer curve with the live input dot on the left; threshold, ratio, knee, attack, release, makeup, auto makeup and bypass,
 //   the factory presets (Bass, Vocal, Guitar, the same list the FX chain preset box shows) and the gain-reduction and input meters on the right.

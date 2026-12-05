@@ -7,7 +7,7 @@ using TabForge.Platform.Theme;
 using TabForge.Score;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Settings;
 
 // Owns: copying the Score page's settings rows onto the score view: the score text style (ScoreText.ConfigureStyle), the layout spacing,
 //   labels and staff lines, the paper, ink, staff-line and cursor colours, the highlight values, and the page layout (continuous, horizontal).

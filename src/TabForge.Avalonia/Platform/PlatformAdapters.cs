@@ -2,6 +2,7 @@ using TabForge.Platform.Contracts;
 using System;
 using global::Avalonia.Controls;
 using TabForge.Platform;
+using TabForge.Avalonia.Platform.Windows;
 
 namespace TabForge.Avalonia.Platform;
 

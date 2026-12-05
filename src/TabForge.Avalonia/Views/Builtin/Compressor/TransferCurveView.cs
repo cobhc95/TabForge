@@ -7,7 +7,7 @@ using TabForge.Audio.Contracts.Builtin;
 using CompressorEffect = TabForge.Audio.Contracts.Builtin.CompressorParameters;
 using TabForge.Avalonia.Views.Dialogs;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the compressor transfer curve: output level against input level from -60 to 0 dB (the grid every 10 dB, the 1:1 line, the threshold mark, the curve from
 //   CompressorCurve, the same function as the sound) and a dot at the input level the compressor hears now. It repaints only when the settings changed or the dot

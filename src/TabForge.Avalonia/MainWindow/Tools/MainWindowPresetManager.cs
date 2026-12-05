@@ -5,6 +5,7 @@ using TabForge.Avalonia.Views.Presets;
 using TabForge.Presenters;
 using TabForge.Score.Effects;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Commands;
 
 namespace TabForge.Avalonia;
 

@@ -2,7 +2,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

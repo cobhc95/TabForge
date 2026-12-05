@@ -4,10 +4,11 @@ using TabForge.Audio.Contracts;
 using DelayEffect = TabForge.Audio.Contracts.Builtin.DelayParameters;
 using TabForge.Audio.Contracts.Builtin;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the delay window: sync to the song tempo (a note length from 1/1 to 1/32, plain, dotted or triplet) or a time in milliseconds, feedback, mix, ping-pong,
 //   low cut and high cut on the repeats, and bypass. Only the time control that applies is shown.

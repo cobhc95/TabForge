@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.VisualTree;
+using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Shell.Win32;
 using TabForge.Presenters;
 

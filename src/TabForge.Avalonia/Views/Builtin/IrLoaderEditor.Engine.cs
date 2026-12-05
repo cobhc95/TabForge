@@ -6,10 +6,11 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Builtin;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Services.Settings;
 using IrLoaderEffect = TabForge.Audio.Contracts.Builtin.IrLoaderParameters;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the IR Loader window's talk with the engine (the parameter list asked for at the poll rate, one question at a time; values sent as parameters; a file
 //   sent as a partial state and kept in the song as one undo step), the recent-files list, and the picture of the current file computed once on a worker.

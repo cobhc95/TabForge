@@ -5,6 +5,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Menus;
 using TabForge.Models;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Commands;
 
 namespace TabForge.Avalonia.Features.Band;
 

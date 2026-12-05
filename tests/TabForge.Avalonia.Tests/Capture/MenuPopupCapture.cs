@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Avalonia;
 using TabForge.Avalonia.Views;
 using TabForge.Menus;
+using TabForge.Avalonia.Commands;
 using System;
 using System.Linq;
 using Avalonia.Controls;

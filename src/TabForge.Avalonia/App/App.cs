@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia;
 

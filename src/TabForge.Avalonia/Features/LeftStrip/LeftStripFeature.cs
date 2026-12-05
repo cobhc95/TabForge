@@ -12,6 +12,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Features.LeftStrip;
 using TabForge.Platform.Theme;
 using TabForge.Menus;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia.Features.LeftStrip;
 

@@ -4,7 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using TabForge.Avalonia.Platform.Controls;
-using TabForge.Avalonia.Views.TransportPopups;
+using TabForge.Avalonia.Views.Scales;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

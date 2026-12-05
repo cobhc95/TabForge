@@ -2,7 +2,7 @@ using System;
 using Avalonia.Threading;
 using TabForge.Audio;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll's MIDI keyboard input: while the piano roll shows it holds a client of the shared MIDI input (the inputs the app has open;
 //       it never changes which), hearing only the shown track's chosen MIDI device when it has one. Every note-on and note-off lights or clears the key on the piano roll's own keys (PianoRollKeyState, repainted once

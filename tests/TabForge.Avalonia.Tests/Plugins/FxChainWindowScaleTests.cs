@@ -3,6 +3,8 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using TabForge.Avalonia.Metrics;
+using TabForge.Avalonia.Settings;
 using TabForge.Avalonia.Views;
 using Xunit;
 using Xunit.Abstractions;

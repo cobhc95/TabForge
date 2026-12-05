@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Input;
+using TabForge.Avalonia.Platform;
 using TabForge.Menus;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll's keys while it has focus. Bindable on the Shortcuts page (defaults in brackets): the tools Edit, Erase, Split, Mute and Glue
 //       (1-5), Select tool (V), Split (S), Glue (Ctrl+Shift+G), Snap (Alt+S), Quantize (Q), Mute (M), Transpose dialog (T), Zoom to fit (F), Legato

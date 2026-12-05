@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Input;
+using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll key strip's state and gestures: which pitches the selection holds (lit softly), the last
 //   right-clicked pitch (the Shift-range anchor), the hovered key and its modifier preview (Ctrl: this pitch;

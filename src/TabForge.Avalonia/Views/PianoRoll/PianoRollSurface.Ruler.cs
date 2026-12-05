@@ -8,7 +8,7 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll's bar ruler, drawn and handled as the timeline ruler is: bar numbers, the section chips, the loop region as the timeline
 //       draws it (the orange bar with a handle at each end, full strength while the Loop button repeats it, and the faint band down the grid);

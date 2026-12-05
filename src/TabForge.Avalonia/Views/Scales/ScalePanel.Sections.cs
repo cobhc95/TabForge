@@ -4,8 +4,9 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Platform.Controls;
+using TabForge.Avalonia.Views.TransportPopups;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the part of the master scale panel under the shared sections: the host's extra sections (a caps title and the controls the host builds) and the muted
 //   sections of the other hosts, each with its description and a link that opens that host's panel (disabled with a tip when that area is not on screen).

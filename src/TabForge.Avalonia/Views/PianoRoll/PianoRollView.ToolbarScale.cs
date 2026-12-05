@@ -3,13 +3,14 @@ using System.Linq;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.Scales;
 using TabForge.Avalonia.Views.TransportPopups;
 using TabForge.Platform.Theme;
 using TabForge.Presenters.PianoRoll;
 using TabForge.Services.Music;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the toolbar's SCALE group (the scale button that names the scale and opens the master scale panel, and Lock to scale) and STEP INPUT group (the toggle and, only while it
 //       is on, its own 'Scale filter' dropdown: Off, Snap, Only scale notes), the master panel's piano roll host wiring and the tips that name the scale.

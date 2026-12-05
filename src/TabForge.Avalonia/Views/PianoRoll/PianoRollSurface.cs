@@ -8,7 +8,7 @@ using TabForge.Platform;
 using TabForge.Presenters.PianoRoll;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the piano roll's drawn surface: the bar ruler on top, the piano keys on the left, the note grid and the velocity lane at the bottom,
 //       its zoom (pixels per beat, pixels per row) and scroll, the hit tests, and turning pointer gestures and keys into presenter edits. A drag only

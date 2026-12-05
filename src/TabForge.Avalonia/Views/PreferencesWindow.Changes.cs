@@ -18,6 +18,7 @@ using TabForge.Presenters;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Services.Hotkeys;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia.Views;
 

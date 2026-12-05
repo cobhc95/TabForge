@@ -14,6 +14,8 @@ using TabForge.Text;
 using TabForge.Services.Editing;
 using TabForge.Services.Export;
 using TabForge.Services.Settings;
+using TabForge.Avalonia.Platform.Linux;
+using TabForge.Avalonia.Features;
 
 namespace TabForge.Avalonia;
 

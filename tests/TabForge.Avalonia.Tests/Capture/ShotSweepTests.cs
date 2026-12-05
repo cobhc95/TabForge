@@ -22,6 +22,8 @@ using TabForge.Platform.Theme;
 using TabForge.Presenters;
 using TabForge.Services.Bars;
 using TabForge.Services.Editing;
+using TabForge.Avalonia.Settings;
+using TabForge.Avalonia.Metrics;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

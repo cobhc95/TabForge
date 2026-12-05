@@ -4,12 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Avalonia.Input;
-using TabForge.Avalonia.Platform;
 using TabForge.Services.Audio;
 using TabForge.Services.Files;
 using TabForge.Services.Log;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Platform.DragDrop;
 
 // Owns: the portable fallback for a file drag whose GetFiles() is empty (X11 file managers offer only text/uri-list or
 //   x-special/gnome-copied-files): the file:// URI parsing (percent-decoding, UTF-8, comments, the copy/cut word line) and the drag trace line.

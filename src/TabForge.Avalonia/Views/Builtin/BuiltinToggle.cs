@@ -7,7 +7,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views.Dialogs;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the on/off button of the built-in effect editors (Bypass, On, Ping-pong, Auto level ...): TabForge's own toggle look (the "TrackPill" Core look: idle panel fill, hover and press shades,
 //   the selected tint when on), so it matches the app's other toggles. No cursor change.

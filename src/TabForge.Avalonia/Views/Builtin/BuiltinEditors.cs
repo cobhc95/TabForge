@@ -1,10 +1,11 @@
 using System.Linq;
 using Avalonia.Controls;
 using TabForge.Audio.Contracts.Builtin;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: which built-in effect has an editor in TabForge, making it, and popping it out into a window (one per slot: a second open brings the first to the front). A built-in without
 //   one shows the generic controls only. Adding an effect's editor: one case in CreateEditor and in HasWindow.

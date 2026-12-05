@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using TabForge.Avalonia.Features.LeftStrip;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Platform.DragDrop;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views;
 using TabForge.Models;

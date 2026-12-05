@@ -10,6 +10,8 @@ using TabForge.Avalonia.Views.Docking;
 using TabForge.Avalonia.Platform;
 using TabForge.Presenters;
 using TabForge.Services.Hotkeys;
+using TabForge.Avalonia.Commands;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia;
 

@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Plugins;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the pop-out window of a built-in effect editor: the frame (title, opening size, one per slot) around an editor panel; the editor does the rest.
 // Does not own: the editors (BuiltinEffectPanel and its subclasses, IrLoaderEditor), the embedding in the FX chain window (BuiltinEditorHost).

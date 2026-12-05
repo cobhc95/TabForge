@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Windows;
 
 // Owns: ending the one-shot matrix process without running plug-in DLL detach, which can block for ever.
 // It lives in the Windows platform folder so the portability guard does not count the kernel32 imports.

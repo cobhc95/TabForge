@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Styling;
 using TabForge.Avalonia;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Settings;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Services.Settings;

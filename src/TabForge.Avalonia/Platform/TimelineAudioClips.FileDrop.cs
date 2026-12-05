@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Avalonia;
+using TabForge.Avalonia.Platform.DragDrop;
 using TabForge.Models;
 using TabForge.Platform;
 

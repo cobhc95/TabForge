@@ -6,7 +6,7 @@ using Avalonia.Layout;
 using TabForge.Audio.Contracts.Builtin;
 using TabForge.Avalonia.Views.Dialogs;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the parameter controls of the built-in effect windows: a slider row (linear or logarithmic, double-click resets to the default), a choice box for a
 //   stepped parameter, and a check box for a switch. Each shows the value the engine reported without sending it back, and sends only what the person changed.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TabForge.Avalonia.Commands;
 using TabForge.Avalonia.Platform;
 using TabForge.Models;
 using TabForge.Presenters;

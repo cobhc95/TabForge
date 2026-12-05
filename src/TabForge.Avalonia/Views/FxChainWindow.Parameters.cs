@@ -2,6 +2,7 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using TabForge.Audio.Contracts.Plugins;
+using TabForge.Avalonia.Views.Builtin;
 using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Plugins;

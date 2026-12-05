@@ -2,7 +2,7 @@ using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Presenters.PianoRoll;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the key strip's paint in theme tokens: each white key its own key (own fill, thin gap line, slightly
 //   rounded corners), black keys on top at 60% width, octave labels on C, the held key in the accent, the hovered

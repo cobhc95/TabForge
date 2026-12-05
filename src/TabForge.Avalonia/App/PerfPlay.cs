@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
+using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Transport;
 
 namespace TabForge.Avalonia;

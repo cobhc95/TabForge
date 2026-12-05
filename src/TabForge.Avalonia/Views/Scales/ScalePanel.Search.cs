@@ -9,8 +9,9 @@ using Avalonia.Layout;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Services.Music;
+using TabForge.Avalonia.Views.TransportPopups;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 // Owns: the scale list under the selected Pick another card: the "Find a scale…" box that filters as you type, the grouped result list ("Best matches" first, then
 //   family headers, the starred Favourites first; name, notes, the confidence the detected cards show, the fit as a short text and a star to favourite the scale type) and the keyboard (type to filter, Up/Down, Enter picks).

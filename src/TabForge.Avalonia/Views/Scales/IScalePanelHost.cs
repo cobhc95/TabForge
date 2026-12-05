@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using TabForge.Services.Music;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia.Views.TransportPopups;
+namespace TabForge.Avalonia.Views.Scales;
 
 /// <summary>A section a host adds at the bottom of the master scale panel (or in its second column): a caps title and the controls it builds.</summary>
 /// <param name="Title">The caps title ("OPTIONS", "FRETBOARD LOOK").</param>

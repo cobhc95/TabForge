@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using TabForge.Avalonia.Views.Dialogs;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the two small drawn indicators of the built-in effect windows: a horizontal level bar (gain reduction from the right, a level from the left, with an
 //   optional marker such as the gate threshold) and a round on / off light (the gate open light). They repaint only when the shown value really changed.

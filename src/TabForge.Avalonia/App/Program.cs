@@ -76,7 +76,7 @@ public static class Program
     /// <summary>Ends the one-shot matrix process without running plug-in DLL_PROCESS_DETACH (which can block for ever).</summary>
     private static void EndMatrixProcess(int code)
     {
-        if (OperatingSystem.IsWindows()) Platform.WindowsProcessExit.Terminate(code);
+        if (OperatingSystem.IsWindows()) Platform.Windows.WindowsProcessExit.Terminate(code);
         else Environment.Exit(code);
     }
 
@@ -260,7 +260,7 @@ public static class Program
             // WinExe double-clicked from Explorer has no console to attach to: AttachConsole fails and the write below is dropped.
             if (OperatingSystem.IsWindows())
             {
-                try { TabForge.Avalonia.Platform.WindowsConsole.AttachParent(); }
+                try { TabForge.Avalonia.Platform.Windows.WindowsConsole.AttachParent(); }
                 catch (Exception) { } // swallow: a double-clicked app has no parent console to attach to
             }
             Console.Error.WriteLine("TabForge failed to start: " + ex.GetType().FullName + ": " + ex.Message);

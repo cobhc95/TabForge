@@ -1,6 +1,8 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using TabForge.Avalonia.Metrics;
+using TabForge.Avalonia.Views.PianoRoll;
 
 namespace TabForge.Avalonia.Views;
 

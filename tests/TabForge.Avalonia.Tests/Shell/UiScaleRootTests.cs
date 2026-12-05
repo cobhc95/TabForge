@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
+using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Views;
 using TabForge.Plugins;
 using Xunit;

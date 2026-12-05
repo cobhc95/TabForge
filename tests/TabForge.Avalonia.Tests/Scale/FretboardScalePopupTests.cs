@@ -8,7 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
-using TabForge.Avalonia.Views.TransportPopups;
+using TabForge.Avalonia.Views.Scales;
 using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Presets;

@@ -1,4 +1,5 @@
 using TabForge.Avalonia;
+using TabForge.Avalonia.Settings;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Services.Hotkeys;

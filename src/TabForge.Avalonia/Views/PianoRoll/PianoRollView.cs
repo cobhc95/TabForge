@@ -2,6 +2,7 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using TabForge.Avalonia.Commands;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Transport;
 using TabForge.Documents;
@@ -15,7 +16,7 @@ using TabForge.Services.Music;
 using TabForge.Services.Settings;
 using TabForge.Services.Timeline;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 /// <summary>What the piano roll needs from the window: the song, the playback, the shared snap settings, the loop, the sounds, the settings and the
 /// refresh after an edit. Every member has a harmless default, so a test can build the view with only a song.</summary>

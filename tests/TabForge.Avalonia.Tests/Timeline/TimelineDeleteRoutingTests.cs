@@ -19,6 +19,7 @@ using TabForge.Services.Bars;
 using TabForge.Services.Hotkeys;
 using TabForge.Services.Settings;
 using TabForge.Services.Tracks;
+using TabForge.Avalonia.Commands;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;

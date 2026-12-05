@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using TabForge.Platform.Theme;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Metrics;
 
 // Owns: the sizes of the fretboard's own chrome: the Customize Fretboard pill and its panel.
 // Does not own: the fretboard drawing (FretboardArtist) or the panel's rows (FretboardSettingsWindow).

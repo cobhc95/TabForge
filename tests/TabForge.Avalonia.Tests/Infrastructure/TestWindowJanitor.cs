@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using TabForge.Avalonia.Metrics;
 using Xunit.Sdk;
 
 [assembly: TabForge.Avalonia.Tests.TestWindowJanitor]

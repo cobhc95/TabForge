@@ -4,7 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using TabForge.Avalonia.Platform.Controls;
 
-namespace TabForge.Avalonia.Views;
+namespace TabForge.Avalonia.Views.PianoRoll;
 
 // Owns: the lane's show/hide chevron, at the right end of the lane header strip: a flat header button (FlatToolButton) whose glyph points down while the
 //   lane shows and up while it is hidden. A press flips the lane (the same as a press on the strip outside the lane picker).

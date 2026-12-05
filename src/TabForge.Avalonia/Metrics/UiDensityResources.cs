@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using TabForge.Platform.Theme;
 using TabForge.Services.Settings;
 
-namespace TabForge.Avalonia;
+namespace TabForge.Avalonia.Metrics;
 
 /// <summary>Publishes the chrome padding and height resources for the appearance density; styles bind them with DynamicResource so Apply updates every open window at once.</summary>
 public static class UiDensityResources

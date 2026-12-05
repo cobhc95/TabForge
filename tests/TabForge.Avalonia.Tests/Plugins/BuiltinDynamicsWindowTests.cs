@@ -12,7 +12,7 @@ using TabForge.AudioEngine.Builtin.Compressor;
 using TabForge.AudioEngine.Builtin.Delay;
 using TabForge.AudioEngine.Builtin.Gate;
 using TabForge.AudioEngine.Builtin.Limiter;
-using TabForge.Avalonia.Views.Fx;
+using TabForge.Avalonia.Views.Builtin;
 using TabForge.Models;
 using TabForge.Plugins;
 using Xunit;

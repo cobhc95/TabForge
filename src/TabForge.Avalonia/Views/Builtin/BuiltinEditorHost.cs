@@ -2,10 +2,11 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the built-in effect editor embedded in the FX chain window's editor area (where a plug-in's editor shows): it makes the editor of the focused slot, lets it fill the width
 //   of the area (its groups wrap) and the height (its graph stretches), and scrolls only when the area is too short, and drops it again (its polling stops when it leaves the window).

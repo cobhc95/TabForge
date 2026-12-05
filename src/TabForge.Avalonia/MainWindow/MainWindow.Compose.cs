@@ -25,6 +25,9 @@ using TabForge.Services.Settings;
 using TabForge.Services.Hotkeys;
 using TabForge.Services.Music;
 using TabForge.Services.Timeline;
+using TabForge.Avalonia.Autosave;
+using TabForge.Avalonia.Settings;
+using TabForge.Avalonia.Metrics;
 
 namespace TabForge.Avalonia;
 

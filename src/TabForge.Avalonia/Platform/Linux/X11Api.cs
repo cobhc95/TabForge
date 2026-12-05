@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Linux;
 
 // Owns: the libX11 / libc entry points the XDND drop target uses (our own connection; no new native dependency) and the XEvent byte offsets (LP64).
 // Does not own: the protocol (XdndTarget) or the thread (X11FileDrop).

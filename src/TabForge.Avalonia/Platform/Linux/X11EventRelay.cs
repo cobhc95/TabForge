@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
 
-namespace TabForge.Avalonia.Platform;
+namespace TabForge.Avalonia.Platform.Linux;
 
 // Owns: handing the XDND client messages that arrive on Avalonia's own X connection to our drop target. A source sends them with XSendEvent to the
 //   window it found, and X delivers such an event only to the client that created that window. GTK4 (4.14 gdk_x11_drag_find_surface) uses an

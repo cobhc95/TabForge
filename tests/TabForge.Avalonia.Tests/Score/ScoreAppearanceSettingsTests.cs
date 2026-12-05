@@ -1,6 +1,7 @@
 using Avalonia.Headless.XUnit;
 using TabForge.Avalonia;
 using TabForge.Avalonia.Platform;
+using TabForge.Avalonia.Settings;
 using TabForge.Platform;
 using TabForge.Services.Settings;
 using Xunit;

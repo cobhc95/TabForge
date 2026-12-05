@@ -5,10 +5,11 @@ using Avalonia.Layout;
 using TabForge.Audio.Contracts;
 using GateEffect = TabForge.Audio.Contracts.Builtin.GateParameters;
 using TabForge.Avalonia.Views.Dialogs;
+using TabForge.Avalonia.Views.Fx;
 using TabForge.Models;
 using TabForge.Plugins;
 
-namespace TabForge.Avalonia.Views.Fx;
+namespace TabForge.Avalonia.Views.Builtin;
 
 // Owns: the noise gate window: threshold, attack, hold, release, range and bypass, the open / closed light, and the input level bar with the threshold mark.
 // Does not own: the poll and the engine talk (BuiltinEffectPanel), the sound (GateEffect).
