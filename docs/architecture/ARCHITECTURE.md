@@ -188,6 +188,7 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 | `Source/src/TabForge.Core/Services/Export/LegacyGp/` | Guitar Pro legacy formats |
 | `Source/src/TabForge.Core/Services/Features/` | Settings contribution and composition contracts |
 | `Source/src/TabForge.Core/Services/Files/` | Input limits, path policy and safe writes |
+| `Source/src/TabForge.Core/Services/Fingering/` | String and fret choice for pitch-only notes; names only Models (Editing and Midi will call it) |
 | `Source/src/TabForge.Core/Services/Hotkeys/` | Command key catalogue and bindings |
 | `Source/src/TabForge.Core/Services/Import/` | File routes and format readers |
 | `Source/src/TabForge.Core/Services/Instruments/` | Sound banks, instruments and mappings |
