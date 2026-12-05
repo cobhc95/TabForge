@@ -370,8 +370,9 @@ public static class DiskStreamer
     /// <summary>Players currently streamed.</summary>
     public static int Count { get { lock (Players) return Players.Count; } }
     /// <summary>Players handed over whose files the disk thread has not closed yet.</summary>
-    public static int PendingClose { get { lock (Players) return Leaving.Count + Volatile.Read(ref _closing); } }
-    private static int _closing;
+    public static int PendingClose { get { lock (Players) return Leaving.Count; } }
+    // Environment.TickCount64 until which the thread tops up at the idle interval: long.MaxValue while a transport plays, 2 s after a stopped one moved.
+    private static long _busyUntil;
     private static volatile bool _parked;
     /// <summary>The thread is parked (no players): it costs no wake-ups at all.</summary>
     public static bool Parked => _parked;
@@ -382,8 +383,19 @@ public static class DiskStreamer
     public static bool Running => _thread is { IsAlive: true };
     /// <summary>Wakes the parked thread (nothing registered) when players arrive or leave.</summary>
     private static readonly AutoResetEvent Wake = new(false);
-    /// <summary>Idle interval: rings hold ~1.4 s, so 8 ms between top-ups is plenty; hungry rings (below half, or a seek) get 1 ms.</summary>
-    private const int IdleSleepMs = 8, HungrySleepMs = 1;
+    /// <summary>Idle interval: rings hold ~1.4 s, so 8 ms between top-ups is plenty; hungry rings (below half, or a seek) get 1 ms.
+    /// With every transport stopped no ring drains and the audio thread asks for nothing (ClipPlayer.Mix returns), so it looks every 500 ms only.</summary>
+    private const int IdleSleepMs = 8, HungrySleepMs = 1, StoppedSleepMs = 500, NudgeBusyMs = 2000;
+
+    /// <summary>
+    /// Command reader thread, after a position or transport command: <paramref name="anyPlaying"/> says whether any song transport plays now. Wakes the
+    /// thread and keeps it at the idle interval while one plays, or for 2 s after a stopped one moved. Never called from the audio callback.
+    /// </summary>
+    public static void Nudge(bool anyPlaying)
+    {
+        Volatile.Write(ref _busyUntil, anyPlaying ? long.MaxValue : Environment.TickCount64 + NudgeBusyMs);
+        Wake.Set();
+    }
 
     public static void Register(IEnumerable<ClipPlayer> players)
     {
@@ -421,16 +433,15 @@ public static class DiskStreamer
                 lock (Players)
                 {
                     work.Clear(); work.AddRange(Players);
-                    closing.Clear(); closing.AddRange(Leaving); Leaving.Clear();
-                    Volatile.Write(ref _closing, closing.Count);
+                    closing.Clear(); closing.AddRange(Leaving);   // they stay in Leaving (counted as pending) until closed; only this thread removes
                 }
                 // Removed before this pass: the previous pass (same thread) has finished with them.
                 foreach (var player in closing)
                 {
                     try { player.CloseOnDiskThread(); }
                     catch (Exception ex) { Interlocked.Increment(ref _faults); player.Log.Write($"audio clip could not be closed: {player.Spec.File}: {ex.Message}"); }
-                    Interlocked.Decrement(ref _closing);
                 }
+                if (closing.Count > 0) lock (Players) Leaving.RemoveRange(0, closing.Count);
                 closing.Clear();
                 foreach (var player in work)
                 {
@@ -448,11 +459,12 @@ public static class DiskStreamer
             catch (Exception ex) { Interlocked.Increment(ref _faults); foreach (var log in work.Select(p => p.Log).Distinct()) log.Write($"disk thread: {ex.Message}"); }   // each session with players on this shared thread
             Interlocked.Increment(ref _passes);
             // Nothing registered: park until players arrive or leave (Register / Unregister set Wake). Else top up at the idle
-            // interval, or at 1 ms while a ring is hungry.
+            // interval, or at 1 ms while a ring is hungry; with every transport stopped, at the stopped interval (Nudge wakes it).
+            // The audio thread's seek requests are polled, never signalled: a kernel call from the callback is not allowed.
             if (parked) { lock (Players) parked = Players.Count == 0 && Leaving.Count == 0; }
             if (parked) { _parked = true; Wake.WaitOne(); _parked = false; }
             else if (hungry) Thread.Sleep(HungrySleepMs);
-            else Wake.WaitOne(IdleSleepMs);
+            else Wake.WaitOne(Environment.TickCount64 < Volatile.Read(ref _busyUntil) ? IdleSleepMs : StoppedSleepMs);
         }
     }
 }

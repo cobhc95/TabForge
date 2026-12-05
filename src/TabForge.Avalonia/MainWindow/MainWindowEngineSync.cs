@@ -28,6 +28,7 @@ public static class MainWindowEngineSync
     public static void Register(Window window, MainWindowDocumentPanes panes, MainWindowTabs songs, AvaloniaPlaybackSessions? playback, MainWindowSettings? settings,
         Action<string>? showStatus = null, SharedMeterTick? meterTick = null)
     {
+        if (meterTick is not null) WireMeterTick(window, playback?.Engine, meterTick);
         if (playback is null || settings is null) return;
         playback.AttachSettings(settings.Settings.Audio, settings.Settings.Plugins);
         if (playback.Engine is { } engine)
@@ -74,6 +75,25 @@ public static class MainWindowEngineSync
             arrangement.Input.TrackMuteSoloToggled += mixPush.Request;
             arrangement.Input.TrackLevelChanged += mixPush.Request;
             window.Closed += (_, _) => mixPush.Cancel();
+        };
+    }
+
+    /// <summary>The meter tick wakes when the engine may sound and stops while every main window is minimised.</summary>
+    private static void WireMeterTick(Window window, TabForge.Audio.AudioEngineClient? engine, SharedMeterTick tick)
+    {
+        Action wake = tick.Wake;
+        if (engine is not null) engine.AudioActivity += wake;
+        void OnState(object? _, global::Avalonia.AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == Window.WindowStateProperty) tick.SetSuspended(window, window.WindowState == WindowState.Minimized);
+        }
+        window.PropertyChanged += OnState;
+        tick.SetSuspended(window, window.WindowState == WindowState.Minimized);
+        window.Closed += (_, _) =>
+        {
+            if (engine is not null) engine.AudioActivity -= wake;
+            window.PropertyChanged -= OnState;
+            tick.ForgetWindow(window);
         };
     }
 

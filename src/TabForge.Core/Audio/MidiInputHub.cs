@@ -27,7 +27,8 @@ public interface IMidiDeviceInputClient : IMidiInputClient
 }
 
 // Owns: sharing one set of MIDI input handles between several listeners (recording, Keyboard mode): the devices open while at least one client holds them
-//   and close with the last one; every message is passed to the clients that hold them and listen to its device; rescanning for devices connected or removed.
+//   and close with the last one; every message is passed to the clients that hold them and listen to its device; rescanning for devices connected or removed;
+//   the one device-change watch (a worker-thread look at the device list while someone subscribes to DevicesChanged).
 // Does not own: the devices (the <see cref="IMidiInputSource"/> it wraps), what a client does with a message, or the recording state.
 // Tests: no dedicated test class.
 /// <summary>One shared MIDI input. A client opens and closes like the device set does, so a listener changes nothing for the others.</summary>
@@ -63,6 +64,49 @@ public sealed class MidiInputHub
 
     /// <summary>While open: opens devices connected since and drops ones gone. True when the open set changed.</summary>
     public bool Rescan() => _set != null && _set.IsOpen && _set.Rescan();
+
+    /// <summary>
+    /// A device was connected or removed since the first subscriber came. Raised on a worker thread: the device list is read there every
+    /// <see cref="DeviceWatchMs"/> ms, and only while someone subscribes (subscribe on the UI thread; the first one reads the list once, as a start).
+    /// </summary>
+    public event Action? DevicesChanged
+    {
+        add
+        {
+            _devicesChanged += value;
+            if (_set == null || _deviceWatch != null || _devicesChanged == null) return;
+            _seenDevices = string.Join("\n", DeviceNames());
+            _deviceWatch = new Timer(_ => WatchDevices(), null, DeviceWatchMs, DeviceWatchMs);
+        }
+        remove
+        {
+            _devicesChanged -= value;
+            if (_devicesChanged != null) return;
+            _deviceWatch?.Dispose();
+            _deviceWatch = null;
+        }
+    }
+
+    /// <summary>How often the device list is compared while someone listens: a device plugged in is noticed within this time.</summary>
+    public const int DeviceWatchMs = 2000;
+
+    private volatile Action? _devicesChanged;
+    private Timer? _deviceWatch;
+    private string? _seenDevices;   // the list at the previous look (set by the first subscribe, then by the worker)
+    private int _watching;   // 1 while a look runs: a slow driver call never overlaps the next tick
+
+    private void WatchDevices()
+    {
+        if (Interlocked.Exchange(ref _watching, 1) == 1) return;
+        try
+        {
+            var names = string.Join("\n", DeviceNames());
+            if (names == _seenDevices) return;
+            _seenDevices = names;
+            _devicesChanged?.Invoke();
+        }
+        finally { Volatile.Write(ref _watching, 0); }
+    }
 
     // Lock-free and allocation-free: a client hears a message when it has no device set or its device is this one (names compare ordinally).
     private void Fan(string device, int status, int data1, int data2, long stamp)

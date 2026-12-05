@@ -380,6 +380,7 @@ public sealed partial class ArrangementView : UserControl
         var pass = 1;
         if (_playback?.IsPlaying == true && _playback is not null)
         {
+            _meterTick?.Wake();   // PlayheadMoveDue rides the meter tick: it must run at 33 ms while the song plays, sound or not
             var current = _playback.CurrentRepeatPosition;
             var pickerChanged = false;
             foreach (var region in Timeline.RepeatRegionsNow())

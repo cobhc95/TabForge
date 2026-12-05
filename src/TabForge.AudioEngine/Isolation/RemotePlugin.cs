@@ -321,7 +321,14 @@ public sealed partial class RemotePlugin : IPluginInstance
         _link.Process(input, output, frames, midi, transport);
 
     // Off the audio thread: polls the link's flag (the audio path never Posts or formats) and reports the failure on the main thread.
+    // Every 250 ms: the audio path already stops using a failed link by itself, this only reports it. Release interrupts the sleep.
     private void WatchLink(PluginHostLink link, Process process)
+    {
+        try { WatchLinkLoop(link, process); }
+        catch (ThreadInterruptedException) { }   // swallow: Release ends the watch without waiting out its sleep
+    }
+
+    private void WatchLinkLoop(PluginHostLink link, Process process)
     {
         while (!link.Stopped && ReferenceEquals(link, _link))
         {
@@ -337,9 +344,11 @@ public sealed partial class RemotePlugin : IPluginInstance
                 _threads.Post(() => ReportLinkFailure(process, PluginHostLink.FailureReason.ControlTimeout));
                 return;
             }
-            Thread.Sleep(20);
+            Thread.Sleep(LinkWatchMs);
         }
     }
+
+    private const int LinkWatchMs = 250;
 
     // Engine main thread: the link gave up on a plug-in that is still alive, so end it and report once.
     private void ReportLinkFailure(Process process, PluginHostLink.FailureReason reason)
@@ -557,7 +566,7 @@ public sealed partial class RemotePlugin : IPluginInstance
         try { _reader?.Join(500); } catch (Exception) { } // swallow: best-effort join of the reader thread during teardown.
         var watch = _watch;
         _watch = null;
-        try { watch?.Join(100); } catch (Exception) { } // swallow: the watchdog polls and exits once the link is stopped.
+        try { watch?.Interrupt(); watch?.Join(100); } catch (Exception) { } // swallow: the watchdog polls and exits once the link is stopped.
         DeleteBlockFile();
         try { _process?.Dispose(); } catch (Exception) { } // swallow: best-effort dispose during teardown.
     }

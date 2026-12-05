@@ -27,9 +27,9 @@ public static class MasterMeterWiring
         meter.Changed = save;
         if (tick is null) return;
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        Action onTick = () => meter.Tick(clock.Elapsed.TotalMilliseconds);
-        meter.AttachedToVisualTree += (_, _) => tick.Subscribe(onTick);
-        meter.DetachedFromVisualTree += (_, _) => tick.Unsubscribe(onTick);
-        if (meter.GetVisualRoot() is not null) tick.Subscribe(onTick);
+        Func<bool> onTick = () => meter.Tick(clock.Elapsed.TotalMilliseconds);
+        meter.AttachedToVisualTree += (_, _) => tick.SubscribeAuto(onTick);
+        meter.DetachedFromVisualTree += (_, _) => tick.UnsubscribeAuto(onTick);
+        if (meter.GetVisualRoot() is not null) tick.SubscribeAuto(onTick);
     }
 }

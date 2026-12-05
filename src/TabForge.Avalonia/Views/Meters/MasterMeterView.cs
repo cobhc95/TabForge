@@ -55,12 +55,14 @@ public sealed partial class MasterMeterView : Control
     /// <summary>The latest reading of the engine; null: no engine.</summary>
     public Func<MasterMeterReading?>? Source { get; set; }
 
-    /// <summary>One tick (about every 33 ms while the meter is on screen): reads, feeds the model and repaints this control when something changed.</summary>
-    public void Tick(double nowMs)
+    /// <summary>One tick (about every 33 ms while the meter is on screen): reads, feeds the model and repaints this control when something changed; true while it shows something.</summary>
+    public bool Tick(double nowMs)
     {
-        if (Model.Feed(Source?.Invoke(), nowMs)) InvalidateVisual();
+        var changed = Model.Feed(Source?.Invoke(), nowMs);
+        if (changed) InvalidateVisual();
         var settings = _settings();
         if (_tipFor != (settings.Mode, settings.ShowNumber)) ShowTip();
+        return changed || Model.Showing;
     }
 
     /// <summary>After a menu choice or a Preferences change: repaints with the new choices at once and keeps the tooltip in line.</summary>

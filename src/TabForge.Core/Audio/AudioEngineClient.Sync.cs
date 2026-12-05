@@ -506,6 +506,7 @@ public sealed partial class AudioEngineClient : IDisposable
         delivered &= Send(EngineCommand.SetClips, new SetClipsMessage(slot, clips, ownerId).Write);
         delivered &= Send(EngineCommand.SetArm, new SetArmMessage(slot, armed, Math.Max(0, armMode), track.MonitorInput).Write);
         if (LiveInput.Owns(track)) delivered &= Send(EngineCommand.SetInputGain, new SetInputGainMessage(slot, gainDb).Write);
+        if (armed) NoteActivity();
         ArmSentForTest?.Invoke(slot, armed, Math.Max(0, armMode), track.MonitorInput);
         if (!delivered) { _sentAudio.Remove(slot); _sentTrackMix.Remove(slot); }   // the engine never got it: the next sync sends the clips, level and arm again
     }

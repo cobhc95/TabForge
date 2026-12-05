@@ -37,10 +37,9 @@ public interface IMidiMonitorHost
 // Does not own: the devices (MidiInputHub), recording (MidiTakeCapture holds its own client), the key lights (PianoRollView), the stand-in of live input
 //   (LiveInputMidi asks ArmedClaims and yields to an armed track), the slots (AudioEngineClient).
 // Tests: MidiInputMonitorTests.
-// Threads: Refresh and Poll on the UI thread; messages on the MIDI driver thread (lock-free: they read an immutable snapshot of the targets).
+// Threads: Refresh and Poll on the UI thread (a device change from the hub's worker is posted); messages on the MIDI driver thread (lock-free: they read an immutable snapshot of the targets).
 public sealed class MidiInputMonitor : IDisposable
 {
-    private const int PollMs = 2000;
     private sealed record Target(TrackModel Track, int Slot, int Channel, int Program, string[] Devices, bool Armed, MidiNoteSlot Notes, bool Silent = false)
     {
         public bool Hears(string device) => Devices.Length == 0 || Array.IndexOf(Devices, device) >= 0;
@@ -50,7 +49,8 @@ public sealed class MidiInputMonitor : IDisposable
     private readonly MidiInputHub _hub;
     private readonly IMidiInputClient _client;
     private readonly IUiThread _ui;
-    private IUiTimer? _poll;
+    private readonly Action _devicesChanged;
+    private bool _watching;   // subscribed to the hub's device changes while a track monitors
     private volatile Target[] _targets = Array.Empty<Target>();
     // The latest note-on each track heard, for the armed row's velocity meter. Key: the track (weak: it goes with the track); written on the driver thread, read on the UI thread.
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<TrackModel, MidiNoteSlot> _notes = new();
@@ -59,6 +59,7 @@ public sealed class MidiInputMonitor : IDisposable
     public MidiInputMonitor(IMidiMonitorHost host, MidiInputHub hub, IUiThread ui)
     {
         _host = host; _hub = hub; _ui = ui;
+        _devicesChanged = () => _ui.Post(Poll, UiPriority.Background);
         _client = hub.CreateClient();
         if (_client is IMidiDeviceInputClient named) named.DeviceMessage += OnMessage;
         else _client.Message += (s, a, b, t) => OnMessage("", s, a, b, t);
@@ -104,13 +105,20 @@ public sealed class MidiInputMonitor : IDisposable
         if (next.Length > 0)
         {
             if (!_client.IsOpen) _client.Open();
-            StartPoll();
+            WatchDevices(true);
         }
         else
         {
             _client.Close();
-            _poll?.Stop();
+            WatchDevices(false);
         }
+    }
+
+    private void WatchDevices(bool on)
+    {
+        if (on == _watching) return;
+        _watching = on;
+        if (on) _hub.DevicesChanged += _devicesChanged; else _hub.DevicesChanged -= _devicesChanged;
     }
 
     private static bool Same(Target a, Target b) => ReferenceEquals(a.Track, b.Track) && a.Slot == b.Slot && a.Channel == b.Channel && a.Armed == b.Armed && a.Silent == b.Silent;
@@ -134,17 +142,7 @@ public sealed class MidiInputMonitor : IDisposable
     private Target Make(TrackModel track, bool armed, bool silent = false) =>
         new(track, _host.SlotOf(track), track.MidiChannel & 0x0F, track.MidiProgram, armed ? AudioInputs.MidiDevicesOf(track) : Array.Empty<string>(), armed, _notes.GetValue(track, _ => new MidiNoteSlot()), silent);
 
-    private void StartPoll()
-    {
-        if (_poll == null)
-        {
-            _poll = _ui.CreateTimer(TimeSpan.FromMilliseconds(PollMs), UiPriority.Background);
-            _poll.Tick += (_, _) => Poll();
-        }
-        _poll.Start();
-    }
-
-    /// <summary>UI thread, every two seconds while a track monitors: a keyboard plugged in is opened, the tracks and slots are read again.</summary>
+    /// <summary>UI thread, after the hub saw a device connected or removed while a track monitors: a keyboard plugged in is opened, the tracks and slots are read again.</summary>
     internal void Poll()
     {
         if (_disposed) return;
@@ -196,7 +194,7 @@ public sealed class MidiInputMonitor : IDisposable
         foreach (var t in _targets) Silence(t);
         _targets = Array.Empty<Target>();
         _disposed = true;
-        _poll?.Stop();
+        WatchDevices(false);
         _client.Dispose();
     }
 }

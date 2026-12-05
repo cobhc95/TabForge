@@ -28,7 +28,7 @@ public sealed class TrackMeterColumn : Control
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
     private SongProject _song;
     private Func<TrackMeterSettings> _settings;
-    private Action? _onTick;
+    private Func<bool>? _onTick;
     private bool _subscribed;
     private (string Mode, bool ShowNumber) _tipFor;
     private int _hoverMeterRow = -1;
@@ -154,14 +154,15 @@ public sealed class TrackMeterColumn : Control
         }
         if (_tick is null) return;
         _onTick ??= Tick;
-        if (on) _tick.Subscribe(_onTick); else _tick.Unsubscribe(_onTick);
+        if (on) _tick.SubscribeAuto(_onTick); else _tick.UnsubscribeAuto(_onTick);
     }
 
-    /// <summary>One meter tick: feeds the visible rows' models and repaints this control only when something changed.</summary>
-    public void Tick()
+    /// <summary>One meter tick: feeds the visible rows' models and repaints this control only when something changed; true while a row shows something.</summary>
+    public bool Tick()
     {
         var settings = _settings();
         var changed = false;
+        var showing = false;
         var now = _clock.Elapsed.TotalMilliseconds;
         for (var row = 0; row < _timeline.RowCount && row < _song.Tracks.Count; row++)
         {
@@ -169,9 +170,11 @@ public sealed class TrackMeterColumn : Control
             var model = ModelOf(_song.Tracks[row]);
             var reading = Source?.Invoke(_song.Tracks[row]);
             changed |= model.Feed(reading, now);
+            showing |= model.Showing;
         }
         if (_tipFor != (settings.Mode, settings.ShowNumber)) ShowTip();
         if (changed) InvalidateVisual();
+        return changed || showing;
     }
 
     private MasterMeterModel ModelOf(TrackModel track)

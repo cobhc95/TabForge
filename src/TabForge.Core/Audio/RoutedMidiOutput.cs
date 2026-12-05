@@ -235,6 +235,10 @@ public sealed partial class RoutedMidiOutput : IMidiOutput, IPlaybackMidiRouting
             _signal.Set();
         }
 
+        /// <summary>Turns of the delay thread's loop (tests: an empty line makes none).</summary>
+        internal long Turns => Interlocked.Read(ref _turns);
+        private long _turns;
+
         /// <summary>Messages dropped because the holdback queue was full (diagnostics).</summary>
         public long Dropped { get { lock (_queue) return _dropped; } }
 
@@ -256,6 +260,7 @@ public sealed partial class RoutedMidiOutput : IMidiOutput, IPlaybackMidiRouting
                 var spinTicks = wake is null ? Stopwatch.Frequency * 3 / 1000 : Stopwatch.Frequency * 3 / 10000;
                 while (!_stop)
                 {
+                    Interlocked.Increment(ref _turns);
                     (long Due, int Device, int Status, int D1, int D2) next;
                     int version;
                     lock (_queue)
@@ -266,8 +271,14 @@ public sealed partial class RoutedMidiOutput : IMidiOutput, IPlaybackMidiRouting
                     }
                     if (next.Due == 0)
                     {
-                        if (timer.IsHeld && Stopwatch.GetTimestamp() - idleSince > Stopwatch.Frequency) timer.Set(false);
-                        _signal.WaitOne(50);
+                        // Empty: wait out the rest of the timer hold's 1 s, give it back, then sleep until Push or Dispose signals.
+                        var holdLeft = timer.IsHeld ? Stopwatch.Frequency - (Stopwatch.GetTimestamp() - idleSince) : 0;
+                        if (holdLeft > 0) _signal.WaitOne((int)Math.Max(1, holdLeft * 1000 / Stopwatch.Frequency + 1));
+                        else
+                        {
+                            timer.Set(false);
+                            _signal.WaitOne();
+                        }
                         continue;
                     }
                     timer.Set(true);

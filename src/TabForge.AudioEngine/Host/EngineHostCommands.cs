@@ -43,6 +43,7 @@ public static partial class EngineHost
         // Reader thread. The position lives in the owner's SongTransport (not in the MixEngine, which Configure
         // replaces on the main thread), published as one immutable record: never torn, never lost to a mixer swap.
         if (double.IsFinite(songSec)) _session.Transports[owner].SetPosition(playing, Math.Max(0, songSec), stamp, speed);
+        _session.NudgeDisk();
     }
 
     private static void ReadRecord(BinaryReader r)
@@ -76,5 +77,6 @@ public static partial class EngineHost
         var transport = _session.Transports[owner];
         if (double.IsFinite(tempo)) transport.SetTempo(Math.Clamp(tempo, 1, 2000));
         if (bars is not null) transport.SetMap(bars);
+        _session.NudgeDisk();
     }
 }

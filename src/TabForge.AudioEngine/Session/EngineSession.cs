@@ -42,6 +42,13 @@ internal sealed partial class EngineSession
     public readonly bool[] SynthOff = new bool[MixEngine.TotalSlots];
     /// <summary>The programs, controllers and bend the songs set per slot; carried to every new mix so a device restart keeps the instruments.</summary>
     public readonly ChannelStateMemory ChannelState = new();
+    /// <summary>After a transport changed (reader thread, or a test harness): the disk thread learns whether any song plays now.</summary>
+    public void NudgeDisk()
+    {
+        var playing = false;
+        foreach (var transport in Transports) playing |= transport.Current.Playing;
+        Audio.DiskStreamer.Nudge(playing);
+    }
     private static SongTransport[] CreateTransports() { var t = new SongTransport[SongOwners.Max]; for (var i = 0; i < t.Length; i++) t[i] = new SongTransport(); return t; }
     /// <summary>Per-slot owner of the song whose position drives the slot's clips, kept across chain rebuilds.</summary>
     public readonly Dictionary<int, int> ClipOwners = new();

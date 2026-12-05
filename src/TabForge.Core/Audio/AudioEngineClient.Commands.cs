@@ -34,6 +34,7 @@ public sealed partial class AudioEngineClient : IDisposable
     public void SetPosition(bool playing, double songSec, long stamp, int ownerId = 0, double speed = 1.0)
     {
         _songIds.Record(ownerId, playing, songSec, stamp, speed);
+        if (playing) NoteActivity();
         if (IsRunning && !CoalescedPosition(ownerId, playing, songSec, stamp, speed))
             Send(EngineCommand.SetPosition, new SetPositionMessage(playing, songSec, stamp, ownerId, speed).Write);
     }
@@ -106,6 +107,7 @@ public sealed partial class AudioEngineClient : IDisposable
         var owner = _slotOwners.TryGetValue(_slots[armed[0]], out var recordingSong) ? Math.Max(0, _songIds.Existing(recordingSong)) : 0;   // the take aligns to the recording song's own position
         // RT-09: the engine lines the take up with the recording offset
         Send(EngineCommand.Record, new RecordMessage(true, folder, armed.Select(t => (_slots[t], t.Name)).ToList(), RecordingOffsetMs, owner).Write);
+        NoteActivity();
         return true;
     }
 
@@ -134,7 +136,10 @@ public sealed partial class AudioEngineClient : IDisposable
         // A note-on stamps its slot (one array write), so a meter can show the plug-in receiving MIDI.
         if (message.Flags == 0 && (message.Status & 0xF0) == 0x90 && message.Data2 > 0 && (uint)message.Slot < (uint)_noteOnStamps.Length)
             Volatile.Write(ref _noteOnStamps[message.Slot], message.Timestamp);
-        lock (_writeGate) return Volatile.Read(ref _shared)?.TryWrite(message) ?? false;
+        bool written;
+        lock (_writeGate) written = Volatile.Read(ref _shared)?.TryWrite(message) ?? false;
+        if (written) NoteActivity();
+        return written;
     }
 
     public void Panic() { if (IsRunning) Send(EngineCommand.Panic); }
@@ -162,6 +167,7 @@ public sealed partial class AudioEngineClient : IDisposable
         if (!TryAddress(track, slot, out var engineSlot, out var index)) return false;
         (int X, int Y)? place = !docked && _editorPlaces.TryGetValue(slot, out var saved) ? saved.Value : null;
         Send(EngineCommand.OpenEditor, new OpenEditorMessage(engineSlot, index, (long)window, dark, docked, onTop, place).Write);
+        NoteActivity();   // a plug-in can sound by itself (its own keyboard); later sounds of it show through the probe
         return true;
     }
 

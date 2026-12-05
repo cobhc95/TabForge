@@ -66,6 +66,9 @@ internal static class UiTiming
     /// <summary>The one meter tick the armed-row levels and the tuner readings share (about 30 Hz).</summary>
     public const double SharedMeterTickMs = 33;
 
+    /// <summary>The meter tick's probe period while nothing sounds: a sound no wake reported shows at most this late.</summary>
+    public const double MeterProbeIntervalMs = 1000;
+
     /// <summary>How long typing rests before a palette, preset or browser filter re-applies (the leading edge applies at once, so the first keystroke and tests see it).</summary>
     public const double FilterDebounceMs = 100;
 

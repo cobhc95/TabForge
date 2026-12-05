@@ -94,8 +94,17 @@ public sealed class MasterMeterModel
         changed |= UpdateHold(settings.HoldSeconds, newLeft, newRight, nowMs);
         changed |= UpdateClip(r.Clips);
         changed |= UpdateNumber(mode, settings.ShowNumber, Math.Max(newLeft, newRight), nowMs);
+        Showing = Audible(r) || LeftDb > FloorDb || RightDb > FloorDb || HoldLeftDb > FloorDb || HoldRightDb > FloorDb;
         return changed;
     }
+
+    /// <summary>True after a feed while the reading is above the floor or a bar or hold line has not yet fallen to it (the meter tick may sleep only when false).</summary>
+    public bool Showing { get; private set; }
+
+    private const double FloorLinear = 0.001;   // FloorDb as a linear level
+
+    private static bool Audible(MasterMeterReading r) =>
+        Math.Max(Math.Max(r.PeakLeft, r.PeakRight), Math.Max(r.RmsLeft, r.RmsRight)) > FloorLinear || r.ShortTermLufs > FloorDb;
 
     private bool UpdateHold(int seconds, double left, double right, double nowMs)
     {

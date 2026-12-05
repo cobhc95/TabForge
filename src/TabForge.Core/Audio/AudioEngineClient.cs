@@ -50,6 +50,14 @@ public sealed partial class AudioEngineClient : IDisposable
     /// <summary>MIDI driver thread: the active window's monitor heard a note-on for an armed track.</summary>
     public void RaiseMidiNoteHeard() => MidiNoteHeard?.Invoke();
 
+    /// <summary>
+    /// Sound may start: MIDI queued for the engine, a song started or moved while playing, an input armed, a recording or a plug-in window opened, the
+    /// device ready. Raised on the calling thread (a playback, MIDI driver or pipe reader thread too, often many times a second): a handler only flags and returns.
+    /// </summary>
+    public event Action? AudioActivity;
+
+    private void NoteActivity() => AudioActivity?.Invoke();
+
     /// <summary>Which plug-in slots may load and which files changed at load (fails closed: untrusted slots are sent as Skip).</summary>
     public IPluginLoadGate Trust { get; }
 

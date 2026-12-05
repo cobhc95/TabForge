@@ -55,10 +55,15 @@ public static partial class EngineHost
         {
             _session.Transport.SetTempo(120);
             _session.Transport.SetPosition(playing, songSec, Stopwatch.GetTimestamp());
+            _session.NudgeDisk();
         }
 
         /// <summary>Song transport of one owner: playing from <paramref name="songSec"/> now.</summary>
-        public static void SetPlaying(int owner, bool playing, double songSec) => _session.Transports[owner].SetPosition(playing, songSec, Stopwatch.GetTimestamp());
+        public static void SetPlaying(int owner, bool playing, double songSec)
+        {
+            _session.Transports[owner].SetPosition(playing, songSec, Stopwatch.GetTimestamp());
+            _session.NudgeDisk();
+        }
 
         /// <summary>The engine main loop's housekeeping: posted work (and VST2 host notifications) and the retire queue.</summary>
         public static int Collect()
@@ -107,6 +112,7 @@ public static partial class EngineHost
             s.Unmonitored.Clear(); s.Routes.Clear(); s.MidiProcs.Clear(); s.GraphDest.Clear(); s.Sidechains.Clear(); s.Forwards.Clear(); s.Wirings.Clear(); s.LogWatch.Clear();
             s.Mix = null;
             foreach (var t in s.Transports) { t.SetPosition(false, 0, 0); t.SetTempo(120); t.SetMap(Array.Empty<TransportBar>()); }
+            s.NudgeDisk();
             _shared = null;
             s.PluginFactory = null;
             s.SampleRate = 48000;

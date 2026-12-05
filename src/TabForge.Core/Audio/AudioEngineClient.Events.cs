@@ -116,6 +116,7 @@ public sealed partial class AudioEngineClient
         _awaitingReady = false;
         ForgetSingleRateAsio();
         NoteReady();   // a Ready after the first one: the device was reopened, so the audio state is sent again
+        NoteActivity();
         Volatile.Write(ref _lastAlive, Stopwatch.GetTimestamp());
         var rate = r.ReadInt32(); var latency = r.ReadInt32(); var description = r.ReadBoundedString(512);
         var buffer = r.ReadInt32();

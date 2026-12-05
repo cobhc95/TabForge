@@ -8,13 +8,12 @@ namespace TabForge.Features.LiveInput;
 
 // Owns: the MIDI keyboard of live input: one client of the shared MIDI input while live input is on with a MIDI choice, each
 //   channel message sent to the stand-in's engine slot (the live chain's instrument plug-in), the reset that lets held notes go,
-//   and noticing a device that appears or disappears (a poll every two seconds while listening or waiting).
+//   and noticing a device that appears or disappears (the hub's device-change watch while listening or waiting).
 // Does not own: the devices (MidiInputHub), which input is chosen and when live input is on (LiveInputController), the
 //   stand-in and its slot (LiveInputArm, AudioEngineClient). No song channel is involved: the message names the slot.
 // Tests: LiveInputStripTests.
 internal sealed class LiveInputMidi
 {
-    private const int PollMs = 2000;
     // Sustain off first (under it All Notes Off keeps notes sounding), then All Notes Off, Reset All Controllers, bend centre and pressure 0.
     private static readonly IReadOnlyList<(byte Status, byte Data1, byte Data2)> ResetMessages = new (byte Status, byte Data1, byte Data2)[]
     {
@@ -26,7 +25,7 @@ internal sealed class LiveInputMidi
     private readonly MidiInputHub _hub;
     private readonly IMidiInputClient _client;
     private readonly IUiThread _dispatcher;
-    private IUiTimer? _poll;
+    private readonly Action _devicesChanged;
     private volatile bool _on;
     private int _channels;   // bit per MIDI channel played since the latest reset (the reset goes to those)
     private int _epoch;   // changes at each start with another device and at each stop: a message queued before it is dropped
@@ -35,6 +34,7 @@ internal sealed class LiveInputMidi
     public LiveInputMidi(AudioEngineClient engine, TrackModel track, MidiInputHub hub, IUiThread dispatcher)
     {
         _engine = engine; _track = track; _hub = hub; _dispatcher = dispatcher;
+        _devicesChanged = () => _dispatcher.Post(Poll, UiPriority.Background);
         _client = hub.CreateClient();
         if (_client is IMidiDeviceInputClient named) named.DeviceMessage += OnMessage;
         else _client.Message += (s, a, b, t) => OnMessage("", s, a, b, t);
@@ -59,13 +59,8 @@ internal sealed class LiveInputMidi
         device = string.IsNullOrEmpty(device) ? null : device;
         if (_on && _client.Device != device) { Reset(); Interlocked.Increment(ref _epoch); }
         _client.Device = device;
+        if (!_on) _hub.DevicesChanged += _devicesChanged;
         _on = true;
-        if (_poll == null)
-        {
-            _poll = _dispatcher.CreateTimer(TimeSpan.FromMilliseconds(PollMs), UiPriority.Background);
-            _poll.Tick += (_, _) => Poll();
-        }
-        _poll.Start();
         if (Present()) _client.Open(); else _client.Close();
         return _client.IsOpen;
     }
@@ -77,7 +72,7 @@ internal sealed class LiveInputMidi
         Reset();
         Interlocked.Increment(ref _epoch);
         _on = false;
-        _poll?.Stop();
+        _hub.DevicesChanged -= _devicesChanged;
         _client.Close();
     }
 
@@ -89,7 +84,7 @@ internal sealed class LiveInputMidi
 
     private string DeviceLabel => _client.Device ?? "MIDI keyboard";
 
-    /// <summary>UI thread, every two seconds while on: opens the device when it appears, lets notes go and closes when it is gone.</summary>
+    /// <summary>UI thread, after the hub saw a device connected or removed while on: opens the device when it appears, lets notes go and closes when it is gone.</summary>
     internal void Poll()
     {
         if (!_on) return;
