@@ -8,7 +8,7 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the Phase 1 architecture seams guard: no new static mutable state or static events, no new
-//   TabForge namespace cycle, no Core to Avalonia reference, no Core folder naming a layer above its own, no new namespace off its folder
+//   dependency inside or forming a TabForge namespace cycle, no Core to Avalonia reference, no Core folder naming a layer above its own, no new namespace off its folder
 //   path, no engine to Core reference, no engine name in editor code, no new Debug.WriteLine outside the log facade and no new untagged empty
 //   catch block. Each rule is a shrink-only baseline or allows nothing.
 // Does not own: product code, the theme/drawing/layout token rules (their own test files) or docs truth.
@@ -231,12 +231,15 @@ public sealed class ArchitectureGuardTests
         Assert.Equal(expectedHit, IsStaticStateLine(line, null));
     }
 
+    // The unit is one dependency inside a cycle group (namespaces that all reach each other), not the group: a using between two namespaces
+    // already in one group is a new edge and fails. A new cycle anywhere is made of new edges, so "no new cycle" is kept by the same check.
     [Fact]
-    public void NamespaceGraphHasNoNewCycle()
+    public void NamespaceCycleEdgesOnlyShrink()
     {
         var repo = ArchitectureScan.RepoRoot();
-        var files = ScannedSources(repo, "NamespaceCycle");
+        var files = ScannedSources(repo, "NamespaceCycleEdges");
         var graph = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        var firstFile = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var file in files)
         {
             string text;
@@ -266,18 +269,57 @@ public sealed class ArchitectureGuardTests
             foreach (Match u in TabForgeUsingPattern.Matches(stripped))
             {
                 var to = "TabForge." + u.Groups[1].Value;
-                if (!to.Equals(from, StringComparison.Ordinal))
-                    edges.Add(to);
+                if (to.Equals(from, StringComparison.Ordinal))
+                    continue;
+                edges.Add(to);
+                firstFile.TryAdd(Edge(from, to), ArchitectureScan.Relative(repo, file));
             }
         }
-        foreach (var to in graph.Values.SelectMany(e => e).Where(n => !graph.ContainsKey(n)).ToList())
-            graph[to] = new HashSet<string>(StringComparer.Ordinal);
-        ArchitectureScan.AssertSetRatchet(FindNamespaceCycles(graph), BaselinePath(repo, "CycleBaseline.txt"), WriteBaselineEnvVar, "NamespaceCycle");
+        ArchitectureScan.AssertSetRatchet(CycleEdges(graph), BaselinePath(repo, "CycleEdgeBaseline.txt"), WriteBaselineEnvVar, "NamespaceCycleEdges",
+            edge => $"{edge} (e.g. {firstFile[edge]})");
     }
 
-    private static HashSet<string> FindNamespaceCycles(Dictionary<string, HashSet<string>> graph)
+    private static string Edge(string from, string to) => from + " -> " + to;
+
+    // Every dependency whose two ends are in the same cycle group.
+    internal static HashSet<string> CycleEdges(Dictionary<string, HashSet<string>> graph)
     {
-        var cycles = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var to in graph.Values.SelectMany(e => e).Where(n => !graph.ContainsKey(n)).ToList())
+            graph[to] = new HashSet<string>(StringComparer.Ordinal);
+        var groupOf = new Dictionary<string, int>(StringComparer.Ordinal);
+        var groups = FindNamespaceCycles(graph);
+        for (int i = 0; i < groups.Count; i++)
+        {
+            foreach (var node in groups[i])
+                groupOf[node] = i;
+        }
+        return graph
+            .SelectMany(kv => kv.Value.Where(to => groupOf.TryGetValue(kv.Key, out int a) && groupOf.TryGetValue(to, out int b) && a == b).Select(to => Edge(kv.Key, to)))
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("C", "B", null, "C -> B")]   // a new dependency inside the group fails
+    [InlineData("A", "D", null, null)]   // one to a namespace outside it is not this rule's business
+    [InlineData(null, null, "B -> A", "B -> A")]   // a baseline line that no longer occurs fails as stale
+    public void CycleEdgeRuleSeesEachDependencyInsideAGroup(string? from, string? to, string? staleLine, string? expectedInFailure)
+    {
+        var graph = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal) { ["A"] = new() { "B" }, ["B"] = new() { "C" }, ["C"] = new() { "A" } };
+        var baseline = new HashSet<string>(StringComparer.Ordinal) { "A -> B", "B -> C", "C -> A" };
+        if (from is not null && to is not null)
+            graph[from].Add(to);
+        if (staleLine is not null)
+            baseline.Add(staleLine);
+        var failure = Record.Exception(() => ArchitectureScan.CheckSet("Synthetic", "UNUSED", CycleEdges(graph), baseline));
+        if (expectedInFailure is null)
+            Assert.Null(failure);
+        else
+            Assert.Contains(expectedInFailure, Assert.IsAssignableFrom<Exception>(failure).Message, StringComparison.Ordinal);
+    }
+
+    private static List<List<string>> FindNamespaceCycles(Dictionary<string, HashSet<string>> graph)
+    {
+        var cycles = new List<List<string>>();
         var index = new Dictionary<string, int>(StringComparer.Ordinal);
         var low = new Dictionary<string, int>(StringComparer.Ordinal);
         var stack = new Stack<string>();
@@ -320,15 +362,10 @@ public sealed class ArchitectureGuardTests
                     component.Add(w);
                 } while (!w.Equals(v, StringComparison.Ordinal));
                 if (component.Count > 1)
-                    cycles.Add(CanonicalCycle(component));
+                    cycles.Add(component);
             }
         }
     }
-
-    private static string CanonicalCycle(List<string> component) =>
-        string.Join("<->", component
-            .Select(n => n.StartsWith("TabForge.", StringComparison.Ordinal) ? n.Substring("TabForge.".Length) : n)
-            .OrderBy(n => n, StringComparer.Ordinal));
 
     [Fact]
     public void CoreNeverReferencesAvalonia()

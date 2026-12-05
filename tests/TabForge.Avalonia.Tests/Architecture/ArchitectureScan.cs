@@ -324,8 +324,8 @@ internal static class ArchitectureScan
     public static void WriteSetBaseline(string path, IEnumerable<string> items) =>
         WriteLines(path, items.OrderBy(x => x, StringComparer.Ordinal).ToArray());
 
-    /// <summary>Shrink-only ratchet over a set of entries (namespace cycles): additions fail, removals must be deleted.</summary>
-    public static void AssertSetRatchet(HashSet<string> actual, string baselinePath, string seedEnvVar, string ruleName)
+    /// <summary>Shrink-only ratchet over a set of entries: additions fail (each shown through <paramref name="describe"/>), removals must be deleted.</summary>
+    public static void AssertSetRatchet(HashSet<string> actual, string baselinePath, string seedEnvVar, string ruleName, Func<string, string>? describe = null)
     {
         bool seed = Environment.GetEnvironmentVariable(seedEnvVar) == "1";
         if (!File.Exists(baselinePath))
@@ -347,11 +347,15 @@ internal static class ArchitectureScan
                 WriteSetBaseline(baselinePath, actual);
             return;
         }
-        var baseline = LoadSetBaseline(baselinePath);
+        CheckSet(ruleName, seedEnvVar, actual, LoadSetBaseline(baselinePath), describe);
+    }
+
+    public static void CheckSet(string ruleName, string seedEnvVar, HashSet<string> actual, HashSet<string> baseline, Func<string, string>? describe = null)
+    {
         var added = actual.Where(x => !baseline.Contains(x)).OrderBy(x => x, StringComparer.Ordinal).ToList();
         if (added.Count > 0)
         {
-            Assert.Fail($"{ruleName}: new entries that are not in the baseline (fix the code, do not extend the baseline):\n" + string.Join("\n", added));
+            Assert.Fail($"{ruleName}: new entries that are not in the baseline (fix the code, do not extend the baseline):\n" + string.Join("\n", added.Select(describe ?? (x => x))));
             return;
         }
         var removed = baseline.Where(x => !actual.Contains(x)).OrderBy(x => x, StringComparer.Ordinal).ToList();
