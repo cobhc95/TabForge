@@ -274,5 +274,27 @@ public sealed class AvaloniaPlaybackSessions : IDisposable
         _testNoteEngine = null;
     }
 
-    private void OnSessionStateChanged() => AnyStateChanged?.Invoke();
+    /// <summary>True while any song plays, is paused or is starting.</summary>
+    public bool AnyPlaying
+    {
+        get
+        {
+            foreach (var session in _sessions.Values)
+                if (session.IsPlaying || session.Transport.StartPending) return true;
+            return false;
+        }
+    }
+
+    /// <summary>Raised when the last playing song stopped (a pause or a loop toggle is not a stop).</summary>
+    public event Action? LastStopped;
+
+    private bool _anyPlaying;   // AnyPlaying at the last state change; UI thread only
+
+    private void OnSessionStateChanged()
+    {
+        AnyStateChanged?.Invoke();
+        var playing = AnyPlaying;
+        if (_anyPlaying && !playing) LastStopped?.Invoke();
+        _anyPlaying = playing;
+    }
 }

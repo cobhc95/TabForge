@@ -26,6 +26,9 @@ public sealed class StatusActivity
     /// <summary>True while a transport recording or a live video recording runs.</summary>
     public bool Recording => _videoRecording || TransportRecording?.Invoke() == true;
 
+    /// <summary>True while a render, a video export or a recording runs.</summary>
+    public bool Busy => _rendering || _exportingVideo || Recording;
+
     /// <summary>Tells the status bar the recording probe may read differently now.</summary>
     public void Notify() => Changed?.Invoke();
 

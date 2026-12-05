@@ -65,6 +65,9 @@ public sealed class MainWindowFile
         _report = report;
     }
 
+    /// <summary>True while anything plays, starts, records or exports (the window sets it); the collection after an open waits for none.</summary>
+    internal Func<bool> Busy { get; set; } = static () => false;
+
     /// <summary>Asks for score files and opens each in order: in a new tab, or in place of the shown tab when the open-in-current-tab setting is on
     /// and <paramref name="inNewTab"/> is not set.</summary>
     public async Task Open(bool inNewTab = false)
@@ -120,8 +123,8 @@ public sealed class MainWindowFile
             else _tabs.Open(song);
             // The tab that appears is the confirmation; only a notice (a damaged file, merged duplicates) is worth a status line, and never the song's name.
             if (opened.Notice is { Length: > 0 } notice) _report((opened.ImportedFromGuitarPro ? "Imported: " : "Opened: ") + notice);
-            // An open leaves far more garbage than song: once it has settled, a background collection (no pause to speak of) hands the memory back.
-            global::Avalonia.Threading.DispatcherTimer.RunOnce(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Optimized, blocking: false), TimeSpan.FromSeconds(3));
+            // An open leaves far more garbage than song: once it has settled and nothing plays, one full collection hands the memory back.
+            IdleCollection.After(Busy);
             return true;
         }
         catch (Exception ex)

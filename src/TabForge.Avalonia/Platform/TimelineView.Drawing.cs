@@ -44,7 +44,7 @@ public sealed partial class TimelineView
 
     // The thin outline around a clip box (the ClipOutline palette token), so a box of any colour (even black) stays visible.
 
-    private readonly RetiredTextures _retiredTextures = new();   // the body picture's dropped GPU tiles, freed by its next draw
+    private readonly RetiredTextures _retiredTextures;   // the body picture's dropped GPU tiles, freed by its next draw
 
     public override void Render(DrawingContext context)
     {

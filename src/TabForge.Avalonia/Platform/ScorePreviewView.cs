@@ -32,7 +32,7 @@ public sealed partial class ScorePreviewView : Control
     private const int AllBars = int.MaxValue;   // the page draws every system of the song
 
     private readonly AvaloniaDrawContext _draw = new();
-    private readonly RetiredTextures _retiredTextures = new();   // the page picture's dropped GPU tiles, freed by its next draw
+    private readonly RetiredTextures _retiredTextures;   // the page picture's dropped GPU tiles, freed by its next draw
     private readonly ScoreGeometryProbe _probe;
     private readonly ScorePreviewEditor _editor;
     private readonly ScorePreviewInput _input;
@@ -52,6 +52,7 @@ public sealed partial class ScorePreviewView : Control
     public ScorePreviewView(ContextMenuHost? contextMenus = null)
     {
         ContextMenus = contextMenus ?? new ContextMenuHost();
+        _retiredTextures = new(InvalidateVisual);
         HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Center;
         // Perf (startup): the probe starts blank (a short empty song, no demo compose); the shown song arrives
         // through Show (the window calls it with the active tab right after this), so startup pays no demo build.

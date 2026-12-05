@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
+using Avalonia.Threading;
 using SkiaSharp;
 
 namespace TabForge.Avalonia.Platform;
 
 // Owns: one retained picture's raster, kept as GPU textures in device-pixel tiles at the exact scale and sub-pixel offset it is shown at, so a frame
 //     that redraws part of it copies tiles instead of rasterising thousands of lines and glyphs again. Textures live in GPU memory, not the process heap.
+//     Tiles are made only in a run of frames and dropped about 2 s after it (RetiredTextures), so a still app holds none; both paths draw the same picture.
 // Does not own: the picture (RetainedPicture's operation), the canvas, when a frame draws.
 // Threads: render thread only (Draw), except Release, which only queues the textures; they are freed on the render thread, where the GPU context is current.
 internal sealed class PictureTileCache
@@ -22,18 +26,33 @@ internal sealed class PictureTileCache
     // Sub-pixel text as the window's own layer draws it; a surface without a pixel geometry draws text in grey.
     private static readonly SKSurfaceProperties LcdText = new(SKPixelGeometry.RgbHorizontal);
 
+    /// <summary>The longest gap between two draws of one run of frames (a playhead, a scroll, a drag).</summary>
+    private static readonly long RunGap = Stopwatch.Frequency / 4;
+
     private readonly Dictionary<(int X, int Y), SKImage> _tiles = new();
     private GRContext? _gr;
     private float _scale, _offsetX, _offsetY;
     private bool _keyed;
+    private long _lastDraw = long.MinValue / 2;
+    private int _streak;
 
     /// <param name="retired">The owning view's bin: a later draw of that view frees the textures this cache drops.</param>
     public PictureTileCache(RetiredTextures retired) => _retired = retired;
+
+    /// <summary>Counts a draw at <paramref name="now"/> (Stopwatch ticks) into its run; true from the run's third frame, when tiles pay for themselves.</summary>
+    internal static bool InRun(long now, ref long last, ref int streak)
+    {
+        streak = now - last <= RunGap ? Math.Min(streak + 1, 2) : 0;
+        last = now;
+        return streak >= 2;
+    }
 
     /// <summary>Draws <paramref name="picture"/> through the tiles; false when the transform cannot be cached (the caller then draws the picture itself).</summary>
     public bool Draw(SKCanvas canvas, GRContext gr, SKPicture picture, SKRect bounds, SKSurfaceProperties? props)
     {
         _retired.Free();
+        var now = Stopwatch.GetTimestamp();
+        var run = InRun(now, ref _lastDraw, ref _streak);
         var m = canvas.TotalMatrix;
         if (m.SkewX != 0 || m.SkewY != 0 || m.Persp0 != 0 || m.Persp1 != 0 || m.ScaleX <= 0 || Math.Abs(m.ScaleX - m.ScaleY) > 1e-4f) return false;
         var scale = m.ScaleX;
@@ -59,6 +78,11 @@ internal sealed class PictureTileCache
         if (right <= left || bottom <= top) return true;
         int x0 = (int)MathF.Floor(left / TileSize), y0 = (int)MathF.Floor(top / TileSize), x1 = (int)MathF.Floor((right - 1) / TileSize), y1 = (int)MathF.Floor((bottom - 1) / TileSize);
         if ((x1 - x0 + 1) * (y1 - y0 + 1) > MaxTiles) return false;
+        // A still app's paint (one frame, then nothing) draws directly: tiles are made only once a run of frames is under way, so they are not held idle.
+        if (!run)
+            for (var y = y0; y <= y1; y++)
+                for (var x = x0; x <= x1; x++)
+                    if (!_tiles.ContainsKey((x, y))) return false;
         canvas.Save();
         canvas.ResetMatrix();
         try
@@ -71,6 +95,7 @@ internal sealed class PictureTileCache
                 }
         }
         finally { canvas.Restore(); }
+        _retired.Touch(now);
         return true;
     }
 
@@ -79,8 +104,10 @@ internal sealed class PictureTileCache
         if (_tiles.TryGetValue((x, y), out var image)) return image;
         if (_tiles.Count >= MaxTiles) Release();
         var info = new SKImageInfo(TileSize, TileSize, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
-        using var surface = SKSurface.Create(gr, true, info, props ?? LcdText);
+        // Unbudgeted: tiles are held on purpose, so inside Skia's resource budget they would only push its reusable scratch textures out.
+        using var surface = SKSurface.Create(gr, false, info, props ?? LcdText);
         if (surface is null) return null;
+        _retired.Created();
         var canvas = surface.Canvas;
         canvas.Clear();
         canvas.Translate(_offsetX - x * TileSize, _offsetY - y * TileSize);
@@ -101,15 +128,72 @@ internal sealed class PictureTileCache
 
 }
 
-/// <summary>GPU textures a view's retained pictures dropped; freed by the view's next render-thread draw, where the GPU context is current.</summary>
+/// <summary>
+/// GPU textures a view's retained pictures dropped; freed by the view's next render-thread draw, where the GPU context is current. Also the view's
+/// idle drop: about 2 s after the last frame drawn from tiles, <c>drop</c> (the view's repaint) records a new picture, which draws directly and holds no tiles.
+/// </summary>
 internal sealed class RetiredTextures
 {
-    private readonly ConcurrentQueue<SKImage> _images = new();
+    private static readonly long SignalGap = Stopwatch.Frequency / 2;
+    private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(2);
 
-    public void Add(SKImage image) => _images.Enqueue(image);
+    private readonly ConcurrentQueue<SKImage> _images = new();
+    private readonly Action _drop;
+    private readonly Action _arm;   // cached, so a signal allocates only the dispatcher's own operation
+    private long _lastSignal = long.MinValue / 2;   // render thread only
+    private int _live;
+    private DispatcherTimer? _idle;   // UI thread only; made on the first frame drawn from tiles
+
+    /// <param name="drop">Repaints the view (UI thread): its new picture starts without tiles, and the old one's are freed by the next draw.</param>
+    public RetiredTextures(Action drop)
+    {
+        _drop = drop;
+        _arm = Arm;
+    }
+
+    /// <summary>The tiles the view's pictures hold now (0 without a GPU, as in headless rendering).</summary>
+    internal int LiveTiles => Volatile.Read(ref _live);
+
+    /// <summary>A tile was made.</summary>
+    internal void Created() => Interlocked.Increment(ref _live);
+
+    /// <summary>A tile its cache dropped.</summary>
+    public void Add(SKImage image)
+    {
+        Interlocked.Decrement(ref _live);
+        _images.Enqueue(image);
+    }
 
     public void Free()
     {
         while (_images.TryDequeue(out var image)) image.Dispose();
+    }
+
+    /// <summary>Render thread, each frame drawn from tiles: restarts the idle wait, through the UI thread at most twice a second (never per frame).</summary>
+    public void Touch(long now)
+    {
+        if (Due(now)) Dispatcher.UIThread.Post(_arm, DispatcherPriority.Background);
+    }
+
+    /// <summary>True when <paramref name="now"/> (Stopwatch ticks) is half a second or more after the last signal, which it becomes.</summary>
+    internal bool Due(long now)
+    {
+        if (now - _lastSignal < SignalGap) return false;
+        _lastSignal = now;
+        return true;
+    }
+
+    private void Arm()
+    {
+        _idle ??= new DispatcherTimer(IdleDelay, DispatcherPriority.Background, (_, _) => Idle());
+        _idle.Stop();
+        _idle.Start();
+    }
+
+    /// <summary>The idle wait ended (UI thread): tiles still held are dropped through one more paint.</summary>
+    internal void Idle()
+    {
+        _idle?.Stop();
+        if (LiveTiles > 0) _drop();
     }
 }

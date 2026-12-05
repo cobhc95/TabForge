@@ -221,6 +221,7 @@ public sealed partial class TimelineView : Control
     public TimelineView(SongProject song, ContextMenuHost? contextMenus = null, SelectionModel? selection = null, WaveformService? waveforms = null)
     {
         _song = song;
+        _retiredTextures = new(InvalidateVisual);
         FocusModel = selection ?? new SelectionModel();
         Focusable = true;   // the timeline owns Delete/arrows/Range keys while it has focus; the score keeps its own when it does
         ContextMenus = contextMenus ?? new ContextMenuHost();

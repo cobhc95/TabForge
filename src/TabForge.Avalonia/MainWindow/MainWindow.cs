@@ -102,6 +102,8 @@ public sealed partial class MainWindow : Window
         compose = ComposeCommands(compose, playback);
         CommandTable = compose.Commands;
         _files = compose.File;
+        Activity = compose.StatusBar.Activity;
+        WatchIdle(playback);
         RecordingHooks = compose.RecordingHooks;
         compose.Autosave = Autosave;
         ComposeFrame(compose);
@@ -157,6 +159,20 @@ public sealed partial class MainWindow : Window
     public TabStripView TabStrip { get; }
 
     public TabWindowRegistry Windows { get; }
+
+    /// <summary>This window's long-running activities (render, video export, recordings).</summary>
+    internal StatusActivity Activity { get; }
+
+    // The app is still 3 s after an open or the last stop: the idle collection runs then, unless a song plays or starts, or any window records or exports.
+    private void WatchIdle(Transport.AvaloniaPlaybackSessions? playback)
+    {
+        Func<bool> busy = () => playback?.AnyPlaying == true || System.Linq.Enumerable.Any(Windows.Windows, w => w.Activity.Busy);
+        _files.Busy = busy;
+        if (playback is null) return;
+        Action stopped = () => IdleCollection.After(busy);
+        playback.LastStopped += stopped;
+        Closed += (_, _) => playback.LastStopped -= stopped;
+    }
 
     public DocumentTabDragFlow TabDrag { get; }
 
