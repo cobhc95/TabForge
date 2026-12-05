@@ -41,6 +41,58 @@ public class AvaloniaDrawContextTests
         Assert.Equal(White, Pixel(bitmap, 50, 30));
     }
 
+    [AvaloniaFact]
+    public void CachedLinesDrawTheSamePixelsAsFormattedText()
+    {
+        string[] families = ["Segoe UI", "Consolas", "Inter", "JetBrains Mono", "Times New Roman"];
+        string[] texts = ["0", "12", "7", "12b14", "Am7", "Chorus 2 - Verse", "Bar ", "Größe ♯♭ Привет 日本語", "x"];
+        UiColor[] colours = [Red, Blue, new(200, 30, 160, 90)];
+        var draw = new AvaloniaDrawContext();
+        var i = 0;
+        foreach (var family in families)
+        foreach (var weight in new[] { 400, 700 })
+        foreach (var text in texts)
+        {
+            var colour = colours[i++ % colours.Length];
+            var ui = draw.Text(text, family, 11.5 + i % 4, colour, 1, weight: weight, italic: i % 5 == 0);
+            Assert.NotNull(((AvaloniaText)ui.Layout).Line);
+            var viaLine = Bytes(dc => draw.Use(dc).DrawText(ui, 3.25, 5.5));
+            var viaFormatted = Bytes(dc => dc.DrawText(((AvaloniaText)ui.Layout).Text, new Point(3.25, 5.5)));
+            Assert.True(viaLine.AsSpan().SequenceEqual(viaFormatted), $"'{text}' in {family} {weight} differs from FormattedText.Draw");
+            Assert.Contains(viaLine, b => b != 0);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ATextDrawnTwiceIsShapedOnceAndWrappedTextKeepsFormattedText()
+    {
+        var draw = new AvaloniaDrawContext();
+        Bytes(dc =>
+        {
+            draw.Use(dc);
+            draw.DrawText(draw.Text("12", "Segoe UI", 12, Red, 1), 0, 0);
+            draw.DrawText(draw.Text("12", "Segoe UI", 12, Red, 1), 0, 20);
+        });
+        Assert.Equal(1, draw.LinesBuilt);
+        Assert.NotSame(((AvaloniaText)draw.Text("12", "Segoe UI", 12, Blue, 1).Layout).Line, ((AvaloniaText)draw.Text("12", "Segoe UI", 12, Red, 1).Layout).Line);
+        Assert.Null(((AvaloniaText)draw.Text("wrapped text", "Segoe UI", 12, Red, 1, maxWidth: 30).Layout).Line);
+        Assert.Null(((AvaloniaText)draw.Text("centred", "Segoe UI", 12, Red, 1, align: UiTextAlign.Centre).Layout).Line);
+        Assert.Null(((AvaloniaText)draw.Text("two\nlines", "Segoe UI", 12, Red, 1).Layout).Line);
+        Assert.Null(((AvaloniaText)draw.Text("", "Segoe UI", 12, Red, 1).Layout).Line);
+    }
+
+    private static byte[] Bytes(Action<global::Avalonia.Media.DrawingContext> render)
+    {
+        using var bitmap = new RenderTargetBitmap(new PixelSize(320, 40), new Vector(96, 96));
+        using (var dc = bitmap.CreateDrawingContext()) render(dc);
+        using var wb = new WriteableBitmap(bitmap.PixelSize, bitmap.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
+        using var fb = wb.Lock();
+        bitmap.CopyPixels(fb, AlphaFormat.Premul);
+        var bytes = new byte[fb.RowBytes * fb.Size.Height];
+        System.Runtime.InteropServices.Marshal.Copy(fb.Address, bytes, 0, bytes.Length);
+        return bytes;
+    }
+
     internal static UiColor Pixel(Bitmap bitmap, int x, int y)
     {
         using var wb = new WriteableBitmap(bitmap.PixelSize, bitmap.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);

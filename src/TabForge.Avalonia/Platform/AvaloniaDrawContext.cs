@@ -5,6 +5,7 @@ using System.Threading;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.Media.TextFormatting;
 using TabForge.Platform;
 
 namespace TabForge.Avalonia.Platform;
@@ -100,7 +101,8 @@ public sealed class AvaloniaDrawContext : IDrawContext
             var t = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Face(fontFamily, weight, italic), size, Brush(colour));
             if (maxWidth > 0) t.MaxTextWidth = maxWidth;
             if (align != UiTextAlign.Left) t.TextAlignment = align == UiTextAlign.Centre ? TextAlignment.Center : TextAlignment.Right;
-            shaped = new AvaloniaText(t, outline is { } o ? Pen(o) : null);
+            var simple = maxWidth <= 0 && align == UiTextAlign.Left && text.Length > 0 && text.IndexOfAny(['\r', '\n']) < 0;
+            shaped = new AvaloniaText(t, outline is { } o ? Pen(o) : null, simple ? ShapedLine(t, text, Face(fontFamily, weight, italic), size, Brush(colour)) : null);
             _texts.Add(key, shaped);
         }
         return new UiText(shaped.Text.Width, shaped.Text.Height, shaped.Text.Baseline, shaped);
@@ -111,6 +113,27 @@ public sealed class AvaloniaDrawContext : IDrawContext
     // least recently drawn dropped first; thread: the view's UI thread only.
     private readonly BoundedLruCache<UiTextKey, AvaloniaText> _texts = new(TextCacheLimit);
     private const int TextCacheLimit = 2048;
+
+    /// <summary>Cache misses that built a shaped line (each one shapes the text once for every later draw of its key).</summary>
+    internal int LinesBuilt { get; private set; }
+
+    // FormattedText.Draw shapes again on every call; a TextLayout keeps its shaped glyph runs. Kept only when its metrics match FormattedText's.
+    private TextLayout? ShapedLine(FormattedText t, string text, Typeface face, double size, IBrush brush)
+    {
+        var run = new GenericTextRunProperties(face, size, foregroundBrush: brush, cultureInfo: CultureInfo.InvariantCulture);
+        var paragraph = new GenericTextParagraphProperties(FlowDirection.LeftToRight, TextAlignment.Left, true, false, run, TextWrapping.NoWrap, 0, 0, 0);
+        var line = new TextLayout(new OneRunSource(text, run), paragraph, TextTrimming.None, double.PositiveInfinity, double.PositiveInfinity, 0);
+        if (Math.Abs(line.Height - t.Height) >= 0.01 || Math.Abs(line.Baseline - t.Baseline) >= 0.01
+            || Math.Abs(line.WidthIncludingTrailingWhitespace - t.WidthIncludingTrailingWhitespace) >= 0.01) return null;
+        LinesBuilt++;
+        return line;
+    }
+
+    private sealed class OneRunSource(string text, TextRunProperties run) : ITextSource
+    {
+        public TextRun? GetTextRun(int textSourceIndex) =>
+            textSourceIndex < text.Length ? new TextCharacters(text.AsMemory(textSourceIndex), run) : new TextEndOfParagraph();
+    }
 
     /// <summary>Avalonia lays text out in DIPs; the scale is 1.</summary>
     public double PixelsPerDip => 1.0;
@@ -157,7 +180,8 @@ public sealed class AvaloniaDrawContext : IDrawContext
         var t = (AvaloniaText)text.Layout;
         if (t.OutlinePen is { } pen && t.OutlineGeometry is { } glyphs)
             using (Dc.PushTransform(Matrix.CreateTranslation(x, y))) Dc.DrawGeometry(null, pen, glyphs);
-        Dc.DrawText(t.Text, new Point(x, y));
+        if (t.Line is { } line) line.Draw(Dc, new Point(x, y));
+        else Dc.DrawText(t.Text, new Point(x, y));
     }
 
     /// <summary>Draws an image scaled to the rectangle.</summary>
@@ -211,10 +235,12 @@ public sealed class AvaloniaDrawContext : IDrawContext
 public sealed record AvaloniaPath(Geometry Geometry) : IUiPath;
 
 /// <summary>Laid-out Avalonia text and the outline drawn behind it; the outline's glyph geometry is built once, at the origin.</summary>
-public sealed class AvaloniaText(FormattedText text, IPen? outlinePen)
+public sealed class AvaloniaText(FormattedText text, IPen? outlinePen, TextLayout? line = null)
 {
     /// <summary>The laid-out text.</summary>
     public FormattedText Text { get; } = text;
+    /// <summary>The same text shaped once (single-line, left-aligned, unwrapped only), drawn instead of <see cref="Text"/>; null draws <see cref="Text"/>.</summary>
+    public TextLayout? Line { get; } = line;
     /// <summary>The outline pen, if any.</summary>
     public IPen? OutlinePen { get; } = outlinePen;
     /// <summary>The outline glyph geometry at the origin, if any.</summary>
