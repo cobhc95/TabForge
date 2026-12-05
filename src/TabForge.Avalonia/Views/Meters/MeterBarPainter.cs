@@ -21,6 +21,26 @@ internal static class MeterBarPainter
     /// <summary>The pressed fill of a meter cell: the same press surface the other track cells blend toward.</summary>
     internal static UiColor PressedFill(bool light) => AvaloniaPalette.Get(HoverShade.PressPaletteKey, light);
 
+    /// <summary>
+    /// What the bars of a model show, in whole device pixels along a bar of <paramref name="length"/> DIPs, plus every on/off part and the number:
+    /// a feed that leaves it equal moves nothing by a device pixel, so the meter need not repaint. Floor, not round: ends a pixel apart never share a value.
+    /// </summary>
+    internal static Drawn DrawnOf(MasterMeterModel model, double length, double pixelsPerDip, bool number)
+    {
+        var scale = length * pixelsPerDip;
+        var (left, right) = (MasterMeterModel.Fraction(model.LeftDb), MasterMeterModel.Fraction(model.RightDb));
+        var (holdLeft, holdRight) = (MasterMeterModel.Fraction(model.HoldLeftDb), MasterMeterModel.Fraction(model.HoldRightDb));
+        var warm = MasterMeterModel.Fraction(MasterMeterModel.WarmDb);
+        var parts = (left > 0 ? 1 : 0) | (left > warm ? 2 : 0) | (right > 0 ? 4 : 0) | (right > warm ? 8 : 0)
+            | (model.HoldShown && model.HoldLeftDb > MasterMeterModel.FloorDb ? 16 : 0) | (model.HoldShown && model.HoldRightDb > MasterMeterModel.FloorDb ? 32 : 0)
+            | (model.ClipLit ? 64 : 0) | (number ? 128 : 0);
+        return new Drawn((int)Math.Floor(left * scale), (int)Math.Floor(right * scale), (int)Math.Floor(holdLeft * scale), (int)Math.Floor(holdRight * scale),
+            parts, number ? model.NumberText : null);
+    }
+
+    /// <summary>The device-pixel ends of the bars and hold lines, the parts shown (bits) and the number text (null when hidden).</summary>
+    internal readonly record struct Drawn(int Left, int Right, int HoldLeft, int HoldRight, int Parts, string? Number);
+
     /// <summary>Draws the two bars and their hold lines in a box; <paramref name="scale"/> keeps the corner and hold tick in proportion.</summary>
     internal static void DrawBars(IDrawContext d, Func<string, UiColor> ink, bool light, MasterMeterModel model, double left, double top,
         double barWidth, double gap, double barHeight, double radius, double holdHeight, double scale)

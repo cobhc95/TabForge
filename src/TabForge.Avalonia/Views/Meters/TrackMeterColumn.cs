@@ -23,6 +23,8 @@ public sealed class TrackMeterColumn : Control
     private readonly TimelineView _timeline;
     private readonly AvaloniaDrawContext _draw = new();
     private readonly Dictionary<TrackModel, MasterMeterModel> _models = new();
+    // What the last render that drew a row showed, and that render's number. Key: the row's track; ceiling: the tracks of _models (dropped with them); thread: UI only.
+    private readonly Dictionary<TrackModel, (MeterBarPainter.Drawn Drawn, int At)> _drawn = new();
     private readonly TrackMeterSettings _fallback = new();
     private readonly SharedMeterTick? _tick;
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
@@ -99,7 +101,7 @@ public sealed class TrackMeterColumn : Control
     {
         _song = song;
         foreach (var gone in new List<TrackModel>(_models.Keys))
-            if (!song.Tracks.Contains(gone)) _models.Remove(gone);
+            if (!song.Tracks.Contains(gone)) { _models.Remove(gone); _drawn.Remove(gone); }
         SyncLayout();
         InvalidateVisual();
     }
@@ -163,25 +165,46 @@ public sealed class TrackMeterColumn : Control
         var settings = _settings();
         var changed = false;
         var showing = false;
+        var repaint = false;
         var now = _clock.Elapsed.TotalMilliseconds;
+        var barsLength = BarsLength(settings);
+        var pixels = PixelsPerDip;
         for (var row = 0; row < _timeline.RowCount && row < _song.Tracks.Count; row++)
         {
             if (!RowInBand(row)) continue;
-            var model = ModelOf(_song.Tracks[row]);
-            var reading = Source?.Invoke(_song.Tracks[row]);
-            changed |= model.Feed(reading, now);
+            var track = _song.Tracks[row];
+            var model = ModelOf(track);
+            var fed = model.Feed(Source?.Invoke(track), now);
+            changed |= fed;
             showing |= model.Showing;
+            // A feed repaints only a row the last render did not draw, or one whose bars, hold, clip or number now differ by a device pixel.
+            if (fed && !repaint)
+                repaint = !_drawn.TryGetValue(track, out var shown) || shown.At != _renders
+                    || MeterBarPainter.DrawnOf(model, barsLength, pixels, settings.ShowNumber) != shown.Drawn;
         }
         if (_tipFor != (settings.Mode, settings.ShowNumber)) ShowTip();
-        if (changed) InvalidateVisual();
+        if (repaint) InvalidateVisual();
         return changed || showing;
     }
+
+    /// <summary>How many renders drew the column (tests).</summary>
+    internal int RenderCount => _renders;
+
+    private int _renders;
+
+    private double PixelsPerDip => (VisualRoot as TopLevel)?.RenderScaling ?? 1;
 
     private MasterMeterModel ModelOf(TrackModel track)
     {
         if (!_models.TryGetValue(track, out var model))
             _models[track] = model = new MasterMeterModel(() => _settings());
         return model;
+    }
+
+    private static double BarsLength(TrackMeterSettings settings)
+    {
+        var content = ChromeMetrics.TrackMeterWidth - ChromeMetrics.TrackMeterInset * 2;
+        return settings.ShowNumber ? Math.Min(content, ChromeMetrics.TrackMeterBarsWidth) : content;
     }
 
     private bool RowInBand(int row)
@@ -195,14 +218,20 @@ public sealed class TrackMeterColumn : Control
         if (Bounds.Width < 1 || Bounds.Height < 1) return;
         var light = ActualThemeVariant == ThemeVariant.Light;
         var d = _draw.Use(context);
-        Func<string, UiColor> ink = key => AvaloniaPalette.Get(key, light);
+        var ink = AvaloniaPalette.InkOf(light);
+        var settings = _settings();
+        var pixels = PixelsPerDip;
+        _renders++;
         d.PushClip(0, _timeline.TrackRowsTop, Bounds.Width, Math.Max(0, _timeline.TrackRowsBottom - _timeline.TrackRowsTop));
         for (var row = 0; row < _timeline.RowCount && row < _song.Tracks.Count; row++)
         {
             if (!RowInBand(row)) continue;
             var dy = _timeline.RowOffsets is { } offsets ? offsets[row] : 0;
             var box = TrackRowCells.Box(TrackRowCells.Cell.Meter, _timeline.RowTop(row) + dy, _timeline.HeaderLineHeightOf(row), _timeline.TrackListNameWidth);
-            DrawMeter(d, ink, light, ModelOf(_song.Tracks[row]), new Rect(0, box.Y, ChromeMetrics.TrackMeterWidth, box.Height), row);
+            var track = _song.Tracks[row];
+            var model = ModelOf(track);
+            DrawMeter(d, ink, light, model, new Rect(0, box.Y, ChromeMetrics.TrackMeterWidth, box.Height), row);
+            _drawn[track] = (MeterBarPainter.DrawnOf(model, BarsLength(settings), pixels, settings.ShowNumber), _renders);
         }
         d.Pop();
     }
@@ -214,7 +243,7 @@ public sealed class TrackMeterColumn : Control
         var barHeight = ChromeMetrics.TrackMeterBarHeight;
         var gap = ChromeMetrics.TrackMeterGap;
         var content = box.Width - inset * 2;
-        var barsLength = settings.ShowNumber ? Math.Min(content, ChromeMetrics.TrackMeterBarsWidth) : content;
+        var barsLength = BarsLength(settings);
         var top = box.Y + (box.Height - (barHeight * 2 + gap)) / 2;
         var paint = PaintOf(row);
         if (paint != TrackRowCells.CellPaint.Idle)

@@ -79,9 +79,13 @@ internal sealed class ScalePick
     /// <summary>The track read is not a drum track: a drum track (or the drum channel) has no scale.</summary>
     internal bool ReadsDrumTrack => _project().Tracks.FirstOrDefault(t => t.Id == _trackId) is { } track && (track.IsDrumTrack || track.MidiChannel == 9);
 
+    /// <summary>How many readings ran (any host, a recompute included): a caller that skips an unchanged reading checks nobody read in between.</summary>
+    internal int Reads { get; private set; }
+
     /// <summary>Reads the section at <paramref name="bar"/> for <paramref name="track"/>; <see cref="ShownText"/> and <see cref="Refreshed"/> change only when the reading does.</summary>
     public void Show(SongProject song, int bar, TrackModel? track)
     {
+        Reads++;
         _bar = bar;
         Hook(_editing());
         _trackId = track?.Id;

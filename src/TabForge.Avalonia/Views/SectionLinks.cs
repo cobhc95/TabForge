@@ -52,7 +52,7 @@ public sealed class SectionLinks : IDisposable
         _followed.Clear();
         _score.CursorChanged -= Refresh;
         _songs.ActiveChanged -= Rewatch;
-        if (_watchedSession is not null) _watchedSession.PlayheadBarChanged -= Refresh;
+        if (_watchedSession is not null) _watchedSession.PlayheadBarChanged -= OnPlayheadMoved;
         _watchedSession = null;
         _watch.Dispose();
     }
@@ -110,25 +110,56 @@ public sealed class SectionLinks : IDisposable
     /// <summary>The section holding the playhead while playing, else the cursor; null before the first section.</summary>
     public MarkerModel? Current()
     {
-        if (_songs.Songs.Count == 0) return null;   // a window whose last tab moved away has no song
+        var bar = CurrentBar();
+        return bar == NoSong ? null : Sorted().LastOrDefault(m => m.MeasureIndex <= bar);
+    }
+
+    private const int NoSong = int.MinValue;
+
+    // The bar the current section is read at: the playhead's while playing, else the cursor's; NoSong for a window whose last tab moved away.
+    private int CurrentBar()
+    {
+        if (_songs.Songs.Count == 0) return NoSong;
         var transport = _playback?.Existing(_songs.Active)?.Transport;
-        var bar = transport is { IsPlaying: true, IsPaused: false, PlayheadBar: >= 0 } ? transport.PlayheadBar : _score.Editor.SelectedMeasure;
-        return Sorted().LastOrDefault(m => m.MeasureIndex <= bar);
+        return transport is { IsPlaying: true, IsPaused: false, PlayheadBar: >= 0 } ? transport.PlayheadBar : _score.Editor.SelectedMeasure;
     }
 
     /// <summary>Brings every panel to the shown song's sections and the current section.</summary>
     public void Refresh()
     {
+        RefreshCount++;
         var sorted = Sorted();
         var signature = string.Join("|", sorted.Select(m => $"{m.MeasureIndex}:{m.Title}:{m.ColorHex}:{m.LockPosition}"));
-        var current = Current();
+        var bar = CurrentBar();
+        var current = bar == NoSong ? null : sorted.LastOrDefault(m => m.MeasureIndex <= bar);
         foreach (var panel in _panels)
         {
             if (signature != _shownSignature) panel.Rebuild(sorted);
             panel.Highlight(current);
         }
         _shownSignature = signature;
+        (_shownBar, _shownCurrent) = (bar, current);
     }
+
+    // The bar and section the last refresh showed. The playhead event fires on every cell; edits, the cursor and tab changes refresh on their own.
+    private int _shownBar = NoSong;
+    private MarkerModel? _shownCurrent;
+
+    // A new cell inside the bar shown, with every panel still on the section shown (a key press may have moved one), changes nothing.
+    private void OnPlayheadMoved()
+    {
+        if (CurrentBar() == _shownBar && PanelsShow(_shownCurrent)) return;
+        Refresh();
+    }
+
+    private bool PanelsShow(MarkerModel? section)
+    {
+        foreach (var panel in _panels) if (!ReferenceEquals(panel.Highlighted, section)) return false;
+        return true;
+    }
+
+    /// <summary>How many times the panels were brought up to date (tests).</summary>
+    internal int RefreshCount { get; private set; }
 
     private IReadOnlyList<MarkerModel> Sorted() =>
         _songs.Songs.Count == 0 ? [] : SectionListPresenter.InBarOrder(_songs.Active.Project.Markers);   // a window whose last tab moved away has no song
@@ -136,11 +167,11 @@ public sealed class SectionLinks : IDisposable
     // The edits and the playhead of the shown song drive the panels; a tab change moves both subscriptions to the new song.
     private void Rewatch()
     {
-        if (_watchedSession is not null) _watchedSession.PlayheadBarChanged -= Refresh;
+        if (_watchedSession is not null) _watchedSession.PlayheadBarChanged -= OnPlayheadMoved;
         var hasSong = _panels.Count > 0 && _songs.Songs.Count > 0;
         _watch.Bind(!hasSong ? null : _songs.Active);
         _watchedSession = !hasSong ? null : _playback?.For(_songs.Active);
-        if (_watchedSession is not null) _watchedSession.PlayheadBarChanged += Refresh;
+        if (_watchedSession is not null) _watchedSession.PlayheadBarChanged += OnPlayheadMoved;
         _shownSignature = "";
         Refresh();
     }

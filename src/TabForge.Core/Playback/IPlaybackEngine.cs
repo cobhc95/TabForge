@@ -79,6 +79,8 @@ public interface IPlaybackEngine : IDisposable
 
     /// <summary>The scheduler's last reported position (a new instance).</summary>
     PlaybackPosition Playhead();
+    /// <summary>The scheduler's last reported song time in ms: <see cref="Playhead"/>'s ElapsedMs, for a caller that reads it every frame.</summary>
+    double SchedulerMs() => Playhead().ElapsedMs;
     /// <summary>The position being heard now, for drawing one frame: while it plays it fills and returns the caller's <paramref name="frame"/> (no allocation).</summary>
     PlaybackPosition AudiblePlayhead(PlaybackPosition frame);
 }

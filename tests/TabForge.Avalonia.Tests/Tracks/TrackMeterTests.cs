@@ -139,6 +139,35 @@ public class TrackMeterTests
     }
 
     [AvaloniaFact]
+    public void ALevelMovingLessThanADevicePixelDoesNotRepaintTheColumn()
+    {
+        var (view, window) = Shown();
+        var level = 0.2f;
+        view.TrackMeters.Source = _ => new MasterMeterReading(level, level, 0.1f, 0.1f, -20, 0);
+        view.TrackMeters.Tick();
+        for (var frame = 0; frame < 3; frame++)   // the first frames may still settle the layout
+        {
+            global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            using (window.CaptureRenderedFrame()) { }
+        }
+        var renders = view.TrackMeters.RenderCount;
+        Assert.True(renders > 0);
+        using (window.CaptureRenderedFrame()) { }
+        Assert.Equal(renders, view.TrackMeters.RenderCount);   // a frame with nothing new draws nothing
+
+        level = 0.2001f;   // a hair louder: the bars move by far less than a pixel and the number stays
+        Assert.True(view.TrackMeters.Tick());
+        using (window.CaptureRenderedFrame()) { }
+        Assert.Equal(renders, view.TrackMeters.RenderCount);
+
+        level = 0.5f;
+        view.TrackMeters.Tick();
+        using (window.CaptureRenderedFrame()) { }
+        Assert.True(view.TrackMeters.RenderCount > renders);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void ThePointerHoversAndPressesOnlyOneMeterCell()
     {
         var (view, window) = Shown();

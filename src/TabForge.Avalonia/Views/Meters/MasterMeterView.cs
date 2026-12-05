@@ -25,6 +25,7 @@ public sealed partial class MasterMeterView : Control
     private Func<MasterMeterSettings> _settings;
     private (string Mode, bool ShowNumber) _tipFor;
     private bool _hovered;
+    private MeterBarPainter.Drawn? _drawn;   // what the last render showed; null before the first
 
     public MasterMeterView()
     {
@@ -59,7 +60,8 @@ public sealed partial class MasterMeterView : Control
     public bool Tick(double nowMs)
     {
         var changed = Model.Feed(Source?.Invoke(), nowMs);
-        if (changed) InvalidateVisual();
+        // Repaint only when the last render's bars, hold lines, clip light or number would now differ by a device pixel.
+        if (changed && (_drawn is not { } drawn || drawn != DrawnNow())) InvalidateVisual();
         var settings = _settings();
         if (_tipFor != (settings.Mode, settings.ShowNumber)) ShowTip();
         return changed || Model.Showing;

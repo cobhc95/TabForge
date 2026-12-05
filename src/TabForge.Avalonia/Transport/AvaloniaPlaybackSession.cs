@@ -49,9 +49,9 @@ public sealed class AvaloniaPlaybackSession : IDisposable
 
     /// <summary>
     /// The scheduler's song time in seconds: where a recording starts. The drawn <see cref="Playhead"/> runs up to a frame ahead of it, so a
-    /// take anchored on it would begin late. Reads the engine's last reported position (one allocation, for a user action, never a frame).
+    /// take anchored on it would begin late. Reads the engine's last reported position without allocating (the repeat position reads it every frame).
     /// </summary>
-    public double SchedulerSec => _engine.Playhead().ElapsedMs / 1000.0;
+    public double SchedulerSec => _engine.SchedulerMs() / 1000.0;
 
     /// <summary>Note-ons the engine skipped this playthrough because its scheduler fell behind; 0 for an engine that does not count them.</summary>
     public int LateNotesDropped => _engine.LateNotesDropped;

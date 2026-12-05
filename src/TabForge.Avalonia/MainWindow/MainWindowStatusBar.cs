@@ -173,10 +173,37 @@ public sealed class MainWindowStatusBar : IDisposable, INoticeReceiver
         }
         // The scale of the section at the playhead while the song plays, else at the cursor; the track is the selected one.
         var selected = !_highlight.Has && editor.Track is { } shown && song.Tracks.Contains(shown) ? shown : track;
-        _scale.Show(song, _live is { Following: true } playing ? playing.Bar : bar, selected);
-        var midiTrack = song.Tracks.FirstOrDefault(t => !t.IsAudio);
-        View.ShowReadout(readout, MidiOutputStatusPresenter.OutputText(PreviewOutputDevices, midiTrack?.MidiOutputDeviceId ?? -1, midiTrack?.MidiOutputDeviceName), midiTrack is not null);
+        ShowScale(song, _live is { Following: true } playing ? playing.Bar : bar, selected);
+        if (!ReferenceEquals(song, _outputSong) || song.ContentRevision != _outputRevision)
+        {
+            var midiTrack = song.Tracks.FirstOrDefault(t => !t.IsAudio);
+            (_outputSong, _outputRevision, _hasMidiTrack) = (song, song.ContentRevision, midiTrack is not null);
+            _outputText = MidiOutputStatusPresenter.OutputText(PreviewOutputDevices, midiTrack?.MidiOutputDeviceId ?? -1, midiTrack?.MidiOutputDeviceName);
+        }
+        View.ShowReadout(readout, _outputText, _hasMidiTrack);
         ShowState();
+    }
+
+    // The MIDI output text of a song revision (every track edit changes the revision; the preview's device list is fixed).
+    private SongProject? _outputSong;
+    private int _outputRevision;
+    private bool _hasMidiTrack;
+    private string _outputText = "";
+
+    // Everything the scale reading depends on: the song and its revision, the bar, the track, the settings (object, values, fretboard link),
+    // the selection, and the pick's reading count (another host read since). Equal: the reading would be the same, so it is not run.
+    private readonly record struct ScaleKey(SongProject Song, int Revision, int Bar, TrackModel? Track, EditingSettings? Editing, ScaleReadoutSettings Settings,
+        string Signature, bool OnFretboard, (int First, int Last)? Selection, int Reads);
+    private ScaleKey? _scaleKey;
+
+    private void ShowScale(SongProject song, int bar, TrackModel? track)
+    {
+        var pick = _scale.Pick;
+        var settings = pick.Settings;
+        var key = new ScaleKey(song, song.ContentRevision, bar, track, pick.Editing, settings, settings.Signature(), settings.ShowOnFretboard, pick.SelectionRange, pick.Reads);
+        if (key == _scaleKey) return;
+        _scale.Show(song, bar, track);
+        _scaleKey = key with { Reads = key.Reads + 1 };   // a reading that set off another one leaves the key stale, so the next tick reads again
     }
 
     /// <summary>The state word for a transport phase and the running activities, strongest first; Recording is the one shown in the danger colour.</summary>

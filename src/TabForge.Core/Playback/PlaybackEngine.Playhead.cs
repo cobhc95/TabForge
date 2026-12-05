@@ -27,6 +27,8 @@ public sealed partial class PlaybackEngine
         return position;
     }
 
+    /// <summary><see cref="Playhead"/>'s ElapsedMs without the position object or the seek lock (the pending-start and seek holds change only its bar and cell).</summary>
+    public double SchedulerMs() => _timeline is null ? 0 : Volatile.Read(ref _currentStreamMs);
 
     internal static double AudibleStreamMs(double schedulerMs, double latencyWallMs, double clockRate) =>
         PlaybackFrameRules.AudibleStreamMs(schedulerMs, latencyWallMs, clockRate);

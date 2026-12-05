@@ -127,6 +127,14 @@ public sealed class ArmedRowLayer : Canvas
         if (Width != _header.ColumnWidth) Width = _header.ColumnWidth;
         var height = Math.Max(0, _timeline.TrackRowsBottom - top);
         if (Height != height) Height = height;
+        // Every layout pass runs this: with nothing armed and no controls left there is nothing to build, so nothing is allocated.
+        var armedCount = 0;
+        for (var i = 0; i < project.Tracks.Count; i++) if (project.Tracks[i].RecordArm) armedCount++;
+        if (armedCount == 0 && _controls.Count == 0)
+        {
+            UpdateMeterTimer(false);
+            return;
+        }
         var armed = project.Tracks.Where(track => track.RecordArm).ToList();
         foreach (var id in _controls.Keys.Where(id => !armed.Any(track => track.Id == id)).ToList()) Remove(id);
         foreach (var track in armed.Where(track => !_controls.ContainsKey(track.Id))) Add(track);

@@ -229,6 +229,37 @@ public class StatusBarViewTests
         main.Close();
     }
 
+    [AvaloniaFact]
+    public void AnEqualReadoutTouchesNoControlAndAMovingTimeOnlyThePosition()
+    {
+        var bar = new StatusBarView();
+        var readout = new StatusTextReadout("Bar 1  ·  0:00.0", "4:4", false, "Bar duration", "4/4", "C", 120);
+        bar.ShowReadout(readout, "Out", true);
+        var (position, state, master) = (Readout(bar, "StatusPosition"), Readout(bar, "StatusBarState"), Readout(bar, "StatusMaster"));
+        // Marks every control the readout sets: a write the view makes puts its own value back over the mark.
+        var mark = global::Avalonia.Media.Brushes.Magenta;
+        position.Text = "mark";
+        master.Text = "mark";
+        state.Foreground = mark;
+        ToolTip.SetTip(state, "mark");
+        bar.ShowReadout(readout, "Out", true);
+        Assert.Equal("mark", position.Text);
+        Assert.Equal("mark", master.Text);
+        Assert.Same(mark, state.Foreground);
+        Assert.Equal("mark", ToolTip.GetTip(state));
+
+        bar.ShowReadout(readout with { PositionText = "Bar 1  ·  0:00.1" }, "Out", true);
+        Assert.Equal("Bar 1  ·  0:00.1", position.Text);
+        Assert.Equal("mark", master.Text);
+        Assert.Same(mark, state.Foreground);
+        Assert.Equal("mark", ToolTip.GetTip(state));
+
+        bar.ShowReadout(readout with { PositionText = "Bar 1  ·  0:00.1", BarStateMarked = true, BarStateTooltip = "Too long", Tempo = 90 }, "Out", true);
+        Assert.NotSame(mark, state.Foreground);
+        Assert.Equal("Too long", ToolTip.GetTip(state));
+        Assert.Equal(StatusTextPresenter.TempoText(90), master.Text);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

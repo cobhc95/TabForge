@@ -27,6 +27,7 @@ public sealed class StatusBarView : UserControl
 
     // The timeline slot in the middle: the arrangement's footer scroll bar sits here while its pane is open.
     private StatusTextReadout _shownReadout;
+    private bool _readoutShown;
     private string? _shownOutput;
     private readonly ContentControl _timelineSlot = new() { Name = "TimelineScrollSlot", VerticalAlignment = VerticalAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Stretch };
 
@@ -156,13 +157,18 @@ public sealed class StatusBarView : UserControl
     public void ShowReadout(StatusTextReadout readout, string outputText, bool showOutput)
     {
         if (readout == _shownReadout && outputText == _shownOutput && showOutput == _outputWanted) return;   // nothing changed: no text, brush or tooltip is touched
+        // Each control is set only when its own value changed: a moving time leaves the brush binding and the tooltips alone.
+        var first = !_readoutShown;
+        var was = _shownReadout;
+        _readoutShown = true;
         _shownReadout = readout;
         _shownOutput = outputText;
-        _position.Text = readout.PositionText;
-        _barState.Text = readout.BarStateText;
-        _barState[!TextBlock.ForegroundProperty] = new DynamicResourceExtension(readout.BarStateMarked ? "BarStateMarked" : "LegibleBrush");
-        ToolTip.SetTip(_barState, readout.BarStateTooltip);
-        _master.Text = StatusTextPresenter.TempoText(readout.Tempo);
+        if (first || readout.PositionText != was.PositionText) _position.Text = readout.PositionText;
+        if (first || readout.BarStateText != was.BarStateText) _barState.Text = readout.BarStateText;
+        if (first || readout.BarStateMarked != was.BarStateMarked)
+            _barState[!TextBlock.ForegroundProperty] = new DynamicResourceExtension(readout.BarStateMarked ? "BarStateMarked" : "LegibleBrush");
+        if (first || readout.BarStateTooltip != was.BarStateTooltip) ToolTip.SetTip(_barState, readout.BarStateTooltip);
+        if (first || readout.Tempo != was.Tempo) _master.Text = StatusTextPresenter.TempoText(readout.Tempo);
         _output.Text = outputText;
         _outputWanted = showOutput;
         _output.IsVisible = showOutput && !_audioDevice.IsVisible;

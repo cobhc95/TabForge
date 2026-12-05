@@ -105,6 +105,25 @@ public class SectionLinkTests
     }
 
     [AvaloniaFact]
+    public void CellChangesInsideTheShownBarDoNotRebuildTheList()
+    {
+        var (doc, links, panel, _, sessions, window) = Setup();
+        var sections = panel.Sections;
+        var session = sessions.For(doc)!;
+        var refreshes = links.RefreshCount;
+        for (var cell = 0; cell < 4; cell++) session.Seek(sections[1].MeasureIndex, cell);   // stopped: the cursor's bar decides, and it stays
+        Assert.Equal(refreshes, links.RefreshCount);
+        Assert.Same(sections[0], panel.Highlighted);
+        // A key press moved the highlight: the next playhead event puts the current section back, as before.
+        panel.Focus();
+        window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+        Assert.Same(sections[1], panel.Highlighted);
+        session.Seek(sections[1].MeasureIndex, 0);
+        Assert.Same(sections[0], panel.Highlighted);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void SectionStripClickJumpsButADragDoesNot()
     {
         var doc = new SongDocument(() => null) { Project = DemoSongFactory.Create() };

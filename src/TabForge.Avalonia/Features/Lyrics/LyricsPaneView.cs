@@ -73,9 +73,12 @@ public sealed class LyricsPaneView : Border
 
     private void OnDocumentChanged(object? sender, EventArgs e) => Refresh();
 
+    // The event fires on every cell: a new cell in the bar already lit changes no row.
     private void OnPlayheadBarChanged()
     {
-        _playheadBar = _session?.Transport.PlayheadBar ?? -1;
+        var bar = _session?.Transport.PlayheadBar ?? -1;
+        if (bar == _playheadBar) return;
+        _playheadBar = bar;
         ApplyPlayheadHighlight();
     }
 
