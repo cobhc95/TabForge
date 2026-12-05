@@ -11,7 +11,7 @@ namespace TabForge.Avalonia;
 
 // Owns: the internal playback benchmark (TABFORGE_INTERNAL=1, --perf-play <seconds> --profile <scratch> <song>): the real app and engine, the
 //     window off screen, the start-up song played for the given time, then frame, GC and memory figures written to <scratch>\perf-play.txt and exit.
-//     PERF_HIDE=TypeName,... hides those controls first, to attribute a cost to a view.
+//     PERF_HIDE=TypeName,... hides those controls first, to attribute a cost to a view. PERF_IDLE=1 measures the stopped app instead.
 // Does not own: CPU sampling of the processes (the caller measures them), the window, the playback.
 // Threads: UI thread.
 internal static class PerfPlay
@@ -62,7 +62,7 @@ internal static class PerfPlay
             };
             var proc = Process.GetCurrentProcess();
             var gc0 = (GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
-            session.PlayOrPause();
+            if (Environment.GetEnvironmentVariable("PERF_IDLE") != "1") session.PlayOrPause();   // PERF_IDLE=1: the same figures with the song open and stopped
             await Task.Delay(1500);   // past the start
             frames = 0; gaps.Clear(); frameWatch.Restart();
             proc.Refresh();
