@@ -28,9 +28,10 @@ public sealed class FollowSettings
     public bool VerticalFollow { get; set; } = true;
     /// <summary>Bars of look-ahead required to stay visible in jump mode (TuxGuitar: 1).</summary>
     public int AnticipationBars { get; set; } = 1;
-    /// <summary>Refresh ceiling for smooth scrolling, in frames per second (TuxGuitar: 40).</summary>
     /// <summary>Follow-scroll frame-rate cap; 240 = match the display refresh (default).</summary>
     public int MaxFps { get; set; } = 240;
+    /// <summary>How often the playhead redraws while playing: every display frame (default), every 2nd or every 3rd (<see cref="PlayheadRates"/>).</summary>
+    public string PlayheadRate { get; set; } = PlayheadRates.Display;
     /// <summary>Follow style: false = page turn (instant half-screen / next-line jump, default); true = the same turns, glided.</summary>
     public bool ContinuousScroll { get; set; }
     /// <summary>Stop following when the user scrolls by hand; following resumes after <see cref="ResumeAfterSeconds"/> or on the next transport action.</summary>
@@ -74,4 +75,14 @@ public static class FollowModes
 {
     public const string Jump = "Jump";
     public const string Smooth = "Smooth";
+}
+
+public static class PlayheadRates
+{
+    public const string Display = "Display rate";
+    public const string Half = "Half";
+    public const string Third = "Third";
+
+    /// <summary>Delivers every Nth display frame to the playhead: 1, 2 or 3.</summary>
+    public static int EveryNth(string? value) => value == Half ? 2 : value == Third ? 3 : 1;
 }

@@ -4,6 +4,10 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ## 0.9.14
 
+### Added
+
+- Settings > Playback > Scrolling and following has a "Playhead smoothness" choice under More options. "Display rate" (the default) redraws the playhead on every screen refresh as before; "Half" or "Third" redraws it on every second or third refresh, which uses less CPU and GPU while a song plays. While recording, the playhead always redraws on every refresh.
+
 ### Changed
 
 - The macOS package is now ad-hoc signed. It had no signature at all, which made macOS report a downloaded copy as damaged; with a signature macOS asks for confirmation instead, and System Settings > Privacy & Security > Open Anyway lets it start. It is still not signed with an Apple Developer ID or notarised.

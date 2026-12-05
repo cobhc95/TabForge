@@ -37,6 +37,10 @@ public static partial class SettingsCatalog
                 "Stop scrolling once the last line of music or the end of the loop is already visible.", "last end visible"),
             Int(Playback, "Follow", "follow.fps", "Smooth scrolling smoothness", v => fv.MaxFps = v, () => fv.MaxFps, 10, 240,
                 "How many times per second the score updates while scrolling smoothly. Higher = smoother but uses more power; match your screen if you can.", "fps frame rate refresh hz animation", "fps"),
+            Choice(Playback, "Follow", "follow.playheadrate", "Playhead smoothness", v => fv.PlayheadRate = v, () => fv.PlayheadRate,
+                new[] { PlayheadRates.Display, PlayheadRates.Half, PlayheadRates.Third },
+                "How often the playhead is redrawn while the song plays. Half or Third uses less CPU and GPU; the playhead then moves in slightly larger steps.",
+                "playhead frame rate fps smoothness refresh power battery cpu gpu half third"),
             // The playing-highlight rows (tint, playing bar, duration glow, playback line) live on the Appearance page: SettingsCatalog.Appearance.cs.
         };
     }

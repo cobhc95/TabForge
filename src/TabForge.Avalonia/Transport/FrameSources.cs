@@ -7,7 +7,8 @@ using TabForge.Platform;
 namespace TabForge.Avalonia.Transport;
 
 // Owns: the per-frame tick that drives the playhead clock: the port (IFrameSource), a timer-driven source (tests, no window) and the
-//     display-synced source (TopLevel.RequestAnimationFrame, one callback per screen refresh, requested only while running).
+//     display-synced source (TopLevel.RequestAnimationFrame, one callback per screen refresh, requested only while running;
+//     an optional every-Nth cap delivers 1 of N refreshes while the request chain still runs at display rate).
 // Does not own: what a frame does (AvaloniaPlaybackSession), the position maths (PlayheadClock).
 // Tests: TabForge.Avalonia.Tests.PlayheadClockTests.
 // Threads: UI only.
@@ -41,7 +42,7 @@ public sealed class TimerFrameSource : IFrameSource
     public void Stop() => _timer.Stop();
 }
 
-/// <summary>One tick per screen refresh, without a software cap; falls back to a timer only while no window is available.</summary>
+/// <summary>One tick per screen refresh (or every Nth with the playhead cap); falls back to a timer only while no window is available.</summary>
 public sealed class AnimationFrameSource : IFrameSource
 {
     private readonly Func<Action<TimeSpan>, bool> _requestFrame;
@@ -49,21 +50,25 @@ public sealed class AnimationFrameSource : IFrameSource
     private Action<TimeSpan> _onAnimationFrame;
     private int _generation;   // each Start owns one chain of frame requests; a frame still pending from before a Stop ends instead of making a second chain
     private bool _running;
+    private readonly Func<int>? _everyNth;
+    private int _countdown;   // display frames left before the next delivered one; 0 at Start so the first frame is delivered
 
     /// <param name="window">The window whose refresh drives the frames; null falls back to the timer.</param>
-    public AnimationFrameSource(IUiThread ui, Func<TopLevel?> window)
+    /// <param name="everyNth">Delivers every Nth display frame (read per delivered frame, clamped 1..3); null delivers all.</param>
+    public AnimationFrameSource(IUiThread ui, Func<TopLevel?> window, Func<int>? everyNth = null)
         : this(new TimerFrameSource(ui), callback =>
         {
             if (window() is not { } top) return false;
             top.RequestAnimationFrame(callback);
             return true;
-        })
+        }, everyNth)
     {
     }
 
     // The request port lets tests drive display timestamps without a real monitor. Requests always complete asynchronously.
-    internal AnimationFrameSource(IFrameSource fallback, Func<Action<TimeSpan>, bool> requestFrame)
+    internal AnimationFrameSource(IFrameSource fallback, Func<Action<TimeSpan>, bool> requestFrame, Func<int>? everyNth = null)
     {
+        _everyNth = everyNth;
         _requestFrame = requestFrame;
         _fallback = fallback;
         _fallback.Frame += OnFallbackFrame;
@@ -77,6 +82,7 @@ public sealed class AnimationFrameSource : IFrameSource
     {
         if (IsRunning) return;
         _running = true;
+        _countdown = 0;
         var generation = ++_generation;
         _onAnimationFrame = time => OnAnimationFrame(time, generation);
         if (!_requestFrame(_onAnimationFrame)) _fallback.Start();
@@ -101,7 +107,11 @@ public sealed class AnimationFrameSource : IFrameSource
     private void OnAnimationFrame(TimeSpan time, int generation)
     {
         if (!_running || generation != _generation) return;
-        Frame?.Invoke();
+        if (--_countdown <= 0)
+        {
+            _countdown = Math.Clamp(_everyNth?.Invoke() ?? 1, 1, 3);
+            Frame?.Invoke();
+        }
         // A handler may stop or restart playback. The old chain must never enqueue a second callback for the new run.
         if (!_running || generation != _generation) return;
         if (!_requestFrame(_onAnimationFrame)) _fallback.Start();

@@ -336,6 +336,7 @@ public static class SettingsValidator
         value.VerticalTriggerPercent = Math.Clamp(value.VerticalTriggerPercent, 40, 95);
         value.AnticipationBars = Math.Clamp(value.AnticipationBars, 0, 4);
         value.MaxFps = Math.Clamp(value.MaxFps, 10, 240);
+        value.PlayheadRate = Choice(value.PlayheadRate, PlayheadRates.Display, PlayheadRates.Display, PlayheadRates.Half, PlayheadRates.Third);
         value.ResumeAfterSeconds = Math.Clamp(value.ResumeAfterSeconds, 1, 10);
         value.DurationGlowOpacity = InputLimits.ClampFinite(value.DurationGlowOpacity, 0, 1, defaults.DurationGlowOpacity);
         value.SectionGlowIntensity = InputLimits.ClampFinite(value.SectionGlowIntensity, 0, 1, defaults.SectionGlowIntensity);

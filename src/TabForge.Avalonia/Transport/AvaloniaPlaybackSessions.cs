@@ -40,6 +40,9 @@ public sealed class AvaloniaPlaybackSessions : IDisposable
     /// <summary>The window whose refresh drives the playhead frames; null (no window yet) falls back to the frame timer.</summary>
     public Func<global::Avalonia.Controls.TopLevel?> FrameWindow { get; set; } = () => null;
 
+    /// <summary>Delivers every Nth display frame to the playhead (1 = every frame); read once per delivered frame.</summary>
+    public Func<int> PlayheadEveryNth { get; set; } = () => 1;
+
     /// <summary>Raised when any session's play, pause or loop state changes.</summary>
     public event Action? AnyStateChanged;
 
@@ -106,7 +109,7 @@ public sealed class AvaloniaPlaybackSessions : IDisposable
         if (Engine is { } engine) engine.IsOwnerPlaying ??= owner => owner is SongDocument song && Existing(song) is { IsPlaying: true };
         if (!_sessions.TryGetValue(document, out var session))
         {
-            session = new AvaloniaPlaybackSession(NewEngine(), _ui, () => document.Project, new AnimationFrameSource(_ui, () => FrameWindow()));
+            session = new AvaloniaPlaybackSession(NewEngine(), _ui, () => document.Project, new AnimationFrameSource(_ui, () => FrameWindow(), () => PlayheadEveryNth()));
             session.SetMetronome(_metronomeOn);
             session.SetCountIn(_countInOn);
             if (_clickAudio is not null) session.ApplyClickOptions(_clickAudio);

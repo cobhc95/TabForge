@@ -37,6 +37,33 @@ public class AnimationFrameSourceTests
         Assert.Equal(refreshHz, delivered);
     }
 
+    [Theory]
+    [InlineData(1, 60)]
+    [InlineData(2, 60)]
+    [InlineData(3, 60)]
+    [InlineData(2, 144)]
+    [InlineData(3, 145)]
+    public void EveryNthCapDeliversOneFrameInNWithOneRequestPerRefresh(int everyNth, int refreshHz)
+    {
+        var pending = new Queue<Action<TimeSpan>>();
+        var source = new AnimationFrameSource(new ManualFrames(), callback => { pending.Enqueue(callback); return true; }, () => everyNth);
+        var delivered = 0;
+        source.Frame += () => delivered++;
+        source.Start();
+        for (var frame = 0; frame < refreshHz; frame++)
+        {
+            Assert.Single(pending);
+            pending.Dequeue()(TimeSpan.FromSeconds(frame / (double)refreshHz));
+            if (frame == 0) Assert.Equal(1, delivered);   // the first frame after Start is delivered
+        }
+        Assert.Equal((refreshHz + everyNth - 1) / everyNth, delivered);
+        source.Stop();
+        source.Start();
+        pending.Dequeue()(TimeSpan.Zero);   // the stopped chain's leftover request ends
+        pending.Dequeue()(TimeSpan.Zero);
+        Assert.Equal((refreshHz + everyNth - 1) / everyNth + 1, delivered);   // a restart delivers its first frame at once
+    }
+
     [Fact]
     public void TimerHandsOffToTheWindowAndResumesIfTheWindowDisappears()
     {

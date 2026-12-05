@@ -86,6 +86,19 @@ public class FollowSettingsTests
     }
 
     [Fact]
+    public void PlayheadRateDefaultsToDisplayRateAndUnknownValuesFallBackToIt()
+    {
+        Assert.Equal(PlayheadRates.Display, new FollowSettings().PlayheadRate);
+        var settings = new AppSettings();
+        settings.Follow.PlayheadRate = "Quarter";
+        Assert.Equal(PlayheadRates.Display, SettingsValidator.Normalize(settings).Follow.PlayheadRate);
+        settings.Follow.PlayheadRate = "third";
+        Assert.Equal(PlayheadRates.Third, SettingsValidator.Normalize(settings).Follow.PlayheadRate);
+        Assert.Equal(1, PlayheadRates.EveryNth(PlayheadRates.Display));
+        Assert.Equal(3, PlayheadRates.EveryNth(PlayheadRates.Third));
+    }
+
+    [Fact]
     public void FrameGateCapsTheSmoothFrameRate()
     {
         var gate = new FollowFrameGate();

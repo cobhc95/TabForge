@@ -52,6 +52,8 @@ public static class MainWindowEngineSync
         }
         // Follow.MaxFps limits expensive score scrolling, never the lightweight playback overlays.
         playback.FrameWindow = () => window;
+        // While recording (a punch-out stops on a playhead frame) every frame is delivered, so punch timing never depends on the setting.
+        playback.PlayheadEveryNth = () => panes.IsRecording ? 1 : PlayheadRates.EveryNth(settings.Settings.Follow?.PlayheadRate);
         panes.ArrangementCreated += arrangement =>
         {
             Views.Meters.MasterMeterWiring.Attach(arrangement.Transport, playback.Engine, () => settings.Settings, settings.SaveSettings, meterTick);

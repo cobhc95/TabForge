@@ -239,7 +239,7 @@ public static partial class SettingsCatalog
         (Editing, "Copy and paste", "editing.paste.beats* editing.paste.octave* editing.paste.bars* editing.paste.barsettings* editing.paste.drums*"),
         (Editing, "Piano roll", "editing.pianoroll.needle"),
 
-        (Playback, "Scrolling and following", "follow.playback follow.resume follow.mode follow.horizontal follow.vertical follow.anticipation* follow.verticaltrigger* follow.margin* follow.stopmanual* follow.stopatend* follow.fps*"),
+        (Playback, "Scrolling and following", "follow.playback follow.resume follow.mode follow.horizontal follow.vertical follow.anticipation* follow.verticaltrigger* follow.margin* follow.stopmanual* follow.stopatend* follow.fps* follow.playheadrate*"),
         (Playback, "Practice", "audio.metronome audio.countin audio.speed audio.countinbars*"),
         (Playback, "Metronome", "audio.metrovolume audio.metroclick* audio.metroaccent* audio.metroaccentvolume* audio.metroclickvolume* audio.metrodivision*"),
         (Playback, "Note preview", "audio.preview audio.previewlen* audio.letring*"),
