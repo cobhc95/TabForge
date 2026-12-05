@@ -71,7 +71,18 @@ public sealed class MainWindowSaving
     // The claim is taken before the first question (the degraded-mode overwrite question and the file dialog included).
     private async Task<bool> SaveHeld(SongDocument document, DocumentController.SaveHold hold)
     {
-        if (!DocumentSaveFlow.CanSaveInPlace(document.Path)) return await SaveAsHeld(document, hold);
+        if (!DocumentSaveFlow.CanSaveInPlace(document.Path))
+        {
+            // A file in a format Save cannot write whole (an older or imported one): with nothing changed there is nothing to do, and Save asks nothing.
+            if (document.LabelPath is { Length: > 0 } opened && File.Exists(opened) && !document.HasUnsavedChanges)
+            {
+                _report("No changes to save");
+                return true;
+            }
+            // A changed .gp3 / .gp4 / .gp5 goes back to its own file when that format holds everything in the song; otherwise the person picks a format.
+            if (LegacyGpFormats.TryFromPath(document.LabelPath, out var own) && await SaveLegacyInPlace(document, document.LabelPath!, own, hold) is { } saved) return saved;
+            return await SaveAsHeld(document, hold);
+        }
         var path = document.Path!;
         if (_degraded().MustConfirmOverwrite(path) && File.Exists(path))
         {
@@ -82,6 +93,36 @@ public sealed class MainWindowSaving
             }
         }
         return await SaveTo(document, path, hold);
+    }
+
+    // Writes the song to its own older-format file only when that loses nothing. True: written (the song is clean unless it was edited meanwhile);
+    // false: the write failed or the person declined to overwrite; null: the format cannot hold the song, so the caller asks for a format.
+    private async Task<bool?> SaveLegacyInPlace(SongDocument document, string path, LegacyGpFormat format, DocumentController.SaveHold hold)
+    {
+        if (_degraded().MustConfirmOverwrite(path) && File.Exists(path))
+        {
+            switch (SavePromptPresenter.DegradedChoice(await _ask(SavePromptPresenter.DegradedOverwrite(Path.GetFileName(path)))))
+            {
+                case DegradedSaveChoice.DoNotSave: return false;
+                case DegradedSaveChoice.SaveAsNewFile: return null;
+            }
+        }
+        try
+        {
+            var version = document.Project.EditVersion;
+            var outcome = await _flow.ExportLegacyAsync(document, path, format, _ => Task.FromResult(false), hold);
+            if (!outcome.Wrote) return null;   // something would be lost: nothing was written
+            if (document.Project.EditVersion == version) document.MarkClean();
+            _degraded().ConfirmOverwrite(path);
+            _report($"Saved {Path.GetFileName(path)}");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // Reported, not swallowed: the file is staged beside the target and swapped in only when complete, so a failure leaves it as it was.
+            _report.Error("Save failed: " + ex.Message);
+            return false;
+        }
     }
 
     /// <summary>

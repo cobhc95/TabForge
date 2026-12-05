@@ -59,6 +59,57 @@ public sealed class MainWindowLegacyCopyTests : IDisposable
     private static MainWindowSaving Saving(IFileDialogs dialogs, List<string> reports, Func<GpPreflightReport, string, LegacyGpFormat, Task<bool>>? ask) =>
         new(dialogs, null, reports.Add, SongPluginStates.ForEngine(null, () => null), () => "tforge", _ => throw new InvalidOperationException("no question expected"), () => new DegradedSaveGate(), null, ask);
 
+    /// <summary>The two-voice song as a file opened from <paramref name="name"/>: written there once, clean, with the file as its import source.</summary>
+    private SongDocument OpenedFrom(string name, LegacyGpFormat format, out string path)
+    {
+        path = Path.Combine(_folder, name);
+        var document = TwoVoiceSong();
+        File.WriteAllBytes(path, LegacyGpExport.Build(document.Project, format).Bytes);
+        document.ImportSourcePath = path;
+        document.MarkClean();
+        return document;
+    }
+
+    [AvaloniaFact]
+    public async Task SaveOfAnUnchangedOlderFileWritesNothingAndAsksNothing()
+    {
+        var document = OpenedFrom("same.gp5", LegacyGpFormat.Gp5, out var path);
+        var written = File.GetLastWriteTimeUtc(path);
+        var dialogs = new SaveTo(null);
+        var reports = new List<string>();
+        Assert.True(await Saving(dialogs, reports, null).Save(document));
+        Assert.Empty(dialogs.Asked);
+        Assert.Equal(written, File.GetLastWriteTimeUtc(path));
+        Assert.Equal("No changes to save", reports.Single());
+    }
+
+    [AvaloniaFact]
+    public async Task SaveOfAChangedOlderFileGoesBackToItsOwnFormatWhenNothingIsLost()
+    {
+        var document = OpenedFrom("edited.gp5", LegacyGpFormat.Gp5, out var path);
+        DocumentEdits.Run(document, p => { p.Title = "Edited"; return true; });
+        var dialogs = new SaveTo(null);
+        var reports = new List<string>();
+        Assert.True(await Saving(dialogs, reports, null).Save(document));
+        Assert.Empty(dialogs.Asked);   // .gp5 holds the whole song: no format question
+        Assert.False(document.HasUnsavedChanges);
+        Assert.Equal("Saved edited.gp5", reports.Single());
+        Assert.Equal("Edited", GuitarProImporter.Import(path, new ImportContext()).Title);
+    }
+
+    [AvaloniaFact]
+    public async Task SaveOfAChangedOlderFileAsksForAFormatWhenItsOwnWouldLoseSomething()
+    {
+        var document = OpenedFrom("lossy.gp4", LegacyGpFormat.Gp4, out var path);   // the second voice does not fit a .gp4
+        var before = File.ReadAllBytes(path);
+        DocumentEdits.Run(document, p => { p.Title = "Edited"; return true; });
+        var dialogs = new SaveTo(null);   // the person cancels the dialog
+        Assert.False(await Saving(dialogs, new List<string>(), null).Save(document));
+        Assert.Single(dialogs.Asked);
+        Assert.Equal(before, File.ReadAllBytes(path));
+        Assert.True(document.HasUnsavedChanges);
+    }
+
     [AvaloniaFact]
     public async Task ExportWritesAGp5CopyAndLeavesTheSongAsItWas()
     {
