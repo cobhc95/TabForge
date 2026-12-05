@@ -215,14 +215,14 @@ internal sealed partial class ScoreRenderer
             if (note.StringIndex < 0 || note.StringIndex >= strings) continue;
             var sy = tabTop + note.StringIndex * _host.StringGap;
             var label = ScoreMarkText.FretLabelWidthText(note);
-            var half = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, label, _host.FretFontSize, brush, 400, "Consolas").Width / 2 + 1;
+            var half = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, label, _host.FretFontSize, brush, 400, "Consolas", _pageInk).Width / 2 + 1;
             if (track.Kind != TrackKind.Drums && (note.Techniques.Contains("Bend") || note.BendPoints.Count > 0 && !note.IsGraceNote) &&
                 !ScoreMarkText.IsRepeatedDoubleStopBend(cell, note))
                 DrawTabBend(d, note, cx, sy, half, rightLimit, ink, cell.Notes.Any(o => o.StringIndex < note.StringIndex && !o.IsGraceNote));
             if (note.Techniques.Contains("Trill"))
             {
                 var fret = ScoreMarkText.TrillFret(track, note);
-                if (fret >= 0) ScoreText.DrawIn(ScoreTextArea.Fret, d, $"({fret})", cx + half + 2.6, sy - 6, _host.FretFontSize - 2, brush, 400, "Consolas");
+                if (fret >= 0) ScoreText.DrawIn(ScoreTextArea.Fret, d, $"({fret})", cx + half + 2.6, sy - 6, _host.FretFontSize - 2, brush, 400, "Consolas", _pageInk);
             }
         }
 
@@ -327,7 +327,7 @@ internal sealed partial class ScoreRenderer
         if (!slide && !hammer && !bend) return;
         var main = cell.Notes.Where(o => !o.IsGraceNote).OrderBy(o => o.StringIndex == grace.StringIndex ? 0 : 1).ThenBy(o => Math.Abs(o.StringIndex - grace.StringIndex)).First();
         var mainLabel = ScoreMarkText.FretLabelWidthText(main);
-        var mainWidth = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, mainLabel, _host.FretFontSize, ink, 400, "Consolas").Width;
+        var mainWidth = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, mainLabel, _host.FretFontSize, ink, 400, "Consolas", _pageInk).Width;
         var startX = graceX + graceWidth / 2 + 1.5;
         var endX = mainX - mainWidth / 2 - 1.5;
         if (endX - startX < 2) return;

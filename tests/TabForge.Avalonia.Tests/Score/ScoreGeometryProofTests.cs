@@ -2,16 +2,19 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform.Testing;
 using TabForge.Presets;
 using TabForge.Score;
+using TabForge.Services.Settings;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -44,6 +47,52 @@ public class ScoreGeometryProofTests
         var (report, failures) = Compare(wpf, mine);
         File.WriteAllText(Path.Combine(Root, "compare.txt"), report);
         Assert.True(failures.Count == 0, report + string.Join("\n", failures.Take(20)));
+    }
+
+    /// <summary>A page's ink is that page's own: a dark and a light page drawn in turn each give the pixels they give alone, and the fret colour style replaces the normal ink on both.</summary>
+    [AvaloniaFact]
+    public void PagesWithDifferentInksDrawInTurnAsTheyDoAlone()
+    {
+        var draw = new AvaloniaDrawContext();
+        var dark = new ScoreGeometryProbe(DemoSongFactory.Create(), draw);
+        var light = new ScoreGeometryProbe(DemoSongFactory.Create(), draw) { Light = true };
+        Assert.False(HasMagenta(Pixels(dark, draw)) || HasMagenta(Pixels(light, draw)), "the demo page has no magenta of its own");
+        try
+        {
+            ScoreText.ConfigureAreas(new Dictionary<string, ScoreTextAreaStyle> { [nameof(ScoreTextArea.Fret)] = new() { Colour = "#FF00FF" } });
+            var darkAlone = Pixels(dark, draw);
+            var lightAlone = Pixels(light, draw);
+            Assert.True(HasMagenta(darkAlone), "the fret colour reaches the dark page");
+            Assert.True(HasMagenta(lightAlone), "the fret colour reaches the light page");
+            Assert.NotEqual(darkAlone, lightAlone);
+            for (var round = 0; round < 2; round++)
+            {
+                Assert.Equal(lightAlone, Pixels(light, draw));
+                Assert.Equal(darkAlone, Pixels(dark, draw));
+            }
+        }
+        finally { ScoreText.ConfigureAreas(null); }
+    }
+
+    /// <summary>The first 4 bars of the probe's page as premultiplied BGRA bytes.</summary>
+    private static byte[] Pixels(ScoreGeometryProbe probe, AvaloniaDrawContext draw)
+    {
+        using var bitmap = new RenderTargetBitmap(new PixelSize(1280, 400), new Vector(96, 96));
+        using (var dc = bitmap.CreateDrawingContext())
+        using (dc.PushRenderOptions(new RenderOptions { TextRenderingMode = TextRenderingMode.Antialias })) probe.DrawPage(draw.Use(dc), 4);
+        using var readback = new WriteableBitmap(bitmap.PixelSize, bitmap.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
+        using var locked = readback.Lock();
+        bitmap.CopyPixels(locked, AlphaFormat.Premul);
+        var bytes = new byte[locked.RowBytes * locked.Size.Height];
+        Marshal.Copy(locked.Address, bytes, 0, bytes.Length);
+        return bytes;
+    }
+
+    private static bool HasMagenta(byte[] bgra)
+    {
+        for (var i = 0; i < bgra.Length; i += 4)
+            if (bgra[i] - bgra[i + 1] > 80 && bgra[i + 2] - bgra[i + 1] > 80) return true;
+        return false;
     }
 
     private static (string Report, List<string> Failures) Compare(List<DrawRecord> wpf, List<DrawRecord> mine)

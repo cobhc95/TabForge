@@ -250,7 +250,7 @@ internal sealed partial class ScoreRenderer
                 var isGraceNote = note.IsGraceNote && cell.Notes.Any(other => !other.IsGraceNote);
                 var brush = ink;
                 var fretSize = isGraceNote ? _host.FretFontSize - 3 : label.Contains('\n') ? _host.FretFontSize - 4 : _host.FretFontSize;
-                var ft = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, label, fretSize, brush, 400, "Consolas");
+                var ft = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, label, fretSize, brush, 400, "Consolas", _pageInk);
                 // a grace fret sits small, just before the main fret: clear of the widest main fret number (two digits, brackets) by a gap of at least 2.4 px
                 var mainChars = isGraceNote ? cell.Notes.Where(o => !o.IsGraceNote).Max(o => Math.Max(1, o.Fret.ToString().Length) + (o.Ghost && !o.Dead ? 2 : 0)) : 0;
                 var gx = isGraceNote ? cx - Math.Max(13, mainChars * _host.FretFontSize * 0.55 / 2 + ft.Width / 2 + 3.6 + (ScoreMarkText.GraceTransitionShown(track, cell, note) ? 6 : 0)) : cx;   // room for the line / arc to the main note

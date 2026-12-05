@@ -6,7 +6,8 @@ namespace TabForge.Score;
 
 /// <summary>
 /// Score text: the shared font settings, the per-area styles, and the lay-out and draw helpers every score drawing uses, through
-/// <see cref="IDrawContext.Text"/>. State is process-wide, so every editor and the staff engraver draw with the same style.
+/// <see cref="IDrawContext.Text"/>. The style is process-wide (the app's settings), so every editor and the staff engraver draw with the same style;
+/// the ink of the page being drawn is the caller's and is passed in.
 /// Owns: the font settings and area styles and how they turn a request into a text look. Does not own: shaping or its cache (the drawing
 /// adapter's shared text cache, keyed by the whole look), colours (the callers').
 /// Tests: no dedicated test class.
@@ -17,10 +18,8 @@ internal static class ScoreText
     // every score uses this one family, size, bold and italic. Ceiling: one snapshot, the size clamped to 8 to 24 points and 7 fixed area styles.
     // Key: none; the default look of an area without a style; never written.
     private static readonly AreaStyle Plain = new(null, 1, null, null, null, null);
-    private sealed record Look(string FontFamily, double TextSize, bool Bold, bool Italic, AreaStyle[] Areas, UiColor Ink);
-    // The starting ink is a placeholder: ScoreGeometryProbe sets the theme's ink before anything is drawn (same value the field had before the snapshot).
-    private static readonly UiColor PlaceholderInk = new(255, 255, 255, 255);
-    private static volatile Look _look = new(ChromeMetrics.UiFontFamily, 13.5, false, false, Enumerable.Repeat(Plain, 7).ToArray(), PlaceholderInk);
+    private sealed record Look(string FontFamily, double TextSize, bool Bold, bool Italic, AreaStyle[] Areas);
+    private static volatile Look _look = new(ChromeMetrics.UiFontFamily, 13.5, false, false, Enumerable.Repeat(Plain, 7).ToArray());
 
     /// <summary>The one place the look changes: <paramref name="change"/> builds the new snapshot from the current one and it is swapped in whole; two concurrent changes both land (the loser rebuilds on the winner's snapshot).</summary>
     private static void Configure(Func<Look, Look> change)
@@ -42,14 +41,6 @@ internal static class ScoreText
 
     /// <summary>The configured score typeface: the family, size, bold and italic. The clamp and the per-area scale stay here.</summary>
     internal static UiFont Font() => new UiFont(FontFamily, TextSize, TextBold ? 700 : 400, TextItalic);
-
-    /// <summary>The ink of the page being drawn: a coloured area style leaves highlight colours (playing, selected) alone.</summary>
-    // Key: none; ceiling: one colour, held in the look snapshot; set by the editor and the geometry probe before a draw pass.
-    internal static UiColor NormalInk
-    {
-        get => _look.Ink;
-        set => Configure(look => look with { Ink = value });
-    }
 
     /// <summary>Applies the score text settings; a family that is not installed falls back to the default score font.</summary>
     internal static void ConfigureStyle(TabForge.Services.Settings.AppearanceSettings appearance, ITextMeasure fonts)
@@ -82,7 +73,7 @@ internal static class ScoreText
     /// <summary>Laid-out width of score text for layout: the same cached layout the white-ink drawing uses.</summary>
     /// <param name="weight">OpenType weight, 400 normal, 700 bold.</param>
     internal static double Width(IDrawContext d, ScoreTextArea area, string text, double size, int weight = 400, string font = ChromeMetrics.UiFontFamily) =>
-        MakeTextIn(d, area, text, size, MeasureInk, weight, font).Width;
+        MakeTextIn(d, area, text, size, MeasureInk, weight, font, MeasureInk).Width;
 
     /// <summary>Laid-out width of a dynamic's letters, from the same cache the drawing uses.</summary>
     internal static double DynamicWidth(IDrawContext d, string name) => DynamicText(d, name, MeasureInk).Width;
@@ -97,7 +88,8 @@ internal static class ScoreText
     internal static double DigitTop(in UiText text, double em, double y) => y - text.Baseline + em * 0.35;
 
     /// <param name="weight">OpenType weight; null is normal.</param>
-    internal static UiText MakeTextIn(IDrawContext d, ScoreTextArea area, string text, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily)
+    /// <param name="normalInk">The ink of the page being drawn, for fret text: the area's colour replaces only that ink, so highlight colours (playing, selected) stay. Other areas ignore it.</param>
+    internal static UiText MakeTextIn(IDrawContext d, ScoreTextArea area, string text, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily, UiColor? normalInk = null)
     {
         var look = _look;   // read once: the whole call sees one look
         var style = look.Areas[(int)area];
@@ -106,13 +98,13 @@ internal static class ScoreText
         var effectiveWeight = bold ? 700 : style.Bold == false ? 400 : weight ?? 400;
         var effectiveSize = SizeIn(area, size);
         // A colour override replaces the normal text colour; highlight colours (playing / selected notes) are kept.
-        if (style.Colour is { } overrideColour && (area != ScoreTextArea.Fret || colour == look.Ink)) colour = overrideColour;
+        if (style.Colour is { } overrideColour && (area != ScoreTextArea.Fret || colour == normalInk)) colour = overrideColour;
         return d.Text(text, style.Font ?? look.FontFamily, effectiveSize, colour, d.PixelsPerDip, weight: effectiveWeight, italic: italic,
             outline: style.Outline, idealLayout: true);
     }
 
-    internal static void DrawIn(ScoreTextArea area, IDrawContext d, string text, double x, double y, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily)
-        => d.DrawText(MakeTextIn(d, area, text, size, colour, weight, font), x, y);
+    internal static void DrawIn(ScoreTextArea area, IDrawContext d, string text, double x, double y, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily, UiColor? normalInk = null)
+        => d.DrawText(MakeTextIn(d, area, text, size, colour, weight, font, normalInk), x, y);
 
     internal static void DrawCenteredIn(ScoreTextArea area, IDrawContext d, string text, double cx, double y, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily)
     {

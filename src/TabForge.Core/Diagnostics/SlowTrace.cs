@@ -11,9 +11,6 @@ namespace TabForge.Diagnostics;
 internal static class SlowTrace
 {
     private const string Area = "ui";
-    private static long _lastZoom;
-
-    public static void ZoomStep() { if (Trace.IsOn(Area)) Volatile.Write(ref _lastZoom, Stopwatch.GetTimestamp()); }
 
     /// <summary>Times the work until disposal; logs it with a short caller chain when it took at least <paramref name="thresholdMs"/>.</summary>
     public static Scope Measure(string what, double thresholdMs = 4) => Trace.IsOn(Area) ? new Scope(what, thresholdMs, Stopwatch.GetTimestamp()) : default;

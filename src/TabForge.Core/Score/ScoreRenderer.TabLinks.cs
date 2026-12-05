@@ -114,7 +114,7 @@ internal sealed partial class ScoreRenderer
             var sourceX = sourceBeat.CenterX;
             var y = tabTop + mark.Source.StringIndex * _host.StringGap;
             var sourceLabel = ScoreMarkText.FretLabelWidthText(mark.Source);
-            var sourceWidth = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, sourceLabel, _host.FretFontSize, ink, 400, "Consolas").Width;
+            var sourceWidth = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, sourceLabel, _host.FretFontSize, ink, 400, "Consolas", _pageInk).Width;
             switch (mark.Kind)
             {
                 case TabSlideMarkKind.IncomingFromBelow:
@@ -139,7 +139,7 @@ internal sealed partial class ScoreRenderer
 
                     var targetX = CellCenterX(targetMeasure, mark.TargetStartSlots);
                     var targetLabel = ScoreMarkText.FretLabelWidthText(mark.Target);
-                    var targetWidth = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, targetLabel, _host.FretFontSize, ink, 400, "Consolas").Width;
+                    var targetWidth = ScoreText.MakeTextIn(d, ScoreTextArea.Fret, targetLabel, _host.FretFontSize, ink, 400, "Consolas", _pageInk).Width;
                     var startX = sourceX + sourceWidth / 2 + 1.5;
                     var endX = targetX - targetWidth / 2 - 1.5;
                     if (endX - startX < 4) break;

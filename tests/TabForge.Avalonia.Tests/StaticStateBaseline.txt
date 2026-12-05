@@ -65,7 +65,6 @@ Source/src/TabForge.Core/Audio/RoutedMidiOutput.cs|2
 Source/src/TabForge.Core/Audio/WaveformCache.cs|1
 Source/src/TabForge.Core/Audio/WindowsPathOffset.cs|1
 Source/src/TabForge.Core/Diagnostics/RenderPerformance.cs|8
-Source/src/TabForge.Core/Diagnostics/SlowTrace.cs|1
 Source/src/TabForge.Core/Docking/DockLayoutCatalog.cs|2
 Source/src/TabForge.Core/Docking/DockLayoutTree.cs|1
 Source/src/TabForge.Core/Docking/DockPaneTable.cs|1
@@ -111,7 +110,7 @@ Source/src/TabForge.Core/Presets/FullDemoSong/FullDemoSongFactory.cs|1
 Source/src/TabForge.Core/Score/Effects/EffectPresetStore.cs|5
 Source/src/TabForge.Core/Score/Effects/OrnamentEdits.cs|3
 Source/src/TabForge.Core/Score/ScoreMarkText.cs|1
-Source/src/TabForge.Core/Score/ScoreText.cs|2
+Source/src/TabForge.Core/Score/ScoreText.cs|1
 Source/src/TabForge.Core/Score/StaffNotationGeometry.cs|3
 Source/src/TabForge.Core/Services/App/UiMotion.cs|2
 Source/src/TabForge.Core/Services/Bars/BarGrid.cs|1

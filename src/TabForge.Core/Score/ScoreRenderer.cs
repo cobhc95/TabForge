@@ -48,6 +48,7 @@ internal sealed partial class ScoreRenderer
     {
         var system = systemLayout.Index;
         _errorColor = errorColor;
+        _pageInk = ink;
         var staffTop = _host.StaffTop(system);
         var tabTop = _host.TabTop(system);
         var strings = Math.Max(1, track.StringTunings.Count);
@@ -81,6 +82,7 @@ internal sealed partial class ScoreRenderer
         if (measures.Count == 0) return 0;
         var system = systemLayout.Index;
         _errorColor = errorColor;
+        _pageInk = ink;
         var staffTop = _host.StaffTop(system);
         var tabTop = _host.TabTop(system);
         var strings = Math.Max(1, track.StringTunings.Count);
@@ -359,5 +361,6 @@ internal sealed partial class ScoreRenderer
 
     private double _barRight;
     private UiColor _errorColor;   // this system's red for marked bars (theme-dependent)
+    private UiColor _pageInk;   // this system's normal ink: an area colour replaces only it on fret text, never a highlight colour
 
     private List<TabCell> CellsFor(MeasureModel measure) => measure.CellsForVoice(_host.ActiveVoiceIndex);}

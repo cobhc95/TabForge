@@ -87,7 +87,6 @@ internal sealed class ScoreGeometryProbe : IScoreLayoutHost, IScoreRenderHost, I
         if (_litBars.Count == 0) return;
         var ink = Appearance.InkColor;
         var faint = TabForge.Platform.Theme.Palette.Get("ScoreFaintInk", light: Light);
-        ScoreText.NormalInk = ink;
         var facts = _layout.EnsureScoreFacts(_track, _project);
         var pageWidth = ContentSize().Width;
         _litBySystem.Clear();
@@ -132,7 +131,6 @@ internal sealed class ScoreGeometryProbe : IScoreLayoutHost, IScoreRenderHost, I
     {
         var ink = Appearance.InkColor;
         var faint = TabForge.Platform.Theme.Palette.Get("ScoreFaintInk", light: Light);
-        ScoreText.NormalInk = ink;
         var (pageWidth, pageHeight) = ContentSize();
         d.Rect(Appearance.PaperColor, null, 0, 0, pageWidth, bars >= _track.Measures.Count ? Math.Max(800, pageHeight) : 800);   // a partial draw (the proofs) keeps the fixed sheet
         if (DrawsHeader) _renderer.DrawHeader(d, _project, _track, ink, faint);
