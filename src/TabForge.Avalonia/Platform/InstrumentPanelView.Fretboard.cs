@@ -62,6 +62,7 @@ public sealed partial class InstrumentPanelView
             DrawStaticLabels(d, ink, layout);
         }
         // Sounding strings vibrate for their note's duration (frame-driven phase; labels stay put), as far and as fast as the settings allow.
+        RememberDrawnWobble();
         FretboardArtist.DrawStrings(scene, _wobble ??= StringWobble);
         DrawBehindCapo(d, ink, layout, FretboardArtist.Wood(layout, scene.Bass));
         DrawCapo(d, ink, layout);

@@ -610,4 +610,79 @@ public class InstrumentPanelViewTests
         view.Draw(rested, light: false);
         Assert.Equal(sounding, StringLineY(rested, board, sounding));
     }
+
+    private static readonly NoteEvent[] LongRing = { new() { OnsetMs = 1000, DurationMs = 3000, StringIndex = 1, Fret = 3, Midi = 67 } };
+
+    /// <summary>A laid-out fretboard showing <see cref="LongRing"/> with vibration at <paramref name="startMs"/>, drawn once.</summary>
+    private static InstrumentPanelView VibratingBoard(double startMs)
+    {
+        var view = new InstrumentPanelView();
+        view.Show(DemoSongFactory.Create().Tracks[0], System.Array.Empty<InstrumentLitNotes.Lit>());
+        view.Measure(new Size(1100, 170));
+        view.Arrange(new Rect(0, 0, 1100, 170));
+        view.ShowPlayback(LongRing, startMs, animateStrings: true);
+        view.Draw(new InstrumentFretNumberTests.RecordingDrawContext(), light: false);
+        return view;
+    }
+
+    /// <summary>Shows one playback frame and draws it when it asked for a repaint, as the render pass would; true when it asked.</summary>
+    private static bool Frame(InstrumentPanelView view, double nowMs)
+    {
+        var before = view.PlaybackRepaintCount;
+        view.ShowPlayback(LongRing, nowMs, animateStrings: true);
+        if (view.PlaybackRepaintCount == before) return false;
+        view.Draw(new InstrumentFretNumberTests.RecordingDrawContext(), light: false);
+        return true;
+    }
+
+    [AvaloniaFact]
+    public void ALateRingRepaintsFewerTimesThanItHasFrames()
+    {
+        var view = VibratingBoard(3000);
+        Assert.True(view.StringWobble(1).Blur > 0);
+        var repaints = 0;
+        const int frames = 100;
+        for (var i = 1; i <= frames; i++) if (Frame(view, 3000 + i)) repaints++;
+        Assert.True(repaints < frames / 2, $"{repaints} repaints in {frames} frames");
+    }
+
+    [AvaloniaFact]
+    public void TheFrameInWhichANoteEndsAlwaysRepaints()
+    {
+        var view = VibratingBoard(3900);
+        var drawnBlur = view.StringWobble(1).Blur;
+        var ended = false;
+        for (var t = 3901; t <= 4100 && !ended; t++)
+        {
+            var repainted = Frame(view, t);
+            if (drawnBlur > 0 && view.StringWobble(1).Blur == 0)
+            {
+                Assert.True(repainted, $"the frame at {t} ms ends the ring without a repaint");
+                ended = true;
+            }
+            if (repainted) drawnBlur = view.StringWobble(1).Blur;
+        }
+        Assert.True(ended);
+    }
+
+    [AvaloniaFact]
+    public void AFrameThatMovesAStringByAQuarterPixelRepaints()
+    {
+        var view = VibratingBoard(1010);
+        var drawn = view.StringWobble(1);
+        var moves = 0;
+        for (var t = 1011; t <= 1200; t++)
+        {
+            var repainted = Frame(view, t);
+            var shown = view.StringWobble(1);
+            var scale = view.FretboardScale();
+            if (System.Math.Abs(shown.Offset - drawn.Offset) * scale >= 0.25 || System.Math.Abs(shown.Blur - drawn.Blur) * scale >= 0.25)
+            {
+                Assert.True(repainted, $"the frame at {t} ms moved the string without a repaint");
+                moves++;
+            }
+            if (repainted) drawn = shown;
+        }
+        Assert.True(moves > 0);
+    }
 }

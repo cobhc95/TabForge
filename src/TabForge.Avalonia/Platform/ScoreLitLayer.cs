@@ -23,11 +23,20 @@ internal sealed class ScoreLitLayer : Control
         IsHitTestVisible = false;
     }
 
+    // Recorded as one native picture: every playhead frame crosses the lit bars, and the render thread replays a picture without a managed call per node.
+    // No tiles: the layer changes with every note, so a kept raster would never be reused.
     public override void Render(DrawingContext context)
     {
         if (!_probe.Play.Active) return;
+        RetainedPicture.Draw(context, new Rect(Bounds.Size), RetainedPicture.OptionsOf(this), null, _drawLit ??= DrawLit, tiles: false);
+    }
+
+    private Action<DrawingContext>? _drawLit;
+
+    private void DrawLit(DrawingContext layer)
+    {
         var zoom = _zoom();
-        using (context.PushTransform(Matrix.CreateScale(zoom, zoom)))
-            _probe.DrawLitSystems(_draw.Use(context));
+        using (layer.PushTransform(Matrix.CreateScale(zoom, zoom)))
+            _probe.DrawLitSystems(_draw.Use(layer));
     }
 }

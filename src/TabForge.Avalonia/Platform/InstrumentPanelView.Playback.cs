@@ -64,15 +64,9 @@ public sealed partial class InstrumentPanelView
             // Membership is unchanged: only the clock-driven vibration and recent fade move.
             var reuseAnimate = animateStrings && IsEffectivelyVisible && _kind == InstrumentPanelKind.Fretboard
                 && _look.VibrationPeak > 0 && _playing.Now.Count > 0;
-            var reuseVibration = reuseAnimate || _vibratePhaseMs >= 0;
             _vibratePhaseMs = reuseAnimate ? 0 : -1;
             _playbackNowMs = nowMs;
-            if (_playing.Recent.Count > 0 && FadeRepaintDue(_lastFadeRepaintMs, nowMs))
-            {
-                _lastFadeRepaintMs = nowMs;
-                reuseVibration = true;
-            }
-            if (reuseVibration) InvalidateVisual();
+            RepaintPlaybackFrame(nowMs);
             return;
         }
         // Sounding notes only when the look has no look-ahead (the drum map always, melodic views when preview notes are off):
@@ -82,7 +76,6 @@ public sealed partial class InstrumentPanelView
         _membershipFillCount++;
         var animate = animateStrings && IsEffectivelyVisible && _kind == InstrumentPanelKind.Fretboard
             && _look.VibrationPeak > 0 && _scratch.Now.Count > 0;
-        var vibrationChanged = animate || _vibratePhaseMs >= 0;
         _vibratePhaseMs = animate ? 0 : -1;
         _playbackNowMs = nowMs;
         if (_playbackShown && _scratch.SameNotesAs(_playing))
@@ -92,13 +85,7 @@ public sealed partial class InstrumentPanelView
             _cachedHorizon = horizon;
             _cachedIncludeRecent = includeRecent;
             _nextChangeMs = InstrumentPlaybackLists.NextChangeMs(_playing, notes, nowMs);
-            // The recent notes fade with the playback time: they repaint while any is shown, at most 30 times a second.
-            if (_playing.Recent.Count > 0 && FadeRepaintDue(_lastFadeRepaintMs, nowMs))
-            {
-                _lastFadeRepaintMs = nowMs;
-                vibrationChanged = true;
-            }
-            if (vibrationChanged) InvalidateVisual();
+            RepaintPlaybackFrame(nowMs);
             return;
         }
         (_playing, _scratch) = (_scratch, _playing);
@@ -110,6 +97,21 @@ public sealed partial class InstrumentPanelView
         _cachedHorizon = horizon;
         _cachedIncludeRecent = includeRecent;
         _nextChangeMs = InstrumentPlaybackLists.NextChangeMs(_playing, notes, nowMs);
+        PlaybackRepaintCount++;
+        InvalidateVisual();
+    }
+
+    /// <summary>How often a playback frame asked for a repaint; tests read it.</summary>
+    internal int PlaybackRepaintCount { get; private set; }
+
+    /// <summary>A frame with unchanged notes repaints for the recent notes' fade (30 times a second) or when a string visibly moved, not on every frame.</summary>
+    private void RepaintPlaybackFrame(double nowMs)
+    {
+        // The recent notes fade with the playback time: they repaint while any is shown, at most 30 times a second.
+        var fadeDue = _playing.Recent.Count > 0 && FadeRepaintDue(_lastFadeRepaintMs, nowMs);
+        if (fadeDue) _lastFadeRepaintMs = nowMs;
+        if (!fadeDue && !WobbleVisiblyChanged()) return;
+        PlaybackRepaintCount++;
         InvalidateVisual();
     }
 

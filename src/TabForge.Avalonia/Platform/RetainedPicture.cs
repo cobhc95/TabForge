@@ -18,15 +18,16 @@ namespace TabForge.Avalonia.Platform;
 //     reference goes: the caller's handle (UI thread) and one per operation the render data holds (dropped on either thread), counted under one gate.
 internal static class RetainedPicture
 {
-    /// <summary>Records <paramref name="draw"/> (control coordinates, clipped to <paramref name="bounds"/>) and adds the picture to <paramref name="context"/>.</summary>
-    public static void Draw(DrawingContext context, Rect bounds, RenderOptions options, RetiredTextures retired, Action<DrawingContext> draw)
+    /// <summary>Records <paramref name="draw"/> (control coordinates, clipped to <paramref name="bounds"/>) and adds the picture to <paramref name="context"/>.
+    /// Without <paramref name="tiles"/> the picture is always replayed directly (no GPU tiles; <paramref name="retired"/> may be null).</summary>
+    public static void Draw(DrawingContext context, Rect bounds, RenderOptions options, RetiredTextures? retired, Action<DrawingContext> draw, bool tiles = true)
     {
-        using var picture = Record(bounds, options, retired, draw);
+        using var picture = Record(bounds, options, retired, draw, tiles);
         picture?.AddTo(context);
     }
 
     /// <summary>Records <paramref name="draw"/> as <see cref="Draw"/> does into a picture the caller keeps for later frames (null for empty bounds).</summary>
-    public static Handle? Record(Rect bounds, RenderOptions options, RetiredTextures retired, Action<DrawingContext> draw)
+    public static Handle? Record(Rect bounds, RenderOptions options, RetiredTextures? retired, Action<DrawingContext> draw, bool tiles = true)
     {
         if (bounds.Width <= 0 || bounds.Height <= 0) return null;
         using var recorder = new SKPictureRecorder();
@@ -36,7 +37,7 @@ internal static class RetainedPicture
         using (var recording = Wrap(impl))
         using (recording.PushRenderOptions(options))
             draw(recording);
-        return new Handle(new SharedPicture(recorder.EndRecording(), retired), bounds);
+        return new Handle(new SharedPicture(recorder.EndRecording(), tiles ? new PictureTileCache(retired!) : null), bounds);
     }
 
     /// <summary>The text, edge and bitmap options <paramref name="visual"/> draws with, so a recorded picture matches its direct drawing.</summary>
@@ -90,9 +91,9 @@ internal static class RetainedPicture
     }
 
     /// <summary>One recorded picture and its tiles, shared by the handle and the operations over it; freed when the last reference goes.</summary>
-    internal sealed class SharedPicture(SKPicture picture, RetiredTextures retired)
+    internal sealed class SharedPicture(SKPicture picture, PictureTileCache? tiles)
     {
-        private readonly PictureTileCache _tiles = new(retired);
+        private readonly PictureTileCache? _tiles = tiles;
         private readonly object _gate = new();   // the render thread draws while the UI thread or the render data may drop a reference
         private int _references = 1;
 
@@ -108,14 +109,14 @@ internal static class RetainedPicture
             lock (_gate)
             {
                 if (--_references > 0) return;
-                _tiles.Release();
+                _tiles?.Release();
                 picture.Dispose();
             }
         }
 
         public void DropTiles()
         {
-            lock (_gate) if (_references > 0) _tiles.Release();
+            lock (_gate) if (_references > 0) _tiles?.Release();
         }
 
         public void Render(ImmediateDrawingContext context)
@@ -126,7 +127,7 @@ internal static class RetainedPicture
             {
                 if (_references <= 0) return;
                 var canvas = lease.SkCanvas;
-                if (lease.CurrentOpacity >= 1 && lease.GrContext is { } gr
+                if (lease.CurrentOpacity >= 1 && lease.GrContext is { } gr && _tiles is not null
                     && _tiles.Draw(canvas, gr, picture, picture.CullRect, lease.SkSurface?.SurfaceProperties)) return;
                 if (lease.CurrentOpacity >= 1) { canvas.DrawPicture(picture); return; }
                 using var paint = new SKPaint { Color = new SKColor(255, 255, 255, (byte)Math.Round(lease.CurrentOpacity * 255)) };
