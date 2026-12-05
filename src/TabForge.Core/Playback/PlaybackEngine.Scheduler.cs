@@ -111,7 +111,7 @@ public sealed partial class PlaybackEngine : IDisposable, IPlaybackEngine
         if (loopEnabled) horizon = Math.Min(horizon, loopEndMs - 0.001);
         if (sectionMs is not null && nextSection < sectionMs.Count && sectionMs[nextSection] > ms)
             horizon = Math.Min(horizon, sectionMs[nextSection] - 0.001); // hold notes of the next section until after its count-in
-        lock (_gate)
+        if (Volatile.Read(ref _arrangementRefreshRequested)) lock (_gate)   // the flag is read first so a run with no refresh takes no lock here
         {
             if (_arrangementRefreshRequested && ms < _arrangementRefreshBoundaryMs)
                 horizon = Math.Min(horizon, _arrangementRefreshBoundaryMs - 0.001);

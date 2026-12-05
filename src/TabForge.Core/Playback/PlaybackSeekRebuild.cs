@@ -11,7 +11,7 @@ namespace TabForge.Playback;
 // Does not own: the scheduler, the timeline swap and the playhead (PlaybackEngine.Scheduler.cs, PlaybackEngine.Transport.cs), the song (a
 //     SongSnapshot is passed in), the MIDI output.
 // Tests: no dedicated test class.
-// Threads: Queue, Cancel, IsPending and TryTake are called under the engine's lock. A compile runs on a thread-pool thread and publishes only
+// Threads: Queue, Cancel and TryTake are called under the engine's lock; IsPending is a lock-free volatile read (the scheduler checks it every pass). A compile runs on a thread-pool thread and publishes only
 //     under this object's own lock, and only when its request is still the newest one.
 
 /// <summary>Background rebuild of the playing timeline for a seek, and the compile rules a start and a seek share.</summary>
@@ -106,7 +106,7 @@ internal sealed class PlaybackSeekRebuild
         {
             if (_latest is { } older && SameCompile(older, request)) return;
             _latest?.Cancellation.Cancel();
-            _latest = request;
+            Volatile.Write(ref _latest, request);
         }
         _ = Task.Run(() => Compile(request));
     }
@@ -123,14 +123,14 @@ internal sealed class PlaybackSeekRebuild
         lock (_gate)
         {
             _latest?.Cancellation.Cancel();
-            _latest = null;
+            Volatile.Write(ref _latest, null);
         }
     }
 
     /// <summary>True while a request waits for the scheduler; the scheduler then holds the seek and the playhead holds at its target.</summary>
     internal bool IsPending
     {
-        get { lock (_gate) return _latest is not null; }
+        get => Volatile.Read(ref _latest) is not null;
     }
 
     /// <summary>Takes the newest request once its compile has finished, success or failure; false while it still compiles or none is pending.</summary>
@@ -143,7 +143,7 @@ internal sealed class PlaybackSeekRebuild
                 request = null;
                 return false;
             }
-            _latest = null;
+            Volatile.Write(ref _latest, null);
             request = finished;
             return true;
         }

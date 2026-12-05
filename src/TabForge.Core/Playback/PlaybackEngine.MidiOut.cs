@@ -21,6 +21,7 @@ public sealed partial class PlaybackEngine : IDisposable
     public void RearmChannelSetup()
     {
         _rearm = true;
+        _timer.Wake();
         // Not playing: nothing will consume the flag, so send the setup to the (new) synths now.
         if (_running) return;
         if (LiveProject is { } project) SendSetupFromProject(project);

@@ -136,7 +136,7 @@ public sealed partial class PlaybackEngine : IDisposable
                 queued = true;
             }
         }
-        if (queued) return;
+        if (queued) { _timer.Wake(); return; }
         // A stopped engine has no scheduler to take a rebuilt timeline, so it starts at the target as before.
         if (_running) BeginSeekRebuild(project, opts);
         else RestartKeepingState(project, opts, wasPaused);
@@ -171,6 +171,7 @@ public sealed partial class PlaybackEngine : IDisposable
             _arrangementRefreshRequested = false;
             _seekRebuild.Queue(requestId, project, snapshot, options);
         }
+        _timer.Wake();
         PanicAsync();
     }
 
@@ -205,5 +206,6 @@ public sealed partial class PlaybackEngine : IDisposable
         if (ChangePendingStart(null, options => options.Loop = loop)) return;
         if (_options is not null) _options.Loop = loop;
         Interlocked.Increment(ref _loopRangeVersion);   // the running scheduler recomputes its loop bounds, so a loop turned on mid-song wraps
+        _timer.Wake();
     }
 }

@@ -26,6 +26,7 @@ public sealed partial class PlaybackEngine
         public List<double>? SectionMs;
         public int NextSection;
         public double LastCountInMs, LastReportMs, LastDispatchMs;
+        public PlaybackPosition Report;   // the run's one position frame, refilled per report
     }
 
     private void SchedulerLoop(ScoreTimeline timeline, int generation, double startMs)
@@ -69,12 +70,15 @@ public sealed partial class PlaybackEngine
             if (s.Ms - s.LastReportMs >= PositionIntervalMs)
             {
                 s.LastReportMs = s.Ms;
-                ReportPosition(s.Ms, s.Timeline, generation);
+                ReportPosition(s.Report, s.Ms, s.Timeline, generation);
             }
 
             var nextMs = s.Index < s.Events.Count ? s.Events[s.Index].TimeMs : double.MaxValue;
             if (loopEnabled) nextMs = Math.Min(nextMs, s.LoopEndMs + DispatchLeadMs); // wake exactly at the wrap
-            SleepUntil(s.Ms, nextMs, _clockRate);
+            else if (s.Timeline.TotalMs > s.Ms) nextMs = Math.Min(nextMs, s.Timeline.TotalMs + DispatchLeadMs);   // and at the end; only while ahead, or it spins
+            if (s.SectionMs is { } sec && s.NextSection < sec.Count && sec[s.NextSection] > s.Ms)
+                nextMs = Math.Min(nextMs, sec[s.NextSection] + DispatchLeadMs);   // the next section's count-in
+            SleepUntil(s.Ms, nextMs, _clockRate, s.Ms - s.LastReportMs, Volatile.Read(ref _arrangementRefreshRequested));
         }
         var dropped = Volatile.Read(ref _lateNotesDropped);
         if (dropped > 0) Services.Log.Trace.Error(Services.Log.Trace.Playback, $"Late note-ons skipped this playthrough: {dropped} (the scheduler fell more than {MaxLateMs} ms behind).");
@@ -83,7 +87,7 @@ public sealed partial class PlaybackEngine
     /// <summary>Resets the loop counters and the clock, sets the device up, plays any count-in and finds the first event to send.</summary>
     private SchedulerState BeginSchedulerRun(ScoreTimeline timeline, int generation, double startMs)
     {
-        var s = new SchedulerState { Timeline = timeline, Events = timeline.Events, Opts = _options!, StartMs = startMs };
+        var s = new SchedulerState { Timeline = timeline, Events = timeline.Events, Opts = _options!, StartMs = startMs, Report = new() };
         var opts = s.Opts;
         (s.LoopStartMs, s.LoopEndMs, s.LoopAvailable) = ComputeLoopBounds(timeline, opts);
         s.LoopRangeVersion = Volatile.Read(ref _loopRangeVersion);
@@ -258,7 +262,7 @@ public sealed partial class PlaybackEngine
         if (s.Ms - s.LastReportMs >= PositionIntervalMs)
         {
             s.LastReportMs = s.Ms;
-            ReportPosition(s.Ms, s.Timeline, generation);
+            ReportPosition(s.Report, s.Ms, s.Timeline, generation);
         }
         Thread.Sleep((int)PositionIntervalMs);
     }
@@ -325,7 +329,7 @@ public sealed partial class PlaybackEngine
         // wrapped timestamp or the stale pre-wrap value suppresses every UI update until
         // the playhead reaches the time of the previous iteration again.
         s.LastReportMs = s.Ms;
-        ReportPosition(s.Ms, s.Timeline, generation);
+        ReportPosition(s.Report, s.Ms, s.Timeline, generation);
         return LoopStep.Proceed;
     }
 
@@ -336,7 +340,7 @@ public sealed partial class PlaybackEngine
             return IsGenerationCurrent(generation) ? LoopStep.Continue : LoopStep.Break;
         _timer.Set(false);
         PanicAsync();
-        ReportPosition(reportMs, s.Timeline, generation);
+        ReportPosition(s.Report, reportMs, s.Timeline, generation);
         _onFinished?.Invoke();
         return LoopStep.Break;
     }

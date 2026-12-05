@@ -96,6 +96,7 @@ public sealed partial class PlaybackEngine : IDisposable, IAudioGrowthRefreshHos
             _pendingArrangementRefresh = null;
             _pendingLoopRefresh = null;
         }
+        _timer.Wake();
 
         try
         {

@@ -42,6 +42,7 @@ public sealed partial class PlaybackEngine
             return;
         }
         Interlocked.Increment(ref _loopRangeVersion);
+        _timer.Wake();
     }
 
     /// <summary>Applies metronome controls directly to the scheduler without rebuilding or stopping playback.</summary>
@@ -118,7 +119,8 @@ public sealed partial class PlaybackEngine
     /// <summary>
     /// RT-10 / D10: the 1 ms Windows timer resolution (shared, reference-counted <see cref="Audio.Contracts.NativeTimer"/>) is held only
     /// while this engine plays: raised on start and resume, released on pause, stop and dispose (an idle document costs no battery).
+    /// It also carries the scheduler's far sleep, which a transport, seek, loop or refresh call wakes early.
     /// </summary>
-    private readonly Audio.Contracts.NativeTimer.Hold _timer = new();
+    private readonly SchedulerTimer _timer = new();
 
 }

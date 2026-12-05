@@ -23,6 +23,7 @@ public interface IPlaybackEngine : IDisposable
     /// <summary>Raised with a live-reordered future timeline; the playhead does not move.</summary>
     event Action<ScoreTimeline>? TimelineRevised;
 
+    /// <summary>Starts playing; the object passed to onPosition is reused for every report of the run, so copy it to keep it.</summary>
     void Start(SongProject project, PlaybackOptions options, Action<PlaybackPosition> onPosition, Action onFinished, bool startPaused = false);
     /// <summary>Starts like Start but returns at once, compiling off the calling thread; an engine without a worker start starts at once.</summary>
     void BeginStart(SongProject project, PlaybackOptions options, Action<PlaybackPosition> onPosition, Action onFinished, bool startPaused = false) =>

@@ -13,7 +13,11 @@ public sealed partial class PlaybackEngine : IDisposable
     private int _recordCountInPending;
 
     /// <summary>Asks the playing schedule for one bar of count-in clicks held at the playhead (the record button while the song plays). The scheduler plays it; this call never blocks.</summary>
-    public void RequestRecordCountIn() => Interlocked.Exchange(ref _recordCountInPending, 1);
+    public void RequestRecordCountIn()
+    {
+        Interlocked.Exchange(ref _recordCountInPending, 1);
+        _timer.Wake();
+    }
 
     private void ReleaseForLoopWrap(ScoreTimeline timeline)
     {
@@ -211,7 +215,8 @@ public sealed partial class PlaybackEngine : IDisposable
         return (e.DeviceId, e.Status, kind is MidiStatus.PolyPressure or MidiStatus.ControlChange ? e.Data1 : -1);
     }
 
-    private void ReportPosition(double ms, ScoreTimeline timeline, int generation)
+    /// <summary>Fills the run's one reused <paramref name="frame"/> and hands it to onPosition (no allocation per report).</summary>
+    private void ReportPosition(PlaybackPosition frame, double ms, ScoreTimeline timeline, int generation)
     {
         PlaybackPosition pos;
         lock (_gate)
@@ -219,7 +224,7 @@ public sealed partial class PlaybackEngine : IDisposable
             // A stopped run (its thread may still be finishing) never reports into the next start.
             if (_pendingSeek is not null || generation != Volatile.Read(ref _generation)) return;
             Volatile.Write(ref _currentStreamMs, ms);
-            pos = PlayheadMapper.Map(timeline, ms, CurrentBar, CurrentCell);
+            pos = PlayheadMapper.MapInto(frame, timeline, ms, CurrentBar, CurrentCell);
             CurrentBar = pos.Bar;
             CurrentCell = pos.Cell;
         }
@@ -276,15 +281,21 @@ public sealed partial class PlaybackEngine : IDisposable
         }
     }
 
-    /// <summary>Sleeps until shortly before the next event, or a short tick so the UI keeps updating.</summary>
-    private static void SleepUntil(double nowMs, double nextEventMs, double rate = 1.0)
+    /// <summary>Sleeps until shortly before the next event; a far sleep also ends at the next position report and on a wake (transport, seek, loop, refresh).</summary>
+    private void SleepUntil(double nowMs, double nextEventMs, double rate, double msSinceReport, bool refreshPending)
     {
         var wait = ((nextEventMs - DispatchLeadMs) - nowMs) / Math.Max(0.1, rate);
         if (wait <= 0.2) { Thread.Yield(); return; }
-        if (wait > 10) { Thread.Sleep(4); return; }   // far off: short horizon-aware ticks so a loop/seek/refresh is noticed promptly
-        var sleep = (int)Math.Min(Math.Ceiling(wait), MaxSleepMs);
-        Thread.Sleep(Math.Max(1, sleep));
+        if (wait <= 10) { Thread.Sleep(Math.Max(1, (int)Math.Min(Math.Ceiling(wait), MaxSleepMs))); return; }   // final approach as before
+        _timer.Sleep(FarSleepMs(wait, rate, msSinceReport, refreshPending));
     }
+
+    /// <summary>
+    /// A far sleep in wall ms: until ~6 ms before the event or the next report (report cadence counts song ms, hence / rate), at most one report
+    /// interval; 4 ms ticks while an arrangement refresh waits for its compile (no wake comes when it lands). msSinceReport may be +inf (floors to 1).
+    /// </summary>
+    internal static int FarSleepMs(double wait, double rate, double msSinceReport, bool refreshPending) => refreshPending ? 4
+        : (int)Math.Clamp(Math.Min(wait - 6, Math.Ceiling((PositionIntervalMs - msSinceReport) / Math.Max(0.1, rate))), 1, PositionIntervalMs);
 
     /// <summary>An event within this of a seek/loop target is AT the target (the target and the event are computed by different float paths).</summary>
     private const double SeekToleranceMs = 0.05;
