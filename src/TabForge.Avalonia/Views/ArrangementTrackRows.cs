@@ -107,6 +107,6 @@ internal sealed class ArrangementTrackRows
         return true;
     }
 
-    // The dock's splitter stops at the natural height, so the pane takes no empty space below the rows. Written only when it changes, so the layout settles.
-    private void UpdateNaturalMaxHeight() => _setMaxHeight(_naturalHeight());
+    /// <summary>Caps the pane at its natural height: the dock's splitter stops there, so the pane takes no empty space below the rows. Written only when it changes, so the layout settles.</summary>
+    public void UpdateNaturalMaxHeight() => _setMaxHeight(_naturalHeight());
 }

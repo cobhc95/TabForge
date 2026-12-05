@@ -46,6 +46,8 @@ public sealed class TrackMeterColumn : Control
         HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left;
         VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top;
         IsHitTestVisible = false;
+        // Measures to the timeline's Height, like TrackHeaderColumn: without this a shrunk pane keeps the old height and pushes the Add track strip out.
+        timeline.PropertyChanged += (_, e) => { if (e.Property == HeightProperty) InvalidateMeasure(); };
         SyncLayout();
         AttachedToVisualTree += (_, _) => Subscribe(true);
         DetachedFromVisualTree += (_, _) => Subscribe(false);

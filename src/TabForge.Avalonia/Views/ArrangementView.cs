@@ -55,7 +55,10 @@ public sealed partial class ArrangementView : UserControl
         _headerRepaint = new NextFrameCoalescer(AvaloniaUiThread.ForApplication(), Header.InvalidateVisual);
 
         // The behaviour wiring stays in the view: every subscription below runs a handler this class owns on the controls the composition built.
-        _trackRows.RowsCountChanged += () => { TrackMeters.Reload(_document.Project); TrackRowsCountChanged?.Invoke(); };
+        // The cap follows the new rows before the window fits the pane to them: the split reads it in that same pass, not after a second one.
+        _trackRows.RowsCountChanged += () => { TrackMeters.Reload(_document.Project); _trackRows.UpdateNaturalMaxHeight(); TrackRowsCountChanged?.Invoke(); };
+        // The timeline's height is set while the pane lays out; the armed layer and the row bar take it in the same pass instead of from the next LayoutUpdated.
+        Timeline.PropertyChanged += (_, e) => { if (e.Property == HeightProperty) { _trackRows.Armed.Sync(); _trackRows.Bar.Refresh(); } };
         Header.MeterMenuRequested = TrackMeters.OpenMenu;
         Input.TrackRowClicked += SelectTrackRow;
         Timeline.ClipDragPreviewChanged += ShowClipDragOnStrip;
