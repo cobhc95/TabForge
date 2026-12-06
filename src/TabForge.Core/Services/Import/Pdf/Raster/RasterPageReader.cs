@@ -1,0 +1,199 @@
+using System.Runtime.ExceptionServices;
+using TabForge.Services.Files;
+
+namespace TabForge.Services.Import;
+
+// Owns: reading picture-only pages: each page's largest picture (covering at least half of it) decoded and measured in parallel (at most
+//   three pages, cancellable, under the import's budget), then every fret glyph of the document read by the digit classifier (which first
+//   learns the document's own clear glyphs), and the results written into the page as staves, bar lines, tempo text and a RasterReading
+//   scaled so a tab spacing is 7 points; the pages it cannot read become review items.
+// Does not own: decoding (PdfImageRef), the picture geometry (RasterPage, RasterGlyphs, RasterRhythm) or the score (PdfScoreImport).
+// Tests: PdfRasterImportTests.
+/// <summary>Turns page pictures into the page model the vector reader uses, so systems, bars, rhythm fitting and the song are shared.</summary>
+internal static class RasterPageReader
+{
+    /// <summary>The tab line spacing every picture page is scaled to, in points (near the Guitar Pro spacing the vector thresholds come from).</summary>
+    public const double TabSpacingPoints = 7.0;
+
+    /// <summary>What one page picture holds, in pixels, kept after the picture itself is released.</summary>
+    private sealed class Sheet
+    {
+        public required int Height { get; init; }
+        public required double TabSpacing { get; init; }
+        public required bool KindGuessed { get; init; }
+        public required List<RasterStaff> Staves { get; init; }
+        public required List<RasterVertical> Verticals { get; init; }
+        public Dictionary<RasterStaff, (List<RasterDigit> Digits, List<double> Unknown)> Tabs { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<RasterStaff, RasterNotation> Notations { get; } = new(ReferenceEqualityComparer.Instance);
+        public List<(double X, double Baseline, double Height, List<DigitFeatures> Digits)> Tempos { get; } = new();
+    }
+
+    /// <summary>Reads the pictures of <paramref name="set"/>; throws the reason (or <see cref="PdfScoreImport.PicturesOnly"/>) when none could be decoded.</summary>
+    public static void Read(PdfPageSet set, ImportContext context, List<PdfReviewItem> review)
+    {
+        var pictures = set.Pages.Select(p => p.Images.Where(i => i.Area >= PdfScoreImport.PictureShare * p.Area).MaxBy(i => i.Area)).ToArray();
+        var sheets = new Sheet?[set.Pages.Count];
+        var pixelsLeft = InputLimits.MaxPdfImagePixelsInAll;
+        var options = new ParallelOptions
+        {
+            MaxDegreeOfParallelism = Math.Max(1, Math.Min(3, Environment.ProcessorCount / 2)),
+            CancellationToken = context.Guard?.Token ?? CancellationToken.None,
+        };
+        try
+        {
+            Parallel.For(0, sheets.Length, options, i =>
+            {
+                context.Check();
+                if (pictures[i]?.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(RasterPage.Analyse(image, context), context);
+            });
+        }
+        catch (AggregateException ex)
+        {
+            var inner = ex.Flatten().InnerExceptions;
+            ExceptionDispatchInfo.Capture(inner.FirstOrDefault(e => e is OperationCanceledException or InvalidDataException or OutOfMemoryException) ?? inner[0]).Throw();
+        }
+        if (sheets.All(s => s is null)) throw new InvalidDataException(pictures.FirstOrDefault(p => p?.Refusal is not null)?.Refusal ?? PdfScoreImport.PicturesOnly);
+
+        var classifier = DigitClassifier.Load();
+        var digits = sheets.Where(s => s is not null).SelectMany(s => s!.Tabs.Values.SelectMany(t => t.Digits)).Select(d => d.Features).ToList();
+        classifier.Learn(digits.Select(f => (f, classifier.Classify(f))));
+        for (var i = 0; i < sheets.Length; i++)
+        {
+            context.Check();
+            if (sheets[i] is { } sheet) Write(set.Pages[i], sheet, classifier, review, i + 1);
+            else if (pictures[i] is not null) review.Add(new PdfReviewItem(0, 0, i + 1, 0, $"the picture of page {i + 1} could not be read"));
+        }
+    }
+
+    private static Sheet ReadSheet(RasterPage page, ImportContext context)
+    {
+        var sheet = new Sheet { Height = page.Height, TabSpacing = page.TabSpacing, KindGuessed = page.KindGuessed, Staves = page.Staves, Verticals = page.Verticals };
+        var staves = page.Staves.OrderBy(s => s.Top).ToList();
+        for (var i = 0; i < staves.Count; i++)
+        {
+            context.Check();
+            var staff = staves[i];
+            var above = i > 0 ? staves[i - 1].Bottom + 0.5 * staves[i - 1].Spacing : 0;
+            if (staff.IsTab) sheet.Tabs[staff] = RasterGlyphs.TabGlyphs(page, staff);
+            else
+            {
+                var below = i + 1 < staves.Count ? staves[i + 1].Top - (staves[i + 1].IsTab ? 0.7 : 0.5) * staves[i + 1].Spacing : page.Height;
+                sheet.Notations[staff] = RasterRhythm.Read(page, staff, above, below, context);
+            }
+            if (i == 0 || staves[i - 1].IsTab) sheet.Tempos.AddRange(Tempos(page, staff, above));
+        }
+        return sheet;
+    }
+
+    /// <summary>"= 120" above a staff: two thin bars stacked like an equals sign, then up to three digits on one baseline right of it.</summary>
+    private static List<(double, double, double, List<DigitFeatures>)> Tempos(RasterPage page, RasterStaff staff, double above)
+    {
+        var u = staff.IsTab ? 0.55 * staff.Spacing : staff.Spacing;
+        var blobs = new RasterBlobs(page, (int)staff.Left - (int)(2 * u), (int)Math.Max(above, staff.Top - 5 * u), (int)staff.Right, (int)(staff.Top - 0.3 * u));
+        var found = new List<(double, double, double, List<DigitFeatures>)>();
+        var bars = blobs.Blobs.Where(b => b.Height <= 0.35 * u && b.Width >= 0.35 * u && b.Width <= 1.3 * u).OrderBy(b => b.Top).ToList();
+        foreach (var a in bars)
+        {
+            if (!bars.Any(b => b.Top - a.Bottom >= 0.05 * u && b.Top - a.Bottom <= 0.6 * u && Math.Abs(b.Left - a.Left) <= 0.2 * u && Math.Abs(b.Right - a.Right) <= 0.2 * u))
+                continue;
+            var digits = new List<RasterBlob>();
+            var right = a.Right;
+            foreach (var b in blobs.Blobs.Where(b => b.Left > a.Right && b.Height >= 0.6 * u && b.Height <= 1.6 * u).OrderBy(b => b.Left))
+            {
+                if (b.Left - right > (digits.Count == 0 ? 1.2 : 0.5) * u || digits.Count == 3) break;
+                if (digits.Count > 0 && Math.Abs(b.Bottom - digits[0].Bottom) > 0.25 * u) break;
+                digits.Add(b);
+                right = b.Right;
+            }
+            if (digits.Count >= 2) found.Add((a.Left, digits.Max(d => d.Bottom), digits.Max(d => d.Height), digits.Select(d => RasterGlyphs.Features(page, blobs, d)).ToList()));
+        }
+        return found;
+    }
+
+    /// <summary>Writes one page's reading into its <see cref="PdfPage"/> in points (y up), with its page-level review items.</summary>
+    private static void Write(PdfPage pdf, Sheet sheet, DigitClassifier classifier, List<PdfReviewItem> review, int number)
+    {
+        var page = sheet;
+        if (page.TabSpacing <= 0) { review.Add(new PdfReviewItem(0, 0, number, 0, $"no tab staff found in the picture of page {number}")); return; }
+        if (page.TabSpacing < 12) review.Add(new PdfReviewItem(0, 0, number, 0, $"the picture of page {number} is too coarse to read reliably"));
+        if (page.KindGuessed) review.Add(new PdfReviewItem(0, 0, number, 0, $"a 5-line staff on page {number} was taken for tab by its spacing"));
+        var k = TabSpacingPoints / page.TabSpacing;
+        double Y(double y) => (page.Height - y) * k;
+        var staves = new Dictionary<RasterStaff, PdfStaff>(ReferenceEqualityComparer.Instance);
+        foreach (var staff in page.Staves.OrderBy(s => s.Top)) staves[staff] = new PdfStaff(staff.Left * k, staff.Right * k, staff.Ys.Select(Y).ToArray(), staff.IsTab);
+        pdf.Staves = staves.Values.ToList();
+        foreach (var v in page.Verticals) pdf.Lines.Add(new PdfLine(v.X * k, Y(v.Bottom), v.X * k, Y(v.Top), v.Width * k));
+        var reading = new RasterReading();
+        var heights = sheet.Tabs.Values.SelectMany(t => t.Digits).Select(d => d.Blob.Height).Order().ToList();
+        var typical = heights.Count > 0 ? heights[heights.Count / 2] : 0;
+        foreach (var (staff, (digits, unknown)) in sheet.Tabs)
+        {
+            var (frets, skipped) = Frets(digits, classifier, typical, k);
+            reading.AddTab(staves[staff], frets, skipped.Concat(unknown.Select(x => x * k)).ToList());
+        }
+        foreach (var (staff, notation) in sheet.Notations)
+        {
+            var tuplets = notation.Marks.Where(m => classifier.Classify(m.Features) is { Class: '3' } read && DigitClassifier.IsSure(read)).ToList();
+            var notes = notation.Notes.Select(n => new RasterValue(n.X * k, n.Denominator, n.Dots, tuplets.Any(m => n.X >= m.From && n.X <= m.To) ? 3 : 0, n.Heads)).ToList();
+            var signatures = new List<(double, int, int)>();
+            foreach (var sig in notation.Signatures)
+                if (Number(sig.Top, classifier) is { } top and >= 1 and <= 32 && Number(sig.Bottom, classifier) is { } bottom && bottom is 1 or 2 or 4 or 8 or 16 or 32 or 64)
+                    signatures.Add((sig.X * k, top, bottom));
+            reading.AddNotation(staves[staff], notes, notation.Rests.Select(r => (r.X * k, r.Denominator)).ToList(), signatures);
+        }
+        foreach (var (x, baseline, height, digits) in sheet.Tempos)
+            if (Number(digits, classifier) is { } bpm) pdf.Texts.Add(new PdfText(-1, "= " + bpm.ToString(System.Globalization.CultureInfo.InvariantCulture), x * k, Y(baseline), height * k));
+        pdf.Raster = reading;
+    }
+
+    /// <summary>The number the glyphs spell when every one is a surely read digit, else null.</summary>
+    private static int? Number(List<DigitFeatures> glyphs, DigitClassifier classifier)
+    {
+        var value = 0;
+        foreach (var g in glyphs)
+        {
+            var read = classifier.Classify(g);
+            if (read.Class is < '0' or > '9' || !DigitClassifier.IsSure(read)) return null;
+            value = value * 10 + read.Class - '0';
+        }
+        return glyphs.Count > 0 ? value : null;
+    }
+
+    /// <summary>The frets of one tab staff: digits on one string closer than half their height form one number (never after a 0); an X is a dead note, brackets
+    /// either side make a ghost note; an unsure digit keeps its best guess and marks the fret; a digit under 0.8 of the page's usual height
+    /// (a grace note) is skipped and reported.</summary>
+    private static (List<PdfFret> Frets, List<double> Skipped) Frets(List<RasterDigit> digits, DigitClassifier classifier, int typical, double k)
+    {
+        var frets = new List<PdfFret>();
+        var skipped = new List<double>();
+        foreach (var line in digits.Select(d => (Digit: d, Read: classifier.Classify(d.Features))).GroupBy(r => r.Digit.String))
+        {
+            var items = line.OrderBy(r => r.Digit.Blob.Left).ToList();
+            for (var i = 0; i < items.Count; i++)
+            {
+                var (d, read) = items[i];
+                if (read.Class is '(' or ')') continue;
+                if (read.Class == '?' || d.Blob.Height < 0.8 * typical) { skipped.Add(d.Blob.CentreX * k); continue; }
+                var dead = read.Class == 'X';
+                var fret = dead ? 0 : read.Class - '0';
+                var unsure = !DigitClassifier.IsSure(read);
+                int left = d.Blob.Left, right = d.Blob.Right, height = d.Blob.Height;
+                // No fret number starts with 0, so a 0 right before a digit is a fret of its own (fast notes crowd their frets together).
+                // Digits of one number sit one advance apart (centres under a height apart; a narrow 1 leaves a wide gap, so the gap alone misleads).
+                while (!dead && fret > 0 && i + 1 < items.Count && items[i + 1].Read.Class is >= '0' and <= '9'
+                    && (items[i + 1].Digit.Blob.Left - right < 0.5 * height || items[i + 1].Digit.Blob.CentreX - items[i].Digit.Blob.CentreX <= 0.95 * height)
+                    && fret * 10 + items[i + 1].Read.Class - '0' <= InputLimits.MaxFrets)
+                {
+                    i++;
+                    fret = fret * 10 + items[i].Read.Class - '0';
+                    unsure |= !DigitClassifier.IsSure(items[i].Read);
+                    right = items[i].Digit.Blob.Right;
+                }
+                var ghost = items.Any(o => o.Read.Class == '(' && o.Digit.Blob.Right <= left && left - o.Digit.Blob.Right < 0.6 * height)
+                    && items.Any(o => o.Read.Class == ')' && o.Digit.Blob.Left >= right && o.Digit.Blob.Left - right < 0.6 * height);
+                frets.Add(new PdfFret((left + right) / 2.0 * k, d.String, fret, unsure, dead, ghost));
+            }
+        }
+        return (frets.OrderBy(f => f.X).ThenBy(f => f.String).ToList(), skipped);
+    }
+}

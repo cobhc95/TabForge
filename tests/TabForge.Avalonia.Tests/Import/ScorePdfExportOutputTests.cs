@@ -252,10 +252,10 @@ public class ScorePdfExportOutputTests
             Assert.Contains("/TabForgeProject", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(with)));
             Assert.Contains("/EmbeddedFiles", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(with)));
             Assert.DoesNotContain("/TabForgeProject", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(without)));
-            // Without it the pages are pictures again: the import says so.
-            var refused = Assert.Throws<InvalidDataException>(() =>
-                TabForge.Services.Import.PdfScoreImport.Read(File.ReadAllBytes(without), without, new TabForge.Services.Import.ImportContext()));
-            Assert.Equal(TabForge.Services.Import.PdfScoreImport.PicturesOnly, refused.Message);
+            // Without it the pages are pictures again: the picture reader reads them (PdfRasterImportTests checks what it reads).
+            var pictured = TabForge.Services.Import.PdfScoreImport.Read(File.ReadAllBytes(without), without, new TabForge.Services.Import.ImportContext()).Project;
+            Assert.NotEmpty(pictured.Tracks);
+            Assert.NotEmpty(pictured.Tracks[0].Measures);
         }
         finally { File.Delete(with); File.Delete(without); }
     }

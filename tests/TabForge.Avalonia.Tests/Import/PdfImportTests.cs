@@ -14,7 +14,7 @@ using Xunit.Abstractions;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the tab PDF import (File > Import > PDF): generated vector PDFs with the probed Guitar Pro geometry read back to the exact song in
-//   every structure variant, a tied-over note (a head with no fret), the plain refusals (password, pictures only, no tab staff) and the limits (bomb, cycle, truncation);
+//   every structure variant, a tied-over note (a head with no fret), the plain refusals (password, a blank page picture, no tab staff) and the limits (bomb, cycle, truncation);
 //   the owner's sample file when TABFORGE_PDF_SAMPLE points at it.
 // Does not own: the menu row (MainWindowMenuTests) or the worker transport (TestGuitarProImportWorker).
 public sealed class PdfImportTests
@@ -101,8 +101,8 @@ public sealed class PdfImportTests
         Assert.Equal("This PDF is password-protected.", Assert.Throws<InvalidDataException>(() => Read(new SyntheticTabPdf.Options { Encrypt = true })).Message);
 
     [Fact]
-    public void APicturesOnlyPdfGetsThePlainMessage() =>
-        Assert.Equal(PdfScoreImport.PicturesOnly, Assert.Throws<InvalidDataException>(() => Read(new SyntheticTabPdf.Options { PicturesOnly = true })).Message);
+    public void APicturesOnlyPdfWithNoStaffInItsPictureGetsThePlainMessage() =>
+        Assert.Equal(PdfScoreImport.NoStaffInPictures, Assert.Throws<InvalidDataException>(() => Read(new SyntheticTabPdf.Options { PicturesOnly = true })).Message);
 
     [Fact]
     public void APdfWithoutATabStaffGetsThePlainMessage() =>

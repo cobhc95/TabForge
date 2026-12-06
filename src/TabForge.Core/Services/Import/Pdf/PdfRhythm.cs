@@ -6,6 +6,9 @@ internal sealed class PdfBeat
     public double X { get; init; }
     public List<PdfFret> Frets { get; } = new();
     public int Denominator { get; set; }
+    /// <summary>Augmentation dots and tuplet (3 for a triplet, else 0): read from page pictures only.</summary>
+    public int Dots { get; set; }
+    public int Tuplet { get; set; }
     public bool Accent { get; set; }
     public bool PalmMute { get; set; }
     /// <summary>Held over from the previous beat: note heads in the notation with no fret column under them (Guitar Pro leaves the tab empty).</summary>

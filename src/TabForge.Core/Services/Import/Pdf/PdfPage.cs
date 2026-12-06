@@ -53,6 +53,14 @@ internal sealed class PdfPage
     public List<PdfText> Texts { get; } = new();
     public double ImageArea { get; set; }
     public double Area { get; set; }
+    /// <summary>The page's /Rotate in degrees (clockwise), for turning its pictures upright.</summary>
+    public int Rotate { get; set; }
+    /// <summary>The pictures the page paints (decoded only when the page is read as pictures).</summary>
+    public List<PdfImageRef> Images { get; } = new();
+    /// <summary>Staves found in the page picture (set by RasterPageReader); null = find them in the drawn lines.</summary>
+    public List<PdfStaff>? Staves { get; set; }
+    /// <summary>Frets, values and rests read from the page picture; null for a drawn page.</summary>
+    public RasterReading? Raster { get; set; }
 }
 
 /// <summary>The pages of one PDF and the fonts their glyphs name.</summary>

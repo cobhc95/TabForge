@@ -37,7 +37,7 @@ public sealed class ScoreOpenFlow
 
     private OpenedScore OpenInWorker(string path, MidiImportMode midiMode)
     {
-        var context = new ImportContext(new ImportGuard(CancellationToken.None)) { MidiMode = midiMode };
+        var context = new ImportContext(new ImportGuard(CancellationToken.None, ImportGuard.TimeBudgetFor(path))) { MidiMode = midiMode };
         try
         {
             return _documents.Open(path, (file, notices) => ImportWorker.Import(file, _options, notices, context), context);

@@ -20,8 +20,12 @@ public static class FileTypes
     public static readonly IReadOnlyList<string> TuxGuitar = new[] { ".tg" };
     /// <summary>Tab PDFs, read only through File &gt; Import &gt; PDF: not in <see cref="AllOpenable"/>, <see cref="OpenInApp"/> or drag-drop.</summary>
     public static readonly IReadOnlyList<string> Pdf = new[] { ".pdf" };
-    /// <summary>Everything the import worker reads (Guitar Pro, MusicXML, MIDI and tab PDFs).</summary>
-    public static readonly string[] Importable = GuitarPro.Concat(MusicXml).Concat(Midi).Concat(Pdf).ToArray();
+    /// <summary>Pictures of tab pages (one picture = one song), read only through File &gt; Import like PDFs.</summary>
+    public static readonly IReadOnlyList<string> Picture = new[] { ".png", ".jpg", ".jpeg" };
+    /// <summary>The types File &gt; Import reads and nothing else opens: PDFs and pictures.</summary>
+    public static readonly IReadOnlyList<string> ImportOnly = Pdf.Concat(Picture).ToArray();
+    /// <summary>Everything the import worker reads (Guitar Pro, MusicXML, MIDI, tab PDFs and pictures).</summary>
+    public static readonly string[] Importable = GuitarPro.Concat(MusicXml).Concat(Midi).Concat(ImportOnly).ToArray();
     /// <summary>Everything File &gt; Open, drag-drop and the command line accept.</summary>
     public static readonly string[] OpenInApp = AllOpenable.Concat(MusicXml).Concat(Midi).Concat(TuxGuitar).ToArray();
 
@@ -29,6 +33,8 @@ public static class FileTypes
     public static bool IsMusicXml(string extension) => Array.Exists(MusicXml, e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
     public static bool IsMidi(string extension) => Array.Exists(Midi, e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
     public static bool IsPdf(string extension) => Pdf.Any(e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
+    public static bool IsPicture(string extension) => Picture.Any(e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
+    public static bool IsImportOnly(string extension) => ImportOnly.Any(e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
     public static bool IsTuxGuitarGtp(string extension) => TuxGuitarGtp.Equals(extension, StringComparison.OrdinalIgnoreCase);
     public static bool IsTuxGuitar(string extension) => TuxGuitar.Any(e => e.Equals(extension, StringComparison.OrdinalIgnoreCase));
 }

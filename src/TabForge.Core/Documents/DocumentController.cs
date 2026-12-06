@@ -27,9 +27,9 @@ public sealed class DocumentController
     public OpenedScore Open(string path, Func<string, List<string>, SongProject>? importGuitarPro, ImportContext? context = null)
     {
         if (FileTypes.IsTuxGuitarGtp(Path.GetExtension(path))) throw new InvalidDataException(GuitarProImporter.GtpNotSupportedMessage);
-        // A PDF arrives only from File > Import > PDF (drag-drop, the command line and Explorer pass openable types alone).
+        // A PDF or picture arrives only from File > Import (drag-drop, the command line and Explorer pass openable types alone).
         path = FilePathPolicy.ExistingFile(path, "score file",
-            FileTypes.IsPdf(Path.GetExtension(path)) ? FileTypes.Pdf.ToArray() : FileTypes.OpenInApp);
+            FileTypes.IsImportOnly(Path.GetExtension(path)) ? FileTypes.ImportOnly.ToArray() : FileTypes.OpenInApp);
         if (string.Equals(Path.GetExtension(path), FileTypes.Project, StringComparison.OrdinalIgnoreCase))
         {
             // A cut-short save of the .gp + .tforge pair is resolved first (the marker belongs to the .gp beside it), exactly as for the .gp.

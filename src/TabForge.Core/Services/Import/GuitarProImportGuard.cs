@@ -32,6 +32,28 @@ public sealed class ImportGuard
 
     public TimeSpan TimeBudget { get; }
     public long MemoryBudgetBytes { get; }
+
+    /// <summary>
+    /// The time budget for importing <paramref name="path"/>: <see cref="DefaultTimeBudget"/>, and for page pictures one second more per
+    /// picture (a picture file is one; a PDF's image objects are counted in its bytes, nothing is parsed), at most five minutes.
+    /// Reads the file: call it off the UI thread.
+    /// </summary>
+    public static TimeSpan TimeBudgetFor(string path)
+    {
+        var extension = Path.GetExtension(path);
+        if (FileTypes.IsPicture(extension)) return DefaultTimeBudget + TimeSpan.FromSeconds(1);
+        if (!FileTypes.IsPdf(extension)) return DefaultTimeBudget;
+        try
+        {
+            var pictures = PdfImageRef.Count(InputLimits.ReadBoundedBytes(path, InputLimits.MaxGuitarProFileBytes, "score file"));
+            return TimeSpan.FromSeconds(Math.Min(300, DefaultTimeBudget.TotalSeconds + pictures));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Log.Trace.Error(Log.Trace.Import, "import time budget: " + ex.Message);   // the import itself reports the file
+            return DefaultTimeBudget;
+        }
+    }
     /// <summary>The import's cancellation (the out-of-process worker's client kills the worker when it fires).</summary>
     public CancellationToken Token => _token;
     /// <summary>Time left of the budget (zero once it ran out).</summary>
@@ -94,6 +116,9 @@ public sealed class ImportContext
     public string? MidiNotice { get; internal set; }
     /// <summary>The report of the last PDF import: tracks and bars read, then the bars that need review and why; null for other files.</summary>
     public string? PdfNotice { get; internal set; }
+    /// <summary>Decodes JPEG and picture files for the PDF and picture import (the app's SkiaSharp decoder in the import worker); null = only
+    /// FlateDecode page pictures can be read.</summary>
+    internal IPictureDecoder? Pictures { get; init; }
     /// <summary>The open notice when a TuxGuitar import approximated or dropped file data (null when nothing was lost).</summary>
     public string? TuxGuitarNotice { get; internal set; }
 

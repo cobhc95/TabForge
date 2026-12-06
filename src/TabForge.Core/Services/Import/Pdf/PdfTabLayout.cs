@@ -18,8 +18,9 @@ internal sealed record PdfSystem(int Page, int Number, List<PdfUnit> Units, List
     public double Left => Units[0].Tab.Left;
 }
 
-/// <summary>A fret number read from the tab staff: string (0 = top line), fret, and whether its glyph code is an inferred one.</summary>
-internal readonly record struct PdfFret(double X, int String, int Fret, bool Unconfirmed);
+/// <summary>A fret number read from the tab staff: string (0 = top line), fret, whether its glyph is not read for certain (an inferred code,
+/// an unsure picture glyph), and a dead (X) or ghost (bracketed) note.</summary>
+internal readonly record struct PdfFret(double X, int String, int Fret, bool Unconfirmed, bool Dead = false, bool Ghost = false);
 
 // Owns: finding staves (equally spaced long horizontal strokes), grouping them into systems, the bar lines of each system, and the fret
 //   numbers on a tab staff (Guitar Pro symbol-font digits, string by the nearest line, adjacent digits joined).
@@ -34,7 +35,7 @@ internal static class PdfTabLayout
 
     public static List<PdfSystem> Systems(PdfPage page, int pageNumber)
     {
-        var staves = Staves(page);
+        var staves = page.Staves ?? Staves(page);
         var verticals = page.Lines.Where(l => l.IsVertical).ToList();
         var systems = new List<PdfSystem>();
         var current = new List<PdfStaff>();

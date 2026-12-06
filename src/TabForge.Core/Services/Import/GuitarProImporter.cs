@@ -112,6 +112,12 @@ public static class GuitarProImporter
             context.DamageNotice = null;
             return PdfScoreImport.Read(raw, path, context).Project;
         }
+        if (FileTypes.IsPicture(Path.GetExtension(path)))   // a picture of tab pages, read like a pictured PDF page (File > Import only)
+        {
+            context.EmbeddedRejection = null;
+            context.DamageNotice = null;
+            return PdfScoreImport.ReadPicture(raw, path, context).Project;
+        }
         // Container / header checks on the raw bytes, before anything unpacks or parses them.
         GuitarProPreParse.Validate(WithoutLeadingJunk(raw), context);
         context.Check();

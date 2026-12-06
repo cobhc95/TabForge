@@ -53,6 +53,10 @@ public static class InputLimits
     public const int MaxPdfGlyphsPerPage = 200_000;
     public const int MaxPdfFormNesting = 16;
     public const int MaxPdfPageTreeDepth = 64;
+    /// <summary>Page pictures (picture-only PDFs and picture files): pixels of one picture and of all pictures of one file. Their own budget,
+    /// outside the inflated-stream budget above (a 52-page picture PDF decodes to about 1.6 GB of RGB).</summary>
+    public const long MaxPdfImagePixels = 100_000_000;
+    public const long MaxPdfImagePixelsInAll = 4_000_000_000;
     public const int MaxPluginsPerTrack = 64;
     /// <summary>Largest saved plug-in state kept in a song, in base64 characters: the one system-wide contract (16 MiB raw, see PluginStateLimits).</summary>
     public const int MaxPluginStateChars = TabForge.Audio.Contracts.PluginStateLimits.MaxBase64Chars;

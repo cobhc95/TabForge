@@ -79,10 +79,10 @@ public sealed class MainWindowFile
         Multiselect = true,
     }, () => !inNewTab && _tabs.OpenReplacesActive);
 
-    /// <summary>File > Import > PDF: asks for tab PDFs and imports each into a new tab through the import worker; the review list arrives as the import notice.</summary>
+    /// <summary>File > Import > PDF or picture: asks for tab PDFs or pictures (PNG, JPEG) and imports each into a new tab through the import worker; the review list arrives as the import notice.</summary>
     public Task ImportPdf() => PickAndOpen(new FileDialogOptions
     {
-        Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = "Import PDF", Filter = "Tab PDF (*.pdf)|*.pdf", Multiselect = true,
+        Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = "Import PDF or picture", Filter = "Tab PDF or picture (*.pdf;*.png;*.jpg;*.jpeg)|*.pdf;*.png;*.jpg;*.jpeg", Multiselect = true,
     }, static () => false);
 
     private async Task PickAndOpen(FileDialogOptions options, Func<bool> replaceActive)

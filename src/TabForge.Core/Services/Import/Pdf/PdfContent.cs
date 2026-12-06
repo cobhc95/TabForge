@@ -56,6 +56,7 @@ internal sealed partial class PdfContent
         _set.Pages.Add(_page);
         _seenGlyphs.Clear();
         _operators = 0;
+        _page.Rotate = (int)_doc.Number(page.GetValueOrDefault("Rotate"));
         if (_doc.Resolve(page.GetValueOrDefault("MediaBox")) is List<object?> { Count: 4 } box)
             _page.Area = Math.Abs((_doc.Number(box[2]) - _doc.Number(box[0])) * (_doc.Number(box[3]) - _doc.Number(box[1])));
         var contents = _doc.Resolve(page.GetValueOrDefault("Contents")) switch
@@ -115,14 +116,19 @@ internal sealed partial class PdfContent
         _page.ImageArea += Math.Abs(state.Ctm.A * state.Ctm.D - state.Ctm.B * state.Ctm.C);
     }
 
-    /// <summary>Do: a picture adds the area it covers; a form runs its own content (nesting and cycles capped).</summary>
+    /// <summary>Do: a picture adds the area it covers and is kept for the picture reader; a form runs its own content (nesting and cycles capped).</summary>
     private void Draw(List<object?> operands, Dictionary<string, object?>? resources, State state, int depth)
     {
         if (operands.Count < 1 || operands[^1] is not PdfName name) return;
         var xobjects = _doc.Dict(resources?.GetValueOrDefault("XObject"));
         if (_doc.Resolve(xobjects?.GetValueOrDefault(name.Value)) is not PdfStream form) return;
         var subtype = _doc.Resolve(form.Dict.GetValueOrDefault("Subtype")) as PdfName?;
-        if (subtype?.Value == "Image") { _page.ImageArea += Math.Abs(state.Ctm.A * state.Ctm.D - state.Ctm.B * state.Ctm.C); return; }
+        if (subtype?.Value == "Image")
+        {
+            _page.ImageArea += Math.Abs(state.Ctm.A * state.Ctm.D - state.Ctm.B * state.Ctm.C);
+            if (_page.Images.Count < 64 && PdfImageRef.Describe(_doc, form, state.Ctm, _page.Rotate) is { } image) _page.Images.Add(image);
+            return;
+        }
         if (subtype?.Value != "Form") return;
         if (depth + 1 > InputLimits.MaxPdfFormNesting || !_activeForms.Add(form)) throw PdfDocument.Bad();
         try

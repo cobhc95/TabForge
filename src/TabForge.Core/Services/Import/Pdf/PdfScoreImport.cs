@@ -23,25 +23,49 @@ internal sealed class PdfBar
 }
 
 // Owns: the PDF import pipeline (File > Import > PDF, run in the import worker): structure, pages, systems, then each system's bars and
-//   each track's beats with everything uncertain collected as review items; the plain refusals for pictures-only and tab-less PDFs.
-// Does not own: the file structure (PdfDocument), the drawing (PdfContent), the geometry rules (PdfTabLayout, PdfRhythm, PdfHeader)
-//   or the song building and notice (PdfSongBuilder).
-// Tests: PdfImportTests.
-/// <summary>Reads a vector PDF with a tab staff (a Guitar Pro export) into a song. Pitch is open string plus fret; the notation staff gives rhythm only.</summary>
+//   each track's beats with everything uncertain collected as review items; pages that are only pictures (and picture files) go through
+//   the picture reader first; the plain refusals for unreadable pictures and tab-less PDFs.
+// Does not own: the file structure (PdfDocument), the drawing (PdfContent), the picture reading (RasterPageReader), the geometry rules
+//   (PdfTabLayout, PdfRhythm, PdfHeader) or the song building and notice (PdfSongBuilder).
+// Tests: PdfImportTests, PdfRasterImportTests.
+/// <summary>Reads a PDF with a tab staff (drawn, as Guitar Pro exports it, or pictured, as TabForge exports and scans hold it) into a song.
+/// Pitch is open string plus fret; the notation staff gives rhythm only.</summary>
 internal static class PdfScoreImport
 {
-    public const string PicturesOnly = "This PDF holds only pictures of the pages (a scan or photo), which TabForge cannot read. "
+    public const string PicturesOnly = "This PDF holds only pictures of the pages (a scan or photo), and TabForge could not read them. "
         + "Convert it to MusicXML with an OMR (music recognition) program and import that.";
     public const string NoTabStaff = "TabForge can read only PDFs that contain a tab staff for now, such as a Guitar Pro PDF export.";
     public const string NoFrets = "This PDF has a tab staff, but its fret numbers could not be read: only Guitar Pro PDF exports are supported for now.";
     public const string RhythmGuessed = "rhythm guessed", LengthMismatch = "bar length does not match the time signature", UnknownSymbol = "unknown symbol skipped",
         Unconfirmed = "fret glyph code not confirmed", LegatoSkipped = "slur or legato mark skipped", PalmMuteGuessed = "palm mute length guessed",
         StaffCountChanged = "staff count changed", NotationOnly = "notation-only staff skipped", TuningGuessed = "tuning not found: standard tuning assumed",
-        TempoGuessed = "tempo not found: 120 assumed", TieGuessed = "tied notes copied from the previous beat";
+        TempoGuessed = "tempo not found: 120 assumed", TieGuessed = "tied notes copied from the previous beat", FretUnsure = "fret number not read with certainty";
+    public const string NoStaffInPictures = "TabForge read the page pictures of this file but found no tab staff in them. Only tab (4 to 8 string lines) can be read.";
+    public const string NoFretsInPictures = "TabForge found a tab staff in the page pictures of this file, but could not read its fret numbers.";
+    /// <summary>The smallest share of its page a picture covers to be read as (part of) the page: logos and icons are smaller.</summary>
+    internal const double PictureShare = 0.1;
+    /// <summary>What the notice calls each way in (the vector drawing, a PDF's page pictures, a picture file).</summary>
+    internal const string VectorKind = "PDF import", PicturesKind = "PDF import (page pictures)", PictureFileKind = "Picture import";
+    public const string NoPictureDecoder = "This picture format can be read only inside the TabForge app.";
+    public const string TooManyPixels = "The pictures in this file are too large to read (over 100 megapixels each, or 4,000 megapixels in all).";
 
-    public static PdfImportResult Read(byte[] raw, string path, ImportContext context)
+    public static PdfImportResult Read(byte[] raw, string path, ImportContext context) => Guarded(() => ReadPdf(raw, path, context));
+
+    /// <summary>Reads a picture file (PNG or JPEG) as one page of tab: one picture is one song.</summary>
+    public static PdfImportResult ReadPicture(byte[] raw, string path, ImportContext context) => Guarded(() =>
     {
-        try { return ReadPdf(raw, path, context); }
+        var set = new PdfPageSet();
+        var page = new PdfPage { Area = 1 };
+        page.Images.Add(PdfImageRef.ForFile(raw));
+        set.Pages.Add(page);
+        var review = new List<PdfReviewItem>();
+        RasterPageReader.Read(set, context, review);
+        return FromPages(set, review, path, context, PictureFileKind);
+    });
+
+    private static PdfImportResult Guarded(Func<PdfImportResult> read)
+    {
+        try { return read(); }
         catch (Exception ex) when (ex is not (InvalidDataException or OperationCanceledException or OutOfMemoryException))
         {
             throw new InvalidDataException(PdfDocument.Standard, ex);
@@ -53,19 +77,34 @@ internal static class PdfScoreImport
         var document = PdfDocument.Open(raw, context);
         if (AttachedSong(document) is { } song) return new PdfImportResult(song, new List<PdfReviewItem>());
         var set = PdfContent.Read(document, context);
-        var picturesOnly = set.Pages.All(p => p.Glyphs.Count == 0) && set.Pages.Sum(p => p.ImageArea) >= 0.5 * set.Pages.Sum(p => p.Area);
+        // No text at all and a page-sized picture somewhere (a short song's export or a cropped scan covers only part of its page).
+        var picturesOnly = set.Pages.All(p => p.Glyphs.Count == 0) && set.Pages.Any(p => p.Images.Any(i => i.Area >= PictureShare * p.Area));
+        var review = new List<PdfReviewItem>();
+        if (!picturesOnly || Systems(set, context).Count > 0) return FromPages(set, review, path, context, VectorKind);
+        RasterPageReader.Read(set, context, review);
+        return FromPages(set, review, path, context, PicturesKind);
+    }
+
+    private static List<PdfSystem> Systems(PdfPageSet set, ImportContext context)
+    {
         var systems = new List<PdfSystem>();
         for (var i = 0; i < set.Pages.Count; i++)
         {
             context.Check();
             systems.AddRange(PdfTabLayout.Systems(set.Pages[i], i + 1));
         }
-        if (systems.Count == 0) throw new InvalidDataException(picturesOnly ? PicturesOnly : NoTabStaff);
-        var review = new List<PdfReviewItem>();
+        return systems;
+    }
+
+    private static PdfImportResult FromPages(PdfPageSet set, List<PdfReviewItem> review, string path, ImportContext context, string kind)
+    {
+        var pictured = kind != VectorKind;   // read from pictures, even when no page picture held a staff
+        var systems = Systems(set, context);
+        if (systems.Count == 0) throw new InvalidDataException(pictured ? NoStaffInPictures : NoTabStaff);
         var bars = ReadBars(set, systems, review, context);
         if (bars.All(b => b.Beats.All(beats => beats is null || beats.All(beat => beat.IsRest))))
-            throw new InvalidDataException(picturesOnly ? PicturesOnly : NoFrets);
-        return PdfSongBuilder.Build(set, systems, bars, review, path, context);
+            throw new InvalidDataException(pictured ? NoFretsInPictures : NoFrets);
+        return PdfSongBuilder.Build(set, systems, bars, review, path, context, kind);
     }
 
     /// <summary>The catalogue key of the song a TabForge PDF export attaches: the same text as Score.ScorePdfWriter.SongKey (that namespace is not referenced here).</summary>
@@ -106,7 +145,7 @@ internal static class PdfScoreImport
             if (system.NotationOnlyStaves > 0) Flag(0, 0, NotationOnly);
             var lead = system.Units[0];
             var music = page.Glyphs.Where(g => g.Font >= 0 && set.Fonts[g.Font].IsMusic).ToList();
-            var signatures = PdfRhythm.TimeSignatures(lead.Notation ?? lead.Tab, music);
+            var signatures = page.Raster?.Signatures(lead.Notation ?? lead.Tab) ?? PdfRhythm.TimeSignatures(lead.Notation ?? lead.Tab, music);
             for (var b = 0; b + 1 < system.BarXs.Count; b++)
             {
                 foreach (var ts in signatures.Where(t => t.X >= system.BarXs[b] && t.X < system.BarXs[b + 1])) signature = (ts.Numerator, ts.Denominator);
@@ -156,7 +195,8 @@ internal static class PdfScoreImport
         var zone = music.Where(g => g.Y >= bottom && g.Y <= top).ToList();
         var notationZone = notation is null ? zone : zone.Where(g => g.Y > tab.Top + sp).ToList();
         var unknown = new List<int>();
-        var frets = PdfTabLayout.Frets(page, set, tab, unknown);
+        var raster = page.Raster;
+        var frets = raster?.Frets(tab) ?? PdfTabLayout.Frets(page, set, tab, unknown);
         var palmMutes = PdfHeader.PalmMutes(page, tab);
         for (var b = 0; b + 1 < system.BarXs.Count; b++)
         {
@@ -164,20 +204,22 @@ internal static class PdfScoreImport
             var beats = new List<PdfBeat>();
             foreach (var column in PdfTabLayout.Columns(frets.Where(f => f.X >= x0 && f.X < x1), sp))
             {
-                var beat = new PdfBeat { X = column[0].X, Denominator = notation is null ? 0 : PdfRhythm.ValueAt(column[0].X, notation, tabScale, notationZone, page) };
+                var beat = new PdfBeat { X = column[0].X, Denominator = notation is null || raster is not null ? 0 : PdfRhythm.ValueAt(column[0].X, notation, tabScale, notationZone, page) };
+                if (notation is not null) raster?.Fill(beat, notation);
                 beat.Frets.AddRange(column);
                 beats.Add(beat);
             }
-            if (notation is not null) beats.AddRange(PdfRhythm.Rests(notation, x0, x1, notationZone, page));
-            if (notation is not null) beats.AddRange(PdfRhythm.TiedOver(notation, tabScale, x0, x1, notationZone, page, beats));
+            if (notation is not null) beats.AddRange(raster?.Rests(notation, x0, x1) ?? PdfRhythm.Rests(notation, x0, x1, notationZone, page));
+            if (notation is not null) beats.AddRange(raster?.TiedOver(notation, x0, x1, beats) ?? PdfRhythm.TiedOver(notation, tabScale, x0, x1, notationZone, page, beats));
             beats.Sort((a, c) => a.X.CompareTo(c.X));
             var track = u + 1;
             HoldTies(beats, first + b > 0 ? bars[first + b - 1].Beats[u] : null, () => flag(track, b, TieGuessed));
             foreach (var accent in zone.Where(g => g.Code == PdfRhythm.Accent && g.X >= x0 && g.X < x1))
                 if (beats.Where(beat => !beat.IsRest).MinBy(beat => Math.Abs(beat.X - accent.X)) is { } near && Math.Abs(near.X - accent.X) <= 3 * tabScale) near.Accent = true;
-            if (zone.Any(g => g.X >= x0 && g.X < x1 && !PdfRhythm.IsKnown(g.Code)) || unknown.Any(i => page.Glyphs[i].X >= x0 && page.Glyphs[i].X < x1))
+            if (zone.Any(g => g.X >= x0 && g.X < x1 && !PdfRhythm.IsKnown(g.Code)) || unknown.Any(i => page.Glyphs[i].X >= x0 && page.Glyphs[i].X < x1)
+                || raster?.UnknownIn(tab, x0, x1) == true)
                 flag(track, b, UnknownSymbol);
-            if (beats.Any(beat => beat.Frets.Any(f => f.Unconfirmed))) flag(track, b, Unconfirmed);
+            if (beats.Any(beat => beat.Frets.Any(f => f.Unconfirmed))) flag(track, b, raster is null ? Unconfirmed : FretUnsure);
             if (page.Fills.Any(f => f.Curved && f.MinX >= x0 && f.MaxX < x1 && f.MinY >= tab.Bottom - 0.5 * sp && f.MaxY <= tab.Top + 0.5 * sp))
                 flag(track, b, LegatoSkipped);
             foreach (var (from, to, single) in palmMutes)

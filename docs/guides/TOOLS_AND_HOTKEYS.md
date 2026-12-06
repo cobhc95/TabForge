@@ -131,7 +131,7 @@ Default keys are the **TabForge** preset, identical to the **Classic** preset ex
 | File and tabs | Save as template | Save a copy of the active score as a template in the templates folder. (Templates are stored in %APPDATA%\TabForge\Templates.) | `File.SaveAsTemplate` | — |  |
 | File and tabs | Open score | Open a .tforge or score file in the current tab. | `File.Open` | Ctrl+O |  |
 | File and tabs | Open score in new tab | Open a .tforge or score file in a new tab. | `File.OpenInNewTab` | Ctrl+Shift+O |  |
-| File and tabs | Import PDF | Read a Guitar Pro tab PDF into a new song; the bars it could not read for certain are listed after the import. (Also File > Import > PDF.) | `File.ImportPdf` | — |  |
+| File and tabs | Import PDF or picture | Read a tab PDF or a picture of tab (PNG, JPEG) into a new song; the bars it could not read for certain are listed after the import. (Also File > Import > PDF or picture.) | `File.ImportPdf` | — |  |
 | File and tabs | Save | Save the active score. | `File.Save` | Ctrl+S |  |
 | File and tabs | Save as | Save the active score under a new name. | `File.SaveAs` | Ctrl+Shift+S | F12 |
 | File and tabs | Cancel import | Cancel the score import(s) running in the background (same as the status-bar Cancel button). (Unbound by default; Esc is used by other commands.) | `File.CancelImport` | — |  |

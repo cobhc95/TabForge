@@ -100,7 +100,7 @@ public static class Program
         {
             // No pipe name: refuse before touching ImportWorker statics.
             if (args.Length < 2) return AudioEngineRefusedExitCode;
-            return ImportWorker.Run(args);
+            return ImportWorker.Run(args, new Platform.SkiaPictureDecoder());
         }
         // Capture mode (--capture <script> --out <folder>) is a diagnostic: it uses a scratch profile and no single-instance mutex, so it runs beside the user's own copy.
         bool capture;

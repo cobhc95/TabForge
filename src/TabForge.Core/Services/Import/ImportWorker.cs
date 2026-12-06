@@ -214,8 +214,20 @@ public static class ImportWorker
         return ProjectService.RestoreTransferBytes(result);
     }
 
+    private static void LowerPriority()
+    {
+        try { using var self = Process.GetCurrentProcess(); self.PriorityClass = ProcessPriorityClass.BelowNormal; }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or PlatformNotSupportedException or UnauthorizedAccessException)
+        {
+            Services.Log.Trace.Error(Services.Log.Trace.Import, "import worker: priority: " + ex.Message);   // the import runs at normal priority
+        }
+    }
+
     /// <summary>Worker process entry (<c>--import-worker &lt;pipe&gt; &lt;parent id&gt; &lt;token&gt;</c>): one request, one reply, then exit. No UI toolkit, no settings.</summary>
-    public static int Run(string[] args)
+    public static int Run(string[] args) => Run(args, null);
+
+    /// <summary>The worker entry with the app's picture decoder (PDF page pictures in JPEG, picture files); none refuses those pictures.</summary>
+    internal static int Run(string[] args, IPictureDecoder? pictures)
     {
         if (args.Length < 2 || !IsWorkerPipeName(args[1])) return 2;
         if (args.Length < 4 || !PipeAuth.IsWellFormed(args[3])) return 2;   // no launch token: not started by TabForge
@@ -234,6 +246,7 @@ public static class ImportWorker
             var budgetMs = Math.Max(1, BinaryPrimitives.ReadInt32LittleEndian(request.AsSpan(4)));
             var path = Encoding.UTF8.GetString(request, 8, request.Length - 8);
             if ((flags & FlagTestHang) != 0) Thread.Sleep(Timeout.Infinite);
+            if (FileTypes.IsImportOnly(Path.GetExtension(path))) LowerPriority();   // reading page pictures is long work: the app stays responsive
 
             byte kind;
             byte[] reply;
@@ -246,6 +259,7 @@ public static class ImportWorker
                     MidiMode = (flags & FlagMidiTracks) != 0 ? MidiImportMode.Midi : MidiImportMode.Tab,
                     MidiFingering = (flags & FlagMidiEngine) != 0 ? MidiFingering.Engine : MidiFingering.LowestFret,
                     MidiTuning = (flags & FlagMidiDetect) != 0 ? MidiTuning.Detect : MidiTuning.Standard,
+                    Pictures = pictures,
                 };
                 SongProject project;
                 project = GuitarProImporter.ImportBytes(data, path, context);

@@ -16,7 +16,8 @@ internal static class PdfSongBuilder
 {
     private const int MaxNoticeChars = 1_900;
 
-    public static PdfImportResult Build(PdfPageSet set, List<PdfSystem> systems, List<PdfBar> bars, List<PdfReviewItem> review, string path, ImportContext context)
+    public static PdfImportResult Build(PdfPageSet set, List<PdfSystem> systems, List<PdfBar> bars, List<PdfReviewItem> review, string path, ImportContext context,
+        string kind = "PDF import")
     {
         if (bars.Count > InputLimits.MaxMeasuresPerTrack) throw new InvalidDataException("The score file contains too many measures.");
         var first = set.Pages[0];
@@ -49,7 +50,7 @@ internal static class PdfSongBuilder
         ProjectValidator.Validate(project);
         project.IsDirty = false;
         var unique = review.DistinctBy(r => (r.Track, r.Bar, r.Reason)).ToList();
-        context.PdfNotice = Notice(project, unique);
+        context.PdfNotice = Notice(project, unique, kind);
         return new PdfImportResult(project, unique);
     }
 
@@ -90,7 +91,7 @@ internal static class PdfSongBuilder
     {
         reason = null;
         var known = beats.All(b => b.Denominator > 0);
-        var lengths = beats.Select(b => b.Denominator > 0 ? 16.0 / b.Denominator : 0).ToList();
+        var lengths = beats.Select(b => b.Denominator > 0 ? 16.0 / b.Denominator * (b.Dots > 0 ? 1.5 : 1) * (b.Tuplet == 3 ? 2.0 / 3 : 1) : 0).ToList();
         var onsets = new List<double>();
         if (known && Math.Abs(lengths.Sum() - slots) < 1e-6)
         {
@@ -118,15 +119,23 @@ internal static class PdfSongBuilder
         for (var i = 0; i < beats.Count; i++)
         {
             var pieces = reason is null
-                ? new List<(double Position, (double Slots, int Den, int Dots, int Tuplet) Option)> { (onsets[i], (lengths[i], beats[i].Denominator, 0, 0)) }
+                ? new List<(double Position, (double Slots, int Den, int Dots, int Tuplet) Option)> { (onsets[i], (lengths[i], beats[i].Denominator, beats[i].Dots, beats[i].Tuplet)) }
                 : MidiToSong.Pieces(onsets[i], lengths[i], grid);
             var firstPiece = true;
             foreach (var (position, option) in pieces)
             {
-                var cell = new TabCell { DurationDenominator = option.Den, Dots = option.Dots, IsRest = beats[i].IsRest, Accent = firstPiece && beats[i].Accent ? 1 : 0 };
+                var cell = new TabCell
+                {
+                    DurationDenominator = option.Den, Dots = option.Dots, IsRest = beats[i].IsRest, Accent = firstPiece && beats[i].Accent ? 1 : 0,
+                    TupletNumerator = option.Tuplet, TupletDenominator = option.Tuplet > 0 ? 2 : 0, IsTriplet = option.Tuplet == 3,
+                };
                 foreach (var fret in beats[i].Frets.Where(f => f.String < track.StringTunings.Count))
                 {
-                    var note = new TabNote { StringIndex = fret.String, Fret = fret.Fret, MidiValue = track.NoteMidi(fret.String, fret.Fret), Tied = beats[i].Tied || !firstPiece };
+                    var note = new TabNote
+                    {
+                        StringIndex = fret.String, Fret = fret.Fret, MidiValue = track.NoteMidi(fret.String, fret.Fret), Tied = beats[i].Tied || !firstPiece,
+                        Dead = fret.Dead, Ghost = fret.Ghost,
+                    };
                     if (beats[i].PalmMute) note.Techniques.Add(TechniqueNames.PalmMute);
                     if (cell.Notes.All(n => n.StringIndex != note.StringIndex)) cell.Notes.Add(note);
                 }
@@ -170,10 +179,10 @@ internal static class PdfSongBuilder
     }
 
     /// <summary>"PDF import: 1 track, 119 bars; 7 bars need review (rhythm guessed: 5, ...)." then the items, within the notice size the worker carries.</summary>
-    internal static string Notice(SongProject project, List<PdfReviewItem> review)
+    internal static string Notice(SongProject project, List<PdfReviewItem> review, string kind = "PDF import")
     {
         var bars = project.Tracks.Count == 0 ? 0 : project.Tracks.Max(t => t.Measures.Count);
-        var text = new StringBuilder($"PDF import: {project.Tracks.Count} track{(project.Tracks.Count == 1 ? "" : "s")}, {bars} bars; ");
+        var text = new StringBuilder($"{kind}: {project.Tracks.Count} track{(project.Tracks.Count == 1 ? "" : "s")}, {bars} bars; ");
         var flagged = review.Where(r => r.Bar > 0).Select(r => r.Bar).Distinct().Count();
         if (review.Count == 0) return text.Append("nothing needs review.").ToString();
         text.Append(flagged == 1 ? "1 bar needs review" : $"{flagged} bars need review");

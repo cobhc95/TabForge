@@ -1,0 +1,328 @@
+using System.IO.Compression;
+using TabForge.Services.Files;
+
+namespace TabForge.Services.Import;
+
+/// <summary>A decoded page picture: one grey byte per pixel (0 black, 255 white), rows top first.</summary>
+internal sealed record GreyImage(int Width, int Height, byte[] Pixels);
+
+/// <summary>
+/// Decodes compressed pictures (JPEG inside a PDF, PNG and JPEG files) to grey for the picture reader. The app passes one through
+/// <see cref="ImportContext.Pictures"/>; it must read the size from the header and refuse a picture over <c>maxPixels</c> before decoding.
+/// </summary>
+internal interface IPictureDecoder
+{
+    /// <summary>The picture scaled down so its long side is at most <paramref name="maxLongSide"/>, or null when it cannot be read or is too large.</summary>
+    GreyImage? Decode(ReadOnlySpan<byte> data, long maxPixels, int maxLongSide);
+}
+
+// Owns: one page picture of a PDF (or a picture file): what its dictionary says (size, colours, filters), its decoding to grey with its
+//   own pixel budget (FlateDecode rows converted as they inflate, exactly the declared size; DCT through the IPictureDecoder seam), and
+//   turning it upright from its placement and the page's /Rotate.
+// Does not own: finding pictures on a page (PdfContent) or reading them (RasterPageReader).
+// Tests: PdfRasterImportTests.
+/// <summary>A picture painted on a page. Its dictionary is read when the page is read (the document is not thread-safe); decoding needs only these values.</summary>
+internal sealed class PdfImageRef
+{
+    /// <summary>Pictures whose long side is larger are scaled down (box average) before they are read.</summary>
+    public const int MaxLongSide = 5_000;
+    public const string Refused = "This PDF stores its page pictures in a format TabForge cannot read yet (JBIG2, JPEG 2000 or fax).";
+
+    private enum Colour { Grey, Rgb, Cmyk }
+
+    private byte[] _source = Array.Empty<byte>();
+    private int _start, _length, _width, _height, _bits = 8, _components = 1;
+    private Colour _colour;
+    private byte[]? _table;   // grey per sample value for one-component pictures (palette, mask, Decode array folded in)
+    private bool _flate, _dct, _png, _file;
+
+    private (bool Swap, bool FlipX, bool FlipY) _turn;
+
+    /// <summary>The part of the page the picture covers, in square points.</summary>
+    public double Area { get; private init; }
+    /// <summary>Why the picture cannot be decoded (an unsupported filter, no decoder), or null.</summary>
+    public string? Refusal { get; private set; }
+
+    /// <summary>Image objects in a PDF's bytes ("/Image" as a whole name), at most <see cref="InputLimits.MaxPdfPages"/>: an estimate of its page pictures.</summary>
+    public static int Count(ReadOnlySpan<byte> pdf)
+    {
+        var count = 0;
+        for (var at = pdf.IndexOf("/Image"u8); at >= 0 && count < InputLimits.MaxPdfPages; at = pdf.IndexOf("/Image"u8))
+        {
+            pdf = pdf[(at + 6)..];
+            if (pdf.Length == 0 || pdf[0] is (byte)' ' or (byte)'/' or (byte)'>' or (byte)'\r' or (byte)'\n' or (byte)'\t') count++;
+        }
+        return count;
+    }
+
+    /// <summary>A picture file (PNG or JPEG) read whole through the decoder.</summary>
+    public static PdfImageRef ForFile(byte[] raw) => new() { _source = raw, _length = raw.Length, _file = true, Area = 1 };
+
+    /// <summary>The picture of an image XObject drawn under <paramref name="ctm"/> on a page turned by <paramref name="rotate"/> degrees, or null when its dictionary is unusable.</summary>
+    public static PdfImageRef? Describe(PdfDocument doc, PdfStream stream, PdfContent.Matrix ctm, int rotate)
+    {
+        var d = stream.Dict;
+        var image = new PdfImageRef
+        {
+            _source = stream.Source, _start = stream.Start, _length = stream.Length, Area = Math.Abs(ctm.A * ctm.D - ctm.B * ctm.C),
+            _width = (int)doc.Number(d.GetValueOrDefault("Width") ?? d.GetValueOrDefault("W")),
+            _height = (int)doc.Number(d.GetValueOrDefault("Height") ?? d.GetValueOrDefault("H")),
+        };
+        if (image._width < 1 || image._height < 1) return null;
+        if ((long)image._width * image._height > InputLimits.MaxPdfImagePixels) { image.Refusal = PdfScoreImport.TooManyPixels; return image; }
+        var filters = doc.Resolve(d.GetValueOrDefault("Filter") ?? d.GetValueOrDefault("F")) switch
+        {
+            PdfName one => new List<object?> { one },
+            List<object?> many => many,
+            _ => new List<object?>(),
+        };
+        for (var i = 0; i < filters.Count; i++)
+        {
+            var name = (doc.Resolve(filters[i]) as PdfName?)?.Value;
+            if (name is "FlateDecode" or "Fl" && i == 0) image._flate = true;
+            else if (name is "DCTDecode" or "DCT" && i == filters.Count - 1) image._dct = true;
+            else { image.Refusal = Refused; return image; }
+        }
+        var parms = doc.Dict(doc.Resolve(d.GetValueOrDefault("DecodeParms") ?? d.GetValueOrDefault("DP")) is List<object?> { Count: > 0 } list ? list[0] : d.GetValueOrDefault("DecodeParms"));
+        var predictor = (int)doc.Number(parms?.GetValueOrDefault("Predictor"), 1);
+        image._png = image._flate && predictor >= 10;
+        if (image._flate && predictor is not (1 or >= 10)) { image.Refusal = Refused; return image; }
+        image._turn = Turn(ctm, rotate);
+        if (image._dct) return image;
+        var mask = doc.Resolve(d.GetValueOrDefault("ImageMask") ?? d.GetValueOrDefault("IM")) is true;
+        image._bits = mask ? 1 : (int)doc.Number(d.GetValueOrDefault("BitsPerComponent") ?? d.GetValueOrDefault("BPC"), 8);
+        if (image._bits is not (1 or 2 or 4 or 8 or 16)) return null;
+        var decode = doc.Resolve(d.GetValueOrDefault("Decode") ?? d.GetValueOrDefault("D")) is List<object?> { Count: >= 2 } dec && doc.Number(dec[0]) > doc.Number(dec[1]);
+        if (mask) { image._table = Table(1, v => v == (decode ? 1 : 0) ? 0 : 255); return image; }
+        return ColourSpace(doc, image, doc.Resolve(d.GetValueOrDefault("ColorSpace") ?? d.GetValueOrDefault("CS")), decode) ? image : null;
+    }
+
+    /// <summary>Reads the colour space: grey, RGB, CMYK (directly or as ICCBased by its component count), Indexed over one of those, or a Separation.</summary>
+    private static bool ColourSpace(PdfDocument doc, PdfImageRef image, object? space, bool invert)
+    {
+        var levels = 1 << Math.Min(image._bits, 8);
+        int Scale(int v) => image._bits == 16 ? v : v * 255 / (levels - 1);
+        switch (Base(doc, space))
+        {
+            case 1: image._table = Table(image._bits, v => invert ? 255 - Scale(v) : Scale(v)); return true;
+            case 3 when image._bits >= 8: image._colour = Colour.Rgb; image._components = 3; return true;
+            case 4 when image._bits >= 8: image._colour = Colour.Cmyk; image._components = 4; return true;
+            case -1 when doc.Resolve(space) is List<object?> { Count: >= 2 } separation && separation[0] is PdfName { Value: "Separation" or "DeviceN" }:
+                image._table = Table(image._bits, v => invert ? Scale(v) : 255 - Scale(v));   // tint 1 is full ink
+                return true;
+            case -1 when doc.Resolve(space) is List<object?> { Count: 4 } indexed && indexed[0] is PdfName { Value: "Indexed" or "I" }:
+                var baseComponents = Base(doc, indexed[1]);
+                var lookup = doc.Resolve(indexed[3]) switch { byte[] bytes => bytes, PdfStream s => doc.Decode(s), _ => null };
+                if (baseComponents is not (1 or 3 or 4) || lookup is null || image._bits > 8) return false;
+                image._table = Table(image._bits, v =>
+                {
+                    var at = v * baseComponents;
+                    if (at + baseComponents > lookup.Length) return 255;
+                    return baseComponents switch
+                    {
+                        1 => lookup[at],
+                        3 => Grey(lookup[at], lookup[at + 1], lookup[at + 2]),
+                        _ => Grey(255 - Math.Min(255, lookup[at] + lookup[at + 3]), 255 - Math.Min(255, lookup[at + 1] + lookup[at + 3]), 255 - Math.Min(255, lookup[at + 2] + lookup[at + 3])),
+                    };
+                });
+                return true;
+            default: return false;
+        }
+    }
+
+    /// <summary>Components of a device, calibrated or ICC colour space; -1 for any other (array) space.</summary>
+    private static int Base(PdfDocument doc, object? space) => doc.Resolve(space) switch
+    {
+        PdfName { Value: "DeviceGray" or "G" or "CalGray" } => 1,
+        PdfName { Value: "DeviceRGB" or "RGB" or "CalRGB" } => 3,
+        PdfName { Value: "DeviceCMYK" or "CMYK" } => 4,
+        null => 1,
+        List<object?> { Count: >= 2 } icc when icc[0] is PdfName { Value: "ICCBased" } => (int)doc.Number(doc.Dict(icc[1])?.GetValueOrDefault("N"), 3),
+        List<object?> { Count: >= 1 } cal when cal[0] is PdfName { Value: "CalGray" or "CalRGB" } => cal[0] is PdfName { Value: "CalGray" } ? 1 : 3,
+        _ => -1,
+    };
+
+    private static byte[] Table(int bits, Func<int, int> grey)
+    {
+        var table = new byte[1 << Math.Min(bits, 8)];
+        for (var v = 0; v < table.Length; v++) table[v] = (byte)Math.Clamp(grey(v), 0, 255);
+        return table;
+    }
+
+    /// <summary>Grey of a colour: coloured ink counts as dark (the minimum of luma and the inverted saturation), so blue tempo text and
+    /// coloured anti-aliasing stay ink while grey staff lines keep their level.</summary>
+    public static byte Grey(int r, int g, int b)
+    {
+        var luma = (r * 77 + g * 150 + b * 29) >> 8;
+        var saturation = Math.Max(r, Math.Max(g, b)) - Math.Min(r, Math.Min(g, b));
+        return (byte)Math.Min(luma, 255 - saturation);
+    }
+
+    /// <summary>Which way the picture lies on the displayed page: its rows run along the page's x axis (Swap) and either axis runs backwards.</summary>
+    private static (bool, bool, bool) Turn(PdfContent.Matrix ctm, int rotate)
+    {
+        (double X, double Y) across = (ctm.A, ctm.B), up = (ctm.C, ctm.D);
+        for (var turns = ((rotate / 90 % 4) + 4) % 4; turns > 0; turns--) { across = (across.Y, -across.X); up = (up.Y, -up.X); }
+        if (Math.Abs(across.X) >= Math.Abs(across.Y)) return (false, across.X < 0, up.Y < 0);
+        return (true, up.X > 0, across.Y > 0);
+    }
+
+    /// <summary>The upright grey picture, or null (with <see cref="Refusal"/> set when the format is the reason). Counts its pixels against <paramref name="pixelsLeft"/>.</summary>
+    public GreyImage? Decode(IPictureDecoder? decoder, ref long pixelsLeft, ImportContext context)
+    {
+        if (Refusal is not null) return null;
+        GreyImage? image;
+        if (_file || _dct)
+        {
+            if (decoder is null) { Refusal = PdfScoreImport.NoPictureDecoder; return null; }
+            ReadOnlySpan<byte> data = _flate ? Inflate(_source.AsSpan(_start, _length).ToArray()) : _source.AsSpan(_start, _length);
+            image = decoder.Decode(data, Math.Min(InputLimits.MaxPdfImagePixels, Volatile.Read(ref pixelsLeft)), MaxLongSide);
+            if (image is null || image.Width < 1 || image.Height < 1 || image.Pixels.Length != image.Width * image.Height) return null;
+            if (Interlocked.Add(ref pixelsLeft, -(long)image.Width * image.Height) < 0) throw new InvalidDataException(PdfScoreImport.TooManyPixels);
+        }
+        else
+        {
+            // Counted before the pixels are allocated: the declared size is all a FlateDecode picture can become.
+            if (Interlocked.Add(ref pixelsLeft, -(long)_width * _height) < 0) throw new InvalidDataException(PdfScoreImport.TooManyPixels);
+            image = Raw(context);
+        }
+        return Upright(Shrink(image));
+    }
+
+    /// <summary>A FlateDecode (or uncompressed) picture inflated row by row to exactly its declared size; a damaged tail stays white.</summary>
+    private GreyImage Raw(ImportContext context)
+    {
+        var rowBytes = (int)(((long)_width * _components * _bits + 7) / 8);
+        var pixels = new byte[_width * _height];
+        Array.Fill(pixels, (byte)255);
+        using var source = new MemoryStream(_source, _start, _length, writable: false);
+        var zlib = _length >= 2 && (_source[_start] & 0x0F) == 8 && ((_source[_start] << 8) | _source[_start + 1]) % 31 == 0;
+        using Stream input = !_flate ? source : zlib ? new ZLibStream(source, CompressionMode.Decompress) : new DeflateStream(source, CompressionMode.Decompress);
+        var row = new byte[rowBytes + (_png ? 1 : 0)];
+        var previous = new byte[rowBytes];
+        var bpp = Math.Max(1, _components * _bits / 8);
+        for (var y = 0; y < _height; y++)
+        {
+            if ((y & 255) == 0) context.Check();
+            if (!Fill(input, row)) break;
+            var data = row.AsSpan(_png ? 1 : 0);
+            if (_png) Unfilter(row[0], data, previous, bpp);
+            GreyRow(data, pixels.AsSpan(y * _width, _width));
+            data.CopyTo(previous);
+        }
+        return new GreyImage(_width, _height, pixels);
+    }
+
+    private static bool Fill(Stream input, byte[] row)
+    {
+        var read = 0;
+        try
+        {
+            while (read < row.Length && input.Read(row, read, row.Length - read) is var n and > 0) read += n;
+        }
+        catch (InvalidDataException) { return false; }
+        return read == row.Length;
+    }
+
+    private static void Unfilter(byte type, Span<byte> data, byte[] up, int bpp)
+    {
+        for (var i = 0; i < data.Length; i++)
+        {
+            int left = i >= bpp ? data[i - bpp] : 0, above = up[i], corner = i >= bpp ? up[i - bpp] : 0;
+            data[i] = type switch
+            {
+                1 => (byte)(data[i] + left),
+                2 => (byte)(data[i] + above),
+                3 => (byte)(data[i] + (left + above) / 2),
+                4 => (byte)(data[i] + Paeth(left, above, corner)),
+                _ => data[i],
+            };
+        }
+    }
+
+    private static int Paeth(int a, int b, int c)
+    {
+        var p = a + b - c;
+        int pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
+        return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+    }
+
+    private void GreyRow(ReadOnlySpan<byte> data, Span<byte> grey)
+    {
+        if (_table is { } table)
+        {
+            for (var x = 0; x < grey.Length; x++) grey[x] = table[Sample(data, x)];
+            return;
+        }
+        var step = _components * _bits / 8;
+        var high = _bits == 16 ? 2 : 1;   // a 16-bit sample keeps its high byte
+        for (var x = 0; x < grey.Length; x++)
+        {
+            var at = x * step;
+            int c0 = data[at], c1 = data[at + high], c2 = data[at + 2 * high];
+            grey[x] = _colour == Colour.Rgb ? Grey(c0, c1, c2)
+                : Grey(255 - Math.Min(255, c0 + data[at + 3 * high]), 255 - Math.Min(255, c1 + data[at + 3 * high]), 255 - Math.Min(255, c2 + data[at + 3 * high]));
+        }
+    }
+
+    private int Sample(ReadOnlySpan<byte> data, int x) => _bits switch
+    {
+        8 => data[x],
+        16 => data[2 * x],
+        _ => (data[x * _bits / 8] >> (8 - _bits - x * _bits % 8)) & ((1 << _bits) - 1),
+    };
+
+    private static byte[] Inflate(byte[] data)
+    {
+        using var source = new MemoryStream(data, writable: false);
+        var zlib = data.Length >= 2 && (data[0] & 0x0F) == 8 && ((data[0] << 8) | data[1]) % 31 == 0;
+        using Stream inflater = zlib ? new ZLibStream(source, CompressionMode.Decompress) : new DeflateStream(source, CompressionMode.Decompress);
+        using var output = new MemoryStream();
+        var chunk = new byte[64 * 1024];
+        try
+        {
+            for (int read; (read = inflater.Read(chunk, 0, chunk.Length)) > 0;)
+            {
+                if (output.Length + read > InputLimits.MaxPdfStreamBytes) throw PdfDocument.Bad();
+                output.Write(chunk, 0, read);
+            }
+        }
+        catch (InvalidDataException) when (output.Length > 0) { }   // a damaged tail: the decoder reads what came before it
+        return output.ToArray();
+    }
+
+    /// <summary>A box-averaged copy when the long side is over <see cref="MaxLongSide"/> (very fine scans gain nothing above it).</summary>
+    private static GreyImage Shrink(GreyImage image)
+    {
+        var factor = (Math.Max(image.Width, image.Height) + MaxLongSide - 1) / MaxLongSide;
+        if (factor <= 1) return image;
+        int w = image.Width / factor, h = image.Height / factor;
+        var pixels = new byte[w * h];
+        for (var y = 0; y < h; y++)
+            for (var x = 0; x < w; x++)
+            {
+                var sum = 0;
+                for (var dy = 0; dy < factor; dy++)
+                    for (var dx = 0; dx < factor; dx++) sum += image.Pixels[(y * factor + dy) * image.Width + x * factor + dx];
+                pixels[y * w + x] = (byte)(sum / (factor * factor));
+            }
+        return new GreyImage(w, h, pixels);
+    }
+
+    private GreyImage Upright(GreyImage image)
+    {
+        var (swap, flipX, flipY) = _file ? (false, false, false) : _turn;
+        if (!swap && !flipX && !flipY) return image;
+        int w = swap ? image.Height : image.Width, h = swap ? image.Width : image.Height;
+        var pixels = new byte[w * h];
+        for (var sy = 0; sy < image.Height; sy++)
+            for (var sx = 0; sx < image.Width; sx++)
+            {
+                int ox = swap ? sy : sx, oy = swap ? sx : sy;
+                if (flipX) ox = w - 1 - ox;
+                if (flipY) oy = h - 1 - oy;
+                pixels[oy * w + ox] = image.Pixels[sy * image.Width + sx];
+            }
+        return new GreyImage(w, h, pixels);
+    }
+}

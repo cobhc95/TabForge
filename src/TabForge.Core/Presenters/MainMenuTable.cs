@@ -48,7 +48,7 @@ public static class MainMenuTable
             Separator,
             Item("_Open…", CommandIds.File.Open),
             Submenu("Import",
-                Item("_PDF…", "File.ImportPdf")),
+                Item("_PDF or picture…", "File.ImportPdf")),
             Item("Open in ne_w tab…", "File.OpenInNewTab"),
             Separator,
             Item("_Save", CommandIds.File.Save),
