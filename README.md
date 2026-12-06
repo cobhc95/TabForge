@@ -1,21 +1,21 @@
-# TabForge 0.9.13
+# TabForge 0.9.14
 
-**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
+**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, imports MIDI files and Guitar Pro tab PDFs, and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
 
 [![TabForge with a drum plug-in](docs/media/screenshots/github-main.jpg)](docs/media/screenshots/github-main.jpg)
 
 ## Download
 
 > [!TIP]
-> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-win-setup.exe)** · installs for all users, one administrator prompt
+> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-win-setup.exe)** · installs for all users, one administrator prompt
 >
-> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-win-x64-portable.zip)** · extract and run `TabForge.exe`
+> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-win-x64-portable.zip)** · extract and run `TabForge.exe`
 
 Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify your download](#verify-your-download). Older versions: [Releases](https://github.com/cobhc95/TabForge/releases).
 
 ### Linux packages (experimental)
 
-The main Linux download is the AppImage ([`TabForge-0.9.13-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.13-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
+The main Linux download is the AppImage ([`TabForge-0.9.14-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.14-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
 
 ```bash
 chmod +x TabForge-*-linux-x86_64.AppImage
@@ -28,9 +28,20 @@ chmod +x TabForge-*-linux-x86_64.AppImage
 
 ### macOS packages (experimental)
 
-For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`TabForge-0.9.13-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.13-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.13/TabForge-0.9.13-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont.
+For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`TabForge-0.9.14-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.14-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont.
 
-- **First launch:** the app is not signed or notarized by Apple, so macOS blocks it the first time. Open System Settings > Privacy & Security and choose *Open Anyway*.
+**First launch.** TabForge has no Apple Developer ID signature or notarization, so macOS may block it the first time or say *"TabForge is damaged and can't be opened"*. To open it:
+
+1. Open the `.dmg` and drag **TabForge** into **Applications**. (If you downloaded the `.zip`, double-click it and drag the **TabForge** app it unpacks into **Applications**.)
+2. Open **Terminal** (press **⌘ + Space**, type `Terminal`, press **Enter**) and run:
+   ```bash
+   xattr -cr /Applications/TabForge.app
+   ```
+3. Open **TabForge** from **Applications**. If macOS still asks, open **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**.
+
+- **"Permission denied" in step 2** (TabForge 0.9.13 and older): run `sudo xattr -cr /Applications/TabForge.app` and type your Mac password when asked. Nothing appears while you type; press **Enter** at the end.
+- **If the `.dmg` itself won't open:** use the `.zip` instead, or run `xattr -cr ~/Downloads/TabForge-*-osx-arm64.dmg` first.
+- You need to do this once per version: an update downloaded later asks again.
 - **How far it has been tested:** each release is built and checked by opening and saving a Guitar Pro file on automated Apple Silicon machines. It has not been tested by hand on a real Mac, plug-in support is not confirmed and Intel Macs are not supported. Please report what you find.
 
 ### See it in action
@@ -43,15 +54,60 @@ For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`Tab
 </tr>
 </table>
 
-**Contents:** [Download](#download) · [What's new in 0.9.10](#whats-new-in-0910) · [What sets it apart](#what-sets-it-apart) · [Writing tab and notation](#writing-tab-and-notation) · [Instruments on screen](#instruments-on-screen) · [Arrangement and tracks](#arrangement-and-tracks) · [Recording and live input](#recording-and-live-input) · [Piano roll](#piano-roll) · [Playback and practice](#playback-and-practice) · [Band view, Keyboard mode and compact mode](#band-view-keyboard-mode-and-compact-mode) · [Sound](#sound) · [Plug-ins](#plug-ins) · [Export](#export) · [Customising](#customising) · [Files, safety and updates](#files-safety-and-updates) · [Full feature reference](#full-feature-reference) · [Verify your download](#verify-your-download) · [Building from source](#building-from-source) · [Licence](#licence)
+**Contents:** [Download](#download) · [What's new in 0.9.14](#whats-new-in-0914) · [What sets it apart](#what-sets-it-apart) · [Writing tab and notation](#writing-tab-and-notation) · [Instruments on screen](#instruments-on-screen) · [Arrangement and tracks](#arrangement-and-tracks) · [Recording and live input](#recording-and-live-input) · [Piano roll](#piano-roll) · [Playback and practice](#playback-and-practice) · [Band view, Keyboard mode and compact mode](#band-view-keyboard-mode-and-compact-mode) · [Sound](#sound) · [Plug-ins](#plug-ins) · [Export](#export) · [Customising](#customising) · [Files, safety and updates](#files-safety-and-updates) · [Full feature reference](#full-feature-reference) · [Verify your download](#verify-your-download) · [Building from source](#building-from-source) · [Licence](#licence)
 
-## What's new in 0.9.10
+## What's new in 0.9.14
+
+0.9.14 is a stable release. ✨
+
+- **Import Guitar Pro tab PDFs:** File > Import > PDF… turns a tab PDF made by Guitar Pro into a song, with frets, rhythm, ties, tuning, tempo and sections. Bars it is unsure about are listed for you to check.
+- **Export PDF window:** choose the current track, a band score or separate parts, one file or one per track, and the page size.
+- **Track sliders on every song:** volume and pan sliders now work on songs that change the level along the way (Mix Tables, MIDI volume and pan). A change plays as a share of the track's level, so moving a slider moves the whole track. Prefer Guitar Pro 5's way? Settings > Playback > Mixer > "Mix changes".
+- **FLAC clips play from the right place:** a FLAC clip, or a split piece of one, plays from the playhead instead of from the start of the file. FLAC, M4A and WMA clips land on the exact sample.
+- **Clearer tuning label:** "Tuning D standard [1 step down]" with the strings low to high, instead of a block of "1 = D4" lines.
+- **Slides on the fretboard:** the dot moves to the fret a slide lands on, and whammy, feedback harmonic, pick slide and slide in/out get their own labels. Dead notes show as an X.
+- **Lighter and calmer:** less memory, fewer wake-ups when idle, and two new options: Playhead smoothness and Pause the audio stream when idle.
+- **macOS:** the package is signed (ad hoc), its files can be unlocked without `sudo`, and FLAC and M4A are read with macOS's own decoder. See [macOS packages](#macos-packages-experimental) for the first-launch steps.
+
+Full list: the [changelog](docs/CHANGELOG.md#0914).
+
+<details><summary>Earlier in 0.9.13: experimental macOS packages, Band view keyboard proportions</summary>
+
+0.9.13 is a stable release. ✨
+
+- **macOS ZIP and DMG (experimental):** for Apple Silicon Macs, with the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont. Thanks to @converge.
+- **Band view keyboard and legend:** keys keep a real piano's shape, and the legend has no empty row.
+
+</details>
+
+<details><summary>Earlier in 0.9.12: hide technique labels, Band view crash and tab peel-off fixes</summary>
+
+0.9.12 is a stable release. ✨
+
+- **Hide technique labels:** Fretboard settings > Note dots > Show technique labels.
+- **Fixes:** a Band view crash with small fretboards, tab peel-off into new windows, smoother tab reordering, and a Fretboard settings Cancel crash.
+
+</details>
+
+<details><summary>Earlier in 0.9.11: about half the CPU during playback, Setup for all users</summary>
+
+0.9.11 is a stable release. ✨
+
+- **Lighter playback:** about half the CPU while a song plays, close to your screen's refresh rate, with far fewer stutters and about 25-30 MB less memory.
+- **Setup installs for all users** with one administrator prompt, can also open TuxGuitar (.tg) files, and closes a running TabForge so you can save first.
+- **Saving modern Guitar Pro files:** Save writes a reopened `.gp` file in place.
+
+</details>
+
+<details><summary>Earlier in 0.9.10: first note after a count-in</summary>
 
 0.9.10 is a stable bug-fix release. ✨
 
 - **First note after a count-in:** with count-in on, resuming a paused song or moving the playhead no longer skips the first note.
 
 Full list: the [changelog](docs/CHANGELOG.md#0910).
+
+</details>
 
 <details><summary>Earlier in 0.9.9: Keyboard mode legend, unified Fretboard Settings, smaller Windows download</summary>
 
@@ -285,7 +341,7 @@ Type frets with the keyboard; standard notation and tab update together. Click a
 - **32nd and 64th notes** typed back to back beam together, and a bar holds 32 or 64 of them.
 - **Edit cursor:** a see-through yellow highlight on the tab and a grey box behind the selected note on the staff; pausing or stopping moves it to where playback stopped.
 - **Drum staff:** the percussion clef sits inside the staff, every drum note has a stem, and notes in one voice share a stem and beam.
-- Fermatas, text, **mix table points (F10)** for tempo, volume and pan changes, copy/cut/paste beats and bars, repeat selections, insert/delete beats that keep the bar length.
+- Fermatas, text, **mix table points (F10)** for tempo, volume and pan changes (volume and pan changes play as a share of the track's own level, so its sliders always work; Settings > Playback > Mixer > *Mix changes* switches to Guitar Pro 5 style, where a change sets the level), copy/cut/paste beats and bars, repeat selections, insert/delete beats that keep the bar length.
 - Engraving uses the real clef on every system, with harmonics at the fretted pitch, slide strokes and slurs, strum arrows, repeat-bar signs and volta brackets.
 
 </details>
@@ -641,13 +697,15 @@ This is experimental. The audio route has been measured on automated test machin
 | TabForge project (`.tforge`) | ✔ | ✔ |
 | TuxGuitar file (`.tg`) | ✔ | ✔ |
 | Standard MIDI (`.mid`) | ✔ | export |
+| Guitar Pro tab PDF | File > Import > PDF… | |
 | ASCII tab (`.txt`), PDF, MusicXML (`.musicxml`) | | export |
 | Audio (WAV, MP3) and video (MP4) | | export |
 
 - **Video layouts**: one track with its fretboard, keyboard or drums; score only; Band view; or score and Band view. Choose the range (whole song, selection, bars or a section), the tracks, and dark or light.
 - **Recording** covers the score, Band view, the whole window, or score with instrument. A red REC time shows in the status bar; stopping saves the file in Videos\TabForge.
 - Score-only export is about twice as fast, and the progress bar shows the phase and time left.
-- **PDF** gives engraved notation and tab as A4 pages; **Print** and **Print preview** are in the File menu.
+- **PDF** gives engraved notation and tab on white pages. The Export PDF window picks the current track, a band score of several tracks or each track as its own part, one file or one file per track, and the page size. **Print** and **Print preview** are in the File menu.
+- **PDF import:** File > Import > PDF… reads a tab PDF made by Guitar Pro (tab drawn as text, not a scan): frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes. Bars it is unsure about are listed in the import notice.
 - **MIDI:** opening a MIDI file asks whether to make tab and notation tracks or MIDI tracks. File > Export > MIDI picks the tracks and range, plays the song through each track's MIDI processors, and can apply articulation maps.
 
 <details><summary>More details</summary>

@@ -91,6 +91,8 @@ cp "$SRC/src/TabForge.Avalonia/licenses/GeneralUser-GS_LICENSE.txt" "$APP/Conten
 cp "$TFPORTABLE_LIB" "$APP/Contents/MacOS/"
 if [ -n "$LAME" ]; then cp "$LAME" "$APP/Contents/MacOS/libmp3lame.0.dylib"; else echo "warning: libmp3lame not found (brew install lame or --lame); MP3 export is off" >&2; fi
 chmod +x "$APP/Contents/MacOS/TabForge"
+# Homebrew's libmp3lame is read-only (0444) and cp keeps that: codesign could not rewrite it, and a user's `xattr -cr` failed with Permission denied.
+chmod -R u+w "$APP"
 python3 -I "$HERE/icon-from-ico.py" "$SRC/src/TabForge.Avalonia/Assets/TabForge.ico" --png "$WORK/icon.png" --icns "$APP/Contents/Resources/TabForge.icns"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'

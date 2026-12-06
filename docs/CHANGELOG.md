@@ -6,6 +6,8 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ### Added
 
+- File > Import > PDF… opens a tab PDF made by Guitar Pro (one whose tab is drawn as text, not a scanned picture) as a song: the tab staff's frets, the rhythm from the notation staff above it, ties, the tuning legend and "Tune down", the tempo, sections and palm mutes. Bars it is unsure about are listed in the import notice. A PDF that holds only pictures, or has no tab staff, gets a plain message. PDFs open only from the Import submenu, not from Open, drag and drop or Explorer.
+- File > Export PDF… opens a window to choose what goes on the page: the current track, several tracks as a band score, or each track as its own part, as one file or one file per track, and the page size. Pages are printed on white paper.
 - Settings > Playback > Scrolling and following has a "Playhead smoothness" choice under More options. "Display rate" (the default) redraws the playhead on every screen refresh as before; "Half" or "Third" redraws it on every second or third refresh, which uses less CPU and GPU while a song plays. While recording, the playhead always redraws on every refresh.
 - Settings > Audio & Plug-ins > Output device has a "Pause the audio stream when idle" option under More options (off by default). When it is on, no TabForge window is active and nothing has sounded for 30 seconds, the audio engine stops its output stream, so the computer can idle and the engine uses no CPU; the next note, command or a TabForge window becoming active starts it again, and that first sound may start a little late. WASAPI exclusive mode, ASIO and DirectSound keep their stream running, as do an open plug-in editor, a recording, an armed input and a playing song.
 - Track volume and pan sliders now also work where a song changes the level along the way (Mix Table volume and pan changes, and volume and pan in MIDI files). A change now plays as a share of the track's volume (13 of 16 is about 80% of it) and moves with the track's pan, so moving a slider moves the whole track, in playback, audio export and saved files. A song plays as before until you move a slider. A track whose own volume is 0 but whose changes set the levels takes its first change's level when the file is opened. Settings > Playback > Mixer > "Mix changes" can switch to "Set the level (Guitar Pro 5)": a change then sets the level as written, and a slider move holds only until the next change.
@@ -14,6 +16,14 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 - The macOS package is now ad-hoc signed. It had no signature at all, which made macOS report a downloaded copy as damaged; with a signature macOS asks for confirmation instead, and System Settings > Privacy & Security > Open Anyway lets it start. It is still not signed with an Apple Developer ID or notarised.
 - Settings > Import settings no longer brings plug-in approvals, approved linked-audio folders, the plug-in list or the list of plug-ins switched off after a crash from the file; yours stay as they are, so a settings file from someone else cannot approve a plug-in on your computer. Export settings no longer writes them, so an exported file holds your preferences only.
+- The macOS package's files are now writable by their owner. The MP3 library inside it was read-only, so `xattr -cr /Applications/TabForge.app` stopped with "Permission denied" (and needed `sudo`), and the signature could fail to cover it.
+- macOS: FLAC and M4A files (import, waveforms and audio clips) are read with macOS's own decoder. A file no decoder on the system can read says so and suggests WAV, MP3 or OGG. Not yet tried on a real Mac.
+- Save on a song opened from a .gp3, .gp4 or .gp5 file no longer always opens the format question: if nothing changed it does nothing, and if the file's own format holds everything it saves there. Otherwise it asks as before. Other imported songs that are unchanged ask nothing either.
+- Save As TuxGuitar (.tg) writes a copy, as .gp5 does, and the song you are editing stays as it was; an existing .tg is overwritten without asking only when nothing is lost.
+- The list of what a .gp save loses no longer names volume and pan (they are kept), and now names a partial capo, bank select, free-time bars, a beat's sound length and the lyrics sheet.
+- Lighter and calmer: about 30 MB less memory when idle, about a quarter of the memory churn while a song plays, and fewer wake-ups when nothing happens (the engine's main loop, the meters and three other polling loops rest while idle; the playback scheduler sleeps to its next note in rests, about 63 instead of 250 times a second). The fretboard repaints only when a string visibly moves, the score's page picture is kept while only the view moves, and each text is shaped once.
+- The fingering engine (string and fret choice over a whole phrase) is about 4-5 times faster and uses far less memory on long songs. It and the new MIDI tuning detection are built in but not switched on yet: MIDI import still uses the lowest fret and standard tuning.
+- The engine log notes each audio clip jump and the song position on play, stop and jumps, to diagnose a clip heard from the wrong place.
 
 ### Fixed
 
@@ -25,6 +35,19 @@ TabForge is actively developed; please report anything odd on the Issues page.
 - Score: the tuning label is now one clear row, the tuning's name ("D standard", "Drop C", or "Custom") with a chip when the whole tuning is shifted from standard ("1 step down"), then the string notes low to high ("D G C F A D"), instead of a block of "1 = D4" lines. The first staff moves up a little.
 - A FLAC audio clip now plays from the playhead when playback starts in its middle, and the second piece of a split FLAC clip plays its own part, instead of both playing from the start of the file: Windows ignored the jump in FLAC files. FLAC, M4A/AAC and WMA clips now land on the exact sample.
 - An MP3 audio clip no longer starts with a short burst of noise when playback starts or jumps into the middle of it. A clip file whose decoder cannot jump is read forward to the playhead instead of playing from its start.
+- A song whose playing timeline starts on a bar outside the performed order (for example inside a repeat that is skipped) no longer plays its audio clips from song second 0.
+- An audio or MIDI file dropped on the score while the song plays lands under the playhead, not at the bar playback started from.
+- Arrangement: the Add track strip stays inside the pane after the pane is made smaller.
+- Export PDF: the last system's tab no longer falls off the last page.
+- Saving to .gp, .gp5, .gp4 or .gp3 no longer fails when two sections start on the same bar (the first is kept), and a MIDI import keeps one section marker per bar.
+- Chord names, text and lyrics on a beat without notes are kept when saving to .gp, .gp5, .gp4 and MusicXML (written as a rest that carries them).
+- MusicXML: ties you added in the editor are written with their start.
+- Older Guitar Pro files (.gp3-.gp5): bends are written on the right scale, lyrics stay on their beats (.gp3 lists lyrics as lost), and tracks added late share a MIDI channel instead of colliding with another track's.
+- Rendering a range to audio includes notes that are already sounding at the range's start.
+- MIDI export picks the tracks you chose by their position, and track names with accents or other non-English letters are kept (read back as UTF-8, or Latin-1 for older files).
+- Text tab export labels each string by the track's tuning.
+- TuxGuitar (.tg) export fills gaps with rests, keeps empty bars, writes more techniques and lists what it loses.
+- Notes or clips on the track a new song starts with are saved.
 
 ## 0.9.13
 
