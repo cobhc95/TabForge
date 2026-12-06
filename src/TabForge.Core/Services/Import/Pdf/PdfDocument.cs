@@ -24,6 +24,12 @@ internal sealed class PdfDocument
     private readonly HashSet<int> _loading = new();
     private readonly Dictionary<int, (PdfLexer Lexer, Dictionary<int, int> Offsets)> _objectStreams = new();
     private Dictionary<int, int>? _scanned;
+    private readonly Dictionary<PdfStream, byte[]?> _textPictures = new(ReferenceEqualityComparer.Instance);
+    /// <summary>Object loads nested in one another (an object stream or a stream's /Length loads another object); a hostile chain stops at MaxDepth.</summary>
+    private int _depth;
+    /// <summary>Set once a chain went too deep: that refusal is passed on, never taken for a mere unreadable /Length.</summary>
+    private bool _hostile;
+    private const int MaxDepth = 32;
 
     private PdfDocument(byte[] data, ImportContext context)
     {
@@ -36,6 +42,8 @@ internal sealed class PdfDocument
 
     public Dictionary<string, object?> Trailer { get; private set; } = new(StringComparer.Ordinal);
     public PdfFilters Filters { get; }
+    /// <summary>The lock held by work that reads the document while pages are painted in parallel (Type 3 glyphs).</summary>
+    public object Sync { get; } = new();
 
     /// <summary>Reads the structure of <paramref name="data"/>; throws the standard message when it is not a PDF, and refuses encrypted files.</summary>
     public static PdfDocument Open(byte[] data, ImportContext context)
@@ -72,10 +80,23 @@ internal sealed class PdfDocument
     /// <summary>The decoded bytes of a stream (bounded; see <see cref="PdfFilters"/>).</summary>
     public byte[] Decode(PdfStream stream) => Filters.Decode(this, stream);
 
+    /// <summary>A picture stored as ASCII85 or hex text turned back into bytes, once per stream (pages may draw it again) and counted against
+    /// the document's budget; null when the text holds other characters.</summary>
+    public byte[]? TextPicture(PdfStream stream, bool ascii85)
+    {
+        if (_textPictures.TryGetValue(stream, out var known)) return known;
+        var text = stream.Source.AsSpan(stream.Start, stream.Length);
+        var bytes = ascii85 ? PdfImageRef.Ascii85(text) : PdfImageRef.Hex(text);
+        if (bytes is not null) Filters.Charge(bytes.Length);
+        return _textPictures[stream] = bytes;
+    }
+
     private object? Get(int num)
     {
         if (_cache.TryGetValue(num, out var cached)) return cached;
+        if (_depth >= MaxDepth) { _hostile = true; throw Bad(); }
         if (!_loading.Add(num)) throw Bad();   // a stream length that refers back to its own object
+        _depth++;
         try
         {
             object? value = null;
@@ -86,7 +107,7 @@ internal sealed class PdfDocument
             _cache[num] = value;
             return value;
         }
-        finally { _loading.Remove(num); }
+        finally { _loading.Remove(num); _depth--; }
     }
 
     /// <summary>"N G obj value [stream ... endstream]" at <paramref name="offset"/>; false when another object (or none) is there.</summary>
@@ -116,7 +137,7 @@ internal sealed class PdfDocument
         if (pos < _data.Length && _data[pos] == 10) pos++;
         double declared;
         try { declared = Number(dict.GetValueOrDefault("Length"), -1); }
-        catch (InvalidDataException) { declared = -1; }   // a length that refers back to its own object: the data decides
+        catch (InvalidDataException) when (!_hostile) { declared = -1; }   // a length that refers back to its own object: the data decides
         if (declared >= 0 && pos + declared <= _data.Length)
         {
             var after = new PdfLexer(_data, pos + (int)declared, _data.Length, refs: false);
@@ -134,6 +155,8 @@ internal sealed class PdfDocument
     {
         if (!_objectStreams.TryGetValue(streamNum, out var objects))
         {
+            // An object stream never lies inside another one: a chain of them is hostile nesting.
+            if (_xref.TryGetValue(streamNum, out var own) && own.Type == 2) { _hostile = true; throw Bad(); }
             if (Get(streamNum) is not PdfStream stream || stream.Source != _data) return null;
             var bytes = Decode(stream);
             var count = (int)Math.Clamp(Number(stream.Dict.GetValueOrDefault("N")), 0, InputLimits.MaxPdfObjects);

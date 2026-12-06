@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -248,7 +248,8 @@ public class ScorePdfExportOutputTests
             await ScorePdfExport.WritePartsAsync(document, new AppSettings(), Choice(tracks), with);
             await ScorePdfExport.WritePartsAsync(document, new AppSettings(), Choice(tracks) with { AttachSong = false }, without);
             var imported = TabForge.Services.Import.PdfScoreImport.Read(File.ReadAllBytes(with), with, new TabForge.Services.Import.ImportContext()).Project;
-            Assert.Equal(TabForge.Services.Project.ProjectService.Snapshot(song), TabForge.Services.Project.ProjectService.Snapshot(imported));
+            // The music comes back exactly; what stays on the computer (plug-ins, clips, paths) is not in the PDF (SharedSong).
+            Assert.Equal(TabForge.Services.Project.ProjectService.Snapshot(TabForge.Services.Project.SharedSong.Copy(song)), TabForge.Services.Project.ProjectService.Snapshot(imported));
             Assert.Contains("/TabForgeProject", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(with)));
             Assert.Contains("/EmbeddedFiles", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(with)));
             Assert.DoesNotContain("/TabForgeProject", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(without)));

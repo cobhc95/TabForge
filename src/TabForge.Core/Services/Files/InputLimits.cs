@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using TabForge.Plugins;
 
 namespace TabForge.Services.Files;
@@ -53,6 +53,9 @@ public static class InputLimits
     public const int MaxPdfGlyphsPerPage = 200_000;
     public const int MaxPdfFormNesting = 16;
     public const int MaxPdfPageTreeDepth = 64;
+    /// <summary>Path points and shown characters of all pages of one PDF together (each page alone stays under the per-page caps above).</summary>
+    public const long MaxPdfPathPointsInAll = 10_000_000;
+    public const long MaxPdfTextCharsInAll = 5_000_000;
     /// <summary>Page pictures (picture-only PDFs and picture files): pixels of one picture and of all pictures of one file. Their own budget,
     /// outside the inflated-stream budget above (a 52-page picture PDF decodes to about 1.6 GB of RGB).</summary>
     public const long MaxPdfImagePixels = 100_000_000;

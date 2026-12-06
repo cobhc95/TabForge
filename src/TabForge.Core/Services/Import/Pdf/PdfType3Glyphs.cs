@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -16,7 +16,6 @@ internal sealed class PdfType3Glyphs
     private readonly Dictionary<string, object?> _procs;
     private readonly PdfContent.Matrix _fontMatrix;
     private readonly Dictionary<int, (GreyImage Image, PdfContent.Matrix Place)?> _cache = new();
-    private readonly object _lock = new();
 
     private PdfType3Glyphs(PdfDocument doc, Dictionary<string, object?> procs, PdfContent.Matrix fontMatrix) =>
         (_doc, _procs, _fontMatrix) = (doc, procs, fontMatrix);
@@ -36,12 +35,12 @@ internal sealed class PdfType3Glyphs
     public (GreyImage Image, PdfContent.Matrix Place)? Glyph(int code, string? name)
     {
         if (name is null) return null;
-        lock (_lock)
+        lock (_doc.Sync)   // the document is not thread-safe: every Type 3 font of it reads its glyphs under this one lock
         {
             if (_cache.TryGetValue(code, out var known)) return known;
             (GreyImage, PdfContent.Matrix)? glyph = null;
             try { glyph = _doc.Resolve(_procs.GetValueOrDefault(name)) is PdfStream stream ? Picture(_doc.Decode(stream)) : null; }
-            catch (Exception ex) when (ex is InvalidDataException or FormatException or IndexOutOfRangeException or ArgumentException)
+            catch (Exception ex) when (ex is InvalidDataException or FormatException or IndexOutOfRangeException or ArgumentException or RegexMatchTimeoutException)
             {
                 Log.Trace.Error(Log.Trace.Import, "PDF Type 3 glyph: " + ex.Message);
             }
@@ -78,7 +77,8 @@ internal sealed class PdfType3Glyphs
         {
             var blackIs1 = Regex.IsMatch(dict, @"/BlackIs1\s+true", RegexOptions.None, TimeSpan.FromSeconds(1));
             var k = Int(dict, "K", 0);
-            var bitsOut = CcittFax.Decode(data, Int(dict, "Columns", 1728), Int(dict, "Rows", height), k, false, height, out var rows);
+            // A glyph is at most MaxSide square: a /Columns far wider is refused before anything is allocated.
+            var bitsOut = CcittFax.Decode(data, Int(dict, "Columns", 1728), Int(dict, "Rows", height), k, false, height, out var rows, (long)MaxSide * MaxSide);
             if (bitsOut is null) return null;
             var columns = Int(dict, "Columns", 1728);
             samples = new byte[width * height];

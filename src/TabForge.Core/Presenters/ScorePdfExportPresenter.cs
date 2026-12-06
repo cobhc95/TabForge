@@ -41,7 +41,8 @@ public sealed class ScorePdfExportPresenter
 
     public const string SizeCaption = "Size", PreviewCaption = "Preview, page 1";
     public const string AttachSongText = "Include the song, so TabForge can import this PDF exactly";
-    public const string AttachSongHint = "Puts the song inside the PDF as an attachment (a few KB). File > Import > PDF then opens it with every note and setting.";
+    public const string AttachSongHint = "Puts the notes, tracks and tempo inside the PDF as an attachment (a few KB); no plug-ins, audio or file paths. "
+        + "File > Import > PDF then opens them exactly.";
 
     /// <summary>The size presets under the slider.</summary>
     public static readonly IReadOnlyList<(string Name, int Size)> SizePresets = [("Compact", 75), ("Normal", DefaultSize), ("Large", 130)];

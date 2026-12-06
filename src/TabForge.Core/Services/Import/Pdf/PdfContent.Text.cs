@@ -1,4 +1,4 @@
-using TabForge.Services.Files;
+﻿using TabForge.Services.Files;
 
 namespace TabForge.Services.Import;
 
@@ -64,6 +64,7 @@ internal sealed partial class PdfContent
         (double X, double Y, double Size)? first = null;
         for (var i = 0; i + (twoByte ? 1 : 0) < bytes.Length; i += twoByte ? 2 : 1)
         {
+            if (++_textChars > InputLimits.MaxPdfTextCharsInAll) throw PdfDocument.Bad();
             var code = twoByte ? bytes[i] << 8 | bytes[i + 1] : bytes[i];
             var m = text.Tm.Times(state.Ctm);
             var origin = new Matrix(state.FontSize * state.Scale, 0, 0, state.FontSize, 0, state.Rise).Times(m);
@@ -141,7 +142,7 @@ internal sealed partial class PdfContent
         var descriptor = _doc.Dict(dict.GetValueOrDefault("FontDescriptor"));
         var scale = 0.001;
         if (subtype == "Type3" && _doc.Resolve(dict.GetValueOrDefault("FontMatrix")) is List<object?> { Count: 6 } fm) scale = _doc.Number(fm[0], 0.001);
-        var info = new PdfFontInfo(baseFont.Length > 128 ? baseFont[..128] : baseFont, widths, (int)_doc.Number(dict.GetValueOrDefault("FirstChar")),
+        var info = new PdfFontInfo(baseFont.Length > 128 ? baseFont[..128] : baseFont, widths, (int)Math.Clamp(_doc.Number(dict.GetValueOrDefault("FirstChar")), 0, 65_535),
             subtype == "Type0" ? 1000 : _doc.Number(descriptor?.GetValueOrDefault("MissingWidth"), 500), subtype == "Type0", scale) { Names = Differences(dict), Program = ProgramOf(dict, subtype), Bitmaps = Type3Of(dict, subtype) };
         if (_set.Fonts.Count >= 4096) throw PdfDocument.Bad();
         _set.Fonts.Add(info);

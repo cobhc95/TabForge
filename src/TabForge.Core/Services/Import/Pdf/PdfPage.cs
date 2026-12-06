@@ -1,4 +1,4 @@
-namespace TabForge.Services.Import;
+﻿namespace TabForge.Services.Import;
 
 /// <summary>One painted character: its font (index into <see cref="PdfPageSet.Fonts"/>), character code, origin in page points (y up) and size.</summary>
 internal readonly record struct PdfGlyph(int Font, int Code, double X, double Y, double Size)
@@ -64,7 +64,7 @@ internal sealed record PdfFontInfo(string BaseFont, double[] Widths, int FirstCh
     /// <summary>The glyph name a code is given, or null.</summary>
     public string? NameOf(int code) => Names is { } names && code >= 0 && code < names.Count ? names[code] : null;
 
-    public double Width(int code) => (code >= FirstChar && code - FirstChar < Widths.Length ? Widths[code - FirstChar] : MissingWidth) * WidthScale;
+    public double Width(int code) => (code >= FirstChar && (long)code - FirstChar < Widths.Length ? Widths[code - FirstChar] : MissingWidth) * WidthScale;
 }
 
 /// <summary>What one page paints (white paint is left out), and how much of it pictures cover.</summary>

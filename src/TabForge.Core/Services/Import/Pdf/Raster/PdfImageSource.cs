@@ -37,6 +37,10 @@ internal sealed class PdfImageRef
     private bool _flate, _dct, _png, _file, _jpx;
     private Func<GreyImage?>? _paint;
     private (int K, int Columns, int Rows, bool BlackIs1, bool Align)? _ccitt;   // CCITTFaxDecode parameters
+    private PdfFilters? _budget;   // the document's byte budget the picture's inflated bytes count against (none for a picture file)
+    private string? _fileKind;
+    /// <summary>The most bytes the rows of one FlateDecode or uncompressed picture may hold.</summary>
+    private const long MaxRawBytes = 512L * 1024 * 1024;
 
     private (bool Swap, bool FlipX, bool FlipY) _turn;
 
@@ -60,8 +64,26 @@ internal sealed class PdfImageRef
         return count;
     }
 
-    /// <summary>A picture file (PNG or JPEG) read whole through the decoder.</summary>
-    public static PdfImageRef ForFile(byte[] raw) => new() { _source = raw, _length = raw.Length, _file = true, Area = 1 };
+    /// <summary>A picture file (PNG, JPEG or GIF) read whole through the decoder; its bytes must be of the kind its <paramref name="extension"/> names
+    /// (null: any of the three).</summary>
+    public static PdfImageRef ForFile(byte[] raw, string? extension = null) =>
+        new() { _source = raw, _length = raw.Length, _file = true, Area = 1, _fileKind = extension is null ? null : KindOfExtension(extension) };
+
+    /// <summary>The picture kind (jpeg, png or gif) the bytes start with, or null: the only formats handed to the native decoder.</summary>
+    internal static string? KindOf(ReadOnlySpan<byte> data) =>
+        data.StartsWith(Jpeg) ? "jpeg" : data.StartsWith(Png) ? "png" : data.StartsWith("GIF87a"u8) || data.StartsWith("GIF89a"u8) ? "gif" : null;
+
+    private static string KindOfExtension(string extension) => extension.ToLowerInvariant() switch
+    {
+        ".png" => "png",
+        ".gif" => "gif",
+        ".jpg" or ".jpeg" => "jpeg",
+        _ => "none",
+    };
+
+    private static ReadOnlySpan<byte> Jpeg => [0xFF, 0xD8, 0xFF];
+    private static ReadOnlySpan<byte> Png => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    public const string WrongKind = "This picture file's contents do not match its name (a .png, .jpg or .gif file must hold that kind of picture).";
 
     /// <summary>A picture made when it is decoded (a vector page painted by VectorPainter), covering <paramref name="area"/> square points.</summary>
     public static PdfImageRef ForPainting(Func<GreyImage?> paint, double area) => new() { _paint = paint, Area = area };
@@ -72,7 +94,7 @@ internal sealed class PdfImageRef
         var d = stream.Dict;
         var image = new PdfImageRef
         {
-            _source = stream.Source, _start = stream.Start, _length = stream.Length, Area = Math.Abs(ctm.A * ctm.D - ctm.B * ctm.C), _where = ctm,
+            _source = stream.Source, _start = stream.Start, _length = stream.Length, Area = Math.Abs(ctm.A * ctm.D - ctm.B * ctm.C), _where = ctm, _budget = doc.Filters,
             _width = (int)doc.Number(d.GetValueOrDefault("Width") ?? d.GetValueOrDefault("W")),
             _height = (int)doc.Number(d.GetValueOrDefault("Height") ?? d.GetValueOrDefault("H")),
         };
@@ -81,14 +103,14 @@ internal sealed class PdfImageRef
         var filters = doc.Resolve(d.GetValueOrDefault("Filter") ?? d.GetValueOrDefault("F")) switch
         {
             PdfName one => new List<object?> { one },
-            List<object?> many => many,
+            List<object?> many => new List<object?>(many),   // a copy: the first filter is taken off below, the document's array stays
             _ => new List<object?>(),
         };
         // A picture written as text first (ASCII85 or hex, as Photoshop saves a JPEG): turned back into bytes, then read as usual.
         var text = filters.Count > 1 ? (doc.Resolve(filters[0]) as PdfName?)?.Value : null;
         if (text is "ASCII85Decode" or "A85" or "ASCIIHexDecode" or "AHx")
         {
-            var bytes = text is "ASCII85Decode" or "A85" ? Ascii85(image._source.AsSpan(image._start, image._length)) : Hex(image._source.AsSpan(image._start, image._length));
+            var bytes = doc.TextPicture(stream, text is "ASCII85Decode" or "A85");
             if (bytes is null) { image.Refusal = Refused; return image; }
             (image._source, image._start, image._length) = (bytes, 0, bytes.Length);
             filters.RemoveAt(0);
@@ -272,6 +294,13 @@ internal sealed class PdfImageRef
         {
             if (decoder is null) { Refusal = PdfScoreImport.NoPictureDecoder; return null; }
             ReadOnlySpan<byte> data = _flate ? Inflate(_source.AsSpan(_start, _length).ToArray()) : _source.AsSpan(_start, _length);
+            // Only JPEG, PNG and GIF reach the native decoder: a DCT stream must be a JPEG, a picture file the kind its name says.
+            var kind = KindOf(data);
+            if (_dct ? kind != "jpeg" : kind is null || _fileKind is not null && kind != _fileKind)
+            {
+                if (_file) Refusal = WrongKind;
+                return null;
+            }
             image = decoder.Decode(data, Math.Min(InputLimits.MaxPdfImagePixels, Volatile.Read(ref pixelsLeft)), MaxLongSide);
             if (image is null || image.Width < 1 || image.Height < 1 || image.Pixels.Length != image.Width * image.Height) return null;
             if (Interlocked.Add(ref pixelsLeft, -(long)image.Width * image.Height) < 0) throw new InvalidDataException(PdfScoreImport.TooManyPixels);
@@ -293,7 +322,10 @@ internal sealed class PdfImageRef
         context.Check();
         var data = _flate ? Inflate(_source.AsSpan(_start, _length).ToArray()) : _source.AsSpan(_start, _length).ToArray();
         var columns = fax.Columns > 0 ? fax.Columns : _width;
-        if (CcittFax.Decode(data, columns, fax.Rows > 0 ? fax.Rows : _height, fax.K, fax.Align, _height, out var rows) is not { } bits) return null;
+        // The pixel budget counted /Width x /Height: rows far wider than that (a hostile /Columns) are refused, the fax default width allowed.
+        if (columns > Math.Max(2 * _width, 1728)) return null;
+        if (CcittFax.Decode(data, columns, fax.Rows > 0 ? fax.Rows : _height, fax.K, fax.Align, _height, out var rows, check: context.Check) is not { } bits)
+            return null;
         var table = _table ?? Table(1, v => v * 255);
         var pixels = new byte[_width * _height];
         Array.Fill(pixels, (byte)255);
@@ -306,7 +338,11 @@ internal sealed class PdfImageRef
     /// <summary>A FlateDecode (or uncompressed) picture inflated row by row to exactly its declared size; a damaged tail stays white.</summary>
     private GreyImage Raw(ImportContext context)
     {
-        var rowBytes = (int)(((long)_width * _components * _bits + 7) / 8);
+        var rowLength = ((long)_width * _components * _bits + 7) / 8;
+        // Its pixels are already counted against the pixel budget; the rows it inflates are capped here, not against the stream budget
+        // (a 52-page picture PDF of TabForge's own export inflates about 1.6 GB of RGB rows, legitimately).
+        if (rowLength * _height > MaxRawBytes) throw new InvalidDataException(PdfScoreImport.TooManyPixels);
+        var rowBytes = (int)rowLength;
         var pixels = new byte[_width * _height];
         Array.Fill(pixels, (byte)255);
         using var source = new MemoryStream(_source, _start, _length, writable: false);
@@ -386,39 +422,43 @@ internal sealed class PdfImageRef
         _ => (data[x * _bits / 8] >> (8 - _bits - x * _bits % 8)) & ((1 << _bits) - 1),
     };
 
-    private static byte[] Inflate(byte[] data)
+    /// <summary>The inflated bytes, counted against the document's budget; a damaged tail keeps what came before it.</summary>
+    private byte[] Inflate(byte[] data)
     {
         using var source = new MemoryStream(data, writable: false);
         var zlib = data.Length >= 2 && (data[0] & 0x0F) == 8 && ((data[0] << 8) | data[1]) % 31 == 0;
         using Stream inflater = zlib ? new ZLibStream(source, CompressionMode.Decompress) : new DeflateStream(source, CompressionMode.Decompress);
         using var output = new MemoryStream();
         var chunk = new byte[64 * 1024];
-        try
+        while (true)
         {
-            for (int read; (read = inflater.Read(chunk, 0, chunk.Length)) > 0;)
-            {
-                if (output.Length + read > InputLimits.MaxPdfStreamBytes) throw PdfDocument.Bad();
-                output.Write(chunk, 0, read);
-            }
+            int read;
+            try { read = inflater.Read(chunk, 0, chunk.Length); }
+            catch (InvalidDataException) when (output.Length > 0) { break; }   // a damaged tail: the decoder reads what came before it
+            if (read == 0) break;
+            if (output.Length + read > InputLimits.MaxPdfStreamBytes) throw PdfDocument.Bad();
+            _budget?.Charge(read);
+            output.Write(chunk, 0, read);
         }
-        catch (InvalidDataException) when (output.Length > 0) { }   // a damaged tail: the decoder reads what came before it
         return output.ToArray();
     }
 
-    /// <summary>A box-averaged copy when the long side is over <see cref="MaxLongSide"/> (very fine scans gain nothing above it).</summary>
+    /// <summary>A box-averaged copy when the long side is over <see cref="MaxLongSide"/> (very fine scans gain nothing above it); a side shorter
+    /// than the factor keeps one pixel, the average of the rows or columns there are.</summary>
     private static GreyImage Shrink(GreyImage image)
     {
         var factor = (Math.Max(image.Width, image.Height) + MaxLongSide - 1) / MaxLongSide;
         if (factor <= 1) return image;
-        int w = image.Width / factor, h = image.Height / factor;
+        int w = Math.Max(1, image.Width / factor), h = Math.Max(1, image.Height / factor);
+        int high = Math.Min(factor, image.Height), wide = Math.Min(factor, image.Width);
         var pixels = new byte[w * h];
         for (var y = 0; y < h; y++)
             for (var x = 0; x < w; x++)
             {
                 var sum = 0;
-                for (var dy = 0; dy < factor; dy++)
-                    for (var dx = 0; dx < factor; dx++) sum += image.Pixels[(y * factor + dy) * image.Width + x * factor + dx];
-                pixels[y * w + x] = (byte)(sum / (factor * factor));
+                for (var dy = 0; dy < high; dy++)
+                    for (var dx = 0; dx < wide; dx++) sum += image.Pixels[(y * factor + dy) * image.Width + x * factor + dx];
+                pixels[y * w + x] = (byte)(sum / (high * wide));
             }
         return new GreyImage(w, h, pixels);
     }

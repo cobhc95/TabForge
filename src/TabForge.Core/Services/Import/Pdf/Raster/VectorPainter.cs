@@ -1,6 +1,4 @@
-using TabForge.Services.Files;
-
-namespace TabForge.Services.Import;
+﻿namespace TabForge.Services.Import;
 
 // Owns: painting a drawn (vector) PDF page into a grey picture for the picture reader: strokes as quads, fills by their flattened outline
 //   (nonzero winding), and glyphs from their embedded font programs, at a scale where a staff space is about 18 pixels, rendered at
@@ -38,11 +36,13 @@ internal static class VectorPainter
         var shapes = Shapes(page, set, context);
         // Pictures and bitmap glyphs are drawn in after the shapes, each where its matrix puts its unit square.
         var stamps = new List<(PdfContent.Matrix Place, Func<GreyImage?> Image)>();
-        var pixelsLeft = InputLimits.MaxPdfImagePixelsInAll;
+        // Pictures count against the document's one pixel budget (every page painted shares it).
+        var stamped = 0;
         foreach (var picture in pictures ?? Array.Empty<PdfImageRef>())
-            stamps.Add((picture.Where, () => picture.Unturned(context.Pictures, ref pixelsLeft, context)));
+            stamps.Add((picture.Where, () => picture.Unturned(context.Pictures, ref context.PicturePixelsLeft, context)));
         foreach (var glyph in page.Glyphs)
         {
+            if ((++stamped & 255) == 0) context.Check();
             if (glyph.Font < 0 || glyph.Font >= set.Fonts.Count || set.Fonts[glyph.Font].Bitmaps?.Value is not { } bitmaps) continue;
             if (bitmaps.Glyph(glyph.Code, set.Fonts[glyph.Font].NameOf(glyph.Code)) is not { } bitmap) continue;
             var (la, lb, lc, ld) = glyph.Linear == default ? (glyph.Size, 0.0, 0.0, glyph.Size) : glyph.Linear;
@@ -91,7 +91,7 @@ internal static class VectorPainter
                     edges.Add(((contour[2 * i] - minX) * fine, (maxY - contour[2 * i + 1]) * fine, (contour[2 * j] - minX) * fine, (maxY - contour[2 * j + 1]) * fine));
                 }
             }
-            Fill(ink, fineWidth, fineHeight, edges, crossings, line ? (byte)1 : (byte)2);
+            Fill(ink, fineWidth, fineHeight, edges, crossings, line ? (byte)1 : (byte)2, context);
         }
         var pixels = new byte[width * height];
         for (var y = 0; y < height; y++)
@@ -132,7 +132,7 @@ internal static class VectorPainter
                 double px = minX + (x + 0.5) / scale - m.E, py = maxY - (y + 0.5) / scale - m.F;
                 double u = (px * m.D - py * m.C) / det, v = (py * m.A - px * m.B) / det;
                 if (u is < 0 or >= 1 || v is < 0 or >= 1) continue;
-                var sample = image.Pixels[(int)((1 - v) * image.Height) * image.Width + (int)(u * image.Width)];
+                var sample = image.Pixels[Math.Min(image.Height - 1, (int)((1 - v) * image.Height)) * image.Width + (int)(u * image.Width)];   // v = 0 is the last row
                 var at = y * canvas.Width + x;
                 if (sample < canvas.Pixels[at]) canvas.Pixels[at] = sample;
             }
@@ -189,7 +189,7 @@ internal static class VectorPainter
             if ((shapes.Count & 255) == 0) context.Check();
             var font = set.Fonts[glyph.Font];
             // A font the PDF does not embed (a standard font) still shows its digits: a tab's fret numbers are often set in Helvetica or Times.
-            var contours = font.Program?.Value is { } program ? program.Outline(glyph.Code, font.NameOf(glyph.Code))
+            var contours = font.Program?.Value is { } program ? program.Outline(glyph.Code, font.NameOf(glyph.Code), context.Check)
                 : font.TwoByte ? null : VectorDigits.Outline(glyph.Code);
             if (contours is not { Count: > 0 }) continue;
             shapes.Add((contours.Select(c =>
@@ -203,13 +203,15 @@ internal static class VectorPainter
     }
 
     /// <summary>Marks the pixels whose centres lie inside the edges (nonzero winding), row by row; glyph ink (2) wins over line ink (1).</summary>
-    private static void Fill(byte[] ink, int width, int height, List<(double X1, double Y1, double X2, double Y2)> edges, List<(double X, int Winding)> crossings, byte mark)
+    private static void Fill(byte[] ink, int width, int height, List<(double X1, double Y1, double X2, double Y2)> edges, List<(double X, int Winding)> crossings,
+        byte mark, ImportContext context)
     {
         if (edges.Count == 0) return;
         double top = edges.Min(e => Math.Min(e.Y1, e.Y2)), bottom = edges.Max(e => Math.Max(e.Y1, e.Y2));
         int first = Math.Max(0, (int)Math.Floor(top)), last = Math.Min(height - 1, (int)Math.Ceiling(bottom));
         for (var row = first; row <= last; row++)
         {
+            if (((row - first) & 255) == 255) context.Check();
             var y = row + 0.5;
             crossings.Clear();
             foreach (var (x1, y1, x2, y2) in edges)

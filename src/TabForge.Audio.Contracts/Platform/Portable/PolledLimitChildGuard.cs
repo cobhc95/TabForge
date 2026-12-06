@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 namespace TabForge.Audio.Contracts.Platform;
 
@@ -6,7 +6,7 @@ namespace TabForge.Audio.Contracts.Platform;
 // (every 100 ms) and kills the child above either limit; kill on dispose and on owner exit come from an inner UnixChildProcessGuard.
 // Does not own: the Windows Job Object (ChildProcessJob, kernel-enforced limits; stays the Windows guard), the wall-clock budget (ImportWorker's deadline timer)
 // or the child-side end-with-parent watch (ImportWorker.Run).
-// Why no setrlimit(RLIMIT_AS): the .NET GC reserves far more address space than it commits, so an address-space cap stops a healthy worker at start.
+// The worker also sets kernel limits on itself (UnixSelfLimits: RLIMIT_DATA and RLIMIT_CPU; not RLIMIT_AS, which the GC's reservations exceed).
 // Tests: CrossPlatformStage5Tests (a child over either limit is killed, one under both is not, a disposed guard is closed).
 /// <summary>The portable <see cref="IChildProcessGuard"/> with limits: polls resident memory and CPU time of its children and kills one over budget.</summary>
 public sealed class PolledLimitChildGuard : IChildProcessGuard

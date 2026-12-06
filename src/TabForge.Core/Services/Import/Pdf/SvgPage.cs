@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using TabForge.Services.Files;
 using System.Xml;
 
@@ -14,6 +14,10 @@ namespace TabForge.Services.Import;
 internal static class SvgPage
 {
     private const int MaxElements = 200_000, MaxPathNumbers = 400_000, CurveSteps = 8;
+    /// <summary>Points of all shapes of one file together (curves flattened): a path of millions of short commands is refused.</summary>
+    private const long MaxPathPoints = 2_000_000;
+
+    private static InvalidDataException TooManyPoints() => new("The SVG file has too many path points.");
 
     /// <summary>The page an SVG file draws (with one plain font for its text), or an exception with the plain message when it is no SVG.</summary>
     public static PdfPageSet Read(byte[] raw, ImportContext context)
@@ -26,6 +30,7 @@ internal static class SvgPage
         var styles = new Stack<Style>();
         styles.Push(new Style(PdfContent.Matrix.Identity, true, false, 1, 16, false));
         var elements = 0;
+        long pathPoints = 0;
         try
         {
             using var reader = XmlReader.Create(new MemoryStream(raw, false), settings);
@@ -40,7 +45,7 @@ internal static class SvgPage
                 var style = Inherit(styles.Peek(), reader);
                 var name = reader.LocalName;
                 if (name == "text") { advanced = !reader.IsEmptyElement; Text(reader, style, page); continue; }
-                else if (!style.Hidden) Shape(name, reader, style, page);
+                else if (!style.Hidden) Shape(name, reader, style, page, ref pathPoints);
                 if (!reader.IsEmptyElement) styles.Push(style);
             }
         }
@@ -150,12 +155,12 @@ internal static class SvgPage
         return numbers;
     }
 
-    private static void Shape(string name, XmlReader reader, Style style, PdfPage page)
+    private static void Shape(string name, XmlReader reader, Style style, PdfPage page, ref long pathPoints)
     {
         var subpaths = new List<(List<double> Points, bool Closed)>();
         switch (name)
         {
-            case "path": subpaths = PathData(reader.GetAttribute("d") ?? ""); break;
+            case "path": subpaths = PathData(reader.GetAttribute("d") ?? "", MaxPathPoints - pathPoints); break;
             case "line":
                 subpaths.Add((new List<double> { Attr(reader, "x1"), Attr(reader, "y1"), Attr(reader, "x2"), Attr(reader, "y2") }, false));
                 break;
@@ -177,6 +182,8 @@ internal static class SvgPage
                 }
             default: return;
         }
+        foreach (var (drawn, _) in subpaths) pathPoints += drawn.Count / 2;
+        if (pathPoints > MaxPathPoints) throw TooManyPoints();
         var m = style.Matrix;
         var placed = subpaths.Where(s => s.Points.Count >= 4).Select(s =>
         {
@@ -210,14 +217,16 @@ internal static class SvgPage
             page.Fills.Add(new PdfFill(minX, minY, maxX, maxY, simple ? outline[0] : null, !simple) { Outline = outline });
     }
 
-    /// <summary>The subpaths of path data, every command read (curves flattened, an arc as its chord), in user units.</summary>
-    private static List<(List<double> Points, bool Closed)> PathData(string d)
+    /// <summary>The subpaths of path data, every command read (curves flattened, an arc as its chord), in user units; more than
+    /// <paramref name="allowed"/> points refuse the file.</summary>
+    private static List<(List<double> Points, bool Closed)> PathData(string d, long allowed)
     {
         var result = new List<(List<double>, bool)>();
         List<double>? current = null;
         double x = 0, y = 0, startX = 0, startY = 0, lastCx = 0, lastCy = 0;
         var previous = ' ';
         var at = 0;
+        long made = 0;
         var numbers = new List<double>();
         while (at < d.Length)
         {
@@ -230,7 +239,13 @@ internal static class SvgPage
             var relative = char.IsLower(command);
             var upper = char.ToUpperInvariant(command);
             var k = 0;
-            void Point(double px, double py) { current ??= new List<double>(); current.Add(px); current.Add(py); x = px; y = py; }
+            void Point(double px, double py)
+            {
+                if (++made > allowed) throw TooManyPoints();
+                current ??= new List<double>();
+                current.Add(px); current.Add(py);
+                x = px; y = py;
+            }
             void Curve(double x1, double y1, double x2, double y2, double x3, double y3)
             {
                 double x0 = x, y0 = y;

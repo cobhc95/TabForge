@@ -86,8 +86,11 @@ internal sealed class CffOutlines
         int Offset(int i) { var v = 0; for (var b = 0; b < size; b++) v = v << 8 | _data[offsets + i * size + b]; return v; }
         for (var i = 0; i < count; i++)
         {
-            int start = dataStart + Offset(i), end = dataStart + Offset(i + 1);
-            if (start > end || end > _data.Length) throw new InvalidDataException("CFF INDEX range");
+            int first = Offset(i), next = Offset(i + 1);
+            // A 4-byte offset can read negative (or overflow the sum), which would point before the data.
+            if (first < 0 || next < 0 || (long)dataStart + next > _data.Length) throw new InvalidDataException("CFF INDEX range");
+            int start = dataStart + first, end = dataStart + next;
+            if (start > end) throw new InvalidDataException("CFF INDEX range");
             list.Add((start, end));
         }
         at = dataStart + Offset(count);
