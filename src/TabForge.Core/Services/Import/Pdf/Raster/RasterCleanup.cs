@@ -158,20 +158,12 @@ internal static class RasterCleanup
         }
         if (light == 0 || near >= 0.8 * light) return image;
         int w = image.Width, h = image.Height;
-        // The mean of each 3 x 3 block first takes the grain down to a third; the medians then remove what is left of the speckle.
-        var mean = new byte[src.Length];
+        // The mean of each 3 x 3 block first takes the grain down to a third; the medians then remove what is left of the speckle. Staff lines
+        // under 8 pixels apart (a small photo of a manuscript) leave a gap of a row or two, which the mean would fill: there the medians work alone.
+        var rows = new double[h];
         for (var y = 0; y < h; y++)
-        {
-            if ((y & 255) == 0) context.Check();
-            for (var x = 0; x < w; x++)
-            {
-                var sum = 0;
-                for (var dy = -1; dy <= 1; dy++)
-                    for (var dx = -1; dx <= 1; dx++) sum += src[Math.Clamp(y + dy, 0, h - 1) * w + Math.Clamp(x + dx, 0, w - 1)];
-                mean[y * w + x] = (byte)((sum + 4) / 9);
-            }
-        }
-        src = mean;
+            for (var x = 0; x < w; x++) if (src[y * w + x] <= 0.8 * paper) rows[y]++;
+        if (Period(rows, h) is not (>= 4 and < 8)) src = Mean(src, w, h, context);
         var pixels = new byte[src.Length];
         Span<byte> across = stackalloc byte[5], down = stackalloc byte[5];
         for (var y = 0; y < h; y++)
@@ -190,6 +182,23 @@ internal static class RasterCleanup
             }
         }
         return image with { Pixels = pixels };
+    }
+
+    private static byte[] Mean(byte[] src, int w, int h, ImportContext context)
+    {
+        var mean = new byte[src.Length];
+        for (var y = 0; y < h; y++)
+        {
+            if ((y & 255) == 0) context.Check();
+            for (var x = 0; x < w; x++)
+            {
+                var sum = 0;
+                for (var dy = -1; dy <= 1; dy++)
+                    for (var dx = -1; dx <= 1; dx++) sum += src[Math.Clamp(y + dy, 0, h - 1) * w + Math.Clamp(x + dx, 0, w - 1)];
+                mean[y * w + x] = (byte)((sum + 4) / 9);
+            }
+        }
+        return mean;
     }
 
     /// <summary>How many pixels the edges of dark shapes take to reach the paper (the median over rows, from 35% to 90% of the paper level);

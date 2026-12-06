@@ -24,6 +24,8 @@ internal static class RasterPageReader
         public required double TabSpacing { get; init; }
         public required double StaffSpacing { get; init; }
         public required bool KindGuessed { get; init; }
+        /// <summary>Its 5-line staves were made tab because they hold letters (LetterStaves).</summary>
+        public bool LettersMade { get; init; }
         public required List<RasterStaff> Staves { get; init; }
         public required List<RasterVertical> Verticals { get; init; }
         public Dictionary<RasterStaff, (List<RasterDigit> Digits, List<double> Unknown)> Tabs { get; } = new(ReferenceEqualityComparer.Instance);
@@ -82,6 +84,12 @@ internal static class RasterPageReader
         for (var i = 0; i < sheets.Length; i++)
         {
             context.Check();
+            // A page whose notation staves were taken for letter tab, in a document not read as letters, is read again as the notation it is.
+            if (!letters && sheets[i] is { LettersMade: true } && pictures[i] is { } picture)
+            {
+                var budget = InputLimits.MaxPdfImagePixelsInAll;
+                if (picture.Decode(context.Pictures, ref budget, context) is { } image) sheets[i] = ReadSheet(Measure(image, context), context, i == 0, null);
+            }
             if (sheets[i] is { } sheet) Write(set.Pages[i], sheet, classifier, review, i + 1, letters);
             else if (pictures[i] is not null) review.Add(new PdfReviewItem(0, 0, i + 1, 0, $"the picture of page {i + 1} could not be read"));
         }
@@ -139,11 +147,11 @@ internal static class RasterPageReader
 
     private static Sheet ReadSheet(RasterPage page, ImportContext context, bool first, DigitNet? letterNet)
     {
-        var (all, tabSpacing) = LetterStaves(page, letterNet);
+        var (all, tabSpacing, byLetters) = LetterStaves(page, letterNet);
         var sheet = new Sheet
         {
             Height = page.Height, TabSpacing = tabSpacing, StaffSpacing = page.StaffSpacing, KindGuessed = page.KindGuessed, Staves = all,
-            Verticals = page.Verticals,
+            Verticals = page.Verticals, LettersMade = byLetters,
         };
         var staves = all.OrderBy(s => s.Top).ToList();
         if (first && staves.Count > 0 && page.TabSpacing > 0) ReadTunings(page, sheet, staves);
@@ -172,10 +180,10 @@ internal static class RasterPageReader
     }
 
     /// <summary>A page whose 5-line staves were all taken for notation, but some hold mostly letters (old tablature on five lines, as Spanish
-    /// guitar books print it): those staves made tab, with their spacing as the page's tab spacing; any other page as it was measured.</summary>
-    private static (List<RasterStaff> Staves, double TabSpacing) LetterStaves(RasterPage page, DigitNet? net)
+    /// guitar books print it): those staves made tab, with their spacing as the page's tab spacing (ByLetters set); any other page as it was measured.</summary>
+    private static (List<RasterStaff> Staves, double TabSpacing, bool ByLetters) LetterStaves(RasterPage page, DigitNet? net)
     {
-        if (page.TabSpacing > 0 || net is null) return (page.Staves, page.TabSpacing);
+        if (page.TabSpacing > 0 || net is null) return (page.Staves, page.TabSpacing, false);
         var made = page.Staves.Select(s =>
         {
             var read = RasterLetterTab.Read(page, s, net);
@@ -183,7 +191,7 @@ internal static class RasterPageReader
             return sure >= LeastLetters && sure >= 0.15 * RasterLetterTab.Glyphs(page, s).Count && Plausible(read) ? s with { IsTab = true } : s;
         }).ToList();
         var spacings = made.Where(s => s.IsTab).Select(s => s.Spacing).Order().ToList();
-        return spacings.Count == 0 ? (page.Staves, 0) : (made, spacings[spacings.Count / 2]);
+        return spacings.Count == 0 ? (page.Staves, 0, false) : (made, spacings[spacings.Count / 2], true);
     }
 
     /// <summary>The sure letters a document (or a 5-line staff) holds at least to be read as letter tablature.</summary>
@@ -260,7 +268,7 @@ internal static class RasterPageReader
         // On a page with no tab, stems through a staff are as tall as bar lines: a vertical beside a head is left out.
         bool Stem(RasterVertical v) => page.TabSpacing <= 0 && sheet.Notations.Any(n => v.Top <= n.Key.Bottom && v.Bottom >= n.Key.Top
             && n.Value.Notes.Any(note => Math.Abs(note.X - v.X) <= 0.9 * n.Key.Spacing));
-        foreach (var v in page.Verticals.Where(v => !Stem(v)))
+        foreach (var v in RasterPage.OneStrokePerBar(page.Verticals.Where(v => !Stem(v)).ToList(), page.TabSpacing))
             pdf.Lines.Add(new PdfLine(v.X * k, Y(v.Bottom), v.X * k, Y(v.Top), v.Width * k));
         var reading = new RasterReading();
         var heights = sheet.Tabs.Values.SelectMany(t => t.Digits).Select(d => d.Blob.Height).Order().ToList();
