@@ -27,7 +27,8 @@ public sealed partial class InstrumentPanelView
     /// <summary>Whether the fade repaints at <paramref name="nowMs"/>: at least <see cref="FadeRepaintIntervalMs"/> of song time from the last repaint, either way (a seek moves it back).</summary>
     internal static bool FadeRepaintDue(double lastRepaintMs, double nowMs) => Math.Abs(nowMs - lastRepaintMs) >= FadeRepaintIntervalMs;
 
-    // Membership cache: the note lists change only at an onset, a sounding end, or a recent expiry. Reused while moving forward before that boundary; vibration and fade still follow the clock. Reset on seek back, loop wrap, track, look or stream change (a new array reference).
+    // Membership cache: the note lists change only at an onset, a sounding end, a recent expiry, or a sounding note's slide landing (its shown fret).
+    // Reused while moving forward before that boundary; vibration and fade still follow the clock. Reset on seek back, loop wrap, track, look or stream change (a new array reference).
     private NoteEvent[]? _cachedNotes;
     private double _cachedFillMs = double.NaN;
     private double _nextChangeMs = double.PositiveInfinity;
@@ -119,7 +120,7 @@ public sealed partial class InstrumentPanelView
     private List<FretboardMovementRules.Move> _movement = new();
 
     private static List<FretboardMovementRules.Move> MovementOf(InstrumentPlaybackSnapshot playing) =>
-        FretboardMovementRules.Between(playing.Now, playing.Released, playing.Next);
+        FretboardMovementRules.Between(playing.Now, playing.NowFrets, playing.Released, playing.Next, playing.Cues);
 
     internal IEnumerable<int> LitMidis()
     {

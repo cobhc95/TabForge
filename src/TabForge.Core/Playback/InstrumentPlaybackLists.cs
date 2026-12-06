@@ -6,7 +6,9 @@ namespace TabForge.Playback;
 // Owns: the note lists an instrument pane lights while a song plays at one song time: the notes sounding now, the notes struck and then
 //     released within the hold window (newest first, at most RecentLimit), the last struck note while nothing sounds (a rest), the next
 //     movement (the notes sharing the first onset past now) and the later notes up to the preview horizon in total (Next and Upcoming together),
-//     one onset group per movement, each upcoming note tagged with its movement depth.
+//     one onset group per movement, each upcoming note tagged with its movement depth. A slide that moves a note without a new attack (a legato
+//     slide target, a slide into a tie) is shown too: each sounding note's fret at the song time (NowFrets) and each slide landing still ahead as a
+//     movement of its own in time order (Cues), so the look-ahead steps through every slide target (FretboardSlideRules).
 // Does not own: drawing (the panes), the sounding timeline (ScoreTimeline), the score-cursor lights (InstrumentLitNotes).
 //     The instrument visualizer takes its sounding, recent, rest and upcoming notes from here.
 // Tests: TabForge.Avalonia.Tests.InstrumentPlaybackListsTests.
@@ -24,6 +26,12 @@ public sealed class InstrumentPlaybackSnapshot
     public List<NoteEvent> Upcoming { get; } = new();
     /// <summary>For each entry of Upcoming, its movement depth: 1 for the movement after Next, 2 for the one after that, and so on.</summary>
     public List<int> UpcomingDepth { get; } = new();
+    /// <summary>For each entry of Now, the fret it shows at the song time: its written fret, or where a slide without a new attack has moved it.</summary>
+    public List<int> NowFrets { get; } = new();
+    /// <summary>The slide landings still ahead within the look-ahead, in time order, each with its movement depth (0 shows with Next).</summary>
+    public List<SlideCue> Cues { get; } = new();
+    // The landings found but not yet given a movement while the look-ahead is walked (scratch, reused).
+    internal List<SlideCue> PendingCues { get; } = new();
 
     public void Clear()
     {
@@ -33,12 +41,25 @@ public sealed class InstrumentPlaybackSnapshot
         Next.Clear();
         Upcoming.Clear();
         UpcomingDepth.Clear();
+        NowFrets.Clear();
+        Cues.Clear();
+        PendingCues.Clear();
     }
 
-    /// <summary>True when both snapshots hold the same notes in the same lists (the panes repaint only when this changes).</summary>
+    /// <summary>True when both snapshots hold the same notes in the same lists, at the same frets and with the same slide landings ahead (the panes
+    /// repaint only when this changes).</summary>
     public bool SameNotesAs(InstrumentPlaybackSnapshot other) =>
         SameNotes(Now, other.Now) && SameNotes(Recent, other.Recent) && SameNotes(Released, other.Released)
-        && SameNotes(Next, other.Next) && SameNotes(Upcoming, other.Upcoming);
+        && SameNotes(Next, other.Next) && SameNotes(Upcoming, other.Upcoming)
+        && SameValues(NowFrets, other.NowFrets) && SameValues(Cues, other.Cues);
+
+    private static bool SameValues<T>(List<T> a, List<T> b) where T : struct, IEquatable<T>
+    {
+        if (a.Count != b.Count) return false;
+        for (var i = 0; i < a.Count; i++)
+            if (!a[i].Equals(b[i])) return false;
+        return true;
+    }
 
     private static bool SameNotes(List<NoteEvent> a, List<NoteEvent> b)
     {
@@ -74,7 +95,7 @@ public static class InstrumentPlaybackLists
         if (includeRecent) FillRecent(target, notes, lo, nowMs, holdMs);
         if (target.Now.Count == 0 && lo > 0) target.Released.Add(notes[lo - 1]);
         if (previewHorizon < 0) return;
-        FillMovements(target, notes, lo, Math.Clamp(previewHorizon, 0, 10));
+        FillMovements(target, notes, lo, nowMs, Math.Clamp(previewHorizon, 0, 10));
     }
 
     private static void FillNow(InstrumentPlaybackSnapshot target, NoteEvent[] notes, int lo, double nowMs)
@@ -83,7 +104,9 @@ public static class InstrumentPlaybackLists
         {
             var note = notes[index];
             if (note.OnsetMs < nowMs - SoundingLookbackMs) break;
-            if (note.EndMs > nowMs) target.Now.Add(note);
+            if (note.EndMs <= nowMs) continue;
+            target.Now.Add(note);
+            target.NowFrets.Add(FretboardSlideRules.ShownFretAt(note, nowMs));
         }
     }
 
@@ -99,13 +122,14 @@ public static class InstrumentPlaybackLists
     }
 
     /// <summary>The song time at which <paramref name="target"/> (filled for <paramref name="nowMs"/>) next changes membership: the next onset, the next
-    /// sounding end, or the next recent-hold expiry. The caller may reuse the snapshot while moving forward before it (with the onset tolerance), while
+    /// sounding end, the next recent-hold expiry, or the next slide landing of a sounding note (its shown fret changes).
+    /// The caller may reuse the snapshot while moving forward before it (with the onset tolerance), while
     /// vibration and fade still follow the clock. Positive infinity when nothing changes again.</summary>
     public static double NextChangeMs(InstrumentPlaybackSnapshot target, NoteEvent[] notes, double nowMs, double holdMs = DefaultHoldMs)
     {
         var lo = NoteTimeline.FirstIndexAfter(notes, nowMs);
         var next = lo < notes.Length ? notes[lo].OnsetMs : double.PositiveInfinity;
-        foreach (var note in target.Now) next = Math.Min(next, note.EndMs);
+        foreach (var note in target.Now) next = Math.Min(next, Math.Min(note.EndMs, FretboardSlideRules.NextChangeMs(note, nowMs)));
         foreach (var note in target.Recent)
         {
             var expiry = note.EndMs + holdMs;
@@ -114,29 +138,45 @@ public static class InstrumentPlaybackLists
         return next;
     }
 
-    private static void FillMovements(InstrumentPlaybackSnapshot target, NoteEvent[] notes, int lo, int previewHorizon)
+    private static void FillMovements(InstrumentPlaybackSnapshot target, NoteEvent[] notes, int lo, double nowMs, int previewHorizon)
     {
-        // Next is the whole first onset group; Upcoming then fills up to previewHorizon notes in total (counted in notes, not movements).
+        // Next is the whole first movement; Upcoming then fills up to previewHorizon entries in total (counted in notes, not movements).
+        // A movement is either an onset group or a slide landing (the sounding notes' landings still ahead, then those of each note placed), whichever
+        // comes first: a slid-to fret takes its place in time order between the attacks around it.
+        var pending = target.PendingCues;
+        foreach (var note in target.Now) FretboardSlideRules.AddCues(note, nowMs, pending);
         var movement = 0;
         var placed = 0;
-        var groupOnset = lo < notes.Length ? notes[lo].OnsetMs : 0;
-        for (var i = lo; i < notes.Length; i++)
+        var i = lo;
+        while (true)
         {
-            var note = notes[i];
-            if (note.OnsetMs - groupOnset > OnsetToleranceMs)
+            var at = i < notes.Length ? notes[i].OnsetMs : double.PositiveInfinity;
+            for (var k = 0; k < pending.Count; k++) at = Math.Min(at, pending[k].AtMs);
+            if (double.IsPositiveInfinity(at)) return;
+            for (; i < notes.Length && notes[i].OnsetMs - at <= OnsetToleranceMs; i++)
             {
-                movement++;
-                groupOnset = note.OnsetMs;
+                // A new movement past the budget ends the look-ahead; the next movement is always shown whole, even past the budget.
+                if (movement > 0 && placed >= previewHorizon) return;
+                var note = notes[i];
+                if (movement == 0) target.Next.Add(note);
+                else
+                {
+                    target.Upcoming.Add(note);
+                    target.UpcomingDepth.Add(movement);
+                }
+                placed++;
+                FretboardSlideRules.AddCues(note, note.OnsetMs, pending);
             }
-            // A new movement past the budget ends the look-ahead; the next movement is always shown whole, even past the budget.
-            if (movement > 0 && placed >= previewHorizon) break;
-            if (movement == 0) target.Next.Add(note);
-            else
+            for (var k = 0; k < pending.Count;)
             {
-                target.Upcoming.Add(note);
-                target.UpcomingDepth.Add(movement);
+                var cue = pending[k];
+                if (cue.AtMs - at > OnsetToleranceMs) { k++; continue; }
+                if (movement > 0 && placed >= previewHorizon) return;
+                target.Cues.Add(cue with { Depth = movement });
+                pending.RemoveAt(k);
+                placed++;
             }
-            placed++;
+            movement++;
         }
     }
 }

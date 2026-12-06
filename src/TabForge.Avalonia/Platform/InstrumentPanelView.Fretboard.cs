@@ -23,7 +23,8 @@ namespace TabForge.Avalonia.Platform;
 /// Owns: the fretboard drawing and its marker, legend and scale-mark helpers.
 /// Does not own: the panel's kind, look, picking and layout (InstrumentPanelView.cs), the labels (InstrumentPanelView.Labels.cs), the keyboard
 /// and drum layouts (InstrumentPanelView.Layouts.cs) or the playing note lists (InstrumentPanelView.Playback.cs).
-/// Tests: TabForge.Avalonia.Tests.InstrumentPanelViewTests, TabForge.Avalonia.Tests.InstrumentFretNumberTests, TabForge.Avalonia.Tests.FretboardPlaybackMarkerTests.
+/// Tests: TabForge.Avalonia.Tests.InstrumentPanelViewTests, TabForge.Avalonia.Tests.InstrumentFretNumberTests, TabForge.Avalonia.Tests.FretboardPlaybackMarkerTests,
+/// TabForge.Avalonia.Tests.FretboardPlaybackFrameTests (a sliding note), TabForge.Avalonia.Tests.FretboardDeadNoteTests (the dead-note X in playback).
 /// </summary>
 public sealed partial class InstrumentPanelView
 {
@@ -122,8 +123,9 @@ public sealed partial class InstrumentPanelView
         if (_look.VibrationPeak <= 0) return default;
         if (PreviewVibration(stringIndex) is { } preview) return preview;
         if (_playbackShown)
-            foreach (var sounding in _playing.Now)
-                if (sounding.StringIndex == stringIndex) return (VibrationOffset(sounding), sounding.Fret, RingBlur(sounding));
+            for (var i = 0; i < _playing.Now.Count; i++)
+                if (_playing.Now[i] is var sounding && sounding.StringIndex == stringIndex)
+                    return (VibrationOffset(sounding), NowFret(i), RingBlur(sounding));   // the string rings from the fret a slide has moved to
         return default;
     }
 
@@ -135,8 +137,10 @@ public sealed partial class InstrumentPanelView
     }
 
     /// <summary>The playing notes on the board: recent faint, the sounding notes (or the released one at a rest) on top;
-    /// the next movement, the upcoming moves, their let-ring tags and the hand's movement line only while previewing.</summary>
-
+    /// the next movement, the upcoming moves, their let-ring tags and the hand's movement line only while previewing.
+    /// Each marker sits at the fret its note shows: a slide without a new attack moves a sounding note to the slid-to fret when its glide ends, a
+    /// released note stays where it ended, and each slide landing ahead is drawn with the movement it belongs to (Next or Upcoming).
+    /// A dead note is drawn as the dead-note X in its role's colour while it sounds, rests or fades.</summary>
     private void DrawPlayingNotes(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout)
     {
         var preview = _look.PreviewHorizon >= 0;
@@ -144,7 +148,9 @@ public sealed partial class InstrumentPanelView
         if (_look.PreviewPrevious) foreach (var n in _playing.Recent)
         {
             var g = MarkerGeometry(PlaybackMarkerRole.Recent, layout);
-            FretboardPlaybackMarkers.DrawRecent(d, ink, layout, n, LabelOf(n), g, NumberSize(PlaybackMarkerRole.Recent, g), RecentBrightness(n));
+            var fret = FretboardSlideRules.LastFret(n);
+            if (n.Dead) MarkDead(d, ink, layout, n.StringIndex, fret, g.Radius, ink("InstrumentPast").WithOpacity(RecentBrightness(n)));
+            else FretboardPlaybackMarkers.DrawRecent(d, ink, layout, n.StringIndex, fret, LabelOf(n.StringIndex, fret), g, NumberSize(PlaybackMarkerRole.Recent, g), RecentBrightness(n));
         }
         if (preview)
         {
@@ -152,28 +158,50 @@ public sealed partial class InstrumentPanelView
             {
                 var n = _playing.Upcoming[i];
                 var g = MarkerGeometry(PlaybackMarkerRole.Upcoming, layout);
-                FretboardPlaybackMarkers.DrawUpcoming(d, ink, layout, n, LabelOf(n), g, NumberSize(PlaybackMarkerRole.Upcoming, g), UpcomingBrightness(_playing.UpcomingDepth[i]), _look.RingDots);
+                FretboardPlaybackMarkers.DrawUpcoming(d, ink, layout, n.StringIndex, n.Fret, LabelOf(n.StringIndex, n.Fret), g, NumberSize(PlaybackMarkerRole.Upcoming, g),
+                    UpcomingBrightness(_playing.UpcomingDepth[i]), _look.RingDots);
+            }
+            foreach (var cue in _playing.Cues)
+            {
+                if (cue.Depth == 0) continue;
+                var g = MarkerGeometry(PlaybackMarkerRole.Upcoming, layout);
+                FretboardPlaybackMarkers.DrawUpcoming(d, ink, layout, cue.String, cue.Fret, LabelOf(cue.String, cue.Fret), g, NumberSize(PlaybackMarkerRole.Upcoming, g),
+                    UpcomingBrightness(cue.Depth), _look.RingDots);
             }
             foreach (var n in _playing.Next)
             {
-                if (FretboardMovementRules.Repeats(_playing.Now, n)) continue;
+                if (FretboardMovementRules.Repeats(_playing.Now, _playing.NowFrets, n)) continue;
                 var g = MarkerGeometry(PlaybackMarkerRole.Next, layout);
-                FretboardPlaybackMarkers.DrawNext(d, ink, layout, n, LabelOf(n), g, NumberSize(PlaybackMarkerRole.Next, g), _look.RingDots);
-                if (_look.TechniqueTags) FretboardPlaybackMarkers.DrawTag(d, ink, layout, n, g, _look.FretNumberScale, ink("InstrumentNext"));
+                FretboardPlaybackMarkers.DrawNext(d, ink, layout, n.StringIndex, n.Fret, LabelOf(n.StringIndex, n.Fret), g, NumberSize(PlaybackMarkerRole.Next, g), _look.RingDots);
+                if (_look.TechniqueTags) FretboardPlaybackMarkers.DrawTag(d, ink, layout, n, n.Fret, g, _look.FretNumberScale, ink("InstrumentNext"));
+            }
+            foreach (var cue in _playing.Cues)
+            {
+                if (cue.Depth != 0) continue;
+                var g = MarkerGeometry(PlaybackMarkerRole.Next, layout);
+                FretboardPlaybackMarkers.DrawNext(d, ink, layout, cue.String, cue.Fret, LabelOf(cue.String, cue.Fret), g, NumberSize(PlaybackMarkerRole.Next, g), _look.RingDots);
             }
         }
-        foreach (var n in _playing.Now)
+        for (var i = 0; i < _playing.Now.Count; i++)
         {
+            var n = _playing.Now[i];
+            var fret = NowFret(i);
             var g = MarkerGeometry(PlaybackMarkerRole.Now, layout);
-            FretboardPlaybackMarkers.DrawNow(d, ink, layout, n, LabelOf(n), g, NumberSize(PlaybackMarkerRole.Now, g), _look.RingDots);
-            if (_look.TechniqueTags) FretboardPlaybackMarkers.DrawTag(d, ink, layout, n, g, _look.FretNumberScale, ink("InstrumentCurrent"));
+            if (n.Dead) MarkDead(d, ink, layout, n.StringIndex, fret, g.Radius);
+            else FretboardPlaybackMarkers.DrawNow(d, ink, layout, n.StringIndex, fret, LabelOf(n.StringIndex, fret), g, NumberSize(PlaybackMarkerRole.Now, g), _look.RingDots);
+            if (_look.TechniqueTags) FretboardPlaybackMarkers.DrawTag(d, ink, layout, n, fret, g, _look.FretNumberScale, ink("InstrumentCurrent"));
         }
         foreach (var n in _playing.Released)
         {
             var g = MarkerGeometry(PlaybackMarkerRole.ReleasedNow, layout);
-            FretboardPlaybackMarkers.DrawReleasedNow(d, ink, layout, n, LabelOf(n), g, NumberSize(PlaybackMarkerRole.ReleasedNow, g));
+            var fret = FretboardSlideRules.LastFret(n);
+            if (n.Dead) MarkDead(d, ink, layout, n.StringIndex, fret, g.Radius, ink("InstrumentPast").WithOpacity(FretboardPlaybackMarkers.ReleasedRingOpacity));
+            else FretboardPlaybackMarkers.DrawReleasedNow(d, ink, layout, n.StringIndex, fret, LabelOf(n.StringIndex, fret), g, NumberSize(PlaybackMarkerRole.ReleasedNow, g));
         }
     }
+
+    /// <summary>The fret the sounding note at <paramref name="index"/> of Now shows (filled with the lists; its written fret if the lists predate it).</summary>
+    private int NowFret(int index) => index < _playing.NowFrets.Count ? _playing.NowFrets[index] : _playing.Now[index].Fret;
 
     /// <summary>The radius and size factor of a role's marker on this board, from the number scale and the marker size setting.</summary>
     private FretboardPlaybackMarkers.Geometry MarkerGeometry(PlaybackMarkerRole role, FretboardGeometryRules.Layout layout) =>

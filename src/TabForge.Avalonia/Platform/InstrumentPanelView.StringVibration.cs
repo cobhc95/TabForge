@@ -69,11 +69,12 @@ public sealed partial class InstrumentPanelView
         return FretboardStringRing.Motion(curveMs, _look.VibrationPeak);
     }
 
-    /// <summary>The string's blur for a sounding note, from the note's own length and whether it is palm-muted.</summary>
+    /// <summary>The string's blur for a sounding note, from the note's own length and whether it is palm-muted (either spelling, whatever its tag shows).</summary>
     private double RingBlur(NoteEvent note)
     {
         if (_vibratePhaseMs < 0) return 0;
-        return FretboardStringRing.Blur((_playbackNowMs - note.OnsetMs) + _vibratePhaseMs, note.DurationMs, _look.VibrationPeak, _look.VibrationRate, note.Technique == TechniqueTag.PalmMute);
+        var palmMuted = note.PalmMuted || note.Technique == TechniqueTag.PalmMute;
+        return FretboardStringRing.Blur((_playbackNowMs - note.OnsetMs) + _vibratePhaseMs, note.DurationMs, _look.VibrationPeak, _look.VibrationRate, palmMuted);
     }
 
     // Each string's offset, fret and blur as last drawn, and the device pixels per board unit then: playback frames repaint only when one would visibly move.

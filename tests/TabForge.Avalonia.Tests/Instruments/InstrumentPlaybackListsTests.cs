@@ -133,4 +133,94 @@ public class InstrumentPlaybackListsTests
 
         Assert.Equal(0, allocated);
     }
+
+    // The audit's case (f009): an open string, then 10/8 legato-sliding to 9/7 (glides end at 1400, the merged 9/7 at 1500), then 7/5 picked at 2000.
+    private static NoteEvent Slid(int stringIndex, int fret, int to) => new()
+    {
+        OnsetMs = 1000, DurationMs = 1000, StringIndex = stringIndex, Fret = fret, Midi = 40 + fret, SlideToFret = to, SlideStartMs = 1100, SlideEndMs = 1400,
+        Continuations = new System.Collections.Generic.List<NoteContinuation> { new() { OnsetMs = 1500, EndMs = 2000, StringIndex = stringIndex, Fret = to } },
+    };
+
+    private static NoteEvent[] SlideSong() => new[]
+    {
+        new NoteEvent { OnsetMs = 0, DurationMs = 1000, StringIndex = 3, Fret = 0, Midi = 50 },
+        Slid(1, 10, 9), Slid(2, 8, 7),
+        new NoteEvent { OnsetMs = 2000, DurationMs = 500, StringIndex = 1, Fret = 7, Midi = 47 },
+        new NoteEvent { OnsetMs = 2000, DurationMs = 500, StringIndex = 2, Fret = 5, Midi = 45 },
+    };
+
+    [Fact]
+    public void LegatoTargetsAppearAsSlideCuesInOrder()
+    {
+        var notes = SlideSong();
+        var snapshot = new InstrumentPlaybackSnapshot();
+
+        // On the open string: next 10/8, then the slide to 9/7 (depth 1), then 7/5 (depth 2).
+        InstrumentPlaybackLists.Fill(snapshot, notes, 500, previewHorizon: 6);
+        Assert.Equal(new[] { 10, 8 }, snapshot.Next.Select(n => n.Fret).ToArray());
+        Assert.Equal(new[] { (9, 1), (7, 1) }, snapshot.Cues.Select(c => (c.Fret, c.Depth)).ToArray());
+        Assert.Equal(new[] { (7, 2), (5, 2) }, snapshot.Upcoming.Select(n => n.Fret).Zip(snapshot.UpcomingDepth).ToArray());
+
+        // On 10/8 before the glide ends: the slide is the next movement, 7/5 after it. (Now lists the sounding notes newest index first.)
+        InstrumentPlaybackLists.Fill(snapshot, notes, 1200, previewHorizon: 6);
+        Assert.Equal(new[] { 8, 10 }, snapshot.NowFrets.ToArray());
+        Assert.Empty(snapshot.Next);
+        Assert.Equal(new[] { (8, 7, 0), (10, 9, 0) }, snapshot.Cues.Select(c => (c.FromFret, c.Fret, c.Depth)).ToArray());
+        Assert.Equal(new[] { 1, 1 }, snapshot.UpcomingDepth.ToArray());
+
+        // Landed: the sounding notes show 9/7 and 7/5 is next.
+        InstrumentPlaybackLists.Fill(snapshot, notes, 1450, previewHorizon: 6);
+        Assert.Equal(new[] { 7, 9 }, snapshot.NowFrets.ToArray());
+        Assert.Empty(snapshot.Cues);
+        Assert.Equal(new[] { 7, 5 }, snapshot.Next.Select(n => n.Fret).ToArray());
+    }
+
+    [Fact]
+    public void ASlideLandingChangesTheSnapshotAndIsTheNextChange()
+    {
+        var notes = SlideSong();
+        var before = new InstrumentPlaybackSnapshot();
+        var after = new InstrumentPlaybackSnapshot();
+
+        InstrumentPlaybackLists.Fill(before, notes, 1200, previewHorizon: 6);
+        InstrumentPlaybackLists.Fill(after, notes, 1450, previewHorizon: -1);
+        Assert.Equal(1400, InstrumentPlaybackLists.NextChangeMs(before, notes, 1200));
+        // The merged 9/7 at 1500 does not move the dot again: the next change is the notes' end.
+        Assert.Equal(2000, InstrumentPlaybackLists.NextChangeMs(after, notes, 1450));
+
+        // Without the look-ahead only the frets differ: the same notes at another fret are a change, so the pane repaints at the landing.
+        var stillBefore = new InstrumentPlaybackSnapshot();
+        InstrumentPlaybackLists.Fill(before, notes, 1200, previewHorizon: -1);
+        InstrumentPlaybackLists.Fill(stillBefore, notes, 1390, previewHorizon: -1);
+        Assert.True(before.SameNotesAs(stillBefore));
+        Assert.False(before.SameNotesAs(after));
+    }
+
+    [Fact]
+    public void FillWithSlidesAllocatesNothingOnceWarm()
+    {
+        var notes = Enumerable.Range(0, 100).SelectMany(i => new[] { Shifted(Slid(1, 10, 9), i * 2000), Shifted(Slid(2, 8, 7), i * 2000) }).ToArray();
+        var snapshot = new InstrumentPlaybackSnapshot();
+        for (var frame = 0; frame < 1000; frame++)
+            InstrumentPlaybackLists.Fill(snapshot, notes, frame * 16.7, previewHorizon: 6);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var frame = 0; frame < 1000; frame++)
+        {
+            InstrumentPlaybackLists.Fill(snapshot, notes, frame * 16.7, previewHorizon: 6);
+            InstrumentPlaybackLists.NextChangeMs(snapshot, notes, frame * 16.7);
+        }
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Equal(0, allocated);
+    }
+
+    private static NoteEvent Shifted(NoteEvent note, double byMs)
+    {
+        note.OnsetMs += byMs;
+        note.SlideStartMs += byMs;
+        note.SlideEndMs += byMs;
+        foreach (var c in note.Continuations!) { c.OnsetMs += byMs; c.EndMs += byMs; }
+        return note;
+    }
 }

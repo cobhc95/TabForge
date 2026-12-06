@@ -100,6 +100,18 @@ public sealed class NoteEvent
     /// <summary>The beats that merged into this note without an attack of their own (a tie destination, a legato slide target); null for most notes. The score lights them at their own beat.</summary>
     public List<NoteContinuation>? Continuations;
 
+    /// <summary>
+    /// The fret this note's own slide lands on when the landing beat merged into it (a legato slide target, a slide into a tied note), or -1.
+    /// A slide whose target is picked again is a note of its own and leaves this at -1. The fretboard moves the dot here at <see cref="SlideEndMs"/>
+    /// (FretboardSlideRules).
+    /// </summary>
+    public int SlideToFret = -1;
+    /// <summary>The glide of that slide in absolute song time: the same window the pitch wheel glides in. Unused while <see cref="SlideToFret"/> is -1.</summary>
+    public double SlideStartMs;
+    public double SlideEndMs;
+    /// <summary>Palm-muted (either spelling of the technique), whatever tag the note shows: the fretboard draws its string's muted ring.</summary>
+    public bool PalmMuted;
+
     public double EndMs => OnsetMs + DurationMs;
 }
 
@@ -111,6 +123,12 @@ public sealed class NoteContinuation
     public int Bar;
     public int Cell;
     public int StringIndex;
+    /// <summary>The fret the beat is written on (the slid-to fret for a legato slide target), or -1 when unknown.</summary>
+    public int Fret = -1;
+    /// <summary>This beat's own slide, when the beat after it merged too (a chain of legato slides): the fret it lands on, or -1, and its glide in absolute song time.</summary>
+    public int SlideToFret = -1;
+    public double SlideStartMs;
+    public double SlideEndMs;
 }
 
 /// <summary>A performed bar in the playback order. <see cref="Bar"/> is the source bar index.</summary>

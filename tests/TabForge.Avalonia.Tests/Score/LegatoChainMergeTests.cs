@@ -147,6 +147,75 @@ public class LegatoChainMergeTests
         Assert.Equal(-2.0, Wheel(timeline, 250.005, 500).Last());
     }
 
+    // Pitch-wheel events at exactly this time (a glide corner of the curve).
+    private static bool WheelAt(ScoreTimeline timeline, double ms) => timeline.Events.Any(e => (e.Status & 0xF0) == 0xE0 && Math.Abs(e.TimeMs - ms) < 1e-6);
+
+    [Fact]
+    public void Legato_slide_continuation_records_the_target_fret()
+    {
+        var timeline = Build(new Cell(5, Legato: true), new Cell(4));
+        var origin = Assert.Single(timeline.Notes);
+        Assert.Equal(4, Assert.Single(origin.Continuations!).Fret);
+    }
+
+    [Fact]
+    public void Legato_origin_carries_slide_to_fret_and_glide_window()
+    {
+        // An eighth at 120 bpm is 250 ms: the wheel glides from 55 % to 95 % of it, and the fretboard's window is the same one.
+        var timeline = Build(new Cell(5, Legato: true), new Cell(4));
+        var origin = timeline.Notes[0];
+        Assert.Equal(4, origin.SlideToFret);
+        Assert.Equal(250 * ScoreToMidiCompiler.SlideStart, origin.SlideStartMs, 6);
+        Assert.Equal(250 * ScoreToMidiCompiler.SlideEnd, origin.SlideEndMs, 6);
+        Assert.True(WheelAt(timeline, origin.SlideStartMs) && WheelAt(timeline, origin.SlideEndMs), "the wheel's glide starts and ends at the same moments");
+        Assert.Equal(5, FretboardSlideRules.ShownFretAt(origin, origin.SlideEndMs - 1));
+        Assert.Equal(4, FretboardSlideRules.ShownFretAt(origin, origin.SlideEndMs));
+    }
+
+    [Fact]
+    public void Legato_chain_records_each_links_fret_and_slide()
+    {
+        var timeline = Build(new Cell(5, Legato: true), new Cell(7, Legato: true), new Cell(5));
+        var origin = Assert.Single(timeline.Notes);
+        Assert.Equal(7, origin.SlideToFret);
+        Assert.Equal(2, origin.Continuations!.Count);
+        var (first, second) = (origin.Continuations[0], origin.Continuations[1]);
+        Assert.Equal((7, 5), (first.Fret, first.SlideToFret));
+        Assert.Equal(250 + 250 * ScoreToMidiCompiler.SlideEnd, first.SlideEndMs, 6);
+        Assert.True(WheelAt(timeline, first.SlideEndMs));
+        Assert.Equal((5, -1), (second.Fret, second.SlideToFret));
+        Assert.Equal(new[] { 5, 7, 7, 5, 5 }, new[] { 100.0, 240, 300, 490, 600 }.Select(ms => FretboardSlideRules.ShownFretAt(origin, ms)).ToArray());
+    }
+
+    [Fact]
+    public void Descending_legato_chain_steps_through_each_target()
+    {
+        var timeline = Build(new Cell(5, Legato: true), new Cell(4, Legato: true), new Cell(3, Legato: true), new Cell(2));
+        var origin = Assert.Single(timeline.Notes);
+        Assert.Equal(new[] { 5, 4, 3, 2 }, new[] { 100.0, 300, 550, 800 }.Select(ms => FretboardSlideRules.ShownFretAt(origin, ms)).ToArray());
+    }
+
+    [Fact]
+    public void Slide_into_a_tie_keeps_the_slid_to_fret()
+    {
+        var timeline = Build(new Cell(7, Extra: "Slide", SlideTo: 5), new Cell(5, Tied: true, SoundFret: 7));
+        var origin = Assert.Single(timeline.Notes);
+        Assert.Equal(5, origin.SlideToFret);
+        Assert.Equal(5, Assert.Single(origin.Continuations!).Fret);
+        Assert.Equal(5, FretboardSlideRules.ShownFretAt(origin, 300));
+        Assert.Equal(5, FretboardSlideRules.LastFret(origin));
+    }
+
+    [Fact]
+    public void A_slide_whose_target_is_picked_again_or_a_plain_tie_records_no_slide()
+    {
+        var shift = Build(new Cell(5, Extra: "ShiftSlide"), new Cell(7));
+        Assert.Equal(new[] { 0, 1 }, Attacks(shift));
+        Assert.Equal(-1, shift.Notes[0].SlideToFret);   // the target is a note of its own on the board
+        var tie = Build(new Cell(5), new Cell(5, Tied: true));
+        Assert.Equal((-1, 5), (tie.Notes[0].SlideToFret, Assert.Single(tie.Notes[0].Continuations!).Fret));
+    }
+
     [Fact]
     public void Two_tied_cymbals_on_one_drum_string_are_each_held()
     {

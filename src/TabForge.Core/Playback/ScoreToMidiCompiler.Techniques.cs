@@ -58,7 +58,7 @@ internal sealed partial class ScoreToMidiCompiler
             StringIndex = note.StringIndex, Fret = note.Fret, Midi = midi, Velocity = velocity,
             Dead = note.Dead, Ghost = note.Ghost, LetRing = t.Contains("LetRing"),
             FadeIn = t.Contains("FadeIn"), ChordName = cell.ChordName,
-            Technique = TechniqueTag.From(t),
+            Technique = TechniqueTag.From(t), PalmMuted = TechniqueNames.HasPalmMute(t),
             Strum = TechniqueTag.StrumOf(cell.Notes),
             TechniqueMarker = TechniqueMarker.Build(note),
         };
@@ -178,6 +178,7 @@ internal sealed partial class ScoreToMidiCompiler
             {
                 slidOpen.SlideTarget = slideTo;
                 slidOpen.Legato = t.Contains("LegatoSlide");   // a grace slide is quick: it never opens a merge, the principal is still picked
+                RememberSlide(slidOpen, null, note.Fret, slideTo - noteEvent.Midi, onset, length);
             }
             var curveEnd = EmitPitchExpression(note, cell, t, midi, target, onset, length, device, channel, trackIndex, 0, -1, false, out var held);
             if (!note.IsGraceNote)
@@ -215,12 +216,14 @@ internal sealed partial class ScoreToMidiCompiler
         (int track, int voice, int str) key, HashSet<string> t, int channel, int device, int trackIndex, double slotMs)
     {
         if (!(_open.TryGetValue(key, out var open) && (open.Note.Midi == midi || open.SlideTarget == midi) && CanContinue(open, midi, WheelPeakSemitones(cell, note, t), onset, slotMs))) return false;
-        // The merged beat has no note of its own, so the origin remembers it: the score lights it when the playhead reaches it.
-        (open.Note.Continuations ??= new List<NoteContinuation>()).Add(new NoteContinuation { OnsetMs = onset, EndMs = Math.Max(onset + length, writtenEndMs), Bar = playBar, Cell = cellIndex, StringIndex = note.StringIndex });
+        // The merged beat has no note of its own, so the origin remembers it: the score lights it when the playhead reaches it, and the fretboard shows its written fret.
+        var continuation = new NoteContinuation { OnsetMs = onset, EndMs = Math.Max(onset + length, writtenEndMs), Bar = playBar, Cell = cellIndex, StringIndex = note.StringIndex, Fret = note.Fret };
+        (open.Note.Continuations ??= new List<NoteContinuation>()).Add(continuation);
         // A tie from a dead note inherits it: the muted click stays as short as written and the tie adds no pitched sound (nor its own slide or vibrato: Guitar Pro plays the chain silent after a muted hit).
         if (open.Note.Dead)
         {
             open.WrittenEndMs = writtenEndMs;
+            open.SlideToFret = -1;
             _timeline.TieMerges++;
             return true;
         }
@@ -228,6 +231,7 @@ internal sealed partial class ScoreToMidiCompiler
         var previousEnd = open.Note.EndMs;
         // An imported tie destination sounds its chain's root pitch but is written on its own fret: a slide that ends on that fret lands there.
         var landed = tied && open.SlideTarget != 0 && WrittenMidi(track, cell, note) == open.SlideTarget ? open.SlideTarget : midi;
+        LandSlide(open, landed);
         channel = open.Note.Channel >= 0 ? open.Note.Channel : channel;   // the wheel of the channel the sustained note plays on
         if (open.OffIndex >= 0 && open.OffIndex < _timeline.Events.Count)
             _timeline.Events[open.OffIndex].TimeMs = Math.Max(_timeline.Events[open.OffIndex].TimeMs, end);
@@ -256,6 +260,7 @@ internal sealed partial class ScoreToMidiCompiler
             {
                 open.SlideTarget = slideTo;
                 open.Legato = t.Contains("LegatoSlide");
+                RememberSlide(open, continuation, note.Fret, slideTo - landed, onset, length);   // a chain: this link's own slide, landed by the next merge
             }
             var originReset = open.HoldResetIndex < 0 ? open.CurveEndIndex : -1;   // after a held slide the origin's reset is not the chain's wheel end
             var held = open.HeldSemitones;   // where the string is bent at the join: the continuation carries it on, never resets to centre
@@ -273,6 +278,33 @@ internal sealed partial class ScoreToMidiCompiler
         }
         _timeline.TieMerges++;
         return true;
+    }
+
+    /// <summary>
+    /// Keeps a slide for the fretboard until we know its target is not picked again: the fret it lands on (the written fret plus the slide's interval,
+    /// a same-string slide) and the glide window, the same fractions of the note the pitch wheel glides in (SlideStart, SlideEnd).
+    /// <paramref name="owner"/> is the merged beat the slide starts from, or null for the note itself.
+    /// </summary>
+    private static void RememberSlide(OpenNote open, NoteContinuation? owner, int fret, int semitones, double onset, double length)
+    {
+        var to = fret + semitones;
+        open.SlideToFret = semitones != 0 && to >= 0 ? to : -1;
+        open.SlideStartMs = onset + Math.Max(0, length) * SlideStart;
+        open.SlideEndMs = onset + Math.Max(0, length) * SlideEnd;
+        open.SlideOwner = owner;
+    }
+
+    /// <summary>A beat merged into <paramref name="open"/> at the pitch <paramref name="landed"/>: when that is the pending slide's target the slide is
+    /// handed to its owner (the fretboard then shows the target fret from the glide's end); any other merged beat drops it, as the wheel does.</summary>
+    private static void LandSlide(OpenNote open, int landed)
+    {
+        if (open.SlideToFret >= 0 && open.SlideTarget != 0 && landed == open.SlideTarget)
+        {
+            if (open.SlideOwner is { } link) (link.SlideToFret, link.SlideStartMs, link.SlideEndMs) = (open.SlideToFret, open.SlideStartMs, open.SlideEndMs);
+            else (open.Note.SlideToFret, open.Note.SlideStartMs, open.Note.SlideEndMs) = (open.SlideToFret, open.SlideStartMs, open.SlideEndMs);
+        }
+        open.SlideToFret = -1;
+        open.SlideOwner = null;
     }
 
     /// <summary>Tremolo picking / trill: several attacks inside the written value, then the pitch and expression events.</summary>

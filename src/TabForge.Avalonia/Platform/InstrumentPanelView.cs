@@ -121,13 +121,14 @@ public sealed partial class InstrumentPanelView : Control
             if (_look == value) return;
             _look = value;
             if (!value.PreviewPrevious) _playing.Recent.Clear();
-            if (value.PreviewHorizon < 0 && (_playing.Next.Count > 0 || _playing.Upcoming.Count > 0))
+            if (value.PreviewHorizon < 0 && (_playing.Next.Count > 0 || _playing.Upcoming.Count > 0 || _playing.Cues.Count > 0))
             {
                 // Toggled off live (menu or Settings) while notes show: drop the look-ahead lists at once,
                 // so every view repaints without them before the next frame fills (no restart, invalidate only).
                 _playing.Next.Clear();
                 _playing.Upcoming.Clear();
                 _playing.UpcomingDepth.Clear();
+                _playing.Cues.Clear();
                 _movement = MovementOf(_playing);
             }
             InvalidateMeasure(); InvalidateVisual();

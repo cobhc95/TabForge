@@ -249,12 +249,16 @@ internal static class ArrangementRefreshCompiler
         foreach (var note in future.Notes)
         {
             note.OnsetMs += boundaryMs;
+            note.SlideStartMs += boundaryMs;   // the slide's glide is in absolute song time too
+            note.SlideEndMs += boundaryMs;
             if (inverseBars.TryGetValue(note.Bar, out var baseBar)) note.Bar = baseBar;
             if (note.Continuations is { } continuations)
                 foreach (var continuation in continuations)
                 {
                     continuation.OnsetMs += boundaryMs;
                     continuation.EndMs += boundaryMs;
+                    continuation.SlideStartMs += boundaryMs;
+                    continuation.SlideEndMs += boundaryMs;
                     if (inverseBars.TryGetValue(continuation.Bar, out var continuationBar)) continuation.Bar = continuationBar;
                 }
             revised.Notes.Add(note);

@@ -91,9 +91,10 @@ internal static class FretboardPlaybackMarkers
     }
 
     /// <summary>The sounding note: a tight halo, a solid marker with a background outline.</summary>
-    internal static void DrawNow(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, NoteEvent note, string label, Geometry g, double numberSize, bool ring = false)
+    internal static void DrawNow(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout,
+        int stringIndex, int fret, string label, Geometry g, double numberSize, bool ring = false)
     {
-        if (PositionOf(layout, note) is not { } at) return;
+        if (PositionOf(layout, stringIndex, fret) is not { } at) return;
         var colour = ink(IsLight(ink) ? "FretNow" : "InstrumentCurrent");
         d.Ellipse(colour.WithOpacity(HaloOpacity), null, at.X, at.Y, g.Radius + HaloGrow, g.Radius + HaloGrow);
         if (ring) { DrawRing(d, ink, at, label, colour, g, numberSize, bold: true); return; }
@@ -102,17 +103,19 @@ internal static class FretboardPlaybackMarkers
     }
 
     /// <summary>A released sounding note at a rest: a hollow ring in the past colour, the number kept faint.</summary>
-    internal static void DrawReleasedNow(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, NoteEvent note, string label, Geometry g, double numberSize)
+    internal static void DrawReleasedNow(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout,
+        int stringIndex, int fret, string label, Geometry g, double numberSize)
     {
-        if (PositionOf(layout, note) is not { } at) return;
+        if (PositionOf(layout, stringIndex, fret) is not { } at) return;
         d.Ellipse(null, new UiStroke(ink("InstrumentPast").WithOpacity(ReleasedRingOpacity), ReleasedRingWidth), at.X, at.Y, g.Radius, g.Radius);
         DrawNumber(d, ink, at, label, ink("InstrumentLegible").WithOpacity(ReleasedRingOpacity), numberSize, bold: false);
     }
 
     /// <summary>The next move: a tinted fill with a thick outline in its colour (an outline, never a glowing note).</summary>
-    internal static void DrawNext(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, NoteEvent note, string label, Geometry g, double numberSize, bool ring = false)
+    internal static void DrawNext(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout,
+        int stringIndex, int fret, string label, Geometry g, double numberSize, bool ring = false)
     {
-        if (PositionOf(layout, note) is not { } at) return;
+        if (PositionOf(layout, stringIndex, fret) is not { } at) return;
         var colour = ink("InstrumentNext");
         if (ring) { DrawRing(d, ink, at, label, colour, g, numberSize, bold: false); return; }
         var light = IsLight(ink);
@@ -122,9 +125,10 @@ internal static class FretboardPlaybackMarkers
     }
 
     /// <summary>An upcoming move: the accent at its depth brightness, outlined in the accent.</summary>
-    internal static void DrawUpcoming(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, NoteEvent note, string label, Geometry g, double numberSize, double brightness, bool ring = false)
+    internal static void DrawUpcoming(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout,
+        int stringIndex, int fret, string label, Geometry g, double numberSize, double brightness, bool ring = false)
     {
-        if (PositionOf(layout, note) is not { } at) return;
+        if (PositionOf(layout, stringIndex, fret) is not { } at) return;
         var accent = ink("InstrumentAccent");
         if (ring) { DrawRing(d, ink, at, label, accent.WithOpacity(brightness), g, numberSize, bold: false); return; }
         var fill = accent.WithOpacity(brightness);
@@ -133,9 +137,10 @@ internal static class FretboardPlaybackMarkers
     }
 
     /// <summary>A recently released note: the past colour fading at its brightness, with the panel's own thin outline.</summary>
-    internal static void DrawRecent(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, NoteEvent note, string label, Geometry g, double numberSize, double brightness)
+    internal static void DrawRecent(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout,
+        int stringIndex, int fret, string label, Geometry g, double numberSize, double brightness)
     {
-        if (PositionOf(layout, note) is not { } at) return;
+        if (PositionOf(layout, stringIndex, fret) is not { } at) return;
         if (IsLight(ink))
         {
             // light: a white disc with a grey ring and a grey number
@@ -150,11 +155,11 @@ internal static class FretboardPlaybackMarkers
         DrawNumber(d, ink, at, label, fill, numberSize, bold: false);
     }
 
-    /// <summary>The technique tag pill of a sounding or next note: above the marker, or beside it when there is no room above the board.</summary>
-    internal static void DrawTag(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, NoteEvent note, Geometry g, double numberScale, UiColor roleColour)
+    /// <summary>The technique tag pill of a sounding or next note, over the fret it shows: above the marker, or beside it when there is no room above the board.</summary>
+    internal static void DrawTag(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, NoteEvent note, int fret, Geometry g, double numberScale, UiColor roleColour)
     {
         if (note.Technique is not { Length: > 0 } tag || note.Strum != 0) return;
-        if (PositionOf(layout, note) is not { } at) return;
+        if (PositionOf(layout, note.StringIndex, fret) is not { } at) return;
         var width = Math.Max(TagMinWidth, tag.Length * TagCharWidth + TagPadding) * numberScale;
         var height = TagHeight * numberScale;
         var above = at.Y - g.Radius - TagLift * numberScale;
@@ -188,8 +193,9 @@ internal static class FretboardPlaybackMarkers
         DrawNumber(d, ink, at, label, colour, numberSize, bold, over: ink("InstrumentBoard"));
     }
 
-    private static UiPoint? PositionOf(FretboardGeometryRules.Layout layout, NoteEvent note) =>
-        note.StringIndex < 0 || note.StringIndex >= layout.Strings ? null : FretboardGeometryRules.PositionOfTab(layout, note.StringIndex, note.Fret);
+    /// <summary>Where a marker sits: the string and the fret it shows (a slid note shows the fret it has slid to, not its written one).</summary>
+    private static UiPoint? PositionOf(FretboardGeometryRules.Layout layout, int stringIndex, int fret) =>
+        stringIndex < 0 || stringIndex >= layout.Strings ? null : FretboardGeometryRules.PositionOfTab(layout, stringIndex, fret);
 
     /// <summary>A marker's number, inked for contrast on the marker's surface: its fill over the board, or <paramref name="over"/> when it is translucent.</summary>
     private static void DrawNumber(IDrawContext d, Func<string, UiColor> ink, UiPoint at, string label, UiColor fill, double size, bool bold, UiColor? over = null)

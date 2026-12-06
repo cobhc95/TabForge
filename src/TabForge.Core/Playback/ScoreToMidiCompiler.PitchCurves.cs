@@ -113,7 +113,8 @@ internal sealed partial class ScoreToMidiCompiler
     }
 
     // Standard slide: hold the fretted pitch, then move to the target in the last part of the note.
-    private const double SlideStart = 0.55, SlideEnd = 0.95;
+    // The fretboard's glide window (NoteEvent.SlideStartMs / SlideEndMs) is built from these same fractions, so the dot lands when the pitch does.
+    internal const double SlideStart = 0.55, SlideEnd = 0.95;
 
     /// <summary>The moments a curve gets a wheel value: the ends, every vibrato sample and the corners of each bend, whammy, slide and trem bar shape.</summary>
     private static SortedSet<double> CurveTimes(double onset, double duration, (double Fraction, double Semitones)[] bendPoints, (double Fraction, double Semitones)[] whammyPoints,

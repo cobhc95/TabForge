@@ -20,8 +20,8 @@ namespace TabForge.Avalonia.Platform;
 // Tests: TabForge.Avalonia.Tests.InstrumentPanelViewTests.
 public sealed partial class InstrumentPanelView
 {
-    /// <summary>The label inside a marker: its note name when note names are on, else its fret number.</summary>
-    private string LabelOf(NoteEvent note) => NoteNameOf(note.StringIndex, note.Fret) ?? FretLabel(ShownFret(note.StringIndex, note.Fret));
+    /// <summary>The label inside a marker at a string and the fret it shows: its note name when note names are on, else its fret number.</summary>
+    private string LabelOf(int stringIndex, int fret) => NoteNameOf(stringIndex, fret) ?? FretLabel(ShownFret(stringIndex, fret));
 
     /// <summary>The fret number a marker shows: the written fret plus its string's capo, so the dot names its real place on the neck.</summary>
     private int ShownFret(int stringIndex, int writtenFret) =>
@@ -53,16 +53,16 @@ public sealed partial class InstrumentPanelView
     /// <summary>The dead-note mark: the ring's stroke width, the X's stroke width, and the X's arm length as a share of the note radius.</summary>
     private const double DeadRingWidth = 1.8, DeadCrossWidth = 1.6, DeadCrossArm = 0.7;
 
-    /// <summary>The cell of a dead note: an outlined ring crossed by an X, in the cursor's colour.</summary>
-    private void MarkDead(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, int stringIndex, int fret, double radius)
+    /// <summary>The cell of a dead note: an outlined ring crossed by an X, in the cursor's colour (or the playing role's <paramref name="colour"/>).</summary>
+    private void MarkDead(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, int stringIndex, int fret, double radius, UiColor? colour = null)
     {
         if (stringIndex < 0 || stringIndex >= layout.Strings) return;
         var p = FretboardGeometryRules.PositionOfTab(layout, stringIndex, fret);
-        var colour = ink("InstrumentCurrent");
-        d.Ellipse(null, new UiStroke(colour, DeadRingWidth), p.X, p.Y, radius, radius);
+        var ring = colour ?? ink("InstrumentCurrent");
+        d.Ellipse(null, new UiStroke(ring, DeadRingWidth), p.X, p.Y, radius, radius);
         var arm = radius * DeadCrossArm;
-        d.Line(new UiStroke(colour, DeadCrossWidth), p.X - arm, p.Y - arm, p.X + arm, p.Y + arm);
-        d.Line(new UiStroke(colour, DeadCrossWidth), p.X - arm, p.Y + arm, p.X + arm, p.Y - arm);
+        d.Line(new UiStroke(ring, DeadCrossWidth), p.X - arm, p.Y - arm, p.X + arm, p.Y + arm);
+        d.Line(new UiStroke(ring, DeadCrossWidth), p.X - arm, p.Y + arm, p.X + arm, p.Y - arm);
     }
 
     /// <summary>The pitch name a marker shows under the note names setting; null shows the fret number.

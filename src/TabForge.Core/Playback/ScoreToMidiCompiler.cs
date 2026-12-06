@@ -58,6 +58,11 @@ internal sealed partial class ScoreToMidiCompiler
         public double HeldSemitones;
         /// <summary>Where the note ends as written, before dead / palm-mute / staccato cuts: a tie that follows from there is still contiguous.</summary>
         public double WrittenEndMs;
+        /// <summary>The fretboard's view of the latest slide (-1 = none): the fret it lands on and its glide. It is handed to its owner (the note, or the
+        /// continuation <see cref="SlideOwner"/>) only when the next merged beat lands on it; a beat that does not land drops it.</summary>
+        public int SlideToFret = -1;
+        public double SlideStartMs, SlideEndMs;
+        public NoteContinuation? SlideOwner;
     }
 
     public ScoreToMidiCompiler(SongProject project, PlaybackOptions opt, IReadOnlyList<int>? playbackOrder = null,
