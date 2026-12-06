@@ -5,7 +5,7 @@ using TabForge.Services.Import;
 
 namespace TabForge.Avalonia.Platform;
 
-// Owns: decoding PNG and JPEG pictures to grey for the PDF picture import (in the import worker): the size is read from the header and
+// Owns: decoding PNG, JPEG and GIF pictures (no other format reaches the native codecs) to grey for the PDF picture import (in the import worker): the size is read from the header and
 //   checked before any pixel is decoded, rows are decoded one at a time and box-averaged down so the long side fits, transparency is
 //   laid on white paper.
 // Does not own: which pictures are read or the pixel budget (PdfImageRef), or what is on them (RasterPageReader).
@@ -15,9 +15,11 @@ internal sealed class SkiaPictureDecoder : IPictureDecoder
 {
     public GreyImage? Decode(ReadOnlySpan<byte> data, long maxPixels, int maxLongSide)
     {
+        // SKCodec sniffs every format it knows (BMP, ICO, WBMP, WebP...): only JPEG, PNG and GIF are handed to it, and kept by what it found.
+        if (PdfImageRef.KindOf(data) is null) return null;
         using var skData = SKData.CreateCopy(data.ToArray());
         using var codec = SKCodec.Create(skData);
-        if (codec is null) return null;
+        if (codec is null || codec.EncodedFormat is not (SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png or SKEncodedImageFormat.Gif)) return null;
         int width = codec.Info.Width, height = codec.Info.Height;
         if (width <= 0 || height <= 0 || (long)width * height > maxPixels) return null;   // header size: nothing decoded yet
         var factor = Math.Max(1, (Math.Max(width, height) + maxLongSide - 1) / maxLongSide);

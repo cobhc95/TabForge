@@ -122,6 +122,9 @@ public sealed class ImportContext
     /// <summary>Decodes JPEG and picture files for the PDF and picture import (the app's SkiaSharp decoder in the import worker); null = only
     /// FlateDecode page pictures can be read.</summary>
     internal IPictureDecoder? Pictures { get; init; }
+    /// <summary>Pixels the pictures painted into the pages of the PDF being read may still decode, shared by all its pages (a field: pages are
+    /// painted in parallel and count with Interlocked); the PDF import sets it when it starts.</summary>
+    internal long PicturePixelsLeft = InputLimits.MaxPdfImagePixelsInAll;
     /// <summary>The open notice when a TuxGuitar import approximated or dropped file data (null when nothing was lost).</summary>
     public string? TuxGuitarNotice { get; internal set; }
 

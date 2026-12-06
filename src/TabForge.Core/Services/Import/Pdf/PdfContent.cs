@@ -15,8 +15,12 @@ internal sealed partial class PdfContent
     private readonly Dictionary<object, int> _fontIndex = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<object> _activeForms = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<(int, int, long, long)> _seenGlyphs = new();
+    private readonly Dictionary<PdfStream, byte[]> _forms = new(ReferenceEqualityComparer.Instance);
     private PdfPage _page = new();
     private long _operators;
+    /// <summary>Path points and shown characters of every page so far (InputLimits caps the document), and the bytes of the cached forms.</summary>
+    private long _pathPoints, _textChars, _formBytes;
+    private const long MaxCachedFormBytes = 64L * 1024 * 1024;
 
     private PdfContent(PdfDocument doc, ImportContext context)
     {
@@ -154,9 +158,23 @@ internal sealed partial class PdfContent
             var m = _doc.Resolve(form.Dict.GetValueOrDefault("Matrix")) is List<object?> { Count: 6 } values
                 ? new Matrix(_doc.Number(values[0]), _doc.Number(values[1]), _doc.Number(values[2]), _doc.Number(values[3]), _doc.Number(values[4]), _doc.Number(values[5]))
                 : Matrix.Identity;
-            Run(_doc.Decode(form), _doc.Dict(form.Dict.GetValueOrDefault("Resources")) ?? resources, m.Times(state.Ctm), depth + 1);
+            Run(FormContent(form), _doc.Dict(form.Dict.GetValueOrDefault("Resources")) ?? resources, m.Times(state.Ctm), depth + 1);
         }
         finally { _activeForms.Remove(form); }
+    }
+
+    /// <summary>A form's content stream, decoded once: a form drawn many times (on every page, or in a loop of Do) is not inflated and
+    /// charged again. The cache keeps at most <see cref="MaxCachedFormBytes"/>; larger sets are decoded per use.</summary>
+    private byte[] FormContent(PdfStream form)
+    {
+        if (_forms.TryGetValue(form, out var known)) return known;
+        var bytes = _doc.Decode(form);
+        if (_formBytes + bytes.Length <= MaxCachedFormBytes)
+        {
+            _forms[form] = bytes;
+            _formBytes += bytes.Length;
+        }
+        return bytes;
     }
 
     private static double Num(List<object?> operands, int index) =>

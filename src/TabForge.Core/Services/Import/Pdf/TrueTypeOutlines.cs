@@ -1,4 +1,4 @@
-namespace TabForge.Services.Import;
+﻿namespace TabForge.Services.Import;
 
 // Owns: the glyph outlines of an embedded TrueType font program (a PDF's FontFile2): the table directory, head, loca, glyf (simple and
 //   composite glyphs, quadratic curves flattened) and the cmap subtables that map a character code to a glyph, all bounded.
@@ -7,7 +7,7 @@ namespace TabForge.Services.Import;
 /// <summary>A TrueType font program read for its outlines: each glyph as closed contours of (x, y) pairs in em units.</summary>
 internal sealed class TrueTypeOutlines
 {
-    private const int MaxPoints = 4_000, MaxDepth = 4, CurveSteps = 4;
+    private const int MaxPoints = 4_000, MaxParts = 256, MaxDepth = 4, CurveSteps = 4;
     private readonly byte[] _data;
     private readonly int _glyf, _glyfEnd, _loca, _cmap, _cmapEnd;
     private readonly bool _longLoca;
@@ -114,10 +114,10 @@ internal sealed class TrueTypeOutlines
     }
 
     /// <summary>The contours of glyph <paramref name="glyph"/> in em units, or null when it is out of range or broken.</summary>
-    public List<double[]>? Outline(int glyph)
+    public List<double[]>? Outline(int glyph, Action? check = null)
     {
         var contours = new List<double[]>();
-        try { Glyph(glyph, 1, 0, 0, 1, 0, 0, 0, contours); }
+        try { Glyph(glyph, 1, 0, 0, 1, 0, 0, 0, contours, new Walk(check)); }
         catch (Exception ex) when (ex is InvalidDataException or IndexOutOfRangeException or ArgumentOutOfRangeException)
         {
             Log.Trace.Error(Log.Trace.Import, "PDF TrueType glyph: " + ex.Message);
@@ -131,25 +131,42 @@ internal sealed class TrueTypeOutlines
         if (glyph < 0 || glyph >= GlyphCount) return (0, 0);
         int start = _longLoca ? (int)U32(_loca + 4 * glyph) : 2 * U16(_loca + 2 * glyph);
         int end = _longLoca ? (int)U32(_loca + 4 * glyph + 4) : 2 * U16(_loca + 2 * glyph + 2);
-        return start < end && _glyf + end <= _glyfEnd ? (_glyf + start, _glyf + end) : (0, 0);
+        return start >= 0 && start < end && _glyf + end <= _glyfEnd ? (_glyf + start, _glyf + end) : (0, 0);
     }
 
-    private void Glyph(int glyph, double a, double b, double c, double d, double e, double f, int depth, List<double[]> contours)
+    /// <summary>One Outline call: the points and composite parts read so far (capped in total, since parts can repeat a glyph 64 times a
+    /// level) and the composite glyphs being read (a part that names one of them is refused).</summary>
+    private sealed class Walk(Action? check)
+    {
+        public int Points, Parts;
+        public readonly List<int> Open = new();
+        public readonly Action? Check = check;
+    }
+
+    private void Glyph(int glyph, double a, double b, double c, double d, double e, double f, int depth, List<double[]> contours, Walk walk)
     {
         if (depth > MaxDepth) throw new InvalidDataException("TrueType composite glyphs nest too deep");
+        if (walk.Open.Contains(glyph)) throw new InvalidDataException("TrueType composite glyph refers to itself");
         var (at, end) = Range(glyph);
         if (at == 0) return;
         var contoursCount = S16(at);
-        if (contoursCount >= 0) Simple(at, contoursCount, a, b, c, d, e, f, contours);
-        else Composite(at + 10, end, a, b, c, d, e, f, depth, contours);
+        if (contoursCount >= 0)
+        {
+            Simple(at, contoursCount, a, b, c, d, e, f, contours, walk);
+            return;
+        }
+        walk.Open.Add(glyph);
+        Composite(at + 10, end, a, b, c, d, e, f, depth, contours, walk);
+        walk.Open.RemoveAt(walk.Open.Count - 1);
     }
 
-    private void Simple(int at, int count, double a, double b, double c, double d, double e, double f, List<double[]> contours)
+    private void Simple(int at, int count, double a, double b, double c, double d, double e, double f, List<double[]> contours, Walk walk)
     {
         var ends = new int[count];
         for (var i = 0; i < count; i++) ends[i] = U16(at + 10 + 2 * i);
         var points = count == 0 ? 0 : ends[^1] + 1;
-        if (points > MaxPoints) throw new InvalidDataException("TrueType glyph too complex");
+        walk.Points += points;
+        if (walk.Points > MaxPoints) throw new InvalidDataException("TrueType glyph too complex");
         var p = at + 10 + 2 * count;
         p += 2 + U16(p);
         var flags = new byte[points];
@@ -214,10 +231,12 @@ internal sealed class TrueTypeOutlines
         }
     }
 
-    private void Composite(int p, int end, double a, double b, double c, double d, double e, double f, int depth, List<double[]> contours)
+    private void Composite(int p, int end, double a, double b, double c, double d, double e, double f, int depth, List<double[]> contours, Walk walk)
     {
         for (var parts = 0; p + 4 <= end && parts < 64; parts++)
         {
+            if (++walk.Parts > MaxParts) throw new InvalidDataException("TrueType composite glyph has too many parts");
+            if ((walk.Parts & 63) == 0) walk.Check?.Invoke();
             int flags = U16(p), glyph = U16(p + 2);
             p += 4;
             double dx, dy;
@@ -229,7 +248,7 @@ internal sealed class TrueTypeOutlines
             else if ((flags & 0x80) != 0) { sa = S16(p) / 16384.0; sb = S16(p + 2) / 16384.0; sc = S16(p + 4) / 16384.0; sd = S16(p + 6) / 16384.0; p += 8; }
             if ((flags & 2) == 0) dx = dy = 0;   // point matching is not supported: the part keeps its own place
             // The part's matrix, then the parent's.
-            Glyph(glyph, sa * a + sb * c, sa * b + sb * d, sc * a + sd * c, sc * b + sd * d, dx * a + dy * c + e, dx * b + dy * d + f, depth + 1, contours);
+            Glyph(glyph, sa * a + sb * c, sa * b + sb * d, sc * a + sd * c, sc * b + sd * d, dx * a + dy * c + e, dx * b + dy * d + f, depth + 1, contours, walk);
             if ((flags & 0x20) == 0) break;
         }
     }

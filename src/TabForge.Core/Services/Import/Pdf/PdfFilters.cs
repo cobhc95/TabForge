@@ -1,10 +1,11 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using TabForge.Services.Files;
 
 namespace TabForge.Services.Import;
 
-// Owns: decoding PDF streams: FlateDecode inflated in chunks under a per-stream cap, a running cap for the whole file and a ratio cap
-//   against the file size, and the PNG predictors cross-reference streams use. Any other filter is refused as an unsupported structure.
+// Owns: decoding PDF streams: FlateDecode inflated in chunks under a per-stream cap, a running cap for the whole file (inflated bytes,
+//   unfiltered copies and the page pictures' bytes, see Charge) and a ratio cap against the file size, and the PNG predictors
+//   cross-reference streams use. Any other filter is refused as an unsupported structure.
 // Does not own: finding streams (PdfDocument).
 // Tests: PdfImportTests.
 /// <summary>The stream decoder of one PDF import; it counts every inflated byte of the file against its budget.</summary>
@@ -15,15 +16,23 @@ internal sealed class PdfFilters
     public PdfFilters(long fileBytes) =>
         _left = Math.Min(InputLimits.MaxPdfInflatedBytes, fileBytes * InputLimits.MaxPdfInflateRatio + 1024 * 1024);
 
+    /// <summary>Counts <paramref name="bytes"/> made from the file against its budget; throws the standard error once it is spent. Thread-safe
+    /// (page pictures are decoded in parallel).</summary>
+    public void Charge(long bytes)
+    {
+        if (Interlocked.Add(ref _left, -bytes) < 0) throw PdfDocument.Bad();
+    }
+
     public byte[] Decode(PdfDocument doc, PdfStream stream)
     {
-        var data = stream.Source.AsSpan(stream.Start, stream.Length).ToArray();
         var filters = doc.Resolve(stream.Dict.GetValueOrDefault("Filter")) switch
         {
             PdfName single => new List<object?> { single },
             List<object?> list => list,
             _ => new List<object?>(),
         };
+        if (filters.Count == 0) Charge(stream.Length);   // an unfiltered copy costs as much as an inflated one
+        var data = stream.Source.AsSpan(stream.Start, stream.Length).ToArray();
         var parms = doc.Resolve(stream.Dict.GetValueOrDefault("DecodeParms") ?? stream.Dict.GetValueOrDefault("DP"));
         for (var i = 0; i < filters.Count; i++)
         {
@@ -54,8 +63,8 @@ internal sealed class PdfFilters
             catch (InvalidDataException) when (output.Length > 0) { break; }
             catch (InvalidDataException ex) { throw new InvalidDataException(PdfDocument.Standard, ex); }
             if (read == 0) break;
-            if (output.Length + read > InputLimits.MaxPdfStreamBytes || read > _left) throw PdfDocument.Bad();
-            _left -= read;
+            if (output.Length + read > InputLimits.MaxPdfStreamBytes) throw PdfDocument.Bad();
+            Charge(read);
             output.Write(chunk, 0, read);
         }
         return output.ToArray();

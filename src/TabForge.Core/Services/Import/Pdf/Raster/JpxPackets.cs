@@ -1,4 +1,4 @@
-namespace TabForge.Services.Import;
+﻿namespace TabForge.Services.Import;
 
 /// <summary>A code-block: its area in subband coordinates, what the packet headers said about it and where its bytes lie in the tile data.</summary>
 internal sealed class JpxBlock(int x0, int y0, int x1, int y1)
@@ -246,7 +246,7 @@ internal sealed class JpxPackets
     /// <summary>One packet: its header (B.10) and then its code-block bytes. False when the tile data ran out (the rest of the tile stays as read).</summary>
     private bool Packet(int c, int r, int k, int layer)
     {
-        if ((++_packets & 255) == 0) _check?.Invoke();
+        if ((++_packets & 15) == 0) _check?.Invoke();
         var data = _tile.Data;
         if (_tile.Cod.Sop && _pos + 6 <= data.Length && data[_pos] == 0xFF && data[_pos + 1] == 0x91) _pos += 6;
         if (_pos >= data.Length) return false;
@@ -398,6 +398,7 @@ internal sealed class JpxPackets
         var full = comp.Resolutions[top];
         int width = full.X1 - full.X0, height = full.Y1 - full.Y0;
         if (width <= 0 || height <= 0) return ([], full.X0, full.Y0, 0, 0);
+        if ((long)width * height * sizeof(float) > JpxDecoder.MaxWorkingBytes) throw JpxDecoder.TooLarge();
         var plane = new float[width * height];
         var style = _tile.Styles[c];
         for (var r = 0; r <= top; r++)

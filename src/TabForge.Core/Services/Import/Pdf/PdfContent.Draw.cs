@@ -61,6 +61,8 @@ internal sealed partial class PdfContent
     private bool PathOperator(string name, List<object?> o, PathBuilder path, ref State state)
     {
         var ctm = state.Ctm;
+        var points = name switch { "m" or "l" => 1, "c" or "v" or "y" => 3, "re" => 4, _ => 0 };
+        if (points > 0 && (_pathPoints += points) > InputLimits.MaxPdfPathPointsInAll) throw PdfDocument.Bad();
         switch (name)
         {
             case "cm":

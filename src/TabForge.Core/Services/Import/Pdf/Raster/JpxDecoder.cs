@@ -57,6 +57,11 @@ internal sealed class JpxDecoder
 
     internal static InvalidDataException Bad() => new(Damaged);
 
+    /// <summary>Working memory of one tile: its float sum and one component plane at the chosen reduction (area x 4 bytes each).</summary>
+    internal const long MaxWorkingBytes = 1L << 30;
+
+    internal static InvalidDataException TooLarge() => Unsupported("tiles too large to decode in memory");
+
     private static InvalidDataException Unsupported(string what) => new($"This JPEG 2000 picture uses {what}, which TabForge cannot read.");
 
     /// <summary>
@@ -350,6 +355,8 @@ internal sealed class JpxDecoder
             var weights = Weights(tile, out var constant);
             int rx0 = CeilShift(tx0, reduce), rx1 = CeilShift(tx1, reduce), ry0 = CeilShift(ty0, reduce), ry1 = CeilShift(ty1, reduce);
             if (rx1 <= rx0 || ry1 <= ry0) continue;
+            // The sum and one component plane at a time, before either is allocated (a single huge tile cannot be decoded in parts).
+            if ((long)(rx1 - rx0) * (ry1 - ry0) * sizeof(float) * (used + 1) > MaxWorkingBytes) throw TooLarge();
             var sum = new float[(rx1 - rx0) * (ry1 - ry0)];
             if (tile is not null)
             {

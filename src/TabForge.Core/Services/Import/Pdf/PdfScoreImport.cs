@@ -1,4 +1,4 @@
-using TabForge.Models;
+﻿using TabForge.Models;
 using TabForge.Services.Files;
 
 namespace TabForge.Services.Import;
@@ -54,15 +54,15 @@ internal static class PdfScoreImport
     public const string NoPictureDecoder = "This picture format can be read only inside the TabForge app.";
     public const string TooManyPixels = "The pictures in this file are too large to read (over 100 megapixels each, or 4,000 megapixels in all).";
 
-    public static PdfImportResult Read(byte[] raw, string path, ImportContext context) => Guarded(() => ReadPdf(raw, path, context));
+    public static PdfImportResult Read(byte[] raw, string path, ImportContext context) => Guarded(context, () => ReadPdf(raw, path, context));
 
     /// <summary>Reads a picture file (PNG or JPEG) as one page of tab: one picture is one song.</summary>
-    public static PdfImportResult ReadPicture(byte[] raw, string path, ImportContext context) => Guarded(() =>
+    public static PdfImportResult ReadPicture(byte[] raw, string path, ImportContext context) => Guarded(context, () =>
     {
         if (Path.GetExtension(path).Equals(".svg", StringComparison.OrdinalIgnoreCase)) return ReadSvg(raw, path, context);
         var set = new PdfPageSet();
         var page = new PdfPage { Area = 1 };
-        page.Images.Add(PdfImageRef.ForFile(raw));
+        page.Images.Add(PdfImageRef.ForFile(raw, Path.GetExtension(path)));
         set.Pages.Add(page);
         var review = new List<PdfReviewItem>();
         RasterPageReader.Read(set, context, review);
@@ -79,8 +79,9 @@ internal static class PdfScoreImport
         return FromPages(set, review, path, context, SvgKind);
     }
 
-    private static PdfImportResult Guarded(Func<PdfImportResult> read)
+    private static PdfImportResult Guarded(ImportContext context, Func<PdfImportResult> read)
     {
+        context.PicturePixelsLeft = InputLimits.MaxPdfImagePixelsInAll;
         try { return read(); }
         catch (Exception ex) when (ex is not (InvalidDataException or OperationCanceledException or OutOfMemoryException))
         {
@@ -146,7 +147,7 @@ internal static class PdfScoreImport
     private static bool Paint(PdfPageSet set, ImportContext context)
     {
         var painted = false;
-        foreach (var font in set.Fonts) _ = font.Program?.Value;   // read once, here, before pages are painted in parallel
+        foreach (var font in set.Fonts) (_, _) = (font.Program?.Value, font.Bitmaps?.Value);   // read once, here, before pages are painted in parallel
         foreach (var page in set.Pages)
         {
             context.Check();
@@ -195,7 +196,14 @@ internal static class PdfScoreImport
     {
         if (document.Dict(document.Trailer.GetValueOrDefault("Root"))?.GetValueOrDefault(AttachedSongKey) is not { } reference
             || document.Resolve(reference) is not PdfStream stream || stream.Length > InputLimits.MaxTforgeFileBytes) return null;
-        try { return Project.ProjectService.RestorePersistedBytes(document.Decode(stream)); }
+        try
+        {
+            // Validated like a .tforge from disk and migrated the same way; only the music is kept (SharedSong), whatever the file carries.
+            var song = Project.ProjectService.RestorePersistedBytes(document.Decode(stream));
+            Project.ProjectService.RunLoadMigrations(song);
+            Project.SharedSong.Strip(song);
+            return song;
+        }
         catch (InvalidDataException ex)
         {
             Log.Trace.Error(Log.Trace.Import, "PDF attached song: " + ex.Message);

@@ -1,6 +1,7 @@
-using TabForge.Documents;
+﻿using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Services.Bars;
+using TabForge.Services.Files;
 using TabForge.Services.Midi;
 using TabForge.Services.Tracks;
 
@@ -43,6 +44,7 @@ public static class PdfImportMerge
     /// song's bar count and bar settings; false when nothing changed.</summary>
     public static bool IntoSong(IEditableDocument document, PdfImportPlan plan, List<string> notes)
     {
+        CheckFits(document.Project, plan);
         return DocumentEdits.Run(document, project =>
         {
             if (plan.Picks.Count == 0) return false;
@@ -66,6 +68,44 @@ public static class PdfImportMerge
         }, label: UndoLabel).Changed;
     }
 
+    /// <summary>
+    /// Refuses (with the reason) tracks the open song cannot take: more than <see cref="InputLimits.MaxTracks"/> tracks, or a song over the
+    /// project limits once they are in. Checked on copies before the edit, since the validator repairs what it reads and an edit is not undone.
+    /// </summary>
+    private static void CheckFits(SongProject song, PdfImportPlan plan)
+    {
+        var tracks = song.Tracks.Count + plan.Picks.Count(p => p.Landing.New);
+        if (tracks > InputLimits.MaxTracks)
+            throw new InvalidDataException($"The song would have {tracks} tracks, and a song holds at most {InputLimits.MaxTracks}. Choose fewer tracks.");
+        if (plan.Picks.Count == 0) return;
+        try
+        {
+            // Copied through the undo encoder (it clones and validates without reaching into the project services from here).
+            var encoder = new ProjectStateEncoder();
+            var trial = encoder.Restore(encoder.Encode(song), null, validate: false);
+            var bars = Math.Max(1, trial.Tracks.Count == 0 ? 0 : trial.Tracks.Max(t => t.Measures.Count));
+            // In the order the edit places them: replacements, then the new tracks.
+            foreach (var pick in plan.Picks.Where(p => !p.Landing.New).Concat(plan.Picks.Where(p => p.Landing.New).OrderBy(p => p.Landing.Index)))
+            {
+                if (!pick.Landing.New && pick.Landing.Index >= trial.Tracks.Count) continue;
+                var track = encoder.Restore(encoder.Encode(new SongProject { Tracks = { pick.Track } }), null, validate: false).Tracks[0];
+                Fit(track, bars);
+                FreshId(track, trial, pick.Landing.New ? null : trial.Tracks[pick.Landing.Index]);
+                if (pick.Landing.New) trial.Tracks.Add(track);
+                else trial.Tracks[pick.Landing.Index] = track;
+            }
+            encoder.Restore(encoder.Encode(trial), null, validate: true);
+        }
+        catch (InvalidDataException ex) { throw new InvalidDataException("The chosen tracks do not fit into the open song: " + ex.Message, ex); }
+    }
+
+    /// <summary>Gives <paramref name="track"/> a new id when <paramref name="song"/> already has one with its id (a TabForge PDF of this very song keeps
+    /// its tracks' ids); the track it replaces does not count.</summary>
+    private static void FreshId(TrackModel track, SongProject song, TrackModel? replaced)
+    {
+        if (song.Tracks.Any(t => !ReferenceEquals(t, replaced) && !ReferenceEquals(t, track) && t.Id == track.Id)) track.Id = Guid.NewGuid();
+    }
+
     /// <summary>The import notice: every file's own notice under its file name, then the merge's lines; null when there is nothing to say.</summary>
     public static string? Notice(IEnumerable<PdfImportSource> sources, IEnumerable<string> notes)
     {
@@ -79,6 +119,7 @@ public static class PdfImportMerge
     {
         var track = pick.Track;
         track.Name = pick.Name;
+        FreshId(track, song, replaced);
         if (track.Kind == TrackKind.Drums) track.MidiChannel = 9;
         else
         {

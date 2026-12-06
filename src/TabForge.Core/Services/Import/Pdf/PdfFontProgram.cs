@@ -29,28 +29,38 @@ internal sealed class PdfFontProgram
     }
 
     /// <summary>The contours (em units, y up, origin at the glyph origin) of the glyph code <paramref name="code"/> shows, or null.</summary>
-    public List<double[]>? Outline(int code, string? name)
+    public List<double[]>? Outline(int code, string? name, Action? check = null)
     {
         lock (_lock)
         {
             if (_cache.TryGetValue(code, out var known)) return known;
-            var outline = Find(code, name);
-            if (_cache.Count < MaxCached) _cache[code] = outline;
-            return outline;
         }
+        // Read outside the lock (the programs are read-only), so one slow glyph does not hold up the pages painted beside it.
+        var outline = Find(code, name, check);
+        lock (_lock)
+        {
+            if (_cache.Count < MaxCached) _cache.TryAdd(code, outline);
+        }
+        return outline;
     }
 
-    private List<double[]>? Find(int code, string? name)
+    private List<double[]>? Find(int code, string? name, Action? check)
     {
         if (_cff is { } cff)
         {
-            var glyph = _cid ? code : name is not null && cff.GlyphNamed(name) is var named and > 0 ? named : cff.GlyphOfCode(code);
+            int glyph;
+            try { glyph = _cid ? code : name is not null && cff.GlyphNamed(name) is var named and > 0 ? named : cff.GlyphOfCode(code); }
+            catch (IndexOutOfRangeException ex)
+            {
+                Log.Trace.Error(Log.Trace.Import, "PDF CFF glyph name: " + ex.Message);
+                return null;
+            }
             return glyph > 0 ? cff.Outline(glyph) : null;
         }
         if (_trueType is not { } trueType) return null;
         int gid;
         if (_cid) gid = _cidToGlyph is { } map ? (2 * code + 1 < map.Length ? map[2 * code] << 8 | map[2 * code + 1] : 0) : code;
         else gid = trueType.GlyphOfCode(code);
-        return gid > 0 ? trueType.Outline(gid) : null;
+        return gid > 0 ? trueType.Outline(gid, check) : null;
     }
 }

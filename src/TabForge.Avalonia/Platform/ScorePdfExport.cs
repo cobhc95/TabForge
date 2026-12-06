@@ -160,13 +160,14 @@ public static partial class ScorePdfExport
     }
 
     /// <summary>
-    /// Attaches the whole song as a .tforge file, so File > Import > PDF opens it exactly (the pages are pictures). A song over the project
-    /// size limit is left out: the PDF itself still matters more than the attachment.
+    /// Attaches the song's music as a .tforge file (a stripped copy, <see cref="SharedSong"/>: no plug-ins, audio or file paths; the open song is
+    /// not changed), so File > Import > PDF opens it exactly (the pages are pictures). A song over the project size limit is left out: the PDF
+    /// itself still matters more than the attachment.
     /// </summary>
     private static void AttachSong(ScorePdfWriter writer, SongProject song)
     {
         byte[] bytes;
-        try { bytes = ProjectService.PersistBytes(song); }
+        try { bytes = ProjectService.PersistBytes(SharedSong.Copy(song)); }
         catch (InvalidDataException ex)
         {
             TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, "PDF export: song attachment left out: " + ex.Message);

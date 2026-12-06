@@ -140,9 +140,7 @@ public static partial class ProjectService
                           ?? throw new InvalidDataException("The TabForge project is empty or invalid.");
             if (!hasFormatVersion) project.FormatVersion = LegacyCompactedFormatVersion;
             ProjectValidator.Validate(project);
-            MigrateRepeatGroupsToOneClip(project);
-            MigrateLoopGroupsToSeparateTakes(project);
-            RepairGp3To5PalmMuteDurations(project);
+            RunLoadMigrations(project);
             // (a ladder-tuned guitar/bass keeps its Kind and TAB; the instrument panel follows the instrument: InstrumentViewRules)
             project.IsDirty = false;
             return project;
@@ -159,6 +157,14 @@ public static partial class ProjectService
         {
             throw new InvalidDataException("TabForge could not read this project file.", ex);
         }
+    }
+
+    /// <summary>The migrations a loaded project goes through (a .tforge from disk, and the song a TabForge PDF carries).</summary>
+    internal static void RunLoadMigrations(SongProject project)
+    {
+        MigrateRepeatGroupsToOneClip(project);
+        MigrateLoopGroupsToSeparateTakes(project);
+        RepairGp3To5PalmMuteDurations(project);
     }
 
     /// <summary>

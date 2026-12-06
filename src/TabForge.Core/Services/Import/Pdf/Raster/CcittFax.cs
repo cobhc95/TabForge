@@ -25,19 +25,22 @@ internal sealed class CcittFax
     }
 
     /// <summary>The pixels (1 black, 0 white, row by row) of <paramref name="columns"/> by at most <paramref name="rows"/> (0: until the data or
-    /// its end-of-block mark ends, at most <paramref name="maxRows"/>); null when not one row could be read.</summary>
-    public static byte[]? Decode(byte[] data, int columns, int rows, int k, bool byteAlign, int maxRows, out int rowsRead)
+    /// its end-of-block mark ends, at most <paramref name="maxRows"/>); null when not one row could be read or the size is over
+    /// <paramref name="maxPixels"/>. <paramref name="check"/> (the import's budget) runs every 256 rows.</summary>
+    public static byte[]? Decode(byte[] data, int columns, int rows, int k, bool byteAlign, int maxRows, out int rowsRead, long maxPixels = MaxPixels,
+        Action? check = null)
     {
         rowsRead = 0;
         if (columns is < 1 or > 65_536 || data.Length == 0) return null;
         var limit = rows > 0 ? Math.Min(rows, maxRows) : maxRows;
-        if (limit < 1 || (long)limit * columns > MaxPixels) return null;
+        if (limit < 1 || (long)limit * columns > Math.Min(maxPixels, MaxPixels)) return null;
         var decoder = new CcittFax(data, columns, k, byteAlign);
         var pixels = new byte[(long)limit * columns];
         var reference = new byte[columns];
         var row = new byte[columns];
         for (; rowsRead < limit; rowsRead++)
         {
+            if ((rowsRead & 255) == 0) check?.Invoke();
             Array.Clear(row);
             if (!decoder.Row(reference, row)) break;
             Array.Copy(row, 0, pixels, (long)rowsRead * columns, columns);

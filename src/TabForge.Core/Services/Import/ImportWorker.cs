@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+﻿using System.Buffers.Binary;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Pipes;
@@ -23,7 +23,7 @@ public sealed class ImportWorkerOptions
     /// <summary>Makes the guard that holds the worker (memory limit, CPU time limit, kill on close). The default is the Windows Job Object, a <see cref="PolledLimitChildGuard"/> elsewhere.</summary>
     public Func<long, TimeSpan, IChildProcessGuard> CreateJobGuard { get; init; } =
 #if WINDOWS
-        (jobMemoryLimitBytes, cpuTimeLimit) => new ChildProcessJob(jobMemoryLimitBytes, cpuTimeLimit);
+        (jobMemoryLimitBytes, cpuTimeLimit) => new ChildProcessJob(jobMemoryLimitBytes, cpuTimeLimit, lockDown: true);
 #else
         // macOS / Linux: the parent polls the worker's resident memory and CPU time and kills it over either limit.
         (jobMemoryLimitBytes, cpuTimeLimit) => new PolledLimitChildGuard(jobMemoryLimitBytes, cpuTimeLimit);
@@ -74,6 +74,8 @@ public static class ImportWorker
     private const byte FrameRequest = 1, FrameData = 2, FrameResult = 3, FrameError = 4, FrameNotice = 5;
     private const int MaxRequestBytes = 64 * 1024;
     private const int MaxErrorBytes = 8 * 1024;
+    /// <summary>Notices kept from one import (the worker sends at most six); more come only from a misbehaving worker.</summary>
+    internal const int MaxNotices = 16;
     private const int FlagTestHang = 1, FlagMidiTracks = 2, FlagMidiEngine = 4, FlagMidiDetect = 8;
 
     /// <summary>
@@ -96,7 +98,7 @@ public static class ImportWorker
         if (string.IsNullOrEmpty(exe) || !File.Exists(exe)) throw new ImportWorkerUnavailableException("its program file was not found");
         var pipeName = PipeNames.ImportWorker(PipePrefix, Guid.NewGuid().ToString("N"));
         var pipeToken = PipeAuth.NewToken();
-        var cpuLimit = TimeSpan.FromTicks(Math.Max(budget.Ticks, TimeSpan.FromSeconds(10).Ticks) * 2);
+        var cpuLimit = CpuLimit(budget);
         using var job = options.CreateJobGuard(options.JobMemoryLimitBytes, cpuLimit);
         // No worker without its Job Object (memory / CPU limits, kill-on-close); the caller asks before parsing in-process.
         if (!job.IsActive || options.TestFailJobCreate) throw new ImportWorkerUnavailableException("its memory and time limits could not be set up");
@@ -159,6 +161,9 @@ public static class ImportWorker
         : (context.MidiMode == MidiImportMode.Midi ? FlagMidiTracks : 0) | (context.MidiFingering == MidiFingering.Engine ? FlagMidiEngine : 0)
           | (context.MidiTuning == MidiTuning.Detect ? FlagMidiDetect : 0);
 
+    /// <summary>The worker's CPU-time limit for a time budget: twice the budget, at least 20 seconds (the parent's guard and the worker's own).</summary>
+    private static TimeSpan CpuLimit(TimeSpan budget) => TimeSpan.FromTicks(Math.Max(budget.Ticks, TimeSpan.FromSeconds(10).Ticks) * 2);
+
     /// <summary>Starts the worker process with its pipe name and launch token.</summary>
     private static Process StartWorkerProcess(string exe, string pipeName, string pipeToken)
     {
@@ -191,14 +196,7 @@ public static class ImportWorker
         WriteFrame(pipe, FrameData, raw);
         pipe.Flush();
 
-        var kind = ReadHeader(pipe, out var length);
-        // The worker reports an embedded TabForge project it found but could not use, before its result.
-        while (kind == FrameNotice)
-        {
-            if (length > MaxErrorBytes) throw new InvalidDataException("The import process sent an invalid reply.");
-            notices?.Add(Encoding.UTF8.GetString(ReadPayload(pipe, length)));
-            kind = ReadHeader(pipe, out length);
-        }
+        var kind = ReadNotices(pipe, notices, out var length);
         if (kind == FrameError)
         {
             if (length > MaxErrorBytes) throw new InvalidDataException("The import process sent an invalid reply.");
@@ -212,6 +210,21 @@ public static class ImportWorker
         kill();   // the answer is in: the worker's memory is released now, not when it gets round to exiting
         // The same checks as a .tforge from disk: bounded gunzip, JSON shape, ProjectValidator.
         return ProjectService.RestoreTransferBytes(result);
+    }
+
+    /// <summary>Reads the notice frames the worker sends before its reply (an embedded project it could not use, the import's reports), keeping at
+    /// most <see cref="MaxNotices"/> (the rest are read and dropped); returns the kind and length of the reply frame after them.</summary>
+    internal static byte ReadNotices(Stream pipe, List<string>? notices, out int length)
+    {
+        var kind = ReadHeader(pipe, out length);
+        for (var count = 0; kind == FrameNotice; count++)
+        {
+            if (length > MaxErrorBytes) throw new InvalidDataException("The import process sent an invalid reply.");
+            var text = ReadPayload(pipe, length);
+            if (count < MaxNotices) notices?.Add(Encoding.UTF8.GetString(text));
+            kind = ReadHeader(pipe, out length);
+        }
+        return kind;
     }
 
     private static void LowerPriority()
@@ -247,6 +260,8 @@ public static class ImportWorker
             var path = Encoding.UTF8.GetString(request, 8, request.Length - 8);
             if ((flags & FlagTestHang) != 0) Thread.Sleep(Timeout.Infinite);
             if (FileTypes.IsImportOnly(Path.GetExtension(path))) LowerPriority();   // reading page pictures is long work: the app stays responsive
+            // macOS / Linux: kernel limits on itself as well, so a burst between the parent's polls is stopped (Windows: the Job Object).
+            if (!OperatingSystem.IsWindows()) UnixSelfLimits.Apply(ImportWorkerOptions.Default.JobMemoryLimitBytes, CpuLimit(TimeSpan.FromMilliseconds(budgetMs)));
 
             byte kind;
             byte[] reply;
