@@ -64,7 +64,7 @@ public sealed class PdfImportPromptPresenter
     /// <summary>The line under a track read from notation with no tab (TabForge chose its strings and frets).</summary>
     public const string FromNotationDetail = "notation · frets chosen by TabForge";
     /// <summary>The Add PDFs… picker's filter (the same files File > Import > PDF or picture opens).</summary>
-    public const string FileFilter = "Tab PDF or picture (*.pdf;*.png;*.jpg;*.jpeg;*.gif)|*.pdf;*.png;*.jpg;*.jpeg;*.gif";
+    public const string FileFilter = "Tab PDF or picture (*.pdf;*.png;*.jpg;*.jpeg;*.gif;*.svg)|*.pdf;*.png;*.jpg;*.jpeg;*.gif;*.svg";
 
     // The sounds a tab track most often wants, first; the drum kit is the one entry that is not a program.
     private static (string Label, int Program)[] Favourites() => new[]

@@ -75,7 +75,7 @@ internal sealed partial class PdfContent
                 if (_seenGlyphs.Add((state.Font, code, (long)Math.Round(origin.E * 100), (long)Math.Round(origin.F * 100))))
                 {
                     if (_page.Glyphs.Count >= InputLimits.MaxPdfGlyphsPerPage) throw PdfDocument.Bad();
-                    _page.Glyphs.Add(new PdfGlyph(state.Font, code, origin.E, origin.F, size));
+                    _page.Glyphs.Add(new PdfGlyph(state.Font, code, origin.E, origin.F, size) { Linear = (origin.A, origin.B, origin.C, origin.D) });
                 }
             }
             var advance = ((font?.Width(code) ?? 0.5) * state.FontSize + state.CharSpacing + (!twoByte && code == 32 ? state.WordSpacing : 0)) * state.Scale;
@@ -83,6 +83,51 @@ internal sealed partial class PdfContent
         }
         if (first is { } start && _page.Texts.Count < InputLimits.MaxPdfGlyphsPerPage)
             _page.Texts.Add(new PdfText(state.Font, chars.ToString(), start.X, start.Y, start.Size));
+    }
+
+    /// <summary>A Type 3 font's glyph pictures, read only when a page is painted.</summary>
+    private Lazy<PdfType3Glyphs?>? Type3Of(Dictionary<string, object?> dict, string? subtype)
+    {
+        if (subtype != "Type3") return null;
+        var doc = _doc;
+        return new Lazy<PdfType3Glyphs?>(() => PdfType3Glyphs.Read(doc, dict));
+    }
+
+    /// <summary>The embedded program of a font (a Type0 font's from its descendant), read and parsed only when a page is painted.</summary>
+    private Lazy<PdfFontProgram?>? ProgramOf(Dictionary<string, object?> dict, string? subtype)
+    {
+        var font = subtype == "Type0" && _doc.Resolve(dict.GetValueOrDefault("DescendantFonts")) is List<object?> { Count: > 0 } descendants
+            ? _doc.Dict(descendants[0]) : dict;
+        var descriptor = _doc.Dict(font?.GetValueOrDefault("FontDescriptor"));
+        if (descriptor is null) return null;
+        var file = _doc.Resolve(descriptor.GetValueOrDefault("FontFile3")) as PdfStream ?? _doc.Resolve(descriptor.GetValueOrDefault("FontFile2")) as PdfStream;
+        if (file is null) return null;
+        var map = _doc.Resolve(font!.GetValueOrDefault("CIDToGIDMap")) as PdfStream;
+        var doc = _doc;
+        return new Lazy<PdfFontProgram?>(() =>
+        {
+            try { return PdfFontProgram.From(doc.Decode(file), subtype == "Type0", map is null ? null : doc.Decode(map)); }
+            catch (InvalidDataException ex)
+            {
+                Log.Trace.Error(Log.Trace.Import, "PDF font program: " + ex.Message);
+                return null;
+            }
+        });
+    }
+
+    /// <summary>The glyph names an /Encoding dictionary's /Differences gives single-byte codes (a music font's "noteheads.s2"), or null.</summary>
+    private string?[]? Differences(Dictionary<string, object?> font)
+    {
+        if (_doc.Dict(font.GetValueOrDefault("Encoding")) is not { } encoding || _doc.Resolve(encoding.GetValueOrDefault("Differences")) is not List<object?> list) return null;
+        var names = new string?[256];
+        var code = 0;
+        foreach (var item in list.Take(1024))
+        {
+            var value = _doc.Resolve(item);
+            if (value is double number) code = (int)number;
+            else if (value is PdfName name && code is >= 0 and < 256) names[code++] = name.Value.Length > 64 ? name.Value[..64] : name.Value;
+        }
+        return names;
     }
 
     /// <summary>The index of a font resource in the set (each font dictionary is read once): its name, widths and code size.</summary>
@@ -97,7 +142,7 @@ internal sealed partial class PdfContent
         var scale = 0.001;
         if (subtype == "Type3" && _doc.Resolve(dict.GetValueOrDefault("FontMatrix")) is List<object?> { Count: 6 } fm) scale = _doc.Number(fm[0], 0.001);
         var info = new PdfFontInfo(baseFont.Length > 128 ? baseFont[..128] : baseFont, widths, (int)_doc.Number(dict.GetValueOrDefault("FirstChar")),
-            subtype == "Type0" ? 1000 : _doc.Number(descriptor?.GetValueOrDefault("MissingWidth"), 500), subtype == "Type0", scale);
+            subtype == "Type0" ? 1000 : _doc.Number(descriptor?.GetValueOrDefault("MissingWidth"), 500), subtype == "Type0", scale) { Names = Differences(dict), Program = ProgramOf(dict, subtype), Bitmaps = Type3Of(dict, subtype) };
         if (_set.Fonts.Count >= 4096) throw PdfDocument.Bad();
         _set.Fonts.Add(info);
         _fontIndex[dict] = _set.Fonts.Count - 1;

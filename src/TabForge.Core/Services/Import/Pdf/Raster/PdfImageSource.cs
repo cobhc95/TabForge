@@ -26,7 +26,7 @@ internal sealed class PdfImageRef
 {
     /// <summary>Pictures whose long side is larger are scaled down (box average) before they are read.</summary>
     public const int MaxLongSide = 5_000;
-    public const string Refused = "This PDF stores its page pictures in a format TabForge cannot read yet (JBIG2, JPEG 2000 or fax).";
+    public const string Refused = "This PDF stores its page pictures in a format TabForge cannot read yet (JBIG2 or JPEG 2000).";
 
     private enum Colour { Grey, Rgb, Cmyk }
 
@@ -35,11 +35,16 @@ internal sealed class PdfImageRef
     private Colour _colour;
     private byte[]? _table;   // grey per sample value for one-component pictures (palette, mask, Decode array folded in)
     private bool _flate, _dct, _png, _file;
+    private Func<GreyImage?>? _paint;
+    private (int K, int Columns, int Rows, bool BlackIs1, bool Align)? _ccitt;   // CCITTFaxDecode parameters
 
     private (bool Swap, bool FlipX, bool FlipY) _turn;
 
     /// <summary>The part of the page the picture covers, in square points.</summary>
     public double Area { get; private init; }
+    /// <summary>Where the picture is drawn: the matrix that maps its unit square onto the page (identity for a picture file).</summary>
+    public PdfContent.Matrix Where => _where;
+    private PdfContent.Matrix _where = PdfContent.Matrix.Identity;
     /// <summary>Why the picture cannot be decoded (an unsupported filter, no decoder), or null.</summary>
     public string? Refusal { get; private set; }
 
@@ -58,13 +63,16 @@ internal sealed class PdfImageRef
     /// <summary>A picture file (PNG or JPEG) read whole through the decoder.</summary>
     public static PdfImageRef ForFile(byte[] raw) => new() { _source = raw, _length = raw.Length, _file = true, Area = 1 };
 
+    /// <summary>A picture made when it is decoded (a vector page painted by VectorPainter), covering <paramref name="area"/> square points.</summary>
+    public static PdfImageRef ForPainting(Func<GreyImage?> paint, double area) => new() { _paint = paint, Area = area };
+
     /// <summary>The picture of an image XObject drawn under <paramref name="ctm"/> on a page turned by <paramref name="rotate"/> degrees, or null when its dictionary is unusable.</summary>
     public static PdfImageRef? Describe(PdfDocument doc, PdfStream stream, PdfContent.Matrix ctm, int rotate)
     {
         var d = stream.Dict;
         var image = new PdfImageRef
         {
-            _source = stream.Source, _start = stream.Start, _length = stream.Length, Area = Math.Abs(ctm.A * ctm.D - ctm.B * ctm.C),
+            _source = stream.Source, _start = stream.Start, _length = stream.Length, Area = Math.Abs(ctm.A * ctm.D - ctm.B * ctm.C), _where = ctm,
             _width = (int)doc.Number(d.GetValueOrDefault("Width") ?? d.GetValueOrDefault("W")),
             _height = (int)doc.Number(d.GetValueOrDefault("Height") ?? d.GetValueOrDefault("H")),
         };
@@ -90,14 +98,19 @@ internal sealed class PdfImageRef
             var name = (doc.Resolve(filters[i]) as PdfName?)?.Value;
             if (name is "FlateDecode" or "Fl" && i == 0) image._flate = true;
             else if (name is "DCTDecode" or "DCT" && i == filters.Count - 1) image._dct = true;
+            else if (name is "CCITTFaxDecode" or "CCF" && i == filters.Count - 1) image._ccitt = (0, 1728, 0, false, false);
             else { image.Refusal = Refused; return image; }
         }
         var parms = doc.Dict(doc.Resolve(d.GetValueOrDefault("DecodeParms") ?? d.GetValueOrDefault("DP")) is List<object?> { Count: > 0 } list ? list[0] : d.GetValueOrDefault("DecodeParms"));
         var predictor = (int)doc.Number(parms?.GetValueOrDefault("Predictor"), 1);
-        image._png = image._flate && predictor >= 10;
-        if (image._flate && predictor is not (1 or >= 10)) { image.Refusal = Refused; return image; }
+        image._png = image._flate && predictor >= 10 && image._ccitt is null;
+        if (image._flate && image._ccitt is null && predictor is not (1 or >= 10)) { image.Refusal = Refused; return image; }
         image._turn = Turn(ctm, rotate);
         if (image._dct) return image;
+        if (image._ccitt is not null)
+            image._ccitt = ((int)doc.Number(parms?.GetValueOrDefault("K")), (int)doc.Number(parms?.GetValueOrDefault("Columns"), 1728),
+                (int)doc.Number(parms?.GetValueOrDefault("Rows")), doc.Resolve(parms?.GetValueOrDefault("BlackIs1")) is true,
+                doc.Resolve(parms?.GetValueOrDefault("EncodedByteAlign")) is true);
         var mask = doc.Resolve(d.GetValueOrDefault("ImageMask") ?? d.GetValueOrDefault("IM")) is true;
         image._bits = mask ? 1 : (int)doc.Number(d.GetValueOrDefault("BitsPerComponent") ?? d.GetValueOrDefault("BPC"), 8);
         if (image._bits is not (1 or 2 or 4 or 8 or 16)) return null;
@@ -233,6 +246,19 @@ internal sealed class PdfImageRef
     public GreyImage? Decode(IPictureDecoder? decoder, ref long pixelsLeft, ImportContext context)
     {
         if (Refusal is not null) return null;
+        if (_paint is not null)
+        {
+            if (_paint() is not { } painted) return null;
+            if (Interlocked.Add(ref pixelsLeft, -(long)painted.Width * painted.Height) < 0) throw new InvalidDataException(PdfScoreImport.TooManyPixels);
+            return painted;
+        }
+        return Unturned(decoder, ref pixelsLeft, context) is { } image ? Upright(image) : null;
+    }
+
+    /// <summary>The grey picture as stored (row 0 is the top of its unit square, before the page turns it), or null; counted like <see cref="Decode"/>.</summary>
+    public GreyImage? Unturned(IPictureDecoder? decoder, ref long pixelsLeft, ImportContext context)
+    {
+        if (Refusal is not null || _paint is not null) return null;
         GreyImage? image;
         if (_file || _dct)
         {
@@ -246,9 +272,27 @@ internal sealed class PdfImageRef
         {
             // Counted before the pixels are allocated: the declared size is all a FlateDecode picture can become.
             if (Interlocked.Add(ref pixelsLeft, -(long)_width * _height) < 0) throw new InvalidDataException(PdfScoreImport.TooManyPixels);
-            image = Raw(context);
+            image = _ccitt is { } fax ? Fax(fax, context) : Raw(context);
+            if (image is null) return null;
         }
-        return Upright(Shrink(image));
+        return Shrink(image);
+    }
+
+    /// <summary>A CCITT fax picture: black pixels take sample 1 when BlackIs1 is set (else 0), and the sample goes through the grey table
+    /// (which holds the mask or the Decode array); rows the data does not reach stay white. Null when no row decodes.</summary>
+    private GreyImage? Fax((int K, int Columns, int Rows, bool BlackIs1, bool Align) fax, ImportContext context)
+    {
+        context.Check();
+        var data = _flate ? Inflate(_source.AsSpan(_start, _length).ToArray()) : _source.AsSpan(_start, _length).ToArray();
+        var columns = fax.Columns > 0 ? fax.Columns : _width;
+        if (CcittFax.Decode(data, columns, fax.Rows > 0 ? fax.Rows : _height, fax.K, fax.Align, _height, out var rows) is not { } bits) return null;
+        var table = _table ?? Table(1, v => v * 255);
+        var pixels = new byte[_width * _height];
+        Array.Fill(pixels, (byte)255);
+        for (var y = 0; y < rows; y++)
+            for (var x = 0; x < Math.Min(_width, columns); x++)
+                pixels[y * _width + x] = table[bits[(long)y * columns + x] == 1 == fax.BlackIs1 ? 1 : 0];
+        return new GreyImage(_width, _height, pixels);
     }
 
     /// <summary>A FlateDecode (or uncompressed) picture inflated row by row to exactly its declared size; a damaged tail stays white.</summary>

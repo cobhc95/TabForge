@@ -27,7 +27,7 @@ internal static class PdfSongBuilder
         if (tempo is null) review.Add(new PdfReviewItem(0, 0, 1, 1, PdfScoreImport.TempoGuessed));
         var project = new SongProject
         {
-            Title = Clip(PdfHeader.Title(first, set) ?? Path.GetFileNameWithoutExtension(path), InputLimits.MaxTitleLength),
+            Title = Clip(Readable(PdfHeader.Title(first, set)) ?? Path.GetFileNameWithoutExtension(path), InputLimits.MaxTitleLength),
             ImportedFrom = path,
             Tempo = tempo ?? 120,
             TimeSignatureNumerator = bars[0].Numerator,
@@ -111,6 +111,9 @@ internal static class PdfSongBuilder
     }
 
     private static string Clip(string text, int length) => text.Length <= length ? text : text[..length];
+
+    /// <summary>The text, or null when it holds control characters (a font with its own encoding shows codes, not letters).</summary>
+    private static string? Readable(string? text) => text is null || text.Any(char.IsControl) ? null : text;
 
     // The kit lines of a drum track (as the Guitar Pro import gives one): cymbals, hi-hat, high toms, snare, low toms, kick.
     private static int[] DrumKitLines() => new[] { 49, 42, 48, 38, 43, 36 };
@@ -263,7 +266,7 @@ internal static class PdfSongBuilder
             var bar = bars[b];
             var change = bar.Tempo is { } tempo && tempo != running && b > 0 ? tempo : (int?)null;
             if (bar.Tempo is { } next) running = next;
-            var section = bar.Section is { } name ? Clip(name, InputLimits.MaxTitleLength) : null;
+            var section = Readable(bar.Section) is { } name ? Clip(name, InputLimits.MaxTitleLength) : null;
             foreach (var track in project.Tracks)
             {
                 var measure = track.Measures[b];

@@ -48,8 +48,6 @@ public sealed class PdfSheetSampleTests
     {
         var name = Path.GetFileName(path);
         var category = Category(name);
-        if (Path.GetExtension(path).Equals(".svg", StringComparison.OrdinalIgnoreCase))
-            return new Row(name, category, 0, 0, 0, 0, 0, 0, "not read: SVG is not a supported picture", false);
         var context = new ImportContext(new ImportGuard(CancellationToken.None, ImportGuard.TimeBudgetFor(path))) { Pictures = new SkiaPictureDecoder() };
         var watch = Stopwatch.StartNew();
         try

@@ -238,9 +238,11 @@ internal sealed class RasterPage
             for (var j = i + 1; j < lines.Count; j++)
             {
                 var next = lines[j];
-                if (Math.Abs(next.Left - group[0].Left) > 0.03 * Width || Math.Abs(next.Right - group[0].Right) > 0.03 * Width) continue;
+                // One end may stray (a label or a clef's ink touching the line on its row): the other must agree.
+                if (Math.Abs(next.Left - group[0].Left) > 0.03 * Width && Math.Abs(next.Right - group[0].Right) > 0.03 * Width) continue;
                 var step = next.Y - group[^1].Y;
-                if (gap == 0 && step >= 3 * LineThickness && step <= Height / 4.5) gap = step;   // a cut-out of one staff is barely taller than it
+                // Lines at least twice their thickness apart (a small picture's staff is about 5 pixels a space, its lines 1 to 2 thick).
+                if (gap == 0 && step >= Math.Max(3, 2 * LineThickness) && step <= Height / 4.5) gap = step;   // a cut-out of one staff is barely taller than it
                 else if (gap == 0 || Math.Abs(step - gap) > 0.2 * gap) break;
                 group.Add(next);
                 if (group.Count > 2) gap = (next.Y - group[0].Y) / (group.Count - 1);
@@ -265,7 +267,8 @@ internal sealed class RasterPage
         TabSpacing = tabGaps[tabGaps.Count / 2];
         foreach (var g in groups)
         {
-            var isTab = Gap(g) >= 0.75 * TabSpacing;
+            // A 5-line staff is a tab only near the tab spacing: notation drawn 0.8 as wide as the tab under it is still notation.
+            var isTab = Gap(g) >= (g.Count == 5 && !KindGuessed ? 0.85 : 0.75) * TabSpacing;
             if (!isTab && g.Count != 5) continue;   // a staff cut by the page edge, or another kind of ruling
             Staves.Add(Staff(g, isTab));
         }

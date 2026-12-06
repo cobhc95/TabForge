@@ -96,6 +96,8 @@ internal sealed class RasterRhythm
         foreach (var top in digits.Where(b => b.CentreY < middle))
         {
             if (_result.Signatures.Any(sig => Math.Abs(sig.X - top.Left) < 2 * _s)) continue;
+            // A numerator stands over a denominator: a flat of the key just before the signature is as tall as a digit but has nothing under it.
+            if (!digits.Any(b => b.CentreY >= middle && b.Right >= top.Left && b.Left <= top.Right)) continue;
             var row = digits.Where(b => b.CentreY < middle && b.Left >= top.Left && b.Left - top.Left < 2.5 * _s).ToList();
             var bottom = digits.Where(b => b.CentreY >= middle && b.Right >= top.Left - 0.5 * _s && b.Left <= row[^1].Right + 0.5 * _s).ToList();
             if (bottom.Count == 0) continue;

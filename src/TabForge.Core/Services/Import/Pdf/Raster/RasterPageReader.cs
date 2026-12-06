@@ -249,6 +249,20 @@ internal static class RasterPageReader
         return glyphs.Count > 0 ? value : null;
     }
 
+    /// <summary>The reading of a digit, or of its features with the staff lines kept when that one is surer.</summary>
+    private static (char Class, float Score, float Margin) Surer(DigitClassifier classifier, RasterDigit d)
+    {
+        var read = classifier.Classify(d.Features);
+        if (d.WithLines is null) return read;
+        var other = classifier.Classify(d.WithLines);
+        bool sure = DigitClassifier.IsSure(read), otherSure = DigitClassifier.IsSure(other);
+        if (sure != otherSure) return otherSure ? other : read;
+        // Both unsure: a fret reading (flagged) is kept before a bracket, which would drop the note unseen.
+        bool fret = read.Class is >= '0' and <= '9' or 'X', otherFret = other.Class is >= '0' and <= '9' or 'X';
+        if (!sure && fret != otherFret) return otherFret ? other : read;
+        return other.Score > read.Score ? other : read;
+    }
+
     /// <summary>The frets of one tab staff: digits on one string closer than half their height form one number (never after a 0); an X is a dead note, brackets
     /// either side make a ghost note; an unsure digit keeps its best guess and marks the fret; a digit under 0.8 of the page's usual height
     /// (a grace note) is skipped and reported.</summary>
@@ -256,7 +270,7 @@ internal static class RasterPageReader
     {
         var frets = new List<PdfFret>();
         var skipped = new List<double>();
-        foreach (var line in digits.Select(d => (Digit: d, Read: classifier.Classify(d.Features))).GroupBy(r => r.Digit.String))
+        foreach (var line in digits.Select(d => (Digit: d, Read: Surer(classifier, d))).GroupBy(r => r.Digit.String))
         {
             var items = line.OrderBy(r => r.Digit.Blob.Left).ToList();
             for (var i = 0; i < items.Count; i++)

@@ -109,9 +109,27 @@ internal sealed partial class PdfContent
 
     private void SkipInlineImage(PdfLexer lexer, State state)
     {
+        var entries = new List<object?>();
         while (lexer.More())
         {
-            if (lexer.Read() is PdfOp { Name: "ID" }) { lexer.SkipInlineImage(); break; }
+            var token = lexer.Read();
+            if (token is PdfOp { Name: "ID" }) { lexer.SkipInlineImage(); break; }
+            if (entries.Count < 64) entries.Add(token);
+        }
+        object? Entry(string key, string abbreviation)
+        {
+            for (var i = 0; i + 1 < entries.Count; i += 2)
+                if (entries[i] is PdfName { Value: var k } && (k == key || k == abbreviation)) return entries[i + 1];
+            return null;
+        }
+        // A one-pixel image mask stretched into a bar is how some TeX drivers draw staff lines, stems and bar lines: it is a filled rectangle.
+        if (Entry("ImageMask", "IM") is true && Entry("Width", "W") is 1.0 && Entry("Height", "H") is 1.0 && !IsWhite(state.FillGray))
+        {
+            var rule = new PathBuilder();
+            var m = state.Ctm;
+            rule.Move(m.Apply(0, 0)); rule.Line(m.Apply(1, 0)); rule.Line(m.Apply(1, 1)); rule.Line(m.Apply(0, 1)); rule.Close();
+            AddFill(rule);
+            return;
         }
         _page.ImageArea += Math.Abs(state.Ctm.A * state.Ctm.D - state.Ctm.B * state.Ctm.C);
     }

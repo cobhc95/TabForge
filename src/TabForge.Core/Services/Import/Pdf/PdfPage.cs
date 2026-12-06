@@ -1,7 +1,15 @@
 namespace TabForge.Services.Import;
 
 /// <summary>One painted character: its font (index into <see cref="PdfPageSet.Fonts"/>), character code, origin in page points (y up) and size.</summary>
-internal readonly record struct PdfGlyph(int Font, int Code, double X, double Y, double Size);
+internal readonly record struct PdfGlyph(int Font, int Code, double X, double Y, double Size)
+{
+    /// <summary>How one unit of text space maps onto the page (font size, scaling, turn and flip included); zero when not recorded.</summary>
+    public (double A, double B, double C, double D) Linear { get; init; }
+
+    /// <summary>A text-space point (one unit = the font size) on the page.</summary>
+    public (double X, double Y) Place(double x, double y) => Linear == default ? (X + x * Size, Y + y * Size)
+        : (X + x * Linear.A + y * Linear.C, Y + x * Linear.B + y * Linear.D);
+}
 /// <summary>One straight stroked segment in page points, with its painted width.</summary>
 internal readonly record struct PdfLine(double X1, double Y1, double X2, double Y2, double Width)
 {
@@ -15,6 +23,9 @@ internal readonly record struct PdfLine(double X1, double Y1, double X2, double 
 /// <summary>One filled shape: its bounding box, and its corners when it is a single straight-edged outline of at most 8 points.</summary>
 internal sealed record PdfFill(double MinX, double MinY, double MaxX, double MaxY, double[]? Polygon, bool Curved)
 {
+    /// <summary>Every subpath of the shape with its curves flattened (x, y pairs), for drawing it; null when it had too many points.</summary>
+    public IReadOnlyList<double[]>? Outline { get; init; }
+
     /// <summary>The lowest and highest y of the outline at <paramref name="x"/> (the box for curves and complex shapes).</summary>
     public (double Low, double High) YAt(double x)
     {
@@ -40,6 +51,18 @@ internal sealed record PdfFontInfo(string BaseFont, double[] Widths, int FirstCh
 {
     public bool IsMusic { get; } = BaseFont.Contains("Guitar Pro", StringComparison.OrdinalIgnoreCase) || BaseFont.Contains("GuitarPro", StringComparison.OrdinalIgnoreCase);
     public bool IsBold { get; } = BaseFont.Contains("Bold", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The glyph name of each single-byte code from the font's /Differences (null where none is given).</summary>
+    public IReadOnlyList<string?>? Names { get; init; }
+
+    /// <summary>The embedded font program (read on first use), for painting the glyphs; null when the font embeds none.</summary>
+    public Lazy<PdfFontProgram?>? Program { get; init; }
+
+    /// <summary>A Type 3 font's glyph pictures (read on first use), for painting the glyphs; null for other fonts.</summary>
+    public Lazy<PdfType3Glyphs?>? Bitmaps { get; init; }
+
+    /// <summary>The glyph name a code is given, or null.</summary>
+    public string? NameOf(int code) => Names is { } names && code >= 0 && code < names.Count ? names[code] : null;
 
     public double Width(int code) => (code >= FirstChar && code - FirstChar < Widths.Length ? Widths[code - FirstChar] : MissingWidth) * WidthScale;
 }

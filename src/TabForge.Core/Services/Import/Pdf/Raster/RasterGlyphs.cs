@@ -10,7 +10,12 @@ internal readonly record struct RasterBlob(int Left, int Top, int Right, int Bot
 }
 
 /// <summary>A digit-sized patch on a tab staff waiting for its class: where it is, the string it sits on and its features.</summary>
-internal sealed record RasterDigit(RasterBlob Blob, int String, DigitFeatures Features);
+internal sealed record RasterDigit(RasterBlob Blob, int String, DigitFeatures Features)
+{
+    /// <summary>For a patch read with the staff lines left out: its features with the line ink kept (a digit's foot or bar can lie on its line;
+    /// the reader keeps whichever of the two reads surer).</summary>
+    public DigitFeatures? WithLines { get; init; }
+}
 
 /// <summary>The glyph-ink patches (8-connected) of one rectangle of a page picture, and the label of every pixel; with a
 /// <c>level</c>, every pixel at or below it is ink (faint text too). With a <c>staff</c>, its lines are left out where no stroke crosses them,
@@ -20,7 +25,7 @@ internal sealed class RasterBlobs
     public RasterBlobs(RasterPage page, int x0, int y0, int x1, int y1, int? level = null, RasterStaff? staff = null)
     {
         var ink = level ?? page.GlyphLevel;
-        var band = Math.Max(1, (page.LineThickness + 1) / 2);
+        var half = page.LineThickness / 2.0 + 0.5;   // a 1-pixel line is its own row only
         // A line pixel is ink only when the pixels just outside the line's band, above or below, are ink too: a stroke crossing it.
         bool Ink(int x, int y)
         {
@@ -28,8 +33,8 @@ internal sealed class RasterBlobs
             if (staff is null) return true;
             foreach (var line in staff.Ys)
             {
-                if (Math.Abs(y - line) > band) continue;
-                int above = (int)Math.Floor(line) - band - 1, below = (int)Math.Ceiling(line) + band + 1;
+                if (Math.Abs(y - line) >= half) continue;
+                int above = (int)Math.Floor(line - half), below = (int)Math.Ceiling(line + half);
                 return above >= 0 && page.At(x, above) <= ink || below < page.Height && page.At(x, below) <= ink;
             }
             return true;
@@ -82,6 +87,9 @@ internal sealed class RasterBlobs
 
     private readonly bool[]? _lineInk;
 
+    /// <summary>Whether the staff lines were left out of these patches.</summary>
+    public bool LeavesLinesOut => _lineInk is not null;
+
     /// <summary>Whether this pixel is staff-line ink left out of the patches (a glyph's features count it as paper).</summary>
     public bool IsLineInk(int x, int y) => _lineInk is not null && x >= X0 && y >= Y0 && x < X0 + W && y < Y0 + H && _lineInk[(y - Y0) * W + x - X0];
 
@@ -119,7 +127,7 @@ internal static class RasterGlyphs
             var line = Nearest(tab.Ys, b.CentreY);
             var onLine = Math.Abs(tab.Ys[line] - b.CentreY) <= 0.35 * sp;
             if (b.Height >= 0.4 * sp && b.Height <= 1.0 * sp && b.Width >= 0.1 * sp && b.Width <= 1.1 * sp && onLine)
-                digits.Add(new RasterDigit(b, line, Features(page, owner, b)));
+                digits.Add(new RasterDigit(b, line, Features(page, owner, b)) { WithLines = owner.LeavesLinesOut ? Features(page, owner, b, false) : null });
             else if (onLine && b.Height >= 0.4 * sp && b.Height <= 3 * sp && b.Width <= 4 * sp) unknown.Add(b.CentreX);
         }
         unknown.AddRange(unjoined);
@@ -243,7 +251,7 @@ internal static class RasterGlyphs
 
     /// <summary>The features of one patch: its ink (other patches masked out) cut to the pixels darker than a quarter of the ink level. In an
     /// enlarged picture the cut is a little darker than the glyph level (a small glyph's grey fringe would fill its gaps) and the glyph keeps its own size.</summary>
-    public static DigitFeatures Features(RasterPage page, RasterBlobs blobs, RasterBlob b)
+    public static DigitFeatures Features(RasterPage page, RasterBlobs blobs, RasterBlob b, bool linesAsPaper = true)
     {
         var edge = page.Scale > 1 ? page.InkOfLevel(page.GlyphLevel + (page.Paper - page.GlyphLevel) / 5) : 0.25f;
         int x0 = Math.Max(0, b.Left - 1), y0 = Math.Max(0, b.Top - 1), x1 = Math.Min(page.Width - 1, b.Right + 1), y1 = Math.Min(page.Height - 1, b.Bottom + 1);
@@ -255,7 +263,7 @@ internal static class RasterGlyphs
             {
                 var label = blobs.LabelAt(x0 + x, y0 + y);
                 if (label != 0 && label != b.Label || label == b.Label && (y0 + y < b.Top || y0 + y > b.Bottom)) continue;   // a cut chord keeps its own rows
-                var v = label == 0 && blobs.IsLineInk(x0 + x, y0 + y) ? 0 : page.InkOf(x0 + x, y0 + y);
+                var v = linesAsPaper && label == 0 && blobs.IsLineInk(x0 + x, y0 + y) ? 0 : page.InkOf(x0 + x, y0 + y);
                 ink[y * w + x] = v;
                 if (v <= edge) continue;
                 left = Math.Min(left, x); right = Math.Max(right, x); top = Math.Min(top, y); bottom = Math.Max(bottom, y);

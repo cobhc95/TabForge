@@ -9,6 +9,18 @@ internal sealed partial class PdfContent
     {
         public readonly List<(double X1, double Y1, double X2, double Y2)> Segments = new();
         public readonly List<double> Points = new();
+        /// <summary>Each subpath as drawn, curves flattened (for painting the shape; capped).</summary>
+        public readonly List<List<double>> Outline = new();
+        public const int MaxOutlinePoints = 4000;
+        public int OutlinePoints;
+
+        public void Trace(double x, double y)
+        {
+            if (Outline.Count == 0 || OutlinePoints >= MaxOutlinePoints) return;
+            Outline[^1].Add(x);
+            Outline[^1].Add(y);
+            OutlinePoints++;
+        }
         public (double X, double Y) Current, Start;
         public int SubpathStart;
         public int Subpaths;
@@ -22,6 +34,8 @@ internal sealed partial class PdfContent
             SubpathStart = Points.Count;
             Current = Start = p;
             Points.Add(p.X); Points.Add(p.Y);
+            if (Outline.Count < 256) Outline.Add(new List<double>());
+            Trace(p.X, p.Y);
         }
 
         public void Line((double X, double Y) p)
@@ -29,6 +43,7 @@ internal sealed partial class PdfContent
             Segments.Add((Current.X, Current.Y, p.X, p.Y));
             Current = p;
             Points.Add(p.X); Points.Add(p.Y);
+            Trace(p.X, p.Y);
         }
 
         public void Close()
@@ -39,7 +54,7 @@ internal sealed partial class PdfContent
 
         public void Clear()
         {
-            Segments.Clear(); Points.Clear(); Subpaths = 0; SubpathStart = 0; Curved = false;
+            Segments.Clear(); Points.Clear(); Subpaths = 0; SubpathStart = 0; Curved = false; Outline.Clear(); OutlinePoints = 0;
         }
     }
 
@@ -79,6 +94,12 @@ internal sealed partial class PdfContent
         var (bx, by) = ctm.Apply(x2, y2);
         path.Points.Add(ax); path.Points.Add(ay); path.Points.Add(bx); path.Points.Add(by);
         var end = ctm.Apply(x3, y3);
+        var (sx, sy) = path.Current;
+        for (var i = 1; i <= 8; i++)
+        {
+            double t = i / 8.0, u = 1 - t;
+            path.Trace(u * u * u * sx + 3 * u * u * t * ax + 3 * u * t * t * bx + t * t * t * end.X, u * u * u * sy + 3 * u * u * t * ay + 3 * u * t * t * by + t * t * t * end.Y);
+        }
         path.Current = end;
         path.Points.Add(end.X); path.Points.Add(end.Y);
         path.Curved = true;
@@ -115,6 +136,7 @@ internal sealed partial class PdfContent
         if (!path.Curved && path.Points.Count is 8 or 10 && Math.Min(w, h) <= 1.2 && Math.Max(w, h) >= 3 * Math.Max(Math.Min(w, h), 0.01))
             AddLine(w >= h ? new PdfLine(minX, (minY + maxY) / 2, maxX, (minY + maxY) / 2, h) : new PdfLine((minX + maxX) / 2, minY, (minX + maxX) / 2, maxY, w));
         if (_page.Fills.Count >= InputLimits.MaxPdfOperatorsPerPage) throw PdfDocument.Bad();
-        _page.Fills.Add(new PdfFill(minX, minY, maxX, maxY, simple ? path.Points.ToArray() : null, path.Curved));
+        var outline = path.OutlinePoints < PathBuilder.MaxOutlinePoints ? path.Outline.Where(o => o.Count >= 6).Select(o => o.ToArray()).ToList() : null;
+        _page.Fills.Add(new PdfFill(minX, minY, maxX, maxY, simple ? path.Points.ToArray() : null, path.Curved) { Outline = outline });
     }
 }

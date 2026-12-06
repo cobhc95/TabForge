@@ -34,8 +34,8 @@ internal static class PdfScoreImport
 {
     public const string PicturesOnly = "This PDF holds only pictures of the pages (a scan or photo), and TabForge could not read them. "
         + "Convert it to MusicXML with an OMR (music recognition) program and import that.";
-    public const string NoTabStaff = "TabForge can read only PDFs that contain a tab staff for now, such as a Guitar Pro PDF export.";
-    public const string NoFrets = "This PDF has a tab staff, but its fret numbers could not be read: only Guitar Pro PDF exports are supported for now.";
+    public const string NoTabStaff = "TabForge found no tab or notation staff it could read in this PDF, so there is no music to import.";
+    public const string NoFrets = "This PDF has a tab staff, but TabForge could not read its fret numbers.";
     public const string RhythmGuessed = "rhythm guessed", LengthMismatch = "bar length does not match the time signature", UnknownSymbol = "unknown symbol skipped",
         Unconfirmed = "fret glyph code not confirmed", LegatoSkipped = "slur or legato mark skipped", PalmMuteGuessed = "palm mute length guessed",
         StaffCountChanged = "staff count changed", NotationOnly = "notation-only staff skipped", TuningGuessed = "tuning not found: standard tuning assumed",
@@ -49,7 +49,8 @@ internal static class PdfScoreImport
     /// <summary>The smallest share of its page a picture covers to be read as (part of) the page: logos and icons are smaller.</summary>
     internal const double PictureShare = 0.1;
     /// <summary>What the notice calls each way in (the vector drawing, a PDF's page pictures, a picture file).</summary>
-    internal const string VectorKind = "PDF import", PicturesKind = "PDF import (page pictures)", PictureFileKind = "Picture import";
+    internal const string VectorKind = "PDF import", PicturesKind = "PDF import (page pictures)", PictureFileKind = "Picture import",
+        PaintedKind = "PDF import (drawn pages read as pictures)", SvgKind = "SVG import";
     public const string NoPictureDecoder = "This picture format can be read only inside the TabForge app.";
     public const string TooManyPixels = "The pictures in this file are too large to read (over 100 megapixels each, or 4,000 megapixels in all).";
 
@@ -58,6 +59,7 @@ internal static class PdfScoreImport
     /// <summary>Reads a picture file (PNG or JPEG) as one page of tab: one picture is one song.</summary>
     public static PdfImportResult ReadPicture(byte[] raw, string path, ImportContext context) => Guarded(() =>
     {
+        if (Path.GetExtension(path).Equals(".svg", StringComparison.OrdinalIgnoreCase)) return ReadSvg(raw, path, context);
         var set = new PdfPageSet();
         var page = new PdfPage { Area = 1 };
         page.Images.Add(PdfImageRef.ForFile(raw));
@@ -66,6 +68,16 @@ internal static class PdfScoreImport
         RasterPageReader.Read(set, context, review);
         return FromPages(set, review, path, context, PictureFileKind);
     });
+
+    /// <summary>An SVG drawing: painted (VectorPainter) and read as a picture, since no program's SVG carries the music as such.</summary>
+    private static PdfImportResult ReadSvg(byte[] raw, string path, ImportContext context)
+    {
+        var set = SvgPage.Read(raw, context);
+        var review = new List<PdfReviewItem>();
+        if (!Paint(set, context)) throw new InvalidDataException(NoTabStaff);
+        RasterPageReader.Read(set, context, review);
+        return FromPages(set, review, path, context, SvgKind);
+    }
 
     private static PdfImportResult Guarded(Func<PdfImportResult> read)
     {
@@ -105,9 +117,49 @@ internal static class PdfScoreImport
                 review.Clear();
             }
         }
-        if (!picturesOnly || vectorSystems > 0) return FromPages(set, review, path, context, VectorKind);
+        if (!picturesOnly || vectorSystems > 0)
+        {
+            try { return FromPages(set, review, path, context, VectorKind); }
+            catch (InvalidDataException ex) when (ex.Message is NoTabStaff or NoFrets)
+            {
+                // Notation or tab from another program: the pages are painted and read like a scan, so no drawn PDF is refused for being drawn.
+                Log.Trace.Error(Log.Trace.Import, "PDF drawing: " + ex.Message + " Reading the painted pages.");
+                review.Clear();
+                if (!Paint(set, context)) throw;
+                try
+                {
+                    RasterPageReader.Read(set, context, review);
+                    return FromPages(set, review, path, context, PaintedKind);
+                }
+                catch (InvalidDataException painted) when (painted.Message is NoStaffInPictures or PicturesOnly)
+                {
+                    Log.Trace.Error(Log.Trace.Import, "PDF painted pages: " + painted.Message);
+                    throw new InvalidDataException(ex.Message);
+                }
+            }
+        }
         RasterPageReader.Read(set, context, review);
         return FromPages(set, review, path, context, PicturesKind);
+    }
+
+    /// <summary>Gives every drawn page its painting (VectorPainter, made when the picture reader decodes it) as its one page picture; false when no page draws anything.</summary>
+    private static bool Paint(PdfPageSet set, ImportContext context)
+    {
+        var painted = false;
+        foreach (var font in set.Fonts) _ = font.Program?.Value;   // read once, here, before pages are painted in parallel
+        foreach (var page in set.Pages)
+        {
+            context.Check();
+            var pictures = page.Images.Where(i => i.Refusal is null).ToList();
+            page.Images.Clear();
+            page.Staves = null;
+            page.Raster = null;
+            if (page.Lines.Count + page.Fills.Count + page.Glyphs.Count + pictures.Count == 0) continue;
+            var drawn = page;
+            page.Images.Add(PdfImageRef.ForPainting(() => VectorPainter.Paint(drawn, set, context, pictures), Math.Max(page.Area, 1)));
+            painted = true;
+        }
+        return painted;
     }
 
     private static List<PdfSystem> Systems(PdfPageSet set, ImportContext context)
