@@ -88,7 +88,24 @@ internal static class PdfScoreImport
         // No text at all and a page-sized picture somewhere (a short song's export or a cropped scan covers only part of its page).
         var picturesOnly = set.Pages.All(p => p.Glyphs.Count == 0) && set.Pages.Any(p => p.Images.Any(i => i.Area >= PictureShare * p.Area));
         var review = new List<PdfReviewItem>();
-        if (!picturesOnly || Systems(set, context).Count > 0) return FromPages(set, review, path, context, VectorKind);
+        var vectorSystems = Systems(set, context).Count;
+        // Text with a picture of the tab (a document with a screenshot pasted in): with no staff drawn as lines, its pictures are read.
+        var picturesToo = !picturesOnly && vectorSystems == 0 && set.Pages.Any(p => p.Images.Any(i => i.Area >= PictureShare * p.Area));
+        if (picturesToo)
+        {
+            try
+            {
+                RasterPageReader.Read(set, context, review);
+                return FromPages(set, review, path, context, PicturesKind);
+            }
+            catch (InvalidDataException ex)
+            {
+                Log.Trace.Error(Log.Trace.Import, "PDF pictures beside text: " + ex.Message);
+                set = PdfContent.Read(document, context);
+                review.Clear();
+            }
+        }
+        if (!picturesOnly || vectorSystems > 0) return FromPages(set, review, path, context, VectorKind);
         RasterPageReader.Read(set, context, review);
         return FromPages(set, review, path, context, PicturesKind);
     }

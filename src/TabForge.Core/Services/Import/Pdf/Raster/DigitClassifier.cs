@@ -114,7 +114,8 @@ internal sealed class DigitFeatures
 // Owns: telling fret glyphs apart: 0-9, X (dead note) and the brackets of a ghost note, by the nearest template per class (cosine of the
 //   centred grids, minus aspect and hole-count penalties), with the margin to the next class as the confidence; the templates are open-font
 //   renders (RasterDigits.bin, written by PdfRasterTemplateTests) and the document's own confident glyphs learned during one import; the
-//   same for label text (RasterLetters.bin: letters, digits, signs), where the glyph's place on its line also counts.
+//   same for label text (RasterLetters.bin: letters, digits, signs), where the glyph's place on its line also counts; for fret glyphs, the
+//   trained network (DigitNet) read first with the templates as its check.
 // Does not own: finding the glyphs (RasterGlyphs) or what an unsure glyph means for the song (RasterPageReader).
 // Tests: PdfRasterImportTests, PdfRasterTemplateTests.
 /// <summary>The digit classifier of one import; it holds no state between imports.</summary>
@@ -145,7 +146,64 @@ internal sealed class DigitClassifier
     public int TemplateCount => _templates.Count;
 
     /// <summary>The open-font templates embedded in the Core (none when the resource is missing: every glyph is then unsure until learned).</summary>
-    public static DigitClassifier Load() => Load(ResourceName, Classes);
+    public static DigitClassifier Load()
+    {
+        var classifier = Load(ResourceName, Classes);
+        classifier._net = DigitNet.Load();
+        return classifier;
+    }
+
+    /// <summary>The trained network read with the templates (null: the templates read alone).</summary>
+    private DigitNet? _net;
+
+    /// <summary>This classifier with another trained network, or none (null: the templates alone), for comparing the two.</summary>
+    public DigitClassifier With(DigitNet? net)
+    {
+        _net = net;
+        return this;
+    }
+
+    /// <summary>The network's least probability for a reading it is sure of alone, and the one above which it overrules an unsure template reading.</summary>
+    private const float NetSure = 0.9f, NetTaken = 0.6f;
+
+    /// <summary>The trained network first, the templates as a check: the network's class when it is fairly sure (and it is a fret glyph), else the
+    /// templates'; sure only when both name the same class and either is sure. A glyph the network calls no fret glyph, or one the two disagree
+    /// on, is kept as the best guess and flagged. A class whose templates never have the glyph's hole count is not sure either.</summary>
+    public (char Class, float Score, float Margin) Classify(DigitFeatures f)
+    {
+        var read = ClassifyByTemplates(f);
+        if (_net is null) return read;
+        var p = _net.Probabilities(f);
+        int top = 0, second = -1;
+        for (var k = 1; k < p.Length; k++)
+        {
+            if (p[k] > p[top]) { second = top; top = k; }
+            else if (second < 0 || p[k] > p[second]) second = k;
+        }
+        var netClass = DigitNet.Classes[top];
+        var unsure = Math.Min(read.Margin, SureMargin / 2);
+        if (netClass == DigitNet.Reject) return p[top] >= NetTaken ? (read.Class, read.Score, unsure) : read;
+        var holesFit = HolesFit(netClass, f.Holes);
+        if (netClass == read.Class)
+        {
+            var sure = holesFit && (IsSure(read) || p[top] >= NetSure);
+            return sure ? (read.Class, Math.Max(read.Score, Math.Min(p[top], 1f)), Math.Max(read.Margin, 2 * SureMargin * (p[top] - p[second]))) : (read.Class, read.Score, unsure);
+        }
+        return p[top] >= NetTaken && holesFit ? (netClass, p[top], unsure) : (read.Class, read.Score, unsure);
+    }
+
+    /// <summary>Whether any template of <paramref name="cls"/> has <paramref name="holes"/> holes (no templates: anything fits).</summary>
+    private bool HolesFit(char cls, int holes)
+    {
+        var any = false;
+        foreach (var (c, t) in _templates)
+        {
+            if (c != cls) continue;
+            any = true;
+            if (Math.Min(t.Holes, 3) == Math.Min(holes, 3)) return true;
+        }
+        return !any;
+    }
 
     /// <summary>The open-font text templates (letters, digits, signs) for reading labels such as the tuning.</summary>
     public static DigitClassifier LoadText() => Load(TextResourceName, TextClasses);
@@ -202,8 +260,8 @@ internal sealed class DigitClassifier
         }
     }
 
-    /// <summary>The best class, its score and the margin to the best other class.</summary>
-    public (char Class, float Score, float Margin) Classify(DigitFeatures f)
+    /// <summary>The best class by the templates, its score and the margin to the best other class.</summary>
+    public (char Class, float Score, float Margin) ClassifyByTemplates(DigitFeatures f)
     {
         Span<float> best = stackalloc float[_classes.Length];
         best.Fill(float.MinValue);

@@ -21,7 +21,7 @@ using Xunit.Abstractions;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the picture import of tab (File > Import > PDF or picture): TabForge's own PDF export without its attached song read back from its
-//   page pictures (frets, bars, rhythm from the notation staff), a picture file of a page through the app's SkiaSharp decoder, the picture
+//   page pictures (frets, bars, rhythm from the notation staff), a picture file of a page (PNG, JPEG or GIF) through the app's SkiaSharp decoder, the picture
 //   limits, and the owner's picture PDFs when TABFORGE_PDF_PICTURE_SAMPLES names their folder (compared with the Guitar Pro file beside them).
 // Does not own: the vector PDF import (PdfImportTests) or the digit templates (PdfRasterTemplateTests).
 // Tests: PdfRasterImportTests (this file).
@@ -218,6 +218,18 @@ public sealed class PdfRasterImportTests
         var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAGJ3XAAAAAElFTkSuQmCC");
         var refused = Assert.Throws<InvalidDataException>(() => PdfScoreImport.ReadPicture(png, "page.png", new ImportContext()));
         Assert.Equal(PdfScoreImport.NoPictureDecoder, refused.Message);
+    }
+
+    /// <summary>A GIF (its first frame) is a picture file like a PNG: the app's decoder reads it and File &gt; Import offers it.</summary>
+    [Fact]
+    public void AGifIsReadLikeAnyPicture()
+    {
+        var gif = Convert.FromBase64String("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+        var image = new SkiaPictureDecoder().Decode(gif, InputLimits.MaxPdfImagePixels, PdfImageRef.MaxLongSide);
+        Assert.NotNull(image);
+        Assert.Equal((1, 1), (image!.Width, image.Height));
+        Assert.True(FileTypes.IsPicture(".gif"));
+        Assert.Contains("*.gif", PdfImportPromptPresenter.FileFilter, StringComparison.Ordinal);
     }
 
     [Fact]

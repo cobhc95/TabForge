@@ -13,21 +13,41 @@ internal readonly record struct RasterBlob(int Left, int Top, int Right, int Bot
 internal sealed record RasterDigit(RasterBlob Blob, int String, DigitFeatures Features);
 
 /// <summary>The glyph-ink patches (8-connected) of one rectangle of a page picture, and the label of every pixel; with a
-/// <c>level</c>, every pixel at or below it is ink (faint text too).</summary>
+/// <c>level</c>, every pixel at or below it is ink (faint text too). With a <c>staff</c>, its lines are left out where no stroke crosses them,
+/// so a digit that a blur or a thick line has joined to its string is still a patch of its own.</summary>
 internal sealed class RasterBlobs
 {
-    public RasterBlobs(RasterPage page, int x0, int y0, int x1, int y1, int? level = null)
+    public RasterBlobs(RasterPage page, int x0, int y0, int x1, int y1, int? level = null, RasterStaff? staff = null)
     {
         var ink = level ?? page.GlyphLevel;
+        var band = Math.Max(1, (page.LineThickness + 1) / 2);
+        // A line pixel is ink only when the pixels just outside the line's band, above or below, are ink too: a stroke crossing it.
+        bool Ink(int x, int y)
+        {
+            if (page.At(x, y) > ink) return false;
+            if (staff is null) return true;
+            foreach (var line in staff.Ys)
+            {
+                if (Math.Abs(y - line) > band) continue;
+                int above = (int)Math.Floor(line) - band - 1, below = (int)Math.Ceiling(line) + band + 1;
+                return above >= 0 && page.At(x, above) <= ink || below < page.Height && page.At(x, below) <= ink;
+            }
+            return true;
+        }
         X0 = Math.Max(0, x0);
         Y0 = Math.Max(0, y0);
         W = Math.Max(0, Math.Min(page.Width, x1) - X0);
         H = Math.Max(0, Math.Min(page.Height, y1) - Y0);
         Labels = new int[W * H];
+        if (staff is not null)
+        {
+            _lineInk = new bool[W * H];
+            for (var i = 0; i < _lineInk.Length; i++) _lineInk[i] = page.At(X0 + i % W, Y0 + i / W) <= ink && !Ink(X0 + i % W, Y0 + i / W);
+        }
         var stack = new Stack<int>();
         for (var i = 0; i < Labels.Length; i++)
         {
-            if (Labels[i] != 0 || page.At(X0 + i % W, Y0 + i / W) > ink) continue;
+            if (Labels[i] != 0 || !Ink(X0 + i % W, Y0 + i / W)) continue;
             var label = Blobs.Count + 1;
             int left = int.MaxValue, top = int.MaxValue, right = -1, bottom = -1, count = 0;
             Labels[i] = label;
@@ -44,7 +64,7 @@ internal sealed class RasterBlobs
                         int nx = x + dx, ny = y + dy;
                         if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
                         var n = ny * W + nx;
-                        if (Labels[n] != 0 || page.At(X0 + nx, Y0 + ny) > ink) continue;
+                        if (Labels[n] != 0 || !Ink(X0 + nx, Y0 + ny)) continue;
                         Labels[n] = label;
                         stack.Push(n);
                     }
@@ -60,6 +80,11 @@ internal sealed class RasterBlobs
     public int[] Labels { get; }
     public List<RasterBlob> Blobs { get; } = new();
 
+    private readonly bool[]? _lineInk;
+
+    /// <summary>Whether this pixel is staff-line ink left out of the patches (a glyph's features count it as paper).</summary>
+    public bool IsLineInk(int x, int y) => _lineInk is not null && x >= X0 && y >= Y0 && x < X0 + W && y < Y0 + H && _lineInk[(y - Y0) * W + x - X0];
+
     public int LabelAt(int x, int y) => x < X0 || y < Y0 || x >= X0 + W || y >= Y0 + H ? 0 : Labels[(y - Y0) * W + x - X0];
 }
 
@@ -73,18 +98,105 @@ internal static class RasterGlyphs
     public static (List<RasterDigit> Digits, List<double> Unknown) TabGlyphs(RasterPage page, RasterStaff tab, double? from = null)
     {
         var sp = tab.Spacing;
-        var blobs = new RasterBlobs(page, (int)(from ?? tab.Left + 1.5 * sp), (int)(tab.Top - 0.7 * sp), (int)tab.Right, (int)(tab.Bottom + 0.7 * sp) + 1);
+        int x0 = (int)(from ?? tab.Left + 1.5 * sp), y0 = (int)(tab.Top - 0.7 * sp), x1 = (int)tab.Right, y1 = (int)(tab.Bottom + 0.7 * sp) + 1;
+        var blobs = new RasterBlobs(page, x0, y0, x1, y1);
+        // Lines as dark as the digits (no gap left for them) join every digit to its string: read again with the lines left out.
+        if (blobs.Blobs.Any(b => b.Width > 4 * sp && b.Height > 2 * sp)) blobs = new RasterBlobs(page, x0, y0, x1, y1, staff: tab);
         var digits = new List<RasterDigit>();
         var unknown = new List<double>();
-        foreach (var b in blobs.Blobs.SelectMany(b => Stacked(blobs, tab, b)))
+        var patches = blobs.Blobs.SelectMany(b => Stacked(blobs, tab, b)).Select(b => (Blobs: blobs, Blob: b)).ToList();
+        // A patch longer than a digit lying along a string is a digit a blur or a thick line has joined to its line: read again with the lines left out.
+        foreach (var (_, b) in patches.Where(p => p.Blob.Width > 1.1 * sp && p.Blob.Height <= 1.6 * sp).ToList())
+        {
+            var apart = new RasterBlobs(page, b.Left, b.Top, b.Right + 1, b.Bottom + 1, staff: tab);
+            patches.RemoveAll(p => p.Blob == b);
+            patches.AddRange(apart.Blobs.Where(a => a.Width <= 1.1 * sp).Select(a => (apart, a)));
+        }
+        var unjoined = Rejoin(page, tab, patches);
+        patches = patches.SelectMany(p => Touching(p.Blobs, p.Blob).Select(b => (p.Blobs, b))).ToList();
+        foreach (var (owner, b) in patches)
         {
             var line = Nearest(tab.Ys, b.CentreY);
             var onLine = Math.Abs(tab.Ys[line] - b.CentreY) <= 0.35 * sp;
             if (b.Height >= 0.4 * sp && b.Height <= 1.0 * sp && b.Width >= 0.1 * sp && b.Width <= 1.1 * sp && onLine)
-                digits.Add(new RasterDigit(b, line, Features(page, blobs, b)));
+                digits.Add(new RasterDigit(b, line, Features(page, owner, b)));
             else if (onLine && b.Height >= 0.4 * sp && b.Height <= 3 * sp && b.Width <= 4 * sp) unknown.Add(b.CentreX);
         }
+        unknown.AddRange(unjoined);
         return (digits, unknown);
+    }
+
+    /// <summary>Two digits a small or blurred picture has run together (a 16 at 150 dpi): a patch wider than 0.85 of its height whose thinnest
+    /// column in its middle half holds at most a quarter of the ink of its fullest is cut there, when both sides are most of its height.</summary>
+    private static IEnumerable<RasterBlob> Touching(RasterBlobs blobs, RasterBlob b)
+    {
+        if (b.Width < 0.85 * b.Height || b.Width < 6) return new[] { b };
+        var counts = Enumerable.Range(b.Left, b.Width).Select(x => Enumerable.Range(b.Top, b.Height).Count(y => blobs.LabelAt(x, y) == b.Label)).ToArray();
+        int from = b.Width / 4, to = 3 * b.Width / 4;
+        var cut = Enumerable.Range(from, Math.Max(1, to - from + 1)).MinBy(i => counts[i]);
+        if (counts[cut] > 0.25 * counts.Max()) return new[] { b };
+        RasterBlob Columns(int x0, int x1)
+        {
+            int left = int.MaxValue, right = -1, top = int.MaxValue, bottom = -1, count = 0;
+            for (var x = x0; x <= x1; x++)
+                for (var y = b.Top; y <= b.Bottom; y++)
+                {
+                    if (blobs.LabelAt(x, y) != b.Label) continue;
+                    count++;
+                    left = Math.Min(left, x); right = Math.Max(right, x); top = Math.Min(top, y); bottom = Math.Max(bottom, y);
+                }
+            return count == 0 ? b with { Pixels = 0 } : new RasterBlob(left, top, right, bottom, count, b.Label);
+        }
+        RasterBlob first = Columns(b.Left, b.Left + cut - 1), second = Columns(b.Left + cut + 1, b.Right);
+        if (first.Pixels == 0 || second.Pixels == 0 || first.Height < 0.6 * b.Height || second.Height < 0.6 * b.Height) return new[] { b };
+        return new[] { first, second };
+    }
+
+    /// <summary>A digit broken into pieces (thin strokes a blur or a pale print left lighter than the glyph level): pieces shorter than a
+    /// digit lying within a fifth of a spacing of each other on one string, whose box together is digit-sized, are read again as one patch
+    /// at a lighter level (the lines left out).</summary>
+    /// Returns where pieces that could not be joined lie (unknown symbols, so their bar is flagged).
+    private static List<double> Rejoin(RasterPage page, RasterStaff tab, List<(RasterBlobs Blobs, RasterBlob Blob)> patches)
+    {
+        var lost = new List<double>();
+        var sp = tab.Spacing;
+        var gap = 0.2 * sp;
+        bool Piece(RasterBlob b) => b.Height < 0.4 * sp && b.Width <= 1.1 * sp && b.Pixels >= 3;
+        var pieces = patches.Where(p => Piece(p.Blob)).Select(p => p.Blob).ToList();
+        var used = new HashSet<RasterBlob>();
+        foreach (var seed in pieces)
+        {
+            if (used.Contains(seed)) continue;
+            var line = Nearest(tab.Ys, seed.CentreY);
+            var group = new List<RasterBlob> { seed };
+            int left = seed.Left, top = seed.Top, right = seed.Right, bottom = seed.Bottom;
+            for (var grown = true; grown;)
+            {
+                grown = false;
+                foreach (var b in pieces.Where(b => !used.Contains(b) && !group.Contains(b) && Nearest(tab.Ys, b.CentreY) == line))
+                {
+                    if (b.Left > right + gap || b.Right < left - gap || b.Top > bottom + gap || b.Bottom < top - gap) continue;
+                    if (Math.Max(right, b.Right) - Math.Min(left, b.Left) + 1 > 1.1 * sp || Math.Max(bottom, b.Bottom) - Math.Min(top, b.Top) + 1 > 1.0 * sp) continue;
+                    group.Add(b);
+                    (left, top, right, bottom) = (Math.Min(left, b.Left), Math.Min(top, b.Top), Math.Max(right, b.Right), Math.Max(bottom, b.Bottom));
+                    grown = true;
+                }
+            }
+            if (group.Count < 2 || bottom - top + 1 < 0.4 * sp) continue;
+            var lighter = (page.GlyphLevel + page.LineLevel) / 2;
+            var again = new RasterBlobs(page, left - 1, top - 1, right + 2, bottom + 2, lighter, tab);
+            var whole = again.Blobs.Count == 0 ? default : again.Blobs.MaxBy(b => b.Pixels);
+            if (whole.Height < 0.4 * sp || whole.Height > 1.0 * sp || whole.Width > 1.1 * sp)
+            {
+                lost.Add((left + right) / 2.0);
+                used.UnionWith(group);
+                continue;
+            }
+            used.UnionWith(group);
+            patches.RemoveAll(p => group.Contains(p.Blob));
+            patches.Add((again, whole));
+        }
+        return lost;
     }
 
     /// <summary>A patch as tall as digits on two or more neighbouring strings and no wider than one (a chord's digits touching in a small picture)
@@ -143,7 +255,7 @@ internal static class RasterGlyphs
             {
                 var label = blobs.LabelAt(x0 + x, y0 + y);
                 if (label != 0 && label != b.Label || label == b.Label && (y0 + y < b.Top || y0 + y > b.Bottom)) continue;   // a cut chord keeps its own rows
-                var v = page.InkOf(x0 + x, y0 + y);
+                var v = label == 0 && blobs.IsLineInk(x0 + x, y0 + y) ? 0 : page.InkOf(x0 + x, y0 + y);
                 ink[y * w + x] = v;
                 if (v <= edge) continue;
                 left = Math.Min(left, x); right = Math.Max(right, x); top = Math.Min(top, y); bottom = Math.Max(bottom, y);

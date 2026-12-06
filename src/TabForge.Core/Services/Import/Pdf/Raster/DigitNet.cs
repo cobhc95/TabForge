@@ -1,0 +1,94 @@
+namespace TabForge.Services.Import;
+
+// Owns: the trained fret-glyph classifier: a small network (the 12 x 16 ink grid, the aspect and the hole count in; 32 hidden units; 0-9, X,
+//   the ghost brackets and "not a fret glyph" out) whose int8 weights are embedded below as text, and the probabilities it gives one glyph.
+//   The weights come from DigitNetTrainingTests (TabForge's own open fonts drawn on tab staves, degraded, read by the real page reader); to
+//   make them again, with the fixed seed: set TABFORGE_TRAIN_DIGIT_NET to an output file and run that test through the gate
+//   (-Filter "FullyQualifiedName~DigitNetTrainingTests"), then paste the file's lines into DigitNetWeights.Text.
+// Does not own: the templates, or how the two readings are combined (DigitClassifier); finding glyphs (RasterGlyphs).
+// Tests: DigitNetTrainingTests, PdfPictureRobustnessTests.
+/// <summary>The trained classifier of fret glyphs. It holds no state between imports: <see cref="Load"/> decodes the embedded weights each time.</summary>
+internal sealed class DigitNet
+{
+    /// <summary>The classes out, in order; the last one ('?') is anything that is not a fret glyph (a letter, a piece of a digit, a smudge).</summary>
+    public const string Classes = DigitClassifier.Classes + "?";
+    public const int Inputs = DigitFeatures.Size + 4, Hidden = 32, Outputs = 14;
+    public const char Reject = '?';
+    private const uint Magic = 0x4E444654;   // "TFDN"
+
+    private readonly float[] _w1, _b1, _w2, _b2;
+
+    public DigitNet(float[] w1, float[] b1, float[] w2, float[] b2) => (_w1, _b1, _w2, _b2) = (w1, b1, w2, b2);
+
+    /// <summary>The embedded network, or null when no weights are embedded.</summary>
+    public static DigitNet? Load() => Decode(DigitNetWeights.Text());
+
+    /// <summary>What the network is given: the grid, the log aspect, and the hole count as none, one, two or more.</summary>
+    public static float[] Input(DigitFeatures f)
+    {
+        var input = new float[Inputs];
+        Array.Copy(f.Grid, input, DigitFeatures.Size);
+        input[DigitFeatures.Size] = Math.Clamp(MathF.Log(Math.Max(0.05f, f.Aspect)), -3, 3);
+        input[DigitFeatures.Size + 1 + Math.Min(f.Holes, 2)] = 1;
+        return input;
+    }
+
+    /// <summary>The probability of each of <see cref="Classes"/> for one glyph.</summary>
+    public float[] Probabilities(DigitFeatures f) => Forward(Input(f), new float[Hidden]);
+
+    /// <summary>The output probabilities for <paramref name="input"/>; <paramref name="hidden"/> receives the hidden units (after ReLU).</summary>
+    public float[] Forward(float[] input, float[] hidden)
+    {
+        for (var j = 0; j < Hidden; j++)
+        {
+            var sum = _b1[j];
+            for (var i = 0; i < Inputs; i++) sum += _w1[j * Inputs + i] * input[i];
+            hidden[j] = Math.Max(0, sum);
+        }
+        var output = new float[Outputs];
+        var most = float.MinValue;
+        for (var k = 0; k < Outputs; k++)
+        {
+            var sum = _b2[k];
+            for (var j = 0; j < Hidden; j++) sum += _w2[k * Hidden + j] * hidden[j];
+            output[k] = sum;
+            most = Math.Max(most, sum);
+        }
+        var total = 0f;
+        for (var k = 0; k < Outputs; k++) total += output[k] = MathF.Exp(output[k] - most);
+        for (var k = 0; k < Outputs; k++) output[k] /= total;
+        return output;
+    }
+
+    /// <summary>The weights as embedded text: base64 of the magic, four layer scales, then every weight and bias as a signed byte of its
+    /// layer's scale; cut into lines of 160 characters.</summary>
+    public static IEnumerable<string> Encode(float[] w1, float[] b1, float[] w2, float[] b2)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, System.Text.Encoding.ASCII, leaveOpen: true))
+        {
+            var layers = new[] { w1, b1, w2, b2 };
+            var scales = layers.Select(l => Math.Max(1e-6f, l.Max(MathF.Abs) / 127)).ToArray();
+            writer.Write(Magic);
+            foreach (var s in scales) writer.Write(s);
+            for (var l = 0; l < layers.Length; l++)
+                foreach (var v in layers[l]) writer.Write((sbyte)Math.Clamp(MathF.Round(v / scales[l]), -127, 127));
+        }
+        var text = Convert.ToBase64String(stream.ToArray());
+        for (var i = 0; i < text.Length; i += 160) yield return text.Substring(i, Math.Min(160, text.Length - i));
+    }
+
+    /// <summary>The network from its embedded text (null when it is empty or not a network of this shape).</summary>
+    public static DigitNet? Decode(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return null;
+        var bytes = Convert.FromBase64String(text);
+        var sizes = new[] { Hidden * Inputs, Hidden, Outputs * Hidden, Outputs };
+        if (bytes.Length != 4 + 16 + sizes.Sum()) return null;
+        using var reader = new BinaryReader(new MemoryStream(bytes));
+        if (reader.ReadUInt32() != Magic) return null;
+        var scales = Enumerable.Range(0, 4).Select(_ => reader.ReadSingle()).ToArray();
+        var layers = sizes.Select((n, l) => Enumerable.Range(0, n).Select(_ => reader.ReadSByte() * scales[l]).ToArray()).ToArray();
+        return new DigitNet(layers[0], layers[1], layers[2], layers[3]);
+    }
+}

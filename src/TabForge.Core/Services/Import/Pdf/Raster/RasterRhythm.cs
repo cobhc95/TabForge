@@ -80,8 +80,10 @@ internal sealed class RasterRhythm
 
     private bool Glyph(int at) => _page.IsGlyph(_x0 + at % _w, _y0 + at / _w);
     private bool Glyph(int x, int y) => x >= _x0 && y >= _y0 && x < _x0 + _w && y < _y0 + _h && _page.IsGlyph(x, y);
-    private int Across(int x, int y) => _across[(y - _y0) * _w + x - _x0];
-    private int Down(int x, int y) => _down[(y - _y0) * _w + x - _x0];
+    private bool Inside(int x, int y) => x >= _x0 && y >= _y0 && x < _x0 + _w && y < _y0 + _h;
+    // Outside the region read (a probe past a crowded page's edge) there is no ink.
+    private int Across(int x, int y) => Inside(x, y) ? _across[(y - _y0) * _w + x - _x0] : 0;
+    private int Down(int x, int y) => Inside(x, y) ? _down[(y - _y0) * _w + x - _x0] : 0;
 
     private bool InHeader(double x) => x < _staff.Left + 2 * _s || _result.Signatures.Any(sig => Math.Abs(x - sig.X) < 1.5 * _s);
 

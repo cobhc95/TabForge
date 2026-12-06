@@ -47,6 +47,8 @@ internal sealed class RasterPage
 
     /// <summary>The line spacing, in pixels, below which a picture is enlarged before its glyphs are read (small screenshots and low-resolution scans).</summary>
     public const double ReadableSpacing = 14;
+    /// <summary>Below this line spacing (a 150 dpi scan) a picture is still doubled: its digits are only nine pixels tall.</summary>
+    private const double DoubledSpacing = 18;
     private const long MaxEnlargedPixels = 30_000_000;
 
     /// <summary>The median line spacing of every staff found (0 when there is none).</summary>
@@ -62,16 +64,17 @@ internal sealed class RasterPage
     /// <summary>How many times larger a picture whose staves are <paramref name="spacing"/> pixels apart is read (1 = as it is).</summary>
     public static int EnlargeFactor(GreyImage image, double spacing)
     {
-        if (spacing <= 0 || spacing >= ReadableSpacing) return 1;
-        var factor = Math.Min(4, (int)Math.Ceiling(ReadableSpacing / spacing));
+        if (spacing <= 0 || spacing >= DoubledSpacing) return 1;
+        var factor = Math.Clamp((int)Math.Ceiling(ReadableSpacing / spacing), 2, 4);
         while (factor > 1 && (long)image.Width * image.Height * factor * factor > MaxEnlargedPixels) factor--;
         return factor;
     }
 
     /// <summary>A copy <paramref name="factor"/> times larger each way, every pixel repeated (no smoothing: the holes and gaps of small glyphs stay
     /// as they were, and shrinking a glyph back gives exactly its own pixels).</summary>
-    public static GreyImage Enlarged(GreyImage image, int factor, ImportContext context)
+    public static GreyImage Enlarged(GreyImage image, int factor, ImportContext context, bool smooth = false)
     {
+        if (smooth) return Smoothly(image, factor, context);
         int w = image.Width * factor, h = image.Height * factor, sw = image.Width;
         var src = image.Pixels;
         var pixels = new byte[w * h];
@@ -80,6 +83,32 @@ internal sealed class RasterPage
             if ((y & 255) == 0) context.Check();
             var row = (y / factor) * sw;
             for (var x = 0; x < w; x++) pixels[y * w + x] = src[row + x / factor];
+        }
+        return new GreyImage(w, h, pixels);
+    }
+
+    /// <summary>A copy <paramref name="factor"/> times larger, interpolated between pixel centres: for a scan whose small glyphs are drawn
+    /// in anti-aliased grey one pixel wide, so their strokes stay joined where a threshold would break them.</summary>
+    private static GreyImage Smoothly(GreyImage image, int factor, ImportContext context)
+    {
+        int sw = image.Width, sh = image.Height, w = sw * factor, h = sh * factor;
+        var src = image.Pixels;
+        var pixels = new byte[w * h];
+        for (var y = 0; y < h; y++)
+        {
+            if ((y & 255) == 0) context.Check();
+            var fy = Math.Clamp((y + 0.5) / factor - 0.5, 0, sh - 1);
+            int y0 = (int)fy, y1 = Math.Min(sh - 1, y0 + 1);
+            var ty = fy - y0;
+            for (var x = 0; x < w; x++)
+            {
+                var fx = Math.Clamp((x + 0.5) / factor - 0.5, 0, sw - 1);
+                int x0 = (int)fx, x1 = Math.Min(sw - 1, x0 + 1);
+                var tx = fx - x0;
+                var top = src[y0 * sw + x0] * (1 - tx) + src[y0 * sw + x1] * tx;
+                var bottom = src[y1 * sw + x0] * (1 - tx) + src[y1 * sw + x1] * tx;
+                pixels[y * w + x] = (byte)Math.Round(top * (1 - ty) + bottom * ty);
+            }
         }
         return new GreyImage(w, h, pixels);
     }
@@ -171,6 +200,7 @@ internal sealed class RasterPage
         }
         var lines = new List<(double, int, int)>();
         var minRun = Math.Max(8, w / 100);
+        var joinGap = LineThickness + 2;
         for (var y = 0; y < h; y++)
         {
             if (score[y] < w / 4) continue;
@@ -180,11 +210,14 @@ internal sealed class RasterPage
             {
                 weight += score[y];
                 centre += score[y] * (double)y;
-                for (int x = 0, run = 0; x <= w; x++)
+                // A broken line (a worn copy, a faint scan) is joined across gaps of up to a line thickness and two pixels.
+                for (int x = 0, run = 0, start = 0, gap = 0; x <= w; x++)
                 {
-                    if (x < w && _px[y * w + x] <= FaintLevel) { run++; continue; }
-                    if (run >= minRun) { left = Math.Min(left, x - run); right = Math.Max(right, x - 1); }
+                    if (x < w && _px[y * w + x] <= FaintLevel) { if (run == 0) start = x; run = x - start + 1; gap = 0; continue; }
+                    if (x < w && run > 0 && ++gap <= joinGap) continue;
+                    if (run >= minRun) { left = Math.Min(left, start); right = Math.Max(right, start + run - 1); }
                     run = 0;
+                    gap = 0;
                 }
             }
             if (y - from <= 3 * thin && right > left) lines.Add((centre / weight, left, right));
@@ -192,8 +225,9 @@ internal sealed class RasterPage
         return lines;
     }
 
-    /// <summary>Runs of 4 to 8 equally spaced lines (within 12%) with the same ends make a staff. Tab staves are told apart from notation
-    /// staves by spacing: any staff with other than 5 lines sets the tab spacing; with 5-line staves only, the wider of two spacings at least 1.4 apart.</summary>
+    /// <summary>Runs of 4 to 8 evenly spaced lines (each gap within 20% of the mean so far: a hand-ruled or stretched staff is uneven) with the same ends
+    /// make a staff. Tab staves are told apart from notation staves by spacing: any staff with other than 5 lines
+    /// sets the tab spacing; with 5-line staves only, the wider of two spacings at least 1.4 apart.</summary>
     private void GroupStaves(List<(double Y, int Left, int Right)> lines)
     {
         var groups = new List<List<(double Y, int Left, int Right)>>();
@@ -206,9 +240,10 @@ internal sealed class RasterPage
                 var next = lines[j];
                 if (Math.Abs(next.Left - group[0].Left) > 0.03 * Width || Math.Abs(next.Right - group[0].Right) > 0.03 * Width) continue;
                 var step = next.Y - group[^1].Y;
-                if (gap == 0 && step >= 3 * LineThickness && step <= Height / 10.0) gap = step;
-                else if (gap == 0 || Math.Abs(step - gap) > 0.12 * gap) break;
+                if (gap == 0 && step >= 3 * LineThickness && step <= Height / 4.5) gap = step;   // a cut-out of one staff is barely taller than it
+                else if (gap == 0 || Math.Abs(step - gap) > 0.2 * gap) break;
                 group.Add(next);
+                if (group.Count > 2) gap = (next.Y - group[0].Y) / (group.Count - 1);
                 if (group.Count == 8) break;
             }
             if (group.Count >= 4) { groups.Add(group); i = lines.IndexOf(group[^1]) + 1; }

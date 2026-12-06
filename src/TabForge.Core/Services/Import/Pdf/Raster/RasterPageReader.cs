@@ -73,14 +73,14 @@ internal static class RasterPageReader
         }
     }
 
-    /// <summary>The page geometry of a picture, enlarged first when its staves are too close to read the glyphs between them.</summary>
-    private static RasterPage Measure(GreyImage image, ImportContext context)
+    /// <summary>The page geometry of a picture (cleaned by RasterCleanup: even light, level, straight), enlarged first when its staves are too close to read the glyphs between them.</summary>
+    internal static RasterPage Measure(GreyImage image, ImportContext context)
     {
-        var page = RasterPage.Analyse(image, context);
+        var page = RasterPage.Analyse(RasterCleanup.Prepare(image, context), context);
         var factor = RasterPage.EnlargeFactor(image, page.StaffSpacing);
         if (factor <= 1) return page;
         context.Check();
-        var enlarged = RasterPage.Analyse(RasterPage.Enlarged(page.Image, factor, context), context, factor);
+        var enlarged = RasterPage.Analyse(RasterPage.Enlarged(page.Image, factor, context, page.StaffSpacing >= RasterPage.ReadableSpacing), context, factor);
         return enlarged.Staves.Count >= page.Staves.Count ? enlarged : page;
     }
 

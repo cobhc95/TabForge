@@ -76,6 +76,15 @@ internal sealed class PdfImageRef
             List<object?> many => many,
             _ => new List<object?>(),
         };
+        // A picture written as text first (ASCII85 or hex, as Photoshop saves a JPEG): turned back into bytes, then read as usual.
+        var text = filters.Count > 1 ? (doc.Resolve(filters[0]) as PdfName?)?.Value : null;
+        if (text is "ASCII85Decode" or "A85" or "ASCIIHexDecode" or "AHx")
+        {
+            var bytes = text is "ASCII85Decode" or "A85" ? Ascii85(image._source.AsSpan(image._start, image._length)) : Hex(image._source.AsSpan(image._start, image._length));
+            if (bytes is null) { image.Refusal = Refused; return image; }
+            (image._source, image._start, image._length) = (bytes, 0, bytes.Length);
+            filters.RemoveAt(0);
+        }
         for (var i = 0; i < filters.Count; i++)
         {
             var name = (doc.Resolve(filters[i]) as PdfName?)?.Value;
@@ -165,6 +174,59 @@ internal sealed class PdfImageRef
         for (var turns = ((rotate / 90 % 4) + 4) % 4; turns > 0; turns--) { across = (across.Y, -across.X); up = (up.Y, -up.X); }
         if (Math.Abs(across.X) >= Math.Abs(across.Y)) return (false, across.X < 0, up.Y < 0);
         return (true, up.X > 0, across.Y > 0);
+    }
+
+    /// <summary>ASCII85 text back to bytes (to its "~>" end; 'z' is four zero bytes); null when it holds other characters.</summary>
+    internal static byte[]? Ascii85(ReadOnlySpan<byte> text)
+    {
+        var output = new List<byte>(text.Length * 4 / 5 + 4);
+        var group = new int[5];
+        var count = 0;
+        foreach (var c in text)
+        {
+            if (c == '~') break;
+            if (c is (byte)' ' or (byte)'\r' or (byte)'\n' or (byte)'\t' or (byte)'\f' or 0) continue;
+            if (c == 'z' && count == 0) { output.AddRange(new byte[4]); continue; }
+            if (c < '!' || c > 'u') return null;
+            group[count++] = c - '!';
+            if (count < 5) continue;
+            Flush(5);
+            count = 0;
+        }
+        if (count > 1)
+        {
+            for (var k = count; k < 5; k++) group[k] = 84;
+            Flush(count);
+        }
+        return output.ToArray();
+
+        void Flush(int n)
+        {
+            long value = 0;
+            for (var k = 0; k < 5; k++) value = value * 85 + group[k];
+            for (var k = 0; k < n - 1; k++) output.Add((byte)(value >> (24 - 8 * k)));
+        }
+    }
+
+    /// <summary>Hex text back to bytes (to its '>' end, white space skipped, an odd last digit padded with 0); null on another character.</summary>
+    internal static byte[]? Hex(ReadOnlySpan<byte> text)
+    {
+        var output = new List<byte>(text.Length / 2 + 1);
+        var high = -1;
+        foreach (var c in text)
+        {
+            if (c == '>') break;
+            int v = c is >= (byte)'0' and <= (byte)'9' ? c - '0' : c is >= (byte)'a' and <= (byte)'f' ? c - 'a' + 10 : c is >= (byte)'A' and <= (byte)'F' ? c - 'A' + 10 : -1;
+            if (v < 0)
+            {
+                if (c is (byte)' ' or (byte)'\r' or (byte)'\n' or (byte)'\t' or (byte)'\f' or 0) continue;
+                return null;
+            }
+            if (high < 0) high = v;
+            else { output.Add((byte)(high << 4 | v)); high = -1; }
+        }
+        if (high >= 0) output.Add((byte)(high << 4));
+        return output.ToArray();
     }
 
     /// <summary>The upright grey picture, or null (with <see cref="Refusal"/> set when the format is the reason). Counts its pixels against <paramref name="pixelsLeft"/>.</summary>

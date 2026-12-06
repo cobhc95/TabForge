@@ -21,7 +21,7 @@ public static class FileTypes
     /// <summary>Tab PDFs, read only through File &gt; Import &gt; PDF: not in <see cref="AllOpenable"/>, <see cref="OpenInApp"/> or drag-drop.</summary>
     public static readonly IReadOnlyList<string> Pdf = new[] { ".pdf" };
     /// <summary>Pictures of tab pages (one picture = one song), read only through File &gt; Import like PDFs.</summary>
-    public static readonly IReadOnlyList<string> Picture = new[] { ".png", ".jpg", ".jpeg" };
+    public static readonly IReadOnlyList<string> Picture = new[] { ".png", ".jpg", ".jpeg", ".gif" };
     /// <summary>The types File &gt; Import reads and nothing else opens: PDFs and pictures.</summary>
     public static readonly IReadOnlyList<string> ImportOnly = Pdf.Concat(Picture).ToArray();
     /// <summary>Everything the import worker reads (Guitar Pro, MusicXML, MIDI, tab PDFs and pictures).</summary>
