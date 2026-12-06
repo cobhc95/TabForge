@@ -42,7 +42,15 @@ public static partial class EngineHost
         var (playing, songSec, stamp, owner, speed) = SetPositionMessage.Read(r);
         // Reader thread. The position lives in the owner's SongTransport (not in the MixEngine, which Configure
         // replaces on the main thread), published as one immutable record: never torn, never lost to a mixer swap.
-        if (double.IsFinite(songSec)) _session.Transports[owner].SetPosition(playing, Math.Max(0, songSec), stamp, speed);
+        if (double.IsFinite(songSec))
+        {
+            var transport = _session.Transports[owner];
+            var before = transport.Current;
+            transport.SetPosition(playing, Math.Max(0, songSec), stamp, speed);
+            // Play, stop and jumps only (drift re-anchors stay quiet): with the "audio clip seek" lines this shows where a clip was asked to play from.
+            if (before.Playing != playing || Math.Abs(before.SecAt(stamp) - songSec) > 0.5)
+                Log.Write($"song position: owner {owner} {(playing ? "plays" : "holds")} at {songSec:0.000} s (speed {speed:0.###})");
+        }
         _session.NudgeDisk();
     }
 

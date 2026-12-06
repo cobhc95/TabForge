@@ -67,4 +67,14 @@ public class TimelineSongClockTests
         Assert.Equal(0.5, TimelineSongClock.SongSecAt(performed, timeline, 500), 6);
         Assert.Equal(2.5, TimelineSongClock.SongSecAt(performed, timeline, 500, preferSongMs: 2.5), 6);
     }
+    [Fact]
+    public void ATimelineWhoseFirstBarIsNeverPlayedMapsToTheNextPlayedBarNotTheSongStart()
+    {
+        // Bars 0, 1, 3, 4 are played (bar 2 never is); a timeline built from bar 2 must not put the song (and its audio clips) back at 0 s.
+        var performed = new[] { new PerformedBar(0, 0, 2000), new PerformedBar(1, 2000, 4000), new PerformedBar(3, 4000, 6000), new PerformedBar(4, 6000, 8000) };
+        var timeline = new ScoreTimeline();
+        timeline.Bars.Add(new ScoreBar(2, 0, 2000, 8, 120));
+        Assert.Equal(4.0, TimelineSongClock.SongSecAt(performed, timeline, 0), 6);
+        Assert.Equal(5.0, TimelineSongClock.SongSecAt(performed, timeline, 1000), 6);
+    }
 }

@@ -234,9 +234,9 @@ public sealed class ClipPlayer : IDisposable
                 return;
             }
             var sourcePos = Spec.OffsetSec + intoClip;
-            _reader.CurrentTime = TimeSpan.FromSeconds(Math.Min(sourcePos, _reader.TotalTime.TotalSeconds));
+            var how = PlaceReader(Math.Min(sourcePos, _reader.TotalTime.TotalSeconds));
             // Disk thread, once per seek: where the clip was asked to read and where the decoder landed (diagnoses a clip heard from the wrong place).
-            Log.Write($"audio clip seek: song {songSec:0.000} s, clip at {Spec.StartSec:0.000} s, source {sourcePos:0.000} s, decoder at {_reader.CurrentTime.TotalSeconds:0.000} of {_reader.TotalTime.TotalSeconds:0.000} s: {Path.GetFileName(Spec.File)}");
+            Log.Write($"audio clip seek: song {songSec:0.000} s, clip at {Spec.StartSec:0.000} s, source {sourcePos:0.000} s, decoder at {_reader.CurrentTime.TotalSeconds:0.000} of {_reader.TotalTime.TotalSeconds:0.000} s{how}: {Path.GetFileName(Spec.File)}");
             ISampleProvider provider = _reader;
             if (provider.WaveFormat.Channels == 1) provider = new MonoToStereoSampleProvider(provider);
             else if (provider.WaveFormat.Channels > 2) provider = new MultiplexingSampleProvider(new[] { provider }, 2);
@@ -255,6 +255,66 @@ public sealed class ClipPlayer : IDisposable
         {
             Failed = true;
             Log.Write($"audio clip could not be read: {Spec.File}: {ex.Message}");
+        }
+    }
+
+    // A managed MP3 decode right after a jump has no bit reservoir from the frame before, so its first frame comes out wrong: the decoder
+    // starts this much earlier and the lead-in is decoded and dropped.
+    private const double Mp3PrerollSec = 0.1;
+    // A decoder that cannot jump is read forward to the place instead; past this much the clip plays from where the decoder is (logged).
+    private const double MaxDecodeForwardSec = 1800;
+    // How far the decoder may report landing from where it was asked before the jump counts as failed.
+    private const double SeekToleranceSec = 0.5;
+
+    /// <summary>
+    /// Disk thread: puts the reader at <paramref name="target"/> seconds of source. Jumps (from a little before it for MP3), then decodes
+    /// forward and drops the rest. A decoder that refuses or ignores the jump is reopened and read forward from the file's start, so a clip
+    /// never plays from its beginning because its decoder could not seek. Returns a note for the log ("" for a plain jump).
+    /// </summary>
+    private string PlaceReader(double target)
+    {
+        target = Math.Max(0, target);
+        var aim = Math.Max(0, target - (Path.GetExtension(Spec.File).Equals(".mp3", StringComparison.OrdinalIgnoreCase) ? Mp3PrerollSec : 0));
+        var note = "";
+        double landed;
+        try
+        {
+            _reader!.CurrentTime = TimeSpan.FromSeconds(aim);
+            landed = _reader.CurrentTime.TotalSeconds;
+            if (Math.Abs(landed - aim) > SeekToleranceSec) { note = $" (the decoder landed at {landed:0.000} s: read forward)"; landed = Reopen(); }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or IOException or ArgumentException or System.Runtime.InteropServices.COMException)
+        {
+            note = $" (the decoder could not jump, {ex.GetType().Name}: read forward)";
+            landed = Reopen();
+        }
+        var skip = target - landed;
+        if (skip > MaxDecodeForwardSec) { note += $" (more than {MaxDecodeForwardSec:0} s to read forward: plays from {landed:0.000} s)"; skip = 0; }
+        if (skip > 0) SkipSource(skip);
+        return note;
+    }
+
+    /// <summary>Disk thread: opens the file again at its start (a decoder whose jump failed may be in any state); returns 0, where it reads now.</summary>
+    private double Reopen()
+    {
+        _reader?.Dispose();
+        _reader = new ClipReader(Spec.File);
+        return 0;
+    }
+
+    /// <summary>Disk thread: decodes and drops <paramref name="seconds"/> of the reader's output (whole frames, all channels).</summary>
+    private void SkipSource(double seconds)
+    {
+        var format = _reader!.WaveFormat;
+        var channels = Math.Max(1, format.Channels);
+        var left = (long)Math.Round(seconds * format.SampleRate) * channels;
+        var scratch = _decode ??= new float[DecodeFloats];
+        var chunk = scratch.Length - scratch.Length % channels;
+        while (left > 0)
+        {
+            var read = _reader.Read(scratch, 0, (int)Math.Min(chunk, left));
+            if (read <= 0) break;
+            left -= read;
         }
     }
 

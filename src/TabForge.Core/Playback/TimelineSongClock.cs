@@ -77,9 +77,15 @@ public static class TimelineSongClock
         }
         if (best >= 0) return best;
         // No multi-bar run matched (a one-bar timeline, or loop repeats inside it): the first performance of its first bar.
+        var first = timeline.Bars[0].Bar;
         for (var k = 0; k < performed.Length; k++)
-            if (performed[k].Bar == timeline.Bars[0].Bar) return k;
-        return 0;
+            if (performed[k].Bar == first) return k;
+        // Its first bar is not played at all in the performed order (a timeline built from another bar list): the first later bar played,
+        // never the song's start, which would put the audio clips at their beginning while the score plays mid-song.
+        var later = -1;
+        for (var k = 0; k < performed.Length; k++)
+            if (performed[k].Bar > first && (later < 0 || performed[k].Bar < performed[later].Bar)) later = k;
+        return later >= 0 ? later : performed.Length - 1;
     }
 
     /// <summary>The index of the last timeline bar starting at or before <paramref name="ms"/>; -1 when none does.</summary>

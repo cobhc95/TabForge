@@ -235,16 +235,18 @@ public class ClipStartPositionTests
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or NotSupportedException or IOException) { return; }   // no MP3 encoder (N editions)
             Assert.InRange(Peak(new ClipSpec(mp3, 0, 0, 60, 0, 0, 1), rate, songSec: 20), 0.30, 0.39);   // source 20 s: 0.976 * (0.05 + 0.9 * 20 / 60); from the clip start it would be 0.05
             Assert.InRange(Peak(new ClipSpec(mp3, 10, 5, 50, 0, 0, 1), rate, songSec: 40), 0.52, 0.61);   // trimmed 5 s at 10 s, song 40 s: source 35 s
+            // The first block after the jump is clean too: the decoder starts 0.1 s early and drops the lead-in (no frame without its bit reservoir).
+            Assert.InRange(Peak(new ClipSpec(mp3, 0, 0, 60, 0, 0, 1), rate, songSec: 20, skip: 0), 0.30, 0.39);
         }
         finally { File.Delete(wav); if (File.Exists(mp3)) File.Delete(mp3); }
     }
 
-    private static double Peak(ClipSpec spec, int rate, double songSec)
+    private static double Peak(ClipSpec spec, int rate, double songSec, int skip = 2400)
     {
         using var player = new ClipPlayer(spec, rate, new EngineLogWriter(), offline: true);
         var left = new float[4096];
         player.Mix(left, new float[4096], 4096, songSec, playing: true, speed: 1);
-        return left.Skip(2400).Max(Math.Abs);   // past the first MP3 frame after the seek, which decodes without its bit reservoir
+        return left.Skip(skip).Max(Math.Abs);   // by default past the first MP3 frame after the seek, as before the lead-in was dropped
     }
 
     private static float FirstSample(ClipSpec spec, int rate, double songSec)
