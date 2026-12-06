@@ -336,8 +336,20 @@ internal static class RasterPageReader
         return glyphs.Count > 0 ? value : null;
     }
 
-    /// <summary>The reading of a digit, or of its features with the staff lines kept when that one is surer.</summary>
+    /// <summary>The reading of a digit, or of its features with the staff lines kept when that one is surer; a reading that gives no fret
+    /// (a 1 whose flag went paler than the glyph level reads as a bracket) gives way to a sure fret read from the patch read fainter, which stays
+    /// unsure when the plain reading was sure (two sure readings disagree).</summary>
     private static (char Class, float Score, float Margin) Surer(DigitClassifier classifier, RasterDigit d)
+    {
+        static bool Fret(char c) => c is >= '0' and <= '9' or 'X';
+        var read = PlainOrWithLines(classifier, d);
+        if (d.Fainter is null || Fret(read.Class)) return read;
+        var faint = classifier.Classify(d.Fainter);
+        if (!Fret(faint.Class) || !DigitClassifier.IsSure(faint)) return read;
+        return DigitClassifier.IsSure(read) ? (faint.Class, faint.Score, Math.Min(faint.Margin, DigitClassifier.SureMargin / 2)) : faint;
+    }
+
+    private static (char Class, float Score, float Margin) PlainOrWithLines(DigitClassifier classifier, RasterDigit d)
     {
         var read = classifier.Classify(d.Features);
         if (d.WithLines is null) return read;
@@ -356,7 +368,7 @@ internal static class RasterPageReader
 
     /// <summary>The frets of one tab staff: digits on one string closer than half their height form one number (never after a 0); an X is a dead note, brackets
     /// either side make a ghost note; an unsure digit keeps its best guess and marks the fret; a digit under 0.8 of the page's usual height
-    /// (a grace note) is skipped and reported.</summary>
+    /// (a grace note) and a bracket that encloses no fret (a misread glyph: a 1 that lost its flag reads as ")") are skipped and reported.</summary>
     private static (List<PdfFret> Frets, List<double> Skipped) Frets(List<RasterDigit> digits, DigitClassifier classifier, int typical, double k)
     {
         var frets = new List<PdfFret>();
@@ -364,6 +376,7 @@ internal static class RasterPageReader
         foreach (var line in digits.Select(d => (Digit: d, Read: Surer(classifier, d))).GroupBy(r => r.Digit.String))
         {
             var items = line.OrderBy(r => r.Digit.Blob.Left).ToList();
+            var enclosing = new HashSet<RasterDigit>();
             for (var i = 0; i < items.Count; i++)
             {
                 var (d, read) = items[i];
@@ -384,10 +397,13 @@ internal static class RasterPageReader
                     unsure |= !DigitClassifier.IsSure(items[i].Read);
                     right = items[i].Digit.Blob.Right;
                 }
-                var ghost = items.Any(o => o.Read.Class == '(' && o.Digit.Blob.Right <= left && left - o.Digit.Blob.Right < 0.6 * height)
-                    && items.Any(o => o.Read.Class == ')' && o.Digit.Blob.Left >= right && o.Digit.Blob.Left - right < 0.6 * height);
+                var open = items.Where(o => o.Read.Class == '(' && o.Digit.Blob.Right <= left && left - o.Digit.Blob.Right < 0.6 * height).ToList();
+                var close = items.Where(o => o.Read.Class == ')' && o.Digit.Blob.Left >= right && o.Digit.Blob.Left - right < 0.6 * height).ToList();
+                var ghost = open.Count > 0 && close.Count > 0;
+                if (ghost) enclosing.UnionWith(open.Concat(close).Select(o => o.Digit));
                 frets.Add(new PdfFret((left + right) / 2.0 * k, d.String, fret, unsure, dead, ghost));
             }
+            skipped.AddRange(items.Where(o => o.Read.Class is '(' or ')' && !enclosing.Contains(o.Digit)).Select(o => o.Digit.Blob.CentreX * k));
         }
         return (frets.OrderBy(f => f.X).ThenBy(f => f.String).ToList(), skipped);
     }

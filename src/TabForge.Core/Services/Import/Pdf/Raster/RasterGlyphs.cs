@@ -15,6 +15,10 @@ internal sealed record RasterDigit(RasterBlob Blob, int String, DigitFeatures Fe
     /// <summary>For a patch read with the staff lines left out: its features with the line ink kept (a digit's foot or bar can lie on its line;
     /// the reader keeps whichever of the two reads surer).</summary>
     public DigitFeatures? WithLines { get; init; }
+
+    /// <summary>Its features read again at a fainter level, taking in thin strokes left lighter than the glyph level (null when that patch is
+    /// no longer digit-sized); the reader turns to them when the patch gives no sure fret.</summary>
+    public DigitFeatures? Fainter { get; init; }
 }
 
 /// <summary>The glyph-ink patches (8-connected) of one rectangle of a page picture, and the label of every pixel; with a
@@ -97,7 +101,8 @@ internal sealed class RasterBlobs
 }
 
 // Owns: the glyphs of a tab staff in a page picture: digit-sized patches on a string line (0.4 to 1.0 line spacings tall, centred within
-//   0.35 of the line) with their features, and the larger patches on the strings that are reported as unknown symbols.
+//   0.35 of the line) with their features (also with the lines kept, and read at a fainter level), and the larger patches on the strings that
+//   are reported as unknown symbols.
 // Does not own: telling digits apart (DigitClassifier) or joining them into frets (RasterPageReader).
 // Tests: PdfRasterImportTests.
 /// <summary>Finds the fret glyphs on one tab staff; the TAB clef at the staff's start is left out.</summary>
@@ -130,7 +135,11 @@ internal static class RasterGlyphs
             var line = Nearest(tab.Ys, b.CentreY);
             var onLine = Math.Abs(tab.Ys[line] - b.CentreY) <= 0.35 * sp;
             if (b.Height >= 0.4 * sp && b.Height <= 1.0 * sp && b.Width >= 0.1 * sp && b.Width <= 1.1 * sp && onLine)
-                digits.Add(new RasterDigit(b, line, Features(page, owner, b)) { WithLines = owner.LeavesLinesOut ? Features(page, owner, b, false) : null });
+                digits.Add(new RasterDigit(b, line, Features(page, owner, b))
+                {
+                    WithLines = owner.LeavesLinesOut ? Features(page, owner, b, false) : null,
+                    Fainter = Fainter(page, tab, b),
+                });
             else if (onLine && b.Height >= 0.4 * sp && b.Height <= 3 * sp && b.Width <= 4 * sp) unknown.Add(b.CentreX);
         }
         unknown.AddRange(unjoined);
@@ -184,6 +193,18 @@ internal static class RasterGlyphs
         }
         patches.AddRange(mended);
         return patches;
+    }
+
+    /// <summary>A patch read again between the glyph and the line level (the lines left out, as <see cref="Rejoin"/> reads a broken digit) over its
+    /// rows and a fifth of a spacing either side: a thin stroke a resampling or a pale print left lighter than the glyph level (a 1's flag on a
+    /// turned and straightened page) is taken in. The features of the patch holding the patch's ink; null when it is no longer digit-sized.</summary>
+    private static DigitFeatures? Fainter(RasterPage page, RasterStaff tab, RasterBlob b)
+    {
+        var sp = tab.Spacing;
+        var reach = (int)Math.Ceiling(0.2 * sp);
+        var again = new RasterBlobs(page, b.Left - reach, b.Top - 1, b.Right + reach + 1, b.Bottom + 2, (page.GlyphLevel + page.LineLevel) / 2, tab);
+        var whole = again.Blobs.Where(a => a.Left <= b.Right && a.Right >= b.Left && a.Top <= b.Bottom && a.Bottom >= b.Top).DefaultIfEmpty().MaxBy(a => a.Pixels);
+        return whole.Pixels == 0 || whole.Height > 1.0 * sp || whole.Width > 1.1 * sp ? null : Features(page, again, whole);
     }
 
     /// <summary>The columns <paramref name="x0"/> to <paramref name="x1"/> of a patch, its box shrunk to the ink there (no pixels: none).</summary>

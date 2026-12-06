@@ -353,6 +353,8 @@ internal static class PdfScoreImport
                 || raster?.UnknownIn(tab, x0, x1) == true)
                 flag(track, b, UnknownSymbol);
             if (beats.Any(beat => beat.Frets.Any(f => f.Unconfirmed))) flag(track, b, raster is null ? Unconfirmed : tab.IsTab ? FretUnsure : PitchUnsure);
+            // Two frets on one string in one column cannot both be played: a picture's digit was misread or put on the wrong string.
+            else if (raster is not null && tab.IsTab && beats.Any(beat => beat.Frets.GroupBy(f => f.String).Any(g => g.Count() > 1))) flag(track, b, FretUnsure);
             // A picture's bar with nothing read in it plays as a rest, but a printed bar holds at least a rest: what it holds was missed.
             if (raster is not null && beats.Count == 0) flag(track, b, NothingRead);
             if (page.Fills.Any(f => f.Curved && f.MinX >= x0 && f.MaxX < x1 && f.MinY >= tab.Bottom - 0.5 * sp && f.MaxY <= tab.Top + 0.5 * sp))
