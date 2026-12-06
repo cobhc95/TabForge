@@ -129,6 +129,41 @@ public sealed class GpifAutomationTests : IDisposable
         Assert.Null(back.Measures[1].Cells[0].Mix?.Pan);
     }
 
+    [Fact]
+    public void GpImport_OpeningChangeDifferentFromTheTrackSetting_BecomesTheTrackLevelNotAMixPoint()
+    {
+        // A .gp whose bar-0 automations differ from the track's own mixer setting (common in Guitar Pro 7/8 files): kept as a mix point it held
+        // the level for the whole song, so the track's volume and pan sliders did nothing.
+        var song = Song(2);
+        var before = (song.Tracks[0].Volume, song.Tracks[0].Pan);
+        song.Tracks[0].Measures[0].Cells[0].Mix = new MixChange { Volume = 7, Pan = 4 };
+        var path = Path.Combine(_folder, "opening.gp");
+        File.WriteAllBytes(path, GuitarProExporter.ToBytes(song, embedProject: false));
+        var back = GuitarProImporter.Import(path).Tracks[0];
+        Assert.DoesNotContain(back.Measures[0].Cells, c => c.Mix is { Volume: not null } or { Pan: not null });
+        Assert.Equal(7, GpMixerScale.MixerToStep(back.Volume));   // the level the song opened with is the track's own
+        Assert.Equal(12, GpMixerScale.MixerToStep(back.Pan));       // pan step 4 of -8..8 is 12 of 0..16
+        Assert.NotEqual(before.Volume, back.Volume);
+    }
+
+    [Fact]
+    public void Gp5Import_OpeningMixTableVolumeAndPan_AreTheTrackLevelNotAMixPoint()
+    {
+        // A Guitar Pro 3-5 Mix Table on the first beat stays as a mix point (Guitar Pro shows it there), but its volume and pan move onto the track:
+        // kept on the point too, they were re-sent over the track's sliders for the whole song. (TabForge's .gp5 writer writes no Mix Tables, so the fold is driven directly.)
+        var track = Song(1).Tracks[0];
+        track.Volume = 100;
+        track.Pan = 64;
+        var opening = track.Measures[0].Cells[0];
+        opening.Mix = new MixChange { Volume = 12, Pan = -4, Tempo = 140 };
+        GuitarProTrackConverter.FoldOpeningMix(track, opening, isDrums: false, TrackKind.Guitar, 6, keepMixPoint: true);
+        Assert.Equal(GuitarProChannelBlock.ToMidi(12), track.Volume);
+        Assert.Equal(GpMixerScale.BalanceStepToPan(4), track.Pan);
+        Assert.Null(opening.Mix?.Volume);
+        Assert.Null(opening.Mix?.Pan);
+        Assert.Equal(140, opening.Mix?.Tempo);   // what is not a track setting stays on the point
+    }
+
     [Theory]
     [InlineData(4, 1)]    // 0.5 of a step rounds away from zero, the same in the exporter, writer and reader
     [InlineData(12, 2)]

@@ -62,6 +62,13 @@ internal static class GpifAutomationReader
             // the starting value (bar 0, position 0, as the track's own setting) is the track's volume and pan already
             var initial = start is { Length: > 12 } && double.TryParse(start[isPan ? 11 : 12], NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? GpMixerScale.FractionToStep(f) : -1;   // same scale and rounding as the value above
             if (bar == 0 && position <= 0 && step == initial) continue;
+            // A different value at the very start is the level the song opens with: Guitar Pro plays it over the track's own setting. It becomes the
+            // track's volume or pan rather than a mix point, which would hold the level for the whole song and leave the track's sliders inert.
+            if (bar == 0 && position <= 0)
+            {
+                if (isPan) track.Pan = GpMixerScale.FromFraction(value); else track.Volume = GpMixerScale.FromFraction(value);
+                continue;
+            }
             var cell = CellAt(track.Measures[bar], position, MusicTime.BarSlots(project, bar));
             if (cell is null) continue;
             cell.Mix ??= new MixChange();

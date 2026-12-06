@@ -113,6 +113,8 @@ internal static class GuitarProTrackConverter
         // Guitar Pro 3-5 only carry a first-beat mix point when the file really has a Mix Table there: what changes stays on it, so the
         // timeline marks bar 1 and Save writes it back, as Guitar Pro shows it. Other formats repeat the track header there.
         if (!keepMixPoint) { mix.Program = mix.Volume = mix.Pan = mix.Chorus = mix.Reverb = null; mix.TransitionBeats = 0; }
+        // Volume and pan are on the track now; kept on the first beat as well they would be re-sent over the track's sliders for the whole song.
+        else { mix.Volume = mix.Pan = null; }
         if (mix.IsEmpty) opening.Mix = null;
     }
 
