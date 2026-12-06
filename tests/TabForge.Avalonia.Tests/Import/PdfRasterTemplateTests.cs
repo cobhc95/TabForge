@@ -9,9 +9,9 @@ using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
-// Owns: the open-font digit templates of the PDF picture import: their generator (TABFORGE_WRITE_RASTER_DIGITS=1 renders 0-9, X and the
-//   ghost brackets in the open fonts of the repo and of the machine, and writes RasterDigits.bin) and the check that the Core carries them
-//   and reads its own renders back.
+// Owns: the open-font templates of the PDF picture import: their generator (TABFORGE_WRITE_RASTER_DIGITS=1 renders 0-9, X and the ghost
+//   brackets in the open fonts of the repo and of the machine into RasterDigits.bin, and the label letters, digits and signs in the
+//   proportional ones into RasterLetters.bin) and the check that the Core carries them and reads its own renders back.
 // Does not own: reading pictures (PdfRasterImportTests).
 // Tests: PdfRasterTemplateTests (this file).
 public sealed class PdfRasterTemplateTests
@@ -32,7 +32,18 @@ public sealed class PdfRasterTemplateTests
     }
 
     /// <summary>One glyph drawn black on white at <paramref name="size"/> px, cut to its ink like the reader cuts a page glyph.</summary>
-    internal static DigitFeatures Render(SKTypeface typeface, char glyph, float size, float shift = 0)
+    internal static DigitFeatures Render(SKTypeface typeface, char glyph, float size, float shift = 0) => Draw(typeface, glyph, size, shift).Features;
+
+    /// <summary>A text glyph with its place on the line: top below the cap height and bottom below the baseline, in cap heights (an H's ink).</summary>
+    internal static DigitFeatures RenderText(SKTypeface typeface, char glyph, float size)
+    {
+        var h = Draw(typeface, 'H', size, 0);
+        var g = Draw(typeface, glyph, size, 0);
+        float cap = h.Bottom - h.Top + 1;
+        return g.Features.At((g.Top - h.Top) / cap, (g.Bottom - h.Bottom) / cap);
+    }
+
+    private static (DigitFeatures Features, int Top, int Bottom) Draw(SKTypeface typeface, char glyph, float size, float shift)
     {
         var side = (int)(size * 2);
         using var bitmap = new SKBitmap(new SKImageInfo(side, side, SKColorType.Rgba8888, SKAlphaType.Premul));
@@ -57,7 +68,7 @@ public sealed class PdfRasterTemplateTests
         int w = right - left + 1, h = bottom - top + 1;
         var cut = new float[w * h];
         for (var y = 0; y < h; y++) Array.Copy(ink, (top + y) * side + left, cut, y * w, w);
-        return DigitFeatures.From(cut, w, h);
+        return (DigitFeatures.From(cut, w, h), top, bottom);
     }
 
     [Fact]
@@ -75,6 +86,37 @@ public sealed class PdfRasterTemplateTests
         var path = Path.Combine(TestRepo.CheckoutRoot(), "Source", "src", "TabForge.Core", "Services", "Import", "Pdf", "Raster", "RasterDigits.bin");
         using (var stream = File.Create(path)) DigitClassifier.Write(stream, templates);
         _output.WriteLine($"{templates.Count} templates from {FontFiles().Count()} fonts, {new FileInfo(path).Length:N0} bytes: {path}");
+    }
+
+    /// <summary>The label-text templates: the regular and bold weights of the proportional open fonts (labels are set in the UI font, never in a
+    /// monospaced one; a semibold adds little between the two), at 4-bit grey.</summary>
+    [Fact]
+    public void WriteTheOpenFontTextTemplates()
+    {
+        if (Environment.GetEnvironmentVariable("TABFORGE_WRITE_RASTER_DIGITS") != "1") return;
+        var templates = new List<(char, DigitFeatures)>();
+        foreach (var file in FontFiles().Where(f => !Path.GetFileName(f).Contains("Mono", StringComparison.Ordinal) && !Path.GetFileName(f).Contains("Code", StringComparison.Ordinal)
+            && !Path.GetFileName(f).Contains("semibold", StringComparison.OrdinalIgnoreCase)))
+        {
+            using var typeface = SKTypeface.FromFile(file);
+            foreach (var glyph in DigitClassifier.TextClasses) templates.Add((glyph, RenderText(typeface, glyph, 28)));
+        }
+        var path = Path.Combine(TestRepo.CheckoutRoot(), "Source", "src", "TabForge.Core", "Services", "Import", "Pdf", "Raster", "RasterLetters.bin");
+        using (var stream = File.Create(path)) DigitClassifier.Write(stream, templates);
+        _output.WriteLine($"{templates.Count} text templates, {new FileInfo(path).Length:N0} bytes: {path}");
+    }
+
+    [Fact]
+    public void TheCoreCarriesTheTextTemplatesAndReadsALabelBack()
+    {
+        var classifier = DigitClassifier.LoadText();
+        Assert.True(classifier.TemplateCount >= DigitClassifier.TextClasses.Length * 4, "text templates: " + classifier.TemplateCount);
+        var inter = Path.Combine(TestRepo.CheckoutRoot(), "Source", "src", "TabForge.Avalonia", "Assets", "Fonts", "Inter-Regular.ttf");
+        using var typeface = SKTypeface.FromFile(inter);
+        // An l and a capital I are one bar in Inter: either reading is right (RasterTuning compares names loosely).
+        var wrong = "ABCDEFG#bdstandropwhlTuning".Where(c => classifier.Classify(RenderText(typeface, c, 21)).Class is var r && r != c && !(c == 'l' && r == 'I'))
+            .ToList();
+        Assert.True(wrong.Count == 0, "misread: " + string.Concat(wrong));
     }
 
     [Fact]

@@ -4,7 +4,7 @@ namespace TabForge.Services.Import;
 internal readonly record struct RasterValue(double X, int Denominator, int Dots, int Tuplet, int Heads);
 
 // Owns: what the picture reader found on one page, in the page points the PDF pipeline works in: each tab staff's frets and unknown
-//   symbols, each notation staff's note values, rests and time signatures; and handing them to the score reader beat by beat.
+//   symbols, each notation staff's note values, rests and time signatures, the tuning label and string letters; and handing them to the score reader beat by beat.
 // Does not own: reading the pictures (RasterPageReader) or the bars and beats (PdfScoreImport).
 // Tests: PdfRasterImportTests.
 /// <summary>The picture reading of one page, keyed by the <see cref="PdfStaff"/> objects the page's staves list holds.</summary>
@@ -15,6 +15,16 @@ internal sealed class RasterReading
     private readonly Dictionary<PdfStaff, List<RasterValue>> _notes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PdfStaff, List<(double X, int Denominator)>> _rests = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PdfStaff, List<(double X, int Numerator, int Denominator)>> _signatures = new(ReferenceEqualityComparer.Instance);
+
+    private readonly Dictionary<PdfStaff, int[]> _tunings = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The page's tuning label (first page only), or null.</summary>
+    public RasterTuningLabel? Tuning { get; set; }
+
+    public void AddStaffTuning(PdfStaff tab, int[] highToLow) => _tunings[tab] = highToLow;
+
+    /// <summary>The open strings (high to low) printed beside <paramref name="tab"/>, or null.</summary>
+    public int[]? StaffTuning(PdfStaff tab) => _tunings.GetValueOrDefault(tab);
 
     public void AddTab(PdfStaff tab, List<PdfFret> frets, List<double> unknown)
     {

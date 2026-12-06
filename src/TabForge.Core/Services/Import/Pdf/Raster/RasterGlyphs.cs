@@ -12,11 +12,13 @@ internal readonly record struct RasterBlob(int Left, int Top, int Right, int Bot
 /// <summary>A digit-sized patch on a tab staff waiting for its class: where it is, the string it sits on and its features.</summary>
 internal sealed record RasterDigit(RasterBlob Blob, int String, DigitFeatures Features);
 
-/// <summary>The glyph-ink patches (8-connected) of one rectangle of a page picture, and the label of every pixel.</summary>
+/// <summary>The glyph-ink patches (8-connected) of one rectangle of a page picture, and the label of every pixel; with a
+/// <c>level</c>, every pixel at or below it is ink (faint text too).</summary>
 internal sealed class RasterBlobs
 {
-    public RasterBlobs(RasterPage page, int x0, int y0, int x1, int y1)
+    public RasterBlobs(RasterPage page, int x0, int y0, int x1, int y1, int? level = null)
     {
+        var ink = level ?? page.GlyphLevel;
         X0 = Math.Max(0, x0);
         Y0 = Math.Max(0, y0);
         W = Math.Max(0, Math.Min(page.Width, x1) - X0);
@@ -25,7 +27,7 @@ internal sealed class RasterBlobs
         var stack = new Stack<int>();
         for (var i = 0; i < Labels.Length; i++)
         {
-            if (Labels[i] != 0 || !page.IsGlyph(X0 + i % W, Y0 + i / W)) continue;
+            if (Labels[i] != 0 || page.At(X0 + i % W, Y0 + i / W) > ink) continue;
             var label = Blobs.Count + 1;
             int left = int.MaxValue, top = int.MaxValue, right = -1, bottom = -1, count = 0;
             Labels[i] = label;
@@ -42,7 +44,7 @@ internal sealed class RasterBlobs
                         int nx = x + dx, ny = y + dy;
                         if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
                         var n = ny * W + nx;
-                        if (Labels[n] != 0 || !page.IsGlyph(X0 + nx, Y0 + ny)) continue;
+                        if (Labels[n] != 0 || page.At(X0 + nx, Y0 + ny) > ink) continue;
                         Labels[n] = label;
                         stack.Push(n);
                     }

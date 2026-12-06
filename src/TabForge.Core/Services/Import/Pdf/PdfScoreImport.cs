@@ -39,7 +39,9 @@ internal static class PdfScoreImport
     public const string RhythmGuessed = "rhythm guessed", LengthMismatch = "bar length does not match the time signature", UnknownSymbol = "unknown symbol skipped",
         Unconfirmed = "fret glyph code not confirmed", LegatoSkipped = "slur or legato mark skipped", PalmMuteGuessed = "palm mute length guessed",
         StaffCountChanged = "staff count changed", NotationOnly = "notation-only staff skipped", TuningGuessed = "tuning not found: standard tuning assumed",
-        TempoGuessed = "tempo not found: 120 assumed", TieGuessed = "tied notes copied from the previous beat", FretUnsure = "fret number not read with certainty";
+        TempoGuessed = "tempo not found: 120 assumed",
+        TuningUnconfirmed = "tuning name and string notes disagree: the notes were used", TuningFromFirstTrack = "tuning taken from the first track's label",
+        TieGuessed = "tied notes copied from the previous beat", FretUnsure = "fret number not read with certainty";
     public const string NoStaffInPictures = "TabForge read the page pictures of this file but found no tab staff in them. Only tab (4 to 8 string lines) can be read.";
     public const string NoFretsInPictures = "TabForge found a tab staff in the page pictures of this file, but could not read its fret numbers.";
     /// <summary>The smallest share of its page a picture covers to be read as (part of) the page: logos and icons are smaller.</summary>

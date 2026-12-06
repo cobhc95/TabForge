@@ -28,8 +28,9 @@
     <EmbeddedResource Include="Platform\Theme\Looks\*.json" />
     <EmbeddedResource Include="Resources\SoundBanks\*.txt" />
     <EmbeddedResource Include="Platform\Theme\Palette\*.json" />
-    <!-- Open-font digit templates of the PDF picture import, written by PdfRasterTemplateTests. -->
-    <EmbeddedResource Include="Services\Import\Pdf\Raster\*.bin" LogicalName="TabForge.RasterDigits.bin" />
+    <!-- Open-font digit and label-text templates of the PDF picture import, written by PdfRasterTemplateTests. -->
+    <EmbeddedResource Include="Services\Import\Pdf\Raster\RasterDigits.bin" LogicalName="TabForge.RasterDigits.bin" />
+    <EmbeddedResource Include="Services\Import\Pdf\Raster\RasterLetters.bin" LogicalName="TabForge.RasterLetters.bin" Condition="Exists('Services\Import\Pdf\Raster\RasterLetters.bin')" />
     <!-- Same packages and wire contracts as the app and the audio engine (see their csproj files). -->
     <PackageReference Include="TabForge.AlphaTab" Version="1.8.4-tabforge.4" />
     <PackageReference Include="NAudio" Version="2.2.1" />

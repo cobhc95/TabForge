@@ -26,6 +26,9 @@ internal static class RasterPageReader
         public Dictionary<RasterStaff, (List<RasterDigit> Digits, List<double> Unknown)> Tabs { get; } = new(ReferenceEqualityComparer.Instance);
         public Dictionary<RasterStaff, RasterNotation> Notations { get; } = new(ReferenceEqualityComparer.Instance);
         public List<(double X, double Baseline, double Height, List<DigitFeatures> Digits)> Tempos { get; } = new();
+        /// <summary>First page only: the tuning label above the first staff, and string letters left of each tab staff.</summary>
+        public RasterTuningLabel? Tuning { get; set; }
+        public Dictionary<RasterStaff, int[]> StaffTunings { get; } = new(ReferenceEqualityComparer.Instance);
     }
 
     /// <summary>Reads the pictures of <paramref name="set"/>; throws the reason (or <see cref="PdfScoreImport.PicturesOnly"/>) when none could be decoded.</summary>
@@ -44,7 +47,7 @@ internal static class RasterPageReader
             Parallel.For(0, sheets.Length, options, i =>
             {
                 context.Check();
-                if (pictures[i]?.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(RasterPage.Analyse(image, context), context);
+                if (pictures[i]?.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(RasterPage.Analyse(image, context), context, i == 0);
             });
         }
         catch (AggregateException ex)
@@ -65,10 +68,11 @@ internal static class RasterPageReader
         }
     }
 
-    private static Sheet ReadSheet(RasterPage page, ImportContext context)
+    private static Sheet ReadSheet(RasterPage page, ImportContext context, bool first)
     {
         var sheet = new Sheet { Height = page.Height, TabSpacing = page.TabSpacing, KindGuessed = page.KindGuessed, Staves = page.Staves, Verticals = page.Verticals };
         var staves = page.Staves.OrderBy(s => s.Top).ToList();
+        if (first && staves.Count > 0 && page.TabSpacing > 0) ReadTunings(page, sheet, staves);
         for (var i = 0; i < staves.Count; i++)
         {
             context.Check();
@@ -83,6 +87,18 @@ internal static class RasterPageReader
             if (i == 0 || staves[i - 1].IsTab) sheet.Tempos.AddRange(Tempos(page, staff, above));
         }
         return sheet;
+    }
+
+    /// <summary>The first page's tuning: the label text above the first staff (clear of the tempo and section line just over it) and
+    /// letters left of each tab staff.</summary>
+    private static void ReadTunings(RasterPage page, Sheet sheet, List<RasterStaff> staves)
+    {
+        var text = DigitClassifier.LoadText();
+        if (text.TemplateCount == 0) return;
+        var bottom = (int)(staves[0].Top - 2.5 * page.TabSpacing);
+        if (bottom > 0) sheet.Tuning = RasterTuning.FromHeader(RasterText.Lines(page, text, 0, 0, page.Width, bottom));
+        foreach (var tab in staves.Where(s => s.IsTab))
+            if (RasterTuning.FromStaffLetters(page, tab, text) is { } letters) sheet.StaffTunings[tab] = letters;
     }
 
     /// <summary>"= 120" above a staff: two thin bars stacked like an equals sign, then up to three digits on one baseline right of it.</summary>
@@ -143,6 +159,8 @@ internal static class RasterPageReader
         }
         foreach (var (x, baseline, height, digits) in sheet.Tempos)
             if (Number(digits, classifier) is { } bpm) pdf.Texts.Add(new PdfText(-1, "= " + bpm.ToString(System.Globalization.CultureInfo.InvariantCulture), x * k, Y(baseline), height * k));
+        reading.Tuning = sheet.Tuning;
+        foreach (var (staff, tuning) in sheet.StaffTunings) reading.AddStaffTuning(staves[staff], tuning);
         pdf.Raster = reading;
     }
 

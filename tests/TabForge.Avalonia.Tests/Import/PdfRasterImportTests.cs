@@ -39,7 +39,7 @@ public sealed class PdfRasterImportTests
     {
         var song = DemoSongFactory.Create();
         var track = song.Tracks.First(t => !t.IsAudio && t.Kind != TrackKind.Drums);
-        // Bars of whole notes are left out: hollow heads are not read yet (their bars come back as "rhythm guessed").
+        // The demo's bars of sixteen whole notes (far more than their time signature holds) are left out: no page can say what they hold.
         track.Measures = track.Measures.Where(m => m.Cells.All(c => c.IsRest || c.DurationDenominator > 1)).Take(bars).ToList();
         song.Tracks = new List<TrackModel> { track };
         return song;
@@ -93,7 +93,99 @@ public sealed class PdfRasterImportTests
             _output.WriteLine($"frets {matched}/{total}, rhythm exact in {rhythm}/{source.Measures.Count} bars");
             Assert.True(matched >= total * 0.95, $"frets {matched}/{total}");
             Assert.True(rhythm >= source.Measures.Count * 0.75, $"rhythm exact in {rhythm}/{source.Measures.Count} bars");
-            Assert.Equal(source.StringTunings.Count, track.StringTunings.Count);
+            Assert.Equal(source.StringTunings, track.StringTunings);
+            Assert.DoesNotContain(result.Review, r => r.Reason is PdfScoreImport.TuningGuessed or PdfScoreImport.TuningUnconfirmed);
+        }
+        finally { File.Delete(path); }
+    }
+
+    /// <summary>Half, whole, dotted half and a half-note chord in 4/4: hollow heads with and without a stem.</summary>
+    [AvaloniaFact]
+    public void HalfAndWholeNotesAreReadFromHollowHeads()
+    {
+        var song = Short(1);
+        var track = song.Tracks[0];
+        TabCell Cell(int den, int dots, params (int String, int Fret)[] notes) => new()
+        {
+            DurationDenominator = den, Dots = dots, IsRest = notes.Length == 0,
+            Notes = notes.Select(n => new TabNote { StringIndex = n.String, Fret = n.Fret, MidiValue = track.NoteMidi(n.String, n.Fret) }).ToList(),
+        };
+        var bars = new[]
+        {
+            new[] { Cell(2, 0, (2, 5)), Cell(2, 0, (1, 7)) },
+            new[] { Cell(1, 0, (3, 2)) },
+            new[] { Cell(2, 1, (0, 3)), Cell(4, 0, (4, 5)) },
+            new[] { Cell(4, 0, (2, 2)), Cell(4, 0, (2, 4)), Cell(2, 0, (1, 5), (2, 5)) },
+            new[] { Cell(1, 0, (5, 3), (4, 5), (3, 5)) },
+        };
+        track.Measures = bars.Select((cells, i) => new MeasureModel { Number = i + 1, TimeSigNum = 4, TimeSigDenom = 4, Cells = cells.ToList() }).ToList();
+        var path = Temp(".pdf");
+        try
+        {
+            ScorePdfExport.Write(new SongDocument(() => null) { Project = song, IsNew = true }, new AppSettings(), 0, path, attachSong: false);
+            var result = PdfScoreImport.Read(File.ReadAllBytes(path), path, Context(path));
+            _output.WriteLine(PdfSongBuilder.Notice(result.Project, result.Review, PdfScoreImport.PicturesKind));
+            var read = Assert.Single(result.Project.Tracks);
+            Assert.Equal(bars.Length, read.Measures.Count);
+            for (var b = 0; b < bars.Length; b++)
+            {
+                _output.WriteLine($"bar {b + 1}: expected {Onsets(track.Measures[b])} read {Onsets(read.Measures[b])}");
+                Assert.Equal(Frets(track.Measures[b]), Frets(read.Measures[b]));
+            }
+            Assert.All(Enumerable.Range(0, bars.Length), b => Assert.Equal(Onsets(track.Measures[b]), Onsets(read.Measures[b])));
+            Assert.DoesNotContain(result.Review, r => r.Reason is PdfScoreImport.RhythmGuessed or PdfScoreImport.LengthMismatch);
+        }
+        finally { File.Delete(path); }
+    }
+
+    /// <summary>A drum track's page (its TAB lines carry GM drum numbers) comes back as a drum track on channel 10 with the same sounds.</summary>
+    [AvaloniaFact]
+    public void ADrumStaffComesBackAsADrumTrack()
+    {
+        var song = DemoSongFactory.Create();
+        var drums = song.Tracks.First(t => !t.IsAudio && t.Kind == TrackKind.Drums);
+        drums.Measures = drums.Measures.Where(m => m.Cells.Any(c => c.Notes.Count > 0) && m.Cells.All(c => c.IsRest || c.DurationDenominator > 1)).Take(4).ToList();
+        song.Tracks = new List<TrackModel> { drums };
+        var path = Temp(".pdf");
+        try
+        {
+            ScorePdfExport.Write(new SongDocument(() => null) { Project = song, IsNew = true }, new AppSettings(), 0, path, attachSong: false);
+            var result = PdfScoreImport.Read(File.ReadAllBytes(path), path, Context(path));
+            _output.WriteLine(PdfSongBuilder.Notice(result.Project, result.Review, PdfScoreImport.PicturesKind));
+            var read = Assert.Single(result.Project.Tracks);
+            Assert.Equal(TrackKind.Drums, read.Kind);
+            Assert.Equal(9, read.MidiChannel);
+            Assert.DoesNotContain(result.Review, r => r.Reason is PdfScoreImport.TuningGuessed or PdfScoreImport.TuningFromFirstTrack);
+            int matched = 0, total = 0;
+            for (var b = 0; b < drums.Measures.Count; b++)
+            {
+                var (m, n) = Match(Hits(drums.Measures[b], false), Hits(read.Measures[b], false));
+                _output.WriteLine($"bar {b + 1}: gp {string.Join(" ", Hits(drums.Measures[b], true))} | read {string.Join(" ", Hits(read.Measures[b], true))}");
+                (matched, total) = (matched + m, total + n);
+            }
+            Assert.True(total > 0 && matched >= 0.9 * total, $"drum sounds {matched}/{total}");
+        }
+        finally { File.Delete(path); }
+    }
+
+    /// <summary>TabForge's label ("Tuning  Drop C" over "C  G  C  F  A  D") is read, its notes checked against its name.</summary>
+    [AvaloniaTheory]
+    [InlineData(new[] { 62, 57, 53, 48, 43, 36 })]
+    [InlineData(new[] { 62, 57, 53, 48, 43, 38 })]
+    [InlineData(new[] { 63, 58, 54, 49, 44, 39 })]
+    [InlineData(new[] { 61, 59, 55, 50, 45, 40 })]
+    public void TheTuningLabelIsReadFromThePagePicture(int[] tuning)
+    {
+        var song = Short(2);
+        song.Tracks[0].StringTunings = tuning.ToList();
+        var path = Temp(".pdf");
+        try
+        {
+            ScorePdfExport.Write(new SongDocument(() => null) { Project = song, IsNew = true }, new AppSettings(), 0, path, attachSong: false);
+            var result = PdfScoreImport.Read(File.ReadAllBytes(path), path, Context(path));
+            _output.WriteLine(PdfSongBuilder.Notice(result.Project, result.Review, PdfScoreImport.PicturesKind));
+            Assert.Equal(tuning, Assert.Single(result.Project.Tracks).StringTunings);
+            Assert.DoesNotContain(result.Review, r => r.Reason is PdfScoreImport.TuningGuessed or PdfScoreImport.TuningUnconfirmed);
         }
         finally { File.Delete(path); }
     }
@@ -186,7 +278,10 @@ public sealed class PdfRasterImportTests
             if (gp is null) continue;
             var source = GuitarProImporter.Import(gp);
             for (var k = 0; k < Math.Min(source.Tracks.Count, song.Tracks.Count); k++)
+            {
+                if (source.Tracks[k].Kind == TrackKind.Drums) CompareDrums(source.Tracks[k], song.Tracks[k], $"{Path.GetFileName(gp)} track {k + 1}");
                 Compare(source.Tracks[k], song.Tracks[k], $"{Path.GetFileName(gp)} track {k + 1}", k == 0);
+            }
         }
     }
 
@@ -202,7 +297,27 @@ public sealed class PdfRasterImportTests
             else if (printed++ < (detail ? 40 : 6)) _output.WriteLine($"  {name} bar {b + 1} rhythm: gp {Onsets(truth.Measures[b])} | pdf {Onsets(read.Measures[b])}");
             if (m < t && detail) _output.WriteLine($"  bar {b + 1} frets: gp {string.Join(" ", Frets(truth.Measures[b]))} | pdf {string.Join(" ", Frets(read.Measures[b]))}");
         }
+        _output.WriteLine($"  {name} tuning: gp {string.Join(" ", truth.StringTunings)} | pdf {string.Join(" ", read.StringTunings)}"
+            + (truth.StringTunings.SequenceEqual(read.StringTunings) ? " (same)" : " (DIFFERENT)"));
         _output.WriteLine($"  vs {name} ({truth.Name}, {truth.StringTunings.Count} strings): bars {read.Measures.Count}/{truth.Measures.Count}, frets {matched}/{total} "
             + $"({100.0 * matched / Math.Max(1, total):0.0}%), bars with exactly the same frets {exactBars}/{bars}, same rhythm {rhythm}/{bars}");
     }
+
+    /// <summary>A drum track by what it plays: each hit as onset:GM pitch (the line it is printed on does not matter), and the pitches alone.</summary>
+    private void CompareDrums(TrackModel truth, TrackModel read, string name)
+    {
+        int timed = 0, pitched = 0, total = 0, bars = Math.Min(truth.Measures.Count, read.Measures.Count);
+        for (var b = 0; b < bars; b++)
+        {
+            var (m, t) = Match(Hits(truth.Measures[b], true), Hits(read.Measures[b], true));
+            (timed, total) = (timed + m, total + t);
+            pitched += Match(Hits(truth.Measures[b], false), Hits(read.Measures[b], false)).Matched;
+        }
+        _output.WriteLine($"  {name} drums: kind gp {truth.Kind} | pdf {read.Kind}, channel {read.MidiChannel + 1}; hits with the same pitch and onset {timed}/{total} "
+            + $"({100.0 * timed / Math.Max(1, total):0.0}%), same pitch in the bar {pitched}/{total} ({100.0 * pitched / Math.Max(1, total):0.0}%)");
+    }
+
+    private static List<string> Hits(MeasureModel bar, bool onset) =>
+        MusicTime.BeatOnsets(bar.Cells).SelectMany(b => b.Cell.Notes.Where(n => !n.IsGraceNote && !n.Tied).Select(n => onset ? $"{b.Start:0.##}:{n.MidiValue}" : $"{n.MidiValue}"))
+            .ToList();
 }

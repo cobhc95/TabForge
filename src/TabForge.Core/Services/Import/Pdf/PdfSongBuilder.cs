@@ -1,5 +1,7 @@
 using System.Text;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
+using TabForge.Plugins;
 using TabForge.Services.Files;
 using TabForge.Services.Midi;
 using TabForge.Services.Music;
@@ -7,7 +9,7 @@ using TabForge.Services.Project;
 
 namespace TabForge.Services.Import;
 
-// Owns: turning the bars a PDF import read into a song: tuning per track, bars with time signature, tempo and section, beats fitted to
+// Owns: turning the bars a PDF import read into a song: tuning per track (a drum staff of GM numbers becomes a drum track), bars with time signature, tempo and section, beats fitted to
 //   the bar (exact values when they add up, else placed by x and flagged), the budget and validation, and the review notice text.
 // Does not own: reading the PDF (PdfScoreImport and the readers it calls).
 // Tests: PdfImportTests.
@@ -39,9 +41,16 @@ internal static class PdfSongBuilder
         var trackCount = bars[0].Beats.Length;
         for (var t = 0; t < trackCount; t++)
         {
-            var strings = systems.First(s => s.Units.Count > t).Units[t].Tab.Ys.Length;
+            var tab = systems.First(s => s.Units.Count > t).Units[t].Tab;
+            var strings = tab.Ys.Length;
+            if (IsDrumTab(bars, t))
+            {
+                project.Tracks.Add(BuildTrack(bars, t, DrumKitLines(), trackCount, 9, budget, review, drums: true));
+                continue;
+            }
             var tuning = legend is { } known && known.Length == strings ? known : PdfHeader.StandardTuning(strings).Select(p => p - tuneDown).ToArray();
-            if ((legend is null || legend.Length != strings) && tuneDown == 0) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, PdfScoreImport.TuningGuessed));
+            if (first.Raster is { } raster) tuning = PictureTuning(raster, tab, t, strings, review) ?? tuning;
+            else if ((legend is null || legend.Length != strings) && tuneDown == 0) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, PdfScoreImport.TuningGuessed));
             channel = GuitarProTrackConverter.NextMelodicChannel(channel);
             project.Tracks.Add(BuildTrack(bars, t, tuning, trackCount, channel, budget, review));
         }
@@ -54,22 +63,70 @@ internal static class PdfSongBuilder
         return new PdfImportResult(project, unique);
     }
 
+    /// <summary>A picture import's tuning for track <paramref name="t"/>: letters beside its first tab staff, else the page's label (made for
+    /// the first track: a band score prints one label, so other tracks take it, or its shift from standard, with a review item), else null
+    /// with "standard tuning assumed" in the review.</summary>
+    private static int[]? PictureTuning(RasterReading raster, PdfStaff tab, int t, int strings, List<PdfReviewItem> review)
+    {
+        if (raster.StaffTuning(tab) is { } letters && letters.Length == strings) return letters;
+        var label = raster.Tuning;
+        var read = label?.HighToLow ?? (label?.Name is { } name ? RasterTuning.ByName(name, strings) : null);
+        if (read is not null && read.Length == strings)
+        {
+            if (label!.HighToLow is not null && !label.Confirmed) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, PdfScoreImport.TuningUnconfirmed));
+            if (t > 0) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, PdfScoreImport.TuningFromFirstTrack));
+            return read;
+        }
+        if (read is not null && t > 0)
+        {
+            // Another string count (a bass under a guitar's label): the same shift from standard when the label is a shifted standard.
+            var standard = PdfHeader.StandardTuning(read.Length);
+            var shift = read[0] - standard[0];
+            if (read.Select((p, i) => p - standard[i]).All(d => d == shift))
+            {
+                review.Add(new PdfReviewItem(t + 1, 0, 1, 1, PdfScoreImport.TuningFromFirstTrack));
+                return PdfHeader.StandardTuning(strings).Select(p => p + shift).ToArray();
+            }
+        }
+        review.Add(new PdfReviewItem(t + 1, 0, 1, 1, PdfScoreImport.TuningGuessed));
+        return null;
+    }
+
     private static string Clip(string text, int length) => text.Length <= length ? text : text[..length];
 
-    private static TrackModel BuildTrack(List<PdfBar> bars, int t, int[] tuning, int trackCount, int channel, ImportBudget budget, List<PdfReviewItem> review)
+    // The kit lines of a drum track (as the Guitar Pro import gives one): cymbals, hi-hat, high toms, snare, low toms, kick.
+    private static int[] DrumKitLines() => new[] { 49, 42, 48, 38, 43, 36 };
+
+    /// <summary>A drum staff as TabForge prints one: every number a General MIDI drum (27 to 87) on a line of the kit (a Guitar Pro kit has six,
+    /// one per group: GuitarProImporter.DrumLine). A guitar's frets do not reach 27; a few misread numbers are allowed. The track gets the
+    /// six-line kit whatever was printed, as the Guitar Pro import gives it.</summary>
+    private static bool IsDrumTab(List<PdfBar> bars, int t)
     {
-        var bass = tuning.Length <= 5 && tuning[^1] < 35;
+        var notes = bars.Where(b => b.Beats.Length > t && b.Beats[t] is not null).SelectMany(b => b.Beats[t]!).SelectMany(b => b.Frets).Where(f => !f.Dead).ToList();
+        return notes.Count >= 8 && notes.Count(f => f.Fret is >= 27 and <= 87) >= 0.9 * notes.Count;
+    }
+
+    private static TrackModel BuildTrack(List<PdfBar> bars, int t, int[] tuning, int trackCount, int channel, ImportBudget budget, List<PdfReviewItem> review,
+        bool drums = false)
+    {
+        var bass = !drums && tuning.Length <= 5 && tuning[^1] < 35;
         var maxFret = bars.Where(b => b.Beats[t] is not null).SelectMany(b => b.Beats[t]!).SelectMany(b => b.Frets).Select(f => f.Fret).DefaultIfEmpty(0).Max();
         var track = new TrackModel
         {
-            Name = trackCount > 1 ? $"Track {t + 1}" : bass ? "Bass" : "Guitar",
-            Kind = bass ? TrackKind.Bass : TrackKind.Guitar,
+            Name = trackCount > 1 ? $"Track {t + 1}" : drums ? "Drums" : bass ? "Bass" : "Guitar",
+            Kind = drums ? TrackKind.Drums : bass ? TrackKind.Bass : TrackKind.Guitar,
             StringTunings = tuning.ToList(),
             NumberOfFrets = Math.Clamp(Math.Max(24, maxFret), 1, InputLimits.MaxFrets),
             MidiChannel = channel,
             Measures = Enumerable.Range(1, bars.Count).Select(i => new MeasureModel { Number = i }).ToList(),
         };
         if (bass) { track.MidiProgram = 33; track.InstrumentName = GeneralMidi.NameOf(33); }
+        if (drums)
+        {
+            track.MidiProgram = 0;
+            track.InstrumentName = GeneralMidi.DrumKit;
+            track.Rig = new RigPreset { Name = "Imported Drum Kit", ArticulationMap = "GM Drums" };
+        }
         budget.AddMeasures(bars.Count);
         for (var b = 0; b < bars.Count; b++)
         {
@@ -129,15 +186,17 @@ internal static class PdfSongBuilder
                     DurationDenominator = option.Den, Dots = option.Dots, IsRest = beats[i].IsRest, Accent = firstPiece && beats[i].Accent ? 1 : 0,
                     TupletNumerator = option.Tuplet, TupletDenominator = option.Tuplet > 0 ? 2 : 0, IsTriplet = option.Tuplet == 3,
                 };
-                foreach (var fret in beats[i].Frets.Where(f => f.String < track.StringTunings.Count))
+                var drums = track.Kind == TrackKind.Drums;
+                foreach (var fret in beats[i].Frets.Where(f => f.String < track.StringTunings.Count && !(drums && (f.Dead || f.Fret > MidiLimits.Max))))
                 {
+                    // A drum number is the GM sound itself (as the Guitar Pro import keeps it), on its kit group's line.
                     var note = new TabNote
                     {
-                        StringIndex = fret.String, Fret = fret.Fret, MidiValue = track.NoteMidi(fret.String, fret.Fret), Tied = beats[i].Tied || !firstPiece,
-                        Dead = fret.Dead, Ghost = fret.Ghost,
+                        StringIndex = drums ? GuitarProImporter.DrumLine(fret.Fret) : fret.String, Fret = fret.Fret,
+                        MidiValue = drums ? fret.Fret : track.NoteMidi(fret.String, fret.Fret), Tied = beats[i].Tied || !firstPiece, Dead = fret.Dead, Ghost = fret.Ghost,
                     };
-                    if (beats[i].PalmMute) note.Techniques.Add(TechniqueNames.PalmMute);
-                    if (cell.Notes.All(n => n.StringIndex != note.StringIndex)) cell.Notes.Add(note);
+                    if (beats[i].PalmMute && !drums) note.Techniques.Add(TechniqueNames.PalmMute);
+                    if (cell.Notes.All(n => drums ? n.MidiValue != note.MidiValue : n.StringIndex != note.StringIndex)) cell.Notes.Add(note);
                 }
                 // The editor's rule (as the MIDI import): the index is the onset slot unless an earlier long beat pushed it.
                 var index = Math.Max((int)Math.Floor(position + 1e-9), cells.Count);

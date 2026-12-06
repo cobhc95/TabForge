@@ -130,7 +130,95 @@ internal sealed class RasterRhythm
             var beams = Beams(stemX, far, up, up ? top : bottom);
             _result.Notes.Add(new RasterNote(x, 4 << Math.Min(beams, 3), Dots(group.Max(h => h.Right), top, bottom), group.Count, far, up));
         }
+        ReadHollowNotes();
         _result.Notes.Sort((a, b) => a.X.CompareTo(b.X));
+    }
+
+    /// <summary>Half notes (a hollow head on a stem) and whole notes (a hollow head alone); a chord's heads share the stem or the x.</summary>
+    private void ReadHollowNotes()
+    {
+        var columns = new List<(int StemX, int Y0, int Y1, double X, List<Head> Heads)>();
+        foreach (var head in HollowHeads())
+        {
+            var stem = Stem(head);
+            var at = columns.FindIndex(c => stem is { } st ? c.Y1 > c.Y0 && Math.Abs(c.StemX - st.X) <= 2 : c.Y1 == c.Y0 && Math.Abs(c.X - head.CentreX) < 0.6 * _s);
+            if (at >= 0) columns[at].Heads.Add(head);
+            else columns.Add(stem is { } s ? (s.X, s.Y0, s.Y1, head.CentreX, new List<Head> { head }) : (0, 0, 0, head.CentreX, new List<Head> { head }));
+        }
+        foreach (var (_, y0, y1, _, group) in columns)
+        {
+            int top = group.Min(h => h.Top), bottom = group.Max(h => h.Bottom);
+            var stemmed = y1 > y0;
+            var up = stemmed && top - y0 > y1 - bottom;
+            _result.Notes.Add(new RasterNote(group.Average(h => h.CentreX), stemmed ? 2 : 1, Dots(group.Max(h => h.Right), top, bottom), group.Count,
+                stemmed ? (up ? y0 : y1) : (top + bottom) / 2.0, up));
+        }
+    }
+
+    /// <summary>Rings of glyph ink 1 to 1.9 spacings wide and 0.6 to 1.3 tall around paper (staff lines inside are grey, not glyph ink):
+    /// rows that cross ink, a gap of 0.3 to 1 spacing and ink again, confirmed by ink above and below the gap's middle, joined into heads.</summary>
+    private List<Head> HollowHeads()
+    {
+        var found = new List<(int Left, int Top, int Right, int Bottom)>();
+        double thin = 0.6 * _s, minGap = 0.3 * _s, maxGap = 1.0 * _s;
+        for (var y = 0; y < _h; y++)
+        {
+            for (var x = 1; x < _w; x++)
+            {
+                var at = y * _w + x;
+                if (_across[at] == 0 || _across[at - 1] != 0 || _across[at] > thin) continue;
+                var gapStart = x + _across[at];
+                var x2 = gapStart;
+                while (x2 < _w && _across[y * _w + x2] == 0 && x2 - gapStart <= maxGap) x2++;
+                if (x2 >= _w || x2 - gapStart < minGap || x2 - gapStart > maxGap || _across[y * _w + x2] > thin) continue;
+                var right = x2 + _across[y * _w + x2] - 1;
+                if (right - x + 1 < 1.0 * _s || right - x + 1 > 1.9 * _s) continue;
+                var cx = (gapStart + x2 - 1) / 2;
+                int up = y, down = y;
+                while (up > 0 && _down[(up - 1) * _w + cx] == 0 && y - up < 0.7 * _s) up--;
+                while (down + 1 < _h && _down[(down + 1) * _w + cx] == 0 && down - y < 0.7 * _s) down++;
+                if (up == 0 || down + 1 >= _h || _down[(up - 1) * _w + cx] > 0.5 * _s || _down[(down + 1) * _w + cx] > 0.5 * _s) continue;
+                int top = up - _down[(up - 1) * _w + cx], bottom = down + _down[(down + 1) * _w + cx];
+                if (bottom - top + 1 < 0.6 * _s || bottom - top + 1 > 1.3 * _s) continue;
+                // A ring's side is a short curve on at least one side (the stem may run on from the other); the box of a sharp or a
+                // natural, or a clef's loop, has strokes running on past it on both sides.
+                if (Math.Min(_down[at], _down[y * _w + right]) > bottom - top + 1 + 0.3 * _s) continue;
+                // One printed ring: both sides, top and bottom are one patch of ink (a stem, a tie and a dot round paper are three).
+                var ring = _blobs.LabelAt(_x0 + x, _y0 + y);
+                if (ring == 0 || _blobs.LabelAt(_x0 + right, _y0 + y) != ring || _blobs.LabelAt(_x0 + cx, _y0 + top) != ring
+                    || _blobs.LabelAt(_x0 + cx, _y0 + bottom) != ring) continue;
+                found.Add((x, top, right, bottom));
+            }
+        }
+        var heads = new List<(Head Head, int Rows)>();
+        foreach (var f in found)
+        {
+            var head = new Head(_x0 + f.Left, _y0 + f.Top, _x0 + f.Right, _y0 + f.Bottom);
+            var at = heads.FindIndex(h => Math.Abs(h.Head.CentreX - head.CentreX) < 0.4 * _s && Math.Min(h.Head.Bottom, head.Bottom) > Math.Max(h.Head.Top, head.Top));
+            if (at < 0) { heads.Add((head, 1)); continue; }
+            var (old, rows) = heads[at];
+            heads[at] = (new Head(Math.Min(old.Left, head.Left), Math.Min(old.Top, head.Top), Math.Max(old.Right, head.Right), Math.Max(old.Bottom, head.Bottom)), rows + 1);
+        }
+        // A ring is crossed by several rows; one row alone is a gap between two strokes (an accidental, a clef's loop).
+        return heads.Where(h => h.Rows >= Math.Max(2, 0.15 * _s) && !InHeader(h.Head.CentreX) && h.Head.Bottom - h.Head.Top + 1 <= 1.3 * _s
+            && h.Head.Right - h.Head.Left + 1 <= 1.9 * _s && Ledgered(h.Head)).Select(h => h.Head).ToList();
+    }
+
+    /// <summary>Whether a head sits on or next to the staff, or has the first ledger line between it and the staff (a letter of a section
+    /// name above the staff is a ring too, but nothing joins it to the lines).</summary>
+    private bool Ledgered(Head head)
+    {
+        var centre = (head.Top + head.Bottom) / 2.0;
+        if (centre >= _staff.Top - 0.7 * _s && centre <= _staff.Bottom + 0.7 * _s) return true;
+        var ledger = (int)Math.Round(centre < _staff.Top ? _staff.Top - _s : _staff.Bottom + _s);
+        for (var y = Math.Max(0, ledger - 2); y <= Math.Min(_page.Height - 1, ledger + 2); y++)
+        {
+            int from = Math.Max(0, (int)(head.Left - 0.2 * _s)), to = Math.Min(_page.Width - 1, (int)(head.Right + 0.2 * _s));
+            var x = from;
+            while (x <= to && _page.At(x, y) <= _page.LineLevel) x++;
+            if (x > to) return true;
+        }
+        return false;
     }
 
     /// <summary>Patches of pixels whose ink runs 0.7 to 3 spacings across and 0.55 to 1.6 down (a filled head; beams are thinner, stems narrower).</summary>
@@ -177,8 +265,9 @@ internal sealed class RasterRhythm
                 while (Glyph(x, a - 1)) a--;
                 while (Glyph(x, b + 1)) b++;
                 int above = head.Top - a, below = b - head.Bottom;
-                // A stem ending in a beam may be short (a high note under a sloping beam); a free one is at least 2.5 spacings long.
-                var beamed = Across(x, above > below ? a + 1 : b - 1) >= 1.5 * _s;
+                // A stem ending in a beam may be short (a high note under a sloping beam); a free one is at least 2.5 spacings long. The
+                // beam (1.2 spacings of ink across) is looked for in the stem's last 0.6 spacing: a steep beam meets the stem's end in a corner only.
+                var beamed = Enumerable.Range(1, Math.Max(1, (int)(0.6 * _s))).Any(d => Across(x, above > below ? a + d : b - d) >= 1.2 * _s);
                 if (b - a < (beamed ? 1.6 : 2.5) * _s || Math.Max(above, below) < 0.8 * _s) continue;
                 // Thin somewhere between the head and the far end (beams and a chord's other heads cross a stem): a stem, not a thick patch.
                 var probes = above > below ? new[] { head.Top - (int)(0.4 * _s), (a + head.Top) / 2, a + (int)(0.1 * _s) }
@@ -187,6 +276,13 @@ internal sealed class RasterRhythm
                 if (best is null || b - a > best.Value.Y1 - best.Value.Y0) best = (x, a, b, above > below);
             }
         return best;
+    }
+
+    /// <summary>Whether the ink at (x, y) is a patch no bigger than a dot (a dotted note's dot beside a short stem is not a beam).</summary>
+    private bool Dot(int x, int y)
+    {
+        var label = _blobs.LabelAt(x, y);
+        return label != 0 && _blobs.Blobs.Any(b => b.Label == label && b.Width <= 0.6 * _s && b.Height <= 0.6 * _s);
     }
 
     /// <summary>Beams or flags at the stem's far end: the most ink bars (0.2 to 1 spacing thick) met by a column 0.25, 0.45 or 0.7 spacings either side,
@@ -204,7 +300,7 @@ internal sealed class RasterRhythm
             {
                 if (!Glyph(x, y)) continue;
                 var length = Down(x, y);
-                if (length >= 0.2 * _s && length <= 1.0 * _s) count++;
+                if (length >= 0.2 * _s && length <= 1.0 * _s && !Dot(x, y)) count++;
                 y += Math.Max(0, length - 1);
             }
             most = Math.Max(most, count);
