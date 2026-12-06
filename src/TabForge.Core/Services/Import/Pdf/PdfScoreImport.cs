@@ -46,6 +46,7 @@ internal static class PdfScoreImport
         PitchUnsure = "note pitch not read with certainty";
     public const string NoStaffInPictures = "TabForge read the page pictures of this file but found no staff lines in them, so there is no music to import.";
     public const string NoFretsInPictures = "TabForge found a tab staff in the page pictures of this file, but could not read its fret numbers.";
+    public const string EmptyStavesInPictures = "The staves in the page pictures of this file are empty (no fret numbers or notes are written on them), so there is no music to import.";
     /// <summary>The smallest share of its page a picture covers to be read as (part of) the page: logos and icons are smaller.</summary>
     internal const double PictureShare = 0.1;
     /// <summary>What the notice calls each way in (the vector drawing, a PDF's page pictures, a picture file).</summary>
@@ -180,7 +181,7 @@ internal static class PdfScoreImport
         if (systems.Count == 0) throw new InvalidDataException(pictured ? NoStaffInPictures : NoTabStaff);
         var bars = ReadBars(set, systems, review, context);
         if (bars.All(b => b.Beats.All(beats => beats is null || beats.All(beat => beat.IsRest))))
-            throw new InvalidDataException(pictured ? NoFretsInPictures : NoFrets);
+            throw new InvalidDataException(!pictured ? NoFrets : set.Pages.All(p => p.Raster?.Blank != false) ? EmptyStavesInPictures : NoFretsInPictures);
         return PdfSongBuilder.Build(set, systems, bars, review, path, context, kind);
     }
 

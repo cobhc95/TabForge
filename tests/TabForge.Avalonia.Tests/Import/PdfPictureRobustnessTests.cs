@@ -17,7 +17,8 @@ using Xunit.Abstractions;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the degraded copies of a tab page picture (TabForge's own page drawn at 288 dpi, then turned 3 degrees either way, blurred, speckled,
-//   shrunk to 150 dpi, saved as JPEG at quality 50, warped in a wave, lit unevenly like a photo, or ruled with broken lines) read back by
+//   shrunk to 150 dpi, saved as JPEG at quality 50, warped in a wave, lit unevenly like a photo, ruled with broken lines, or photographed
+//   (lying turned and in perspective on a dark table)) read back by
 //   the picture import: each has a floor for the frets read right, and every bar holding a wrong or missing fret must be flagged for review.
 // Does not own: the clean page pictures (PdfRasterImportTests) or the cleanup itself (RasterCleanup).
 // Tests: PdfPictureRobustnessTests (this file).
@@ -148,6 +149,26 @@ public sealed class PdfPictureRobustnessTests
         return g * light + 6;
     });
 
+    /// <summary>The page photographed held up against a dark wall: on a canvas a third larger, its far (lower) edge narrower than its near
+    /// one, turned 2 degrees, lit more on one side.</summary>
+    private static SKBitmap Photographed(SKBitmap page)
+    {
+        int w = page.Width * 4 / 3, h = page.Height * 4 / 3;
+        var lit = Regreyed(page, (x, y, g) => g * (0.97 - 0.2 * (x + y) / (page.Width + page.Height)));
+        var photo = Drawn(w, h, c =>
+        {
+            c.Clear(new SKColor(40, 48, 90));
+            using var paint = new SKPaint { FilterQuality = SKFilterQuality.High, IsAntialias = true };
+            c.Translate(w / 6f, h / 10f);
+            c.RotateDegrees(2);
+            var perspective = new SKMatrix { ScaleX = 1, ScaleY = 1, Persp1 = 0.00004f, Persp2 = 1 };
+            c.Concat(ref perspective);
+            c.DrawBitmap(lit, 0, 0, paint);
+        });
+        lit.Dispose();
+        return photo;
+    }
+
     /// <summary>Short gaps worn into the staff lines (the rows where ink runs across most of the page): three columns of paper in every 37.</summary>
     private static SKBitmap Worn(SKBitmap page)
     {
@@ -182,6 +203,7 @@ public sealed class PdfPictureRobustnessTests
         new object[] { "wobbly", 0.85 },
         new object[] { "unevenly lit", 0.85 },
         new object[] { "worn lines", 0.9 },
+        new object[] { "photographed", 0.9 },
     };
 
     private static (byte[] Bytes, string Extension) Degrade(SKBitmap page, string copy) => copy switch
@@ -196,6 +218,7 @@ public sealed class PdfPictureRobustnessTests
         "wobbly" => (Encoded(Wobbly(page, 0.3 * 7 * PixelsPerPoint), SKEncodedImageFormat.Png, 100), ".png"),
         "unevenly lit" => (Encoded(UnevenlyLit(page), SKEncodedImageFormat.Jpeg, 85), ".jpg"),
         "worn lines" => (Encoded(Worn(page), SKEncodedImageFormat.Png, 100), ".png"),
+        "photographed" => (Encoded(Photographed(page), SKEncodedImageFormat.Jpeg, 85), ".jpg"),
         _ => throw new ArgumentOutOfRangeException(nameof(copy)),
     };
 

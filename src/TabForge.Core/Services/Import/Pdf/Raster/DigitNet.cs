@@ -1,27 +1,38 @@
 namespace TabForge.Services.Import;
 
-// Owns: the trained fret-glyph classifier: a small network (the 12 x 16 ink grid, the aspect and the hole count in; 32 hidden units; 0-9, X,
-//   the ghost brackets and "not a fret glyph" out) whose int8 weights are embedded below as text, and the probabilities it gives one glyph.
-//   The weights come from DigitNetTrainingTests (TabForge's own open fonts drawn on tab staves, degraded, read by the real page reader); to
+// Owns: the trained fret-glyph classifiers: a small network (the 12 x 16 ink grid, the aspect and the hole count in; 32 hidden units; 0-9, X,
+//   the ghost brackets and "not a fret glyph" out) whose int8 weights are embedded as text (DigitNetWeights), the same shape for the letters
+//   of old tablature (a-p without j, and "not a letter"; LetterNetWeights), and the probabilities either gives one glyph.
+//   The digit weights come from DigitNetTrainingTests (TabForge's own open fonts drawn on tab staves, degraded, read by the real page reader); to
 //   make them again, with the fixed seed: set TABFORGE_TRAIN_DIGIT_NET to an output file and run that test through the gate
-//   (-Filter "FullyQualifiedName~DigitNetTrainingTests"), then paste the file's lines into DigitNetWeights.Text.
+//   (-Filter "FullyQualifiedName~DigitNetTrainingTests"), then paste the file's lines into DigitNetWeights.Text; the letter weights likewise
+//   from LetterNetTrainingTests with TABFORGE_TRAIN_LETTER_NET, into LetterNetWeights.Text.
 // Does not own: the templates, or how the two readings are combined (DigitClassifier); finding glyphs (RasterGlyphs).
-// Tests: DigitNetTrainingTests, PdfPictureRobustnessTests.
+// Tests: DigitNetTrainingTests, LetterNetTrainingTests, PdfPictureRobustnessTests.
 /// <summary>The trained classifier of fret glyphs. It holds no state between imports: <see cref="Load"/> decodes the embedded weights each time.</summary>
 internal sealed class DigitNet
 {
     /// <summary>The classes out, in order; the last one ('?') is anything that is not a fret glyph (a letter, a piece of a digit, a smudge).</summary>
     public const string Classes = DigitClassifier.Classes + "?";
-    public const int Inputs = DigitFeatures.Size + 4, Hidden = 32, Outputs = 14;
+    /// <summary>The letters of French, Italian and Spanish lute and guitar tablature, in fret order (a open, b first fret; no j), then '?'.</summary>
+    public const string LetterClasses = "abcdefghiklmnop?";
+    public const int Inputs = DigitFeatures.Size + 4, Hidden = 32;
     public const char Reject = '?';
     private const uint Magic = 0x4E444654;   // "TFDN"
 
     private readonly float[] _w1, _b1, _w2, _b2;
 
-    public DigitNet(float[] w1, float[] b1, float[] w2, float[] b2) => (_w1, _b1, _w2, _b2) = (w1, b1, w2, b2);
+    public DigitNet(float[] w1, float[] b1, float[] w2, float[] b2, string names = Classes) => (_w1, _b1, _w2, _b2, Names) = (w1, b1, w2, b2, names);
 
-    /// <summary>The embedded network, or null when no weights are embedded.</summary>
+    /// <summary>The classes out, in order (<see cref="Classes"/> or <see cref="LetterClasses"/>).</summary>
+    public string Names { get; }
+    public int Outputs => Names.Length;
+
+    /// <summary>The embedded fret-digit network, or null when no weights are embedded.</summary>
     public static DigitNet? Load() => Decode(DigitNetWeights.Text());
+
+    /// <summary>The embedded tablature-letter network, or null when no weights are embedded.</summary>
+    public static DigitNet? LoadLetters() => Decode(LetterNetWeights.Text(), LetterClasses);
 
     /// <summary>What the network is given: the grid, the log aspect, and the hole count as none, one, two or more.</summary>
     public static float[] Input(DigitFeatures f)
@@ -79,16 +90,16 @@ internal sealed class DigitNet
     }
 
     /// <summary>The network from its embedded text (null when it is empty or not a network of this shape).</summary>
-    public static DigitNet? Decode(string text)
+    public static DigitNet? Decode(string text, string names = Classes)
     {
         if (string.IsNullOrEmpty(text)) return null;
         var bytes = Convert.FromBase64String(text);
-        var sizes = new[] { Hidden * Inputs, Hidden, Outputs * Hidden, Outputs };
+        var sizes = new[] { Hidden * Inputs, Hidden, names.Length * Hidden, names.Length };
         if (bytes.Length != 4 + 16 + sizes.Sum()) return null;
         using var reader = new BinaryReader(new MemoryStream(bytes));
         if (reader.ReadUInt32() != Magic) return null;
         var scales = Enumerable.Range(0, 4).Select(_ => reader.ReadSingle()).ToArray();
         var layers = sizes.Select((n, l) => Enumerable.Range(0, n).Select(_ => reader.ReadSByte() * scales[l]).ToArray()).ToArray();
-        return new DigitNet(layers[0], layers[1], layers[2], layers[3]);
+        return new DigitNet(layers[0], layers[1], layers[2], layers[3], names);
     }
 }

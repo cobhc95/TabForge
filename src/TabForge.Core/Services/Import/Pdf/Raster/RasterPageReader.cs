@@ -6,7 +6,9 @@ namespace TabForge.Services.Import;
 // Owns: reading picture-only pages: each page's largest picture (covering at least half of it) decoded and measured in parallel (at most
 //   three pages, cancellable, under the import's budget), then every fret glyph of the document read by the digit classifier (which first
 //   learns the document's own clear glyphs), and the results written into the page as staves, bar lines, tempo text and a RasterReading
-//   scaled so a tab spacing is 7 points; the pages it cannot read become review items.
+//   scaled so a tab spacing is 7 points; the pages it cannot read become review items. Also whether the document is letter tablature
+//   (its staves hold far more sure letters than sure digits; a page with no tab staff has its five-line staves of letters taken as tab):
+//   then the letters are its frets, flagged when unsure, and each staff gets the usual tuning of its period.
 // Does not own: decoding (PdfImageRef), the picture geometry (RasterPage, RasterGlyphs, RasterRhythm) or the score (PdfScoreImport).
 // Tests: PdfRasterImportTests.
 /// <summary>Turns page pictures into the page model the vector reader uses, so systems, bars, rhythm fitting and the song are shared.</summary>
@@ -34,7 +36,12 @@ internal static class RasterPageReader
         public Dictionary<RasterStaff, int[]> StaffTunings { get; } = new(ReferenceEqualityComparer.Instance);
         public bool HeaderUnread { get; set; }
         public Dictionary<RasterStaff, RasterPitchReading> Pitches { get; } = new(ReferenceEqualityComparer.Instance);
+        /// <summary>Each tab staff's letters, when a letter network is embedded (old tablature; used only when the document reads as letters).</summary>
+        public Dictionary<RasterStaff, List<RasterLetter>> Letters { get; } = new(ReferenceEqualityComparer.Instance);
     }
+
+    /// <summary>The page-level review item of a document read as letter tablature.</summary>
+    public const string LetterTablature = "letter tablature read: the usual tuning of its period assumed";
 
     /// <summary>Reads the pictures of <paramref name="set"/>; throws the reason (or <see cref="PdfScoreImport.PicturesOnly"/>) when none could be decoded.</summary>
     public static void Read(PdfPageSet set, ImportContext context, List<PdfReviewItem> review)
@@ -42,6 +49,7 @@ internal static class RasterPageReader
         var pictures = set.Pages.Select(p => p.Images.Where(i => i.Area >= PdfScoreImport.PictureShare * p.Area).MaxBy(i => i.Area)).ToArray();
         var sheets = new Sheet?[set.Pages.Count];
         var pixelsLeft = InputLimits.MaxPdfImagePixelsInAll;
+        var letterNet = DigitNet.LoadLetters();
         var options = new ParallelOptions
         {
             MaxDegreeOfParallelism = Math.Max(1, Math.Min(3, Environment.ProcessorCount / 2)),
@@ -52,7 +60,7 @@ internal static class RasterPageReader
             Parallel.For(0, sheets.Length, options, i =>
             {
                 context.Check();
-                if (pictures[i]?.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(Measure(image, context), context, i == 0);
+                if (pictures[i]?.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(Measure(image, context), context, i == 0, letterNet);
             });
         }
         catch (AggregateException ex)
@@ -65,10 +73,16 @@ internal static class RasterPageReader
         var classifier = DigitClassifier.Load();
         var digits = sheets.Where(s => s is not null).SelectMany(s => s!.Tabs.Values.SelectMany(t => t.Digits)).Select(d => d.Features).ToList();
         classifier.Learn(digits.Select(f => (f, classifier.Classify(f))));
+        // Old tablature: a document whose tab staves hold more than twice as many sure letters as sure digits, a fifth of its letters sure,
+        // is read as letters (note heads on a staff taken for tab read as letters too, but seldom surely).
+        var read = sheets.Where(s => s is not null).SelectMany(s => s!.Letters.Values.SelectMany(l => l)).ToList();
+        var sureDigits = digits.Count(f => DigitClassifier.IsSure(classifier.Classify(f)));
+        var sure = read.Count(l => l.Sure);
+        var letters = sure >= LeastLetters && sure > 2 * sureDigits && sure >= 0.2 * read.Count && Plausible(read);
         for (var i = 0; i < sheets.Length; i++)
         {
             context.Check();
-            if (sheets[i] is { } sheet) Write(set.Pages[i], sheet, classifier, review, i + 1);
+            if (sheets[i] is { } sheet) Write(set.Pages[i], sheet, classifier, review, i + 1, letters);
             else if (pictures[i] is not null) review.Add(new PdfReviewItem(0, 0, i + 1, 0, $"the picture of page {i + 1} could not be read"));
         }
     }
@@ -84,14 +98,15 @@ internal static class RasterPageReader
         return enlarged.Staves.Count >= page.Staves.Count ? enlarged : page;
     }
 
-    private static Sheet ReadSheet(RasterPage page, ImportContext context, bool first)
+    private static Sheet ReadSheet(RasterPage page, ImportContext context, bool first, DigitNet? letterNet)
     {
+        var (all, tabSpacing) = LetterStaves(page, letterNet);
         var sheet = new Sheet
         {
-            Height = page.Height, TabSpacing = page.TabSpacing, StaffSpacing = page.StaffSpacing, KindGuessed = page.KindGuessed, Staves = page.Staves,
+            Height = page.Height, TabSpacing = tabSpacing, StaffSpacing = page.StaffSpacing, KindGuessed = page.KindGuessed, Staves = all,
             Verticals = page.Verticals,
         };
-        var staves = page.Staves.OrderBy(s => s.Top).ToList();
+        var staves = all.OrderBy(s => s.Top).ToList();
         if (first && staves.Count > 0 && page.TabSpacing > 0) ReadTunings(page, sheet, staves);
         for (var i = 0; i < staves.Count; i++)
         {
@@ -102,6 +117,7 @@ internal static class RasterPageReader
             {
                 var (signature, from) = RasterTabRhythm.Header(page, staff);
                 sheet.Tabs[staff] = RasterGlyphs.TabGlyphs(page, staff, from);
+                if (letterNet is not null) sheet.Letters[staff] = RasterLetterTab.Read(page, staff, letterNet, from);
                 if (i == 0 || staves[i - 1].IsTab) sheet.TabRhythms[staff] = (RasterTabRhythm.Read(page, staff, above, from), signature);
             }
             else
@@ -109,11 +125,37 @@ internal static class RasterPageReader
                 var below = i + 1 < staves.Count ? staves[i + 1].Top - (staves[i + 1].IsTab ? 0.7 : 0.5) * staves[i + 1].Spacing : page.Height;
                 sheet.Notations[staff] = RasterRhythm.Read(page, staff, above, below, context);
                 // A page with no tab: the notes' pitches are read, and the fingering engine chooses their frets.
-                if (page.TabSpacing <= 0) sheet.Pitches[staff] = RasterPitch.Read(page, staff, sheet.Notations[staff], page.Verticals);
+                if (tabSpacing <= 0) sheet.Pitches[staff] = RasterPitch.Read(page, staff, sheet.Notations[staff], page.Verticals);
             }
             if (i == 0 || staves[i - 1].IsTab) sheet.Tempos.AddRange(Tempos(page, staff, above));
         }
         return sheet;
+    }
+
+    /// <summary>A page whose 5-line staves were all taken for notation, but some hold mostly letters (old tablature on five lines, as Spanish
+    /// guitar books print it): those staves made tab, with their spacing as the page's tab spacing; any other page as it was measured.</summary>
+    private static (List<RasterStaff> Staves, double TabSpacing) LetterStaves(RasterPage page, DigitNet? net)
+    {
+        if (page.TabSpacing > 0 || net is null) return (page.Staves, page.TabSpacing);
+        var made = page.Staves.Select(s =>
+        {
+            var read = RasterLetterTab.Read(page, s, net);
+            var sure = read.Count(l => l.Sure);
+            return sure >= LeastLetters && sure >= 0.15 * RasterLetterTab.Glyphs(page, s).Count && Plausible(read) ? s with { IsTab = true } : s;
+        }).ToList();
+        var spacings = made.Where(s => s.IsTab).Select(s => s.Spacing).Order().ToList();
+        return spacings.Count == 0 ? (page.Staves, 0) : (made, spacings[spacings.Count / 2]);
+    }
+
+    /// <summary>The sure letters a document (or a 5-line staff) holds at least to be read as letter tablature.</summary>
+    private const int LeastLetters = 8;
+
+    /// <summary>Whether the sure letters read look like tablature: three in four within the first eight frets (a to h), as lute and guitar
+    /// music mostly is; beamed notes and stems taken for letters read as m and p.</summary>
+    private static bool Plausible(List<RasterLetter> read)
+    {
+        var sure = read.Where(l => l.Sure).ToList();
+        return sure.Count(l => l.Fret <= 7) >= 0.75 * sure.Count;
     }
 
     /// <summary>The first page's tuning: the label text above the first staff (clear of the tempo and section line just over it) and
@@ -160,7 +202,7 @@ internal static class RasterPageReader
     }
 
     /// <summary>Writes one page's reading into its <see cref="PdfPage"/> in points (y up), with its page-level review items.</summary>
-    private static void Write(PdfPage pdf, Sheet sheet, DigitClassifier classifier, List<PdfReviewItem> review, int number)
+    private static void Write(PdfPage pdf, Sheet sheet, DigitClassifier classifier, List<PdfReviewItem> review, int number, bool letters)
     {
         var page = sheet;
         if (page.Staves.Count == 0) { review.Add(new PdfReviewItem(0, 0, number, 0, $"no staff found in the picture of page {number}")); return; }
@@ -184,9 +226,12 @@ internal static class RasterPageReader
         var reading = new RasterReading();
         var heights = sheet.Tabs.Values.SelectMany(t => t.Digits).Select(d => d.Blob.Height).Order().ToList();
         var typical = heights.Count > 0 ? heights[heights.Count / 2] : 0;
+        if (letters) review.Add(new PdfReviewItem(0, 0, number, 0, LetterTablature));
         foreach (var (staff, (digits, unknown)) in sheet.Tabs)
         {
-            var (frets, skipped) = Frets(digits, classifier, typical, k);
+            var (frets, skipped) = letters ? (LetterFrets(sheet.Letters.GetValueOrDefault(staff), k), new List<double>()) : Frets(digits, classifier, typical, k);
+            if (letters) unknown.Clear();
+            if (letters && RasterLetterTab.PeriodTuning(staff.Ys.Length) is { } period) sheet.StaffTunings.TryAdd(staff, period);
             reading.AddTab(staves[staff], frets, skipped.Concat(unknown.Select(x => x * k)).ToList());
             if (sheet.TabRhythms.TryGetValue(staff, out var over)) AddTabRhythm(reading, staves[staff], over.Rhythm, over.Signature, frets, classifier, k);
         }
@@ -262,6 +307,10 @@ internal static class RasterPageReader
         if (!sure && fret != otherFret) return otherFret ? other : read;
         return other.Score > read.Score ? other : read;
     }
+
+    /// <summary>The frets of one staff of letter tablature: one letter, one fret; an unsure letter keeps its best guess and marks the fret.</summary>
+    private static List<PdfFret> LetterFrets(List<RasterLetter>? letters, double k) =>
+        (letters ?? new List<RasterLetter>()).Select(l => new PdfFret(l.Blob.CentreX * k, l.String, l.Fret, !l.Sure)).OrderBy(f => f.X).ThenBy(f => f.String).ToList();
 
     /// <summary>The frets of one tab staff: digits on one string closer than half their height form one number (never after a 0); an X is a dead note, brackets
     /// either side make a ghost note; an unsure digit keeps its best guess and marks the fret; a digit under 0.8 of the page's usual height
