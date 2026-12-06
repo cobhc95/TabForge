@@ -29,6 +29,9 @@ internal static class CaptureMetrics
             "PasteOptions" => (470, 345),
             "Preferences" => (1294, 857),
             "CommandPalette" => (520, 420),
+            "PdfImport" => (880, 900),
+            "MidiImport" => (560, 520),
+            "PdfExport" => (900, 520),
             _ => (800, 600),
     };
 

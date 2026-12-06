@@ -7,14 +7,18 @@ using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
+using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Capture;
 using TabForge.Models;
 using TabForge.Presenters;
 using TabForge.Rendering;
+using TabForge.Score;
 using TabForge.Features.Video;
 using TabForge.Services.Editing;
 using TabForge.Services.Instruments;
 using TabForge.Services.Settings;
+using TabForge.Services.Midi;
+using TabForge.Services.Project;
 
 namespace TabForge.Avalonia.Capture;
 
@@ -41,6 +45,11 @@ internal sealed class ToolWindowCatalog(CaptureSession session)
         ["PasteOptions"] = (_ => new PasteOptionsWindow(new[] { PasteQuestion.BeatsOntoNotes, PasteQuestion.Octave })),
         ["Preferences"] = (s => Preferences(s)),
         ["CommandPalette"] = (s => CommandPalette(s)),
+        ["PdfImport"] = (_ => new PdfImportPromptWindow(PdfImportSample(session.Document.Project))),
+        ["MidiImport"] = (_ => new MidiImportPromptWindow("Ashen Meridian.mid", new MidiImportPreview(session.Document.Project.Tracks.Count, true))),
+        ["PdfExport"] = (_ => new ScorePdfExportWindow(new ScorePdfExportPresenter(session.Document.Project, 0, NotationMode.TabAndStaff, new ScorePdfExportSettings()),
+            options => ScorePdfExport.Preview(session.Document, new AppSettings(), options,
+                DialogMetrics.PdfPreviewWidth * DialogMetrics.PdfPreviewDensity / ScorePdfPagination.PageWidthPoints))),
     };
 
     /// <summary>The names a script can open.</summary>
@@ -64,6 +73,24 @@ internal sealed class ToolWindowCatalog(CaptureSession session)
         window.ShowPage(step.Option("page", SettingsCatalog.Appearance)!);
         if (step.Option("search") is { } query) window.Search(query);
         return window;
+    }
+
+    // Three files as the Import PDF window shows them: the demo song's guitars as a Guitar Pro PDF, its bass and drums read from page pictures
+    // (with bars to check), and the whole song from a TabForge PDF that carries it.
+    private static PdfImportPromptPresenter PdfImportSample(SongProject demo)
+    {
+        SongProject Part(Func<TrackModel, bool> keep)
+        {
+            var copy = ProjectService.RestorePersistedBytes(ProjectService.PersistBytes(demo));
+            copy.Tracks = copy.Tracks.Where(keep).ToList();
+            return copy;
+        }
+        var title = demo.Title;
+        return new PdfImportPromptPresenter(new[]
+        {
+            new PdfImportSource($"{title} - guitars.pdf", Part(t => t.Kind == TrackKind.Guitar), new PdfImportFacts(PdfReadKind.Vector, 6, 0, 0), null),
+            new PdfImportSource($"{title} - rhythm section scan.pdf", Part(t => t.Kind is TrackKind.Bass or TrackKind.Drums), new PdfImportFacts(PdfReadKind.Pictures, 4, 3, 0), null),
+        });
     }
 
     private static CommandPaletteWindow CommandPalette(CaptureStep step)

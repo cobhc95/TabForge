@@ -35,7 +35,8 @@ public sealed class ScorePdfExportWindow : Window
         TickFrequency = ScorePdfExportPresenter.SizeStep, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center,
     };
     private readonly TextBlock _sizeValue = new() { Name = "PdfExportSizeValue", VerticalAlignment = VerticalAlignment.Center };
-    private readonly CheckBox _attachSong = new() { Name = "PdfExportAttachSong", Content = ScorePdfExportPresenter.AttachSongText };
+    // The text wraps: the window has a fixed width and the line is longer than the options column.
+    private readonly CheckBox _attachSong = new() { Name = "PdfExportAttachSong", Content = new TextBlock { Text = ScorePdfExportPresenter.AttachSongText, TextWrapping = TextWrapping.Wrap } };
     private readonly TextBlock _layoutLine = new TextBlock { Name = "PdfExportLayout", TextWrapping = TextWrapping.Wrap, FontSize = ChromeMetrics.TextSmall }.UseMutedText();
     private readonly Image _page = new() { Name = "PdfExportPreview", Width = DialogMetrics.PdfPreviewWidth, Height = DialogMetrics.PdfPreviewHeight, Stretch = Stretch.Uniform };
     private readonly TextBlock _summary = new() { Name = "PdfExportSummary", VerticalAlignment = VerticalAlignment.Center };

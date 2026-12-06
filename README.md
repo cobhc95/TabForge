@@ -70,6 +70,8 @@ For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`Tab
 - **Lighter and calmer:** less memory, fewer wake-ups when idle, and two new options: Playhead smoothness and Pause the audio stream when idle.
 - **macOS:** the package is signed (ad hoc), its files can be unlocked without `sudo`, and FLAC and M4A are read with macOS's own decoder. See [macOS packages](#macos-packages-experimental) for the first-launch steps.
 
+<table><tr><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-pdf.png"><img src="docs/media/screenshots/0.9.14/import-pdf.png" alt="The Import PDF window: two PDFs, each track with its name, sound and place" width="215"></a><br><b>Import PDF</b><br>Several PDFs or pictures at once; each track gets a name, a sound and a place.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-midi.png"><img src="docs/media/screenshots/0.9.14/import-midi.png" alt="The Import MIDI question with the Strings and frets and Tuning choices" width="215"></a><br><b>Import MIDI</b><br>Playable fingering and detected tuning by default.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/export-pdf.png"><img src="docs/media/screenshots/0.9.14/export-pdf.png" alt="The Export PDF window with Include the song ticked" width="215"></a><br><b>Export PDF</b><br>Band score or parts, page size, and the song inside the PDF.</td></tr></table>
+
 Full list: the [changelog](docs/CHANGELOG.md#0914).
 
 <details><summary>Earlier in 0.9.13: experimental macOS packages, Band view keyboard proportions</summary>

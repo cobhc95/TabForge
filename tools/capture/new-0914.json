@@ -1,0 +1,12 @@
+[
+  {"theme": "dark"},
+  {"window": "PdfImport"},
+  {"shot": "docs/media/screenshots/0.9.14/import-pdf", "target": "window:PdfImport"},
+  {"close": "PdfImport"},
+  {"window": "MidiImport"},
+  {"shot": "docs/media/screenshots/0.9.14/import-midi", "target": "window:MidiImport"},
+  {"close": "MidiImport"},
+  {"window": "PdfExport"},
+  {"shot": "docs/media/screenshots/0.9.14/export-pdf", "target": "window:PdfExport"},
+  {"close": "PdfExport"}
+]
