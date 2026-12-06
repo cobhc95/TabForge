@@ -26,7 +26,7 @@ internal sealed class PdfImageRef
 {
     /// <summary>Pictures whose long side is larger are scaled down (box average) before they are read.</summary>
     public const int MaxLongSide = 5_000;
-    public const string Refused = "This PDF stores its page pictures in a format TabForge cannot read yet (JBIG2 or JPEG 2000).";
+    public const string Refused = "This PDF stores its page pictures in a format TabForge cannot read yet (JBIG2).";
 
     private enum Colour { Grey, Rgb, Cmyk }
 
@@ -34,7 +34,7 @@ internal sealed class PdfImageRef
     private int _start, _length, _width, _height, _bits = 8, _components = 1;
     private Colour _colour;
     private byte[]? _table;   // grey per sample value for one-component pictures (palette, mask, Decode array folded in)
-    private bool _flate, _dct, _png, _file;
+    private bool _flate, _dct, _png, _file, _jpx;
     private Func<GreyImage?>? _paint;
     private (int K, int Columns, int Rows, bool BlackIs1, bool Align)? _ccitt;   // CCITTFaxDecode parameters
 
@@ -98,6 +98,7 @@ internal sealed class PdfImageRef
             var name = (doc.Resolve(filters[i]) as PdfName?)?.Value;
             if (name is "FlateDecode" or "Fl" && i == 0) image._flate = true;
             else if (name is "DCTDecode" or "DCT" && i == filters.Count - 1) image._dct = true;
+            else if (name is "JPXDecode" && i == filters.Count - 1) image._jpx = true;
             else if (name is "CCITTFaxDecode" or "CCF" && i == filters.Count - 1) image._ccitt = (0, 1728, 0, false, false);
             else { image.Refusal = Refused; return image; }
         }
@@ -106,7 +107,7 @@ internal sealed class PdfImageRef
         image._png = image._flate && predictor >= 10 && image._ccitt is null;
         if (image._flate && image._ccitt is null && predictor is not (1 or >= 10)) { image.Refusal = Refused; return image; }
         image._turn = Turn(ctm, rotate);
-        if (image._dct) return image;
+        if (image._dct || image._jpx) return image;
         if (image._ccitt is not null)
             image._ccitt = ((int)doc.Number(parms?.GetValueOrDefault("K")), (int)doc.Number(parms?.GetValueOrDefault("Columns"), 1728),
                 (int)doc.Number(parms?.GetValueOrDefault("Rows")), doc.Resolve(parms?.GetValueOrDefault("BlackIs1")) is true,
@@ -260,7 +261,14 @@ internal sealed class PdfImageRef
     {
         if (Refusal is not null || _paint is not null) return null;
         GreyImage? image;
-        if (_file || _dct)
+        if (_jpx)
+        {
+            // JPEG 2000 is decoded here in managed code (JpxDecoder), bounded by the same pixel budget as every other picture.
+            ReadOnlySpan<byte> data = _flate ? Inflate(_source.AsSpan(_start, _length).ToArray()) : _source.AsSpan(_start, _length);
+            image = JpxDecoder.Decode(data, Math.Min(InputLimits.MaxPdfImagePixels, Volatile.Read(ref pixelsLeft)), MaxLongSide, context.Check);
+            if (Interlocked.Add(ref pixelsLeft, -(long)image.Width * image.Height) < 0) throw new InvalidDataException(PdfScoreImport.TooManyPixels);
+        }
+        else if (_file || _dct)
         {
             if (decoder is null) { Refusal = PdfScoreImport.NoPictureDecoder; return null; }
             ReadOnlySpan<byte> data = _flate ? Inflate(_source.AsSpan(_start, _length).ToArray()) : _source.AsSpan(_start, _length);
