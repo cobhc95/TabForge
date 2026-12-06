@@ -23,6 +23,6 @@ internal sealed partial class ScoreRenderer
             var text = ScoreText.MakeTextIn(d, ScoreTextArea.Header, musicBy, 10.5, faint);
             ScoreText.DrawIn(ScoreTextArea.Header, d, musicBy, _host.GridLeft + _host.GridWidth - text.Width, 51, 9, faint);
         }
-        DrawTuningBlock(d, track, faint);
+        DrawTuningBlock(d, track, ink, faint);
     }
 }

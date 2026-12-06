@@ -15,36 +15,30 @@ namespace TabForge.Score;
 // ScoreRenderer: bar furniture (clef, signatures, tempo, section and volta labels, directions).
 internal sealed partial class ScoreRenderer
 {
-    private void DrawTuningBlock(IDrawContext d, TrackModel track, UiColor faint)
+    private void DrawTuningBlock(IDrawContext d, TrackModel track, UiColor ink, UiColor faint)
     {
         if (!ScoreLayoutEngine.HasStringTuning(track)) return;
-        var tuning = track.StringTunings;
-        var rowCount = Math.Max(1, (tuning.Count + 1) / 2);
-        var tuningTitle = TuningName(tuning);
-        ScoreText.DrawIn(ScoreTextArea.Header, d, tuningTitle, _host.GridLeft, 65, 10.5, faint, 600);
-        var rowTop = 79;
+        // One line names the tuning (with a chip when the whole tuning is shifted from standard), the next lists the strings low to high.
+        var (name, shift, notes) = ScoreTuningLabel.Describe(track.StringTunings, track.Kind == TrackKind.Bass);
+        var x = _host.GridLeft;
+        var caption = ScoreText.MakeTextIn(d, ScoreTextArea.Header, "Tuning", 10.5, faint);
+        ScoreText.DrawFormatted(d, caption, x, 66);
+        x += caption.Width + 8;
+        var title = ScoreText.MakeTextIn(d, ScoreTextArea.Header, name, 12.5, ink, 600);
+        ScoreText.DrawFormatted(d, title, x, 64);
+        x += title.Width + 8;
+        if (shift is not null)
+        {
+            var chip = ScoreText.MakeTextIn(d, ScoreTextArea.Header, shift, 9.5, faint);
+            d.Rect(new UiColor(48, faint.R, faint.G, faint.B), null, x, 64, chip.Width + 12, 17, 5);
+            ScoreText.DrawFormatted(d, chip, x + 6, 66);
+        }
+        var row = ScoreText.MakeTextIn(d, ScoreTextArea.Header, notes.Replace(" ", "  "), 11.5, ink);
+        ScoreText.DrawFormatted(d, row, _host.GridLeft, 82);
+        ScoreText.DrawIn(ScoreTextArea.Header, d, "low → high", _host.GridLeft + row.Width + 10, 84, 9, faint);
         var capoLine = PartialCapoRules.CapoLine(track.Capo, track.PartialCapos);
-        if (capoLine.Length > 0)
-        {
-            // The capo gets its own line above the first staff, not a suffix on the tuning title.
-            ScoreText.DrawIn(ScoreTextArea.Header, d, capoLine, _host.GridLeft, rowTop, 10.5, faint, 600);
-            rowTop += 13;
-        }
-        for (var stringIndex = 0; stringIndex < tuning.Count; stringIndex++)
-        {
-            var column = stringIndex / rowCount;
-            var row = stringIndex % rowCount;
-            ScoreText.DrawIn(ScoreTextArea.Header, d, $"{stringIndex + 1} = {MusicTheoryService.NoteName(tuning[stringIndex])}",
-                _host.GridLeft + column * 88, rowTop + row * 13, 11, faint);
-        }
-    }
-
-    private static string TuningName(IReadOnlyList<int> tuning)
-    {
-        if (tuning.SequenceEqual(new[] { 62, 57, 53, 48, 43, 36 })) return "Dropped C Tuning";
-        if (tuning.SequenceEqual(new[] { 64, 59, 55, 50, 45, 38 })) return "Drop D Tuning";
-        if (tuning.SequenceEqual(new[] { 64, 59, 55, 50, 45, 40 })) return "Standard Tuning";
-        return "Tuning";
+        // The capo gets its own line under the strings, not a suffix on the tuning name.
+        if (capoLine.Length > 0) ScoreText.DrawIn(ScoreTextArea.Header, d, capoLine, _host.GridLeft, 97, 10.5, faint, 600);
     }
 
     /// <summary>
