@@ -40,7 +40,7 @@ public static partial class ScorePdfExport
         if (options.Tracks.Count == 1) return (await WritePartsAsync(document, settings, options, path), null);
         var band = LayOutBand(document, settings, options);
         var pages = BandPages(band);
-        var count = await WriteBufferedAsync(document.Project.Title, path, async writer =>
+        var count = await WriteBufferedAsync(document.Project, options.AttachSong, path, async writer =>
         {
             for (var i = 0; i < pages.Count; i++)
             {

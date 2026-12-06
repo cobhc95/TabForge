@@ -1,4 +1,5 @@
 using TabForge.Models;
+using TabForge.Services.Files;
 
 namespace TabForge.Services.Import;
 
@@ -49,7 +50,9 @@ internal static class PdfScoreImport
 
     private static PdfImportResult ReadPdf(byte[] raw, string path, ImportContext context)
     {
-        var set = PdfContent.Read(PdfDocument.Open(raw, context), context);
+        var document = PdfDocument.Open(raw, context);
+        if (AttachedSong(document) is { } song) return new PdfImportResult(song, new List<PdfReviewItem>());
+        var set = PdfContent.Read(document, context);
         var picturesOnly = set.Pages.All(p => p.Glyphs.Count == 0) && set.Pages.Sum(p => p.ImageArea) >= 0.5 * set.Pages.Sum(p => p.Area);
         var systems = new List<PdfSystem>();
         for (var i = 0; i < set.Pages.Count; i++)
@@ -63,6 +66,25 @@ internal static class PdfScoreImport
         if (bars.All(b => b.Beats.All(beats => beats is null || beats.All(beat => beat.IsRest))))
             throw new InvalidDataException(picturesOnly ? PicturesOnly : NoFrets);
         return PdfSongBuilder.Build(set, systems, bars, review, path, context);
+    }
+
+    /// <summary>The catalogue key of the song a TabForge PDF export attaches: the same text as Score.ScorePdfWriter.SongKey (that namespace is not referenced here).</summary>
+    internal const string AttachedSongKey = "TabForgeProject";
+
+    /// <summary>
+    /// The song a TabForge PDF export attached (<see cref="AttachedSongKey"/>), or null when there is none or it cannot be used: the pages are then
+    /// read as usual. Bounded like an embedded .gp project.
+    /// </summary>
+    private static SongProject? AttachedSong(PdfDocument document)
+    {
+        if (document.Dict(document.Trailer.GetValueOrDefault("Root"))?.GetValueOrDefault(AttachedSongKey) is not { } reference
+            || document.Resolve(reference) is not PdfStream stream || stream.Length > InputLimits.MaxTforgeFileBytes) return null;
+        try { return Project.ProjectService.RestorePersistedBytes(document.Decode(stream)); }
+        catch (InvalidDataException ex)
+        {
+            Log.Trace.Error(Log.Trace.Import, "PDF attached song: " + ex.Message);
+            return null;
+        }
     }
 
     private static List<PdfBar> ReadBars(PdfPageSet set, List<PdfSystem> systems, List<PdfReviewItem> review, ImportContext context)

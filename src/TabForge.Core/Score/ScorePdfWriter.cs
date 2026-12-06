@@ -7,30 +7,44 @@ using System.Text;
 namespace TabForge.Score;
 
 // Owns: the bytes of a score PDF 1.4 file: the catalogue, the info dictionary, and per page a page object, its content stream and an RGB image
-//   (Flate-compressed) drawn across the printable width at the top of the page; the page tree and the cross-reference table close the file.
+//   (Flate-compressed) drawn across the printable width at the top of the page; the song as a .tforge attachment (an embedded file any PDF
+//   reader lists, also named by the catalogue's /TabForgeProject so PDF import finds it); the page tree and the cross-reference table close the file.
 // Does not own: rendering the page images (Avalonia ScorePdfExport), the page geometry (ScorePdfPagination), the stream (the caller opens and disposes it).
 // Tests: TabForge.Avalonia.Tests.ScorePdfExportTests.
 
 /// <summary>Writes a score as a PDF: call <see cref="AddPage"/> for each page in order, then <see cref="Finish"/>.</summary>
 public sealed class ScorePdfWriter
 {
-    // Object numbers: 1 catalogue, 2 page tree, 3 info; page i uses 4+3i (page), 5+3i (content) and 6+3i (image).
+    // Object numbers: 1 catalogue, 2 page tree, 3 info; page i uses 4+3i (page), 5+3i (content) and 6+3i (image); an attached song the two after the pages.
     private const int CatalogueObject = 1, PageTreeObject = 2, InfoObject = 3, FirstPageObject = 4, ObjectsPerPage = 3;
+
+    /// <summary>The catalogue key naming the attached song's stream (the .tforge bytes, unfiltered).</summary>
+    public const string SongKey = "TabForgeProject";
 
     private readonly Stream _stream;
     private readonly Dictionary<int, long> _offsets = new();
     private int _pageCount;
     private bool _finished;
+    private byte[]? _song;
+    private string _songName = "";
 
-    /// <summary>Starts the file on <paramref name="stream"/> and writes the catalogue and the info dictionary (the title is kept to printable ASCII).</summary>
+    /// <summary>Starts the file on <paramref name="stream"/> and writes the info dictionary (the title is kept to printable ASCII); the catalogue comes last.</summary>
     public ScorePdfWriter(Stream stream, string title)
     {
         _stream = stream;
         Write("%PDF-1.4\n");
-        Begin(CatalogueObject);
-        Write($"<< /Type /Catalog /Pages {PageTreeObject} 0 R >>\nendobj\n");
         Begin(InfoObject);
         Write($"<< /Title ({SafeTitle(title)}) /Producer (TabForge) >>\nendobj\n");
+    }
+
+    /// <summary>
+    /// Attaches the song (<paramref name="tforge"/>: the bytes of a .tforge file) as <paramref name="fileName"/>, written by <see cref="Finish"/>.
+    /// TabForge's PDF import opens it instead of the page pictures, and a PDF reader can save it as a file.
+    /// </summary>
+    public void AttachSong(byte[] tforge, string fileName)
+    {
+        _song = tforge;
+        _songName = SafeTitle(fileName);
     }
 
     /// <summary>The pages written so far.</summary>
@@ -73,6 +87,20 @@ public sealed class ScorePdfWriter
         Begin(PageTreeObject);
         var kids = string.Join(" ", Enumerable.Range(0, _pageCount).Select(i => $"{FirstPageObject + ObjectsPerPage * i} 0 R"));
         Write($"<< /Type /Pages /Count {_pageCount} /Kids [{kids}] >>\nendobj\n");
+        var song = "";
+        if (_song is not null)
+        {
+            var file = FirstPageObject + ObjectsPerPage * _pageCount;
+            Begin(file);
+            Write($"<< /Type /EmbeddedFile /Subtype /application#2Fgzip /Length {_song.Length} >>\nstream\n");
+            _stream.Write(_song, 0, _song.Length);
+            Write("\nendstream\nendobj\n");
+            Begin(file + 1);
+            Write($"<< /Type /Filespec /F ({_songName}) /UF ({_songName}) /Desc (TabForge song) /EF << /F {file} 0 R >> >>\nendobj\n");
+            song = $" /Names << /EmbeddedFiles << /Names [({_songName}) {file + 1} 0 R] >> >> /{SongKey} {file} 0 R";
+        }
+        Begin(CatalogueObject);
+        Write($"<< /Type /Catalog /Pages {PageTreeObject} 0 R{song} >>\nendobj\n");
         var size = _offsets.Keys.Max() + 1;
         var xref = _stream.Position;
         Write($"xref\n0 {size}\n0000000000 65535 f \n");

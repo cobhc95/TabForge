@@ -35,6 +35,7 @@ public sealed class ScorePdfExportWindow : Window
         TickFrequency = ScorePdfExportPresenter.SizeStep, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center,
     };
     private readonly TextBlock _sizeValue = new() { Name = "PdfExportSizeValue", VerticalAlignment = VerticalAlignment.Center };
+    private readonly CheckBox _attachSong = new() { Name = "PdfExportAttachSong", Content = ScorePdfExportPresenter.AttachSongText };
     private readonly TextBlock _layoutLine = new TextBlock { Name = "PdfExportLayout", TextWrapping = TextWrapping.Wrap, FontSize = ChromeMetrics.TextSmall }.UseMutedText();
     private readonly Image _page = new() { Name = "PdfExportPreview", Width = DialogMetrics.PdfPreviewWidth, Height = DialogMetrics.PdfPreviewHeight, Stretch = Stretch.Uniform };
     private readonly TextBlock _summary = new() { Name = "PdfExportSummary", VerticalAlignment = VerticalAlignment.Center };
@@ -56,7 +57,7 @@ public sealed class ScorePdfExportWindow : Window
         FontSize = DialogMetrics.FontSize;
 
         var tracks = ToolWindowParts.Group(ScorePdfExportPresenter.TracksCaption, BuildTracks()).WithMargin(DialogMetrics.PdfExportColumnGap);
-        var options = new StackPanel { Children = { ToolWindowParts.Group(ScorePdfExportPresenter.OutputCaption, BuildOutputs()), BuildShow(), BuildSize() } }
+        var options = new StackPanel { Children = { ToolWindowParts.Group(ScorePdfExportPresenter.OutputCaption, BuildOutputs()), BuildShow(), BuildSize(), BuildAttachSong() } }
             .WithMargin(DialogMetrics.PdfExportColumnGap);
         var page = ToolWindowParts.Group(ScorePdfExportPresenter.PreviewCaption, new Border { Child = _page, HorizontalAlignment = HorizontalAlignment.Center });
         Grid.SetColumn(options, 1);
@@ -87,6 +88,8 @@ public sealed class ScorePdfExportWindow : Window
     internal TextBlock Message => _message;
 
     internal Slider SizeSlider => _size;
+
+    internal CheckBox AttachSongBox => _attachSong;
 
     /// <summary>Page 1 as last drawn (null before the first draw or without a preview).</summary>
     internal Bitmap? PreviewImage => _shown;
@@ -189,6 +192,15 @@ public sealed class ScorePdfExportWindow : Window
         }
         var content = new StackPanel { Children = { row, presets, _layoutLine.WithMargin(DialogMetrics.PdfExportOptionGap) } };
         return ToolWindowParts.Group(ScorePdfExportPresenter.SizeCaption, content).WithMargin(DialogMetrics.PdfExportShowGap);
+    }
+
+    /// <summary>The "Include the song" check box under Size (no preview change: the attachment is not drawn).</summary>
+    private CheckBox BuildAttachSong()
+    {
+        _attachSong.IsChecked = _presenter.AttachSong;
+        ToolTip.SetTip(_attachSong, ScorePdfExportPresenter.AttachSongHint);
+        _attachSong.IsCheckedChanged += (_, _) => { if (!_syncing) _presenter.AttachSong = _attachSong.IsChecked == true; };
+        return _attachSong.WithMargin(DialogMetrics.PdfExportShowGap);
     }
 
     /// <summary>Text that acts as a link: accent coloured, and <paramref name="click"/> on a left press.</summary>

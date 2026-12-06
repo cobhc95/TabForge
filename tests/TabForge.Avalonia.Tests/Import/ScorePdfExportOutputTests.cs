@@ -235,4 +235,28 @@ public class ScorePdfExportOutputTests
         Assert.Equal(0xFFFFFF, colours.MaxBy(pair => pair.Value).Key);
         Assert.DoesNotContain(0xFAFAF8, colours.Keys);
     }
+
+    [AvaloniaFact]
+    public async Task TheAttachedSongImportsBackExactlyAndCanBeLeftOut()
+    {
+        var song = DemoSongFactory.Create();
+        var document = Doc(song);
+        var tracks = NotationTracks(song, 2);
+        var (with, without) = (TempPdf(), TempPdf());
+        try
+        {
+            await ScorePdfExport.WritePartsAsync(document, new AppSettings(), Choice(tracks), with);
+            await ScorePdfExport.WritePartsAsync(document, new AppSettings(), Choice(tracks) with { AttachSong = false }, without);
+            var imported = TabForge.Services.Import.PdfScoreImport.Read(File.ReadAllBytes(with), with, new TabForge.Services.Import.ImportContext()).Project;
+            Assert.Equal(TabForge.Services.Project.ProjectService.Snapshot(song), TabForge.Services.Project.ProjectService.Snapshot(imported));
+            Assert.Contains("/TabForgeProject", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(with)));
+            Assert.Contains("/EmbeddedFiles", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(with)));
+            Assert.DoesNotContain("/TabForgeProject", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(without)));
+            // Without it the pages are pictures again: the import says so.
+            var refused = Assert.Throws<InvalidDataException>(() =>
+                TabForge.Services.Import.PdfScoreImport.Read(File.ReadAllBytes(without), without, new TabForge.Services.Import.ImportContext()));
+            Assert.Equal(TabForge.Services.Import.PdfScoreImport.PicturesOnly, refused.Message);
+        }
+        finally { File.Delete(with); File.Delete(without); }
+    }
 }

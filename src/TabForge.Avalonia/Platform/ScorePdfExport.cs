@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using TabForge.Audio.Contracts;
 using TabForge.Avalonia.Settings;
 using TabForge.Documents;
 using TabForge.Models;
@@ -14,6 +15,7 @@ using TabForge.Platform;
 using TabForge.Presenters;
 using TabForge.Score;
 using TabForge.Services.Files;
+using TabForge.Services.Project;
 using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
@@ -29,7 +31,7 @@ namespace TabForge.Avalonia.Platform;
 public static partial class ScorePdfExport
 {
     /// <summary>Writes the song's score to <paramref name="path"/> and returns its page count. <paramref name="trackIndex"/> is the track the score shows; an audio track (or a bad index) prints the first notation track.</summary>
-    public static int Write(SongDocument document, AppSettings settings, int trackIndex, string path)
+    public static int Write(SongDocument document, AppSettings settings, int trackIndex, string path, bool attachSong = true)
     {
         var part = LayOutPart(NewView(document, settings, PrintTrackIndex(document.Project, trackIndex), NotationMode.TabAndStaff, drawsHeader: true,
             ScorePdfExportPresenter.DefaultSize).Probe, ScorePdfExportPresenter.DefaultSize);
@@ -39,6 +41,7 @@ public static partial class ScorePdfExport
         {
             var writer = new ScorePdfWriter(stream, document.Project.Title);
             foreach (var page in PartPages(part, trackName: null)) AddPage(writer, page);
+            if (attachSong) AttachSong(writer, document.Project);
             writer.Finish();
             pageCount = writer.PageCount;
         });
@@ -51,7 +54,7 @@ public static partial class ScorePdfExport
     /// </summary>
     public static Task<int> WritePartsAsync(SongDocument document, AppSettings settings, ScorePdfExportChoice options, string path,
         Func<int, Task>? beforeTrack = null) =>
-        WriteBufferedAsync(document.Project.Title, path, async writer =>
+        WriteBufferedAsync(document.Project, options.AttachSong, path, async writer =>
         {
             var tracks = options.Tracks;
             for (var i = 0; i < tracks.Count; i++)
@@ -145,14 +148,31 @@ public static partial class ScorePdfExport
             : throw new InvalidOperationException("Only tracks with notation can be printed.");
 
     /// <summary>Fills a PDF in memory (yielding as <paramref name="fill"/> does) and then writes it atomically: a failure leaves an existing file untouched.</summary>
-    private static async Task<int> WriteBufferedAsync(string title, string path, Func<ScorePdfWriter, Task> fill)
+    private static async Task<int> WriteBufferedAsync(SongProject song, bool attachSong, string path, Func<ScorePdfWriter, Task> fill)
     {
         using var buffer = new MemoryStream();
-        var writer = new ScorePdfWriter(buffer, title);
+        var writer = new ScorePdfWriter(buffer, song.Title);
         await fill(writer);
+        if (attachSong) AttachSong(writer, song);
         writer.Finish();
         FilePathPolicy.WriteAtomically(path, buffer.WriteTo);
         return writer.PageCount;
+    }
+
+    /// <summary>
+    /// Attaches the whole song as a .tforge file, so File > Import > PDF opens it exactly (the pages are pictures). A song over the project
+    /// size limit is left out: the PDF itself still matters more than the attachment.
+    /// </summary>
+    private static void AttachSong(ScorePdfWriter writer, SongProject song)
+    {
+        byte[] bytes;
+        try { bytes = ProjectService.PersistBytes(song); }
+        catch (InvalidDataException ex)
+        {
+            TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, "PDF export: song attachment left out: " + ex.Message);
+            return;
+        }
+        writer.AttachSong(bytes, SafeFileNames.SafeFileName(song.Title, "Song") + ".tforge");
     }
 
     /// <summary>Draws one page (clipped to it) and adds it to the PDF.</summary>

@@ -15,8 +15,9 @@ namespace TabForge.Presenters;
 public enum ScorePdfOutput { BandScore, Parts, FilePerTrack }
 
 /// <summary>The export options: the chosen tracks in song order, the output kind, what each staff shows, and the page size in percent
-/// (everything on the page scales together; 100 is the export's normal size).</summary>
-public sealed record ScorePdfExportChoice(IReadOnlyList<int> Tracks, ScorePdfOutput Output, NotationMode Show, int Size = ScorePdfExportPresenter.DefaultSize);
+/// (everything on the page scales together; 100 is the export's normal size), and whether the song is attached so TabForge can import the PDF exactly.</summary>
+public sealed record ScorePdfExportChoice(IReadOnlyList<int> Tracks, ScorePdfOutput Output, NotationMode Show, int Size = ScorePdfExportPresenter.DefaultSize,
+    bool AttachSong = true);
 
 /// <summary>One row of the track list; an audio track is listed but cannot be chosen.</summary>
 public sealed record ScorePdfTrackRow(int TrackIndex, string Name, bool Enabled);
@@ -39,6 +40,8 @@ public sealed class ScorePdfExportPresenter
     public const int MinSize = 60, MaxSize = 160, SizeStep = 5, DefaultSize = 100;
 
     public const string SizeCaption = "Size", PreviewCaption = "Preview, page 1";
+    public const string AttachSongText = "Include the song, so TabForge can import this PDF exactly";
+    public const string AttachSongHint = "Puts the song inside the PDF as an attachment (a few KB). File > Import > PDF then opens it with every note and setting.";
 
     /// <summary>The size presets under the slider.</summary>
     public static readonly IReadOnlyList<(string Name, int Size)> SizePresets = [("Compact", 75), ("Normal", DefaultSize), ("Large", 130)];
@@ -60,6 +63,7 @@ public sealed class ScorePdfExportPresenter
         _selected = selectedTrack;
         Show = remembered.Show is >= 1 and <= 3 ? (NotationMode)(remembered.Show - 1) : scoreShows;
         Size = remembered.Size == 0 ? DefaultSize : remembered.Size;
+        AttachSong = !remembered.LeaveSongOut;
         _outputChosen = remembered.Output is >= 1 and <= 3;
         Output = _outputChosen ? Outputs[remembered.Output - 1] : AutoOutput();
     }
@@ -149,14 +153,18 @@ public sealed class ScorePdfExportPresenter
     /// <summary>The message Export shows instead of closing, or null when the choice can be exported.</summary>
     public string? Problem => CheckedTracks.Count == 0 ? NothingChosen : null;
 
-    public ScorePdfExportChoice Choice() => new(CheckedTracks, Output, Show, Size);
+    /// <summary>Whether the song is attached to the PDF (on unless it was switched off last time).</summary>
+    public bool AttachSong { get; set; }
 
-    /// <summary>Stores the output (when one was picked), the Show mode and the size for the next export.</summary>
+    public ScorePdfExportChoice Choice() => new(CheckedTracks, Output, Show, Size, AttachSong);
+
+    /// <summary>Stores the output (when one was picked), the Show mode, the size and the song attachment for the next export.</summary>
     public void Remember(ScorePdfExportSettings settings)
     {
         if (_outputChosen) settings.Output = Outputs.ToList().IndexOf(Output) + 1;
         settings.Show = (int)Show + 1;
         settings.Size = Size;
+        settings.LeaveSongOut = !AttachSong;
     }
 
     /// <summary>"&lt;base&gt; - &lt;track&gt;.pdf" per track: unsafe characters become '_', and a repeated name gets " 2", " 3".</summary>

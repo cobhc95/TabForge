@@ -12,4 +12,6 @@ public sealed class ScorePdfExportSettings
     public int Show { get; set; }
     /// <summary>The page size in percent (60 to 160).</summary>
     public int Size { get; set; }
+    /// <summary>True when the song is not to be attached to the PDF (attaching it, the default, lets TabForge import the PDF exactly).</summary>
+    public bool LeaveSongOut { get; set; }
 }
