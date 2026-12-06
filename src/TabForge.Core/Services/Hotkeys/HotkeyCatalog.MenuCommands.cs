@@ -62,6 +62,7 @@ public static partial class HotkeyCatalog
         new("File.Exit", CategoryFile, "Exit", "", "Close TabForge; the usual unsaved-changes prompt still applies."),
         new("File.CollectMedia", CategoryFile, "Collect media", "", "Copy the audio files the song uses from outside its own folder into the song's media folder (File > Collect media)."),
         new("File.ImportPdf", CategoryFile, "Import PDF or picture", "", "Read a tab PDF or a picture of tab (PNG, JPEG) into a new song (File > Import > PDF or picture); the bars it could not read for certain are listed after the import."),
+        new("File.ImportMidi", CategoryFile, "Import MIDI", "", "Import MIDI files as new songs (File > Import > MIDI): tab and notation tracks with their fingering and tuning, or MIDI tracks."),
         new("File.FindMissingMedia", CategoryFile, "Find missing media", "", "Look for the linked audio files that are missing and relink them (File > Find missing media)."),
         new("Track.AddAudio", CategoryNote, "Add Audio / MIDI track", "", "Add an empty audio / MIDI track at the end of the song (Insert > Track > Audio / MIDI track)."),
         new("Bar.InsertAfter", CategoryBar, "Insert bar after", "", "Insert an empty bar after the selected bars, or after the bar at the cursor (Insert > Bar > After selected)."),

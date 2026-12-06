@@ -162,7 +162,7 @@ public class MainWindowMenuTests
         var import = rows[rows.FindIndex(r => r.CommandId == TabForge.Menus.CommandIds.File.Open) + 1];
         Assert.True(import.IsSubmenu);
         Assert.Equal("Import", import.Header);
-        Assert.Equal(new[] { "File.ImportPdf" }, import.Children!.Select(r => r.CommandId));
+        Assert.Equal(new[] { "File.ImportPdf", "File.ImportMidi" }, import.Children!.Select(r => r.CommandId));   // PDF or picture, then MIDI
         var action = TabForge.Services.Hotkeys.HotkeyCatalog.ById("File.ImportPdf");
         Assert.NotNull(action);
         Assert.Equal("", action!.DefaultGesture);

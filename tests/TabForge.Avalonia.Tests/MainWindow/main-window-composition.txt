@@ -75,6 +75,7 @@ bare|command|File.ExportMusicXml
 bare|command|File.ExportPdf
 bare|command|File.ExportVideo
 bare|command|File.FindMissingMedia
+bare|command|File.ImportMidi
 bare|command|File.ImportPdf
 bare|command|File.New
 bare|command|File.NewFromTemplate
@@ -473,6 +474,7 @@ settings|command|File.ExportMusicXml
 settings|command|File.ExportPdf
 settings|command|File.ExportVideo
 settings|command|File.FindMissingMedia
+settings|command|File.ImportMidi
 settings|command|File.ImportPdf
 settings|command|File.New
 settings|command|File.NewFromTemplate

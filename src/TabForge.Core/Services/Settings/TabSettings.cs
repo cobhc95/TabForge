@@ -43,6 +43,12 @@ public sealed class TabSettings
     /// <summary>What opening a MIDI file does: ask each time, or always make tab and notation tracks / MIDI tracks (<see cref="MidiImportModes"/>).</summary>
     public string MidiImportMode { get; set; } = MidiImportModes.Ask;
 
+    /// <summary>How a MIDI import fingers guitar and bass tab tracks: the playable fingering or the lowest fret (<see cref="MidiImportModes.FingeringLabels"/>).</summary>
+    public string MidiImportFingering { get; set; } = MidiImportModes.PlayableFingering;
+
+    /// <summary>The tuning a MIDI import gives guitar and bass tab tracks: detected from the notes or standard (<see cref="MidiImportModes.TuningLabels"/>).</summary>
+    public string MidiImportTuning { get; set; } = MidiImportModes.DetectTuning;
+
     /// <summary>What happens to playback in other tabs when a different tab is opened or selected.</summary>
     public string PlaybackOnTabSwitch { get; set; } = TabPlaybackActions.ContinuePlayingPrevious;
 

@@ -506,4 +506,14 @@ internal static class DialogMetrics
         PdfImportIconGap = new(0, 0, 8, 0), PdfImportDividerGap = new(0, 4, 0, 4), PdfImportCardOutline = new(1);
 
     public static readonly CornerRadius PdfImportChipCorner = new(PdfImportChipCornerSize), PdfImportCardCorner = new(PdfImportCardCornerSize);
+
+    /// <summary>The Import MIDI question's tab options box: its corner, the caption column, how faded it is while MIDI tracks are chosen.</summary>
+    public const double MidiImportOptionsCornerSize = 6, MidiImportCaptionWidth = 110, MidiImportOptionsOffOpacity = 0.45;
+
+    /// <summary>The Import MIDI question's tab options box: the gap above it, its inset and outline, the gap between its two rows, between two choices
+    /// of a row, and the hint indent under a choice.</summary>
+    public static readonly Thickness MidiImportOptionsGap = new(0, 8, 0, 2), MidiImportOptionsInset = new(10, 8), MidiImportOptionsOutline = new(1),
+        MidiImportRowGap = new(0, 8, 0, 0), MidiImportChoiceGap = new(0, 4, 0, 0), MidiImportHintIndent = new(22, 0, 0, 0);
+
+    public static readonly CornerRadius MidiImportOptionsCorner = new(MidiImportOptionsCornerSize);
 }

@@ -255,7 +255,7 @@ public static partial class SettingsCatalog
         (Recording, "Timing", "vst.recordoffset*"),
         (Recording, "MIDI recording", "vst.midiover* vst.midiquantize*"),
 
-        (Tabs, "Opening and closing tabs", "tabs.closebutton tabs.lastclosed tabs.newposition tabs.openincurrent tabs.dropnewtab tabs.midiimport tabs.playing"),
+        (Tabs, "Opening and closing tabs", "tabs.closebutton tabs.lastclosed tabs.newposition tabs.openincurrent tabs.dropnewtab tabs.midiimport tabs.midifingering tabs.midituning tabs.playing"),
         (Tabs, "Tab look", "tabs.style* tabs.width* tabs.maxwidth* tabs.minwidth* tabs.height* tabs.fontsize*"),
         (Tabs, "Mouse actions", "tabs.doubleclick* tabs.middleclick* tabs.middlebar*"),
         (Tabs, "Dragging between windows", "tabs.detach* tabs.merge*"),

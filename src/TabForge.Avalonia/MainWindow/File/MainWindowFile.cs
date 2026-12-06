@@ -22,12 +22,13 @@ namespace TabForge.Avalonia;
 
 // Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File > Import > PDF or picture
 //   (several files read one by one in the import worker with progress and Cancel on the top bar, then the Import PDF prompt, then a new song or the open song),
+//   File > Import > MIDI and a MIDI file opened any way (the Import MIDI question with its fingering and tuning, or the remembered choice, then the worker import),
 //   File > Export MIDI, File > Export ASCII tab and File > Export MusicXML (the save dialog, then the Core exporter of that format), File > New from template (the template picker, then UserTemplates.Create as an
 //   untitled tab) and File > Save as template (the name prompt, then UserTemplates.Save) of the Avalonia window; a failure is reported and opens nothing.
 // Does not own: reading the files (DocumentController, GuitarProImporter, ProjectService), writing MIDI (MidiExportService), the template list and
 //   files (UserTemplates), the dialogs (IFileDialogs, TemplatePickerWindow, TextPromptWindow), the tabs (MainWindowTabs), saving (MainWindowSaving).
 //   There is no recent-files list in the settings to open from.
-// Tests: TabForge.Avalonia.Tests.MainWindowDocumentsTests, TabForge.Avalonia.Tests.MainWindowMenuTests.EveryMenuTableCommandIsHandledOrDisabled.
+// Tests: TabForge.Avalonia.Tests.MainWindowDocumentsTests, TabForge.Avalonia.Tests.MainWindowMenuTests.EveryMenuTableCommandIsHandledOrDisabled, TabForge.Avalonia.Tests.MidiImportOptionsTests.
 /// <summary>The window's open, export and template commands. UI thread only.</summary>
 public sealed class MainWindowFile
 {
@@ -35,10 +36,15 @@ public sealed class MainWindowFile
     private const string SaveTemplateTitle = "Save as template";
     private const string SaveTemplateLabel = "Template name";
 
-    /// <summary>The ids of the commands this class handles (File > New from template, File > Save as template, File > Import > PDF, File > Export ASCII tab and File > Export MusicXML).</summary>
-    public static readonly IReadOnlyList<string> Commands = new[] { CommandIds.File.NewFromTemplate, "File.SaveAsTemplate", "File.ImportPdf", "File.ExportAscii", "File.ExportMusicXml" };
+    /// <summary>The ids of the commands this class handles (File > New from template, File > Save as template, File > Import > PDF and MIDI, File > Export ASCII tab and
+    /// File > Export MusicXML).</summary>
+    public static readonly IReadOnlyList<string> Commands =
+        new[] { CommandIds.File.NewFromTemplate, "File.SaveAsTemplate", "File.ImportPdf", "File.ImportMidi", "File.ExportAscii", "File.ExportMusicXml" };
 
     private readonly ScoreOpenFlow _scores = new(new DocumentController());
+
+    /// <summary>The open flow (tests watch the import contexts it makes).</summary>
+    internal ScoreOpenFlow Scores => _scores;
     private readonly IFileDialogs _dialogs;
     private readonly object? _owner;
     private readonly MainWindowTabs _tabs;
@@ -86,6 +92,12 @@ public sealed class MainWindowFile
             "|TuxGuitar files (*.tg)|*.tg|MusicXML (*.musicxml;*.mxl;*.xml)|*.musicxml;*.mxl;*.xml|MIDI (*.mid;*.midi)|*.mid;*.midi",
         Multiselect = true,
     }, () => !inNewTab && _tabs.OpenReplacesActive);
+
+    /// <summary>File > Import > MIDI: asks for MIDI files and opens each in a new tab through the Import MIDI question, as File > Open does for a .mid file.</summary>
+    public Task ImportMidi() => PickAndOpen(new FileDialogOptions
+    {
+        Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = MidiImportPromptPresenter.PickerTitle, Filter = MidiImportPromptPresenter.FileFilter, Multiselect = true,
+    }, () => false);
 
     /// <summary>File > Import > PDF or picture: asks for tab PDFs or pictures (PNG, JPEG), reads each in the import worker, then shows them all in
     /// the Import PDF prompt; the chosen tracks become a new song or go into the open song (one undo step). Every file's review list arrives as the
@@ -194,13 +206,13 @@ public sealed class MainWindowFile
                 _report.Error($"Could not open {Path.GetFileName(path)}: {refusal}.");
                 return false;
             }
-            var midiMode = MidiImportMode.Tab;
+            MidiImportOptions? midi = null;
             if (FileTypes.IsMidi(Path.GetExtension(path)))
             {
-                if (await ChooseMidiMode(path) is not { } chosen) return false;   // cancelled: nothing is imported or changed
-                midiMode = chosen;
+                if (await ChooseMidi(path) is not { } chosen) return false;   // cancelled: nothing is imported or changed
+                midi = chosen;
             }
-            var opened = await _scores.OpenAsync(path, midiMode);
+            var opened = await _scores.OpenAsync(path, midi);
             var song = new SongDocument(() => null) { Project = opened.Project, Path = opened.SessionPath, ImportSourcePath = opened.SessionPath is null ? opened.SourcePath : null };
             song.IsNew = opened.SessionPath is null;
             if (opened.SourcePath is not null) song.Media.SetSourceDirectory(Path.GetDirectoryName(opened.SourcePath));   // an imported song's relative media resolves beside the imported file
@@ -221,16 +233,25 @@ public sealed class MainWindowFile
         }
     }
 
-    /// <summary>The mode a MIDI file is imported with: the remembered one, else the answer to the question (stored when "Remember my choice" is ticked); null when cancelled.</summary>
-    private async Task<MidiImportMode?> ChooseMidiMode(string path)
+    /// <summary>The mode, fingering and tuning a MIDI file is imported with: the remembered mode with the stored fingering and tuning, else the answer
+    /// to the question (all three stored when "Remember my choice" is ticked); null when cancelled.</summary>
+    private async Task<MidiImportOptions?> ChooseMidi(string path)
     {
         var tabs = _tabSettings?.Invoke();
-        if (MidiImportModes.Remembered(tabs?.MidiImportMode) is { } remembered) return remembered;
+        var fingering = tabs is null ? MidiImportPromptPresenter.DefaultFingering : MidiImportModes.Fingering(tabs.MidiImportFingering);
+        var tuning = tabs is null ? MidiImportPromptPresenter.DefaultTuning : MidiImportModes.Tuning(tabs.MidiImportTuning);
+        if (MidiImportModes.Remembered(tabs?.MidiImportMode) is { } remembered) return new MidiImportOptions(remembered, fingering, tuning);
         var preview = await Task.Run(() => MidiImportPreview.Inspect(path));   // a damaged file throws here and is reported like any failed open
-        var answer = await (_askMidi?.Invoke(path, preview) ?? MidiImportPromptWindow.AskAsync(_owner as Window, path, preview));
+        var answer = await (_askMidi?.Invoke(path, preview) ?? MidiImportPromptWindow.AskAsync(_owner as Window, path, preview, fingering, tuning));
         if (answer is not { } picked) return null;
-        if (picked.Remember && tabs is not null) { tabs.MidiImportMode = MidiImportModes.Store(picked.Mode); _saveSettings?.Invoke(); }
-        return picked.Mode;
+        if (picked.Remember && tabs is not null)
+        {
+            tabs.MidiImportMode = MidiImportModes.Store(picked.Mode);
+            tabs.MidiImportFingering = MidiImportModes.Store(picked.Fingering);
+            tabs.MidiImportTuning = MidiImportModes.Store(picked.Tuning);
+            _saveSettings?.Invoke();
+        }
+        return picked.Options;
     }
 
     /// <summary>Asks for a .mid file and writes the shown song there.</summary>

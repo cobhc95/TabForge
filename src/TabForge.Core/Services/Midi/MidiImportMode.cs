@@ -6,7 +6,7 @@ namespace TabForge.Services.Midi;
 // Owns: how a MIDI file becomes tracks: the two import modes (tab and notation tracks, or MIDI tracks), the fingering and tuning options of tab
 //   tracks, the stored setting values, the look at a file before the question (track count, which mode fits), and the import's report line.
 // Does not own: the conversion (MidiToSong), the question window (MidiImportPromptWindow) or the setting row (SettingsCatalog.Tabs).
-// Tests: no dedicated test class.
+// Tests: TabForge.Avalonia.Tests.MidiImportOptionsTests, TabForge.Avalonia.Tests.MidiImportChoiceTests.
 /// <summary>Whether a MIDI file's tracks become tab and notation tracks or MIDI tracks (piano roll). Never both for the same notes.</summary>
 public enum MidiImportMode { Tab, Midi }
 
@@ -32,6 +32,42 @@ public static class MidiImportModes
 
     /// <summary>The setting value that remembers <paramref name="mode"/>.</summary>
     public static string Store(MidiImportMode mode) => mode == MidiImportMode.Tab ? Tab : Midi;
+
+    /// <summary>The stored "Strings and frets" values of tab tracks: the fingering engine (the default) or the lowest fret per note.</summary>
+    public const string PlayableFingering = "Playable fingering";
+    public const string LowestFret = "Lowest fret";
+
+    /// <summary>The stored "Tuning" values of tab tracks: detected from the notes (the default) or standard.</summary>
+    public const string DetectTuning = "Detect from the notes";
+    public const string StandardTuning = "Standard tuning";
+
+    /// <summary>The "Strings and frets" choices, the default first.</summary>
+    public static IReadOnlyList<string> FingeringLabels() => new[] { PlayableFingering, LowestFret };
+
+    /// <summary>The "Tuning" choices, the default first.</summary>
+    public static IReadOnlyList<string> TuningLabels() => new[] { DetectTuning, StandardTuning };
+
+    /// <summary>The stored fingering: the lowest fret only when that is what is stored, else the fingering engine (also for anything unknown).</summary>
+    public static MidiFingering Fingering(string? stored) =>
+        string.Equals(stored, LowestFret, StringComparison.OrdinalIgnoreCase) ? MidiFingering.LowestFret : MidiFingering.Engine;
+
+    /// <summary>The stored tuning: standard only when that is what is stored, else detected from the notes (also for anything unknown).</summary>
+    public static MidiTuning Tuning(string? stored) =>
+        string.Equals(stored, StandardTuning, StringComparison.OrdinalIgnoreCase) ? MidiTuning.Standard : MidiTuning.Detect;
+
+    /// <summary>The setting value that remembers <paramref name="fingering"/>.</summary>
+    public static string Store(MidiFingering fingering) => fingering == MidiFingering.LowestFret ? LowestFret : PlayableFingering;
+
+    /// <summary>The setting value that remembers <paramref name="tuning"/>.</summary>
+    public static string Store(MidiTuning tuning) => tuning == MidiTuning.Standard ? StandardTuning : DetectTuning;
+}
+
+/// <summary>How the app imports a MIDI file: the mode, and for tab tracks the fingering and the tuning (the playable fingering and the detected
+/// tuning unless the person picks otherwise).</summary>
+public readonly record struct MidiImportOptions(MidiImportMode Mode, MidiFingering Fingering = MidiFingering.Engine, MidiTuning Tuning = MidiTuning.Detect)
+{
+    /// <summary>Tab and notation tracks with the playable fingering and the detected tuning.</summary>
+    public static MidiImportOptions Default => new(MidiImportMode.Tab);
 }
 
 /// <summary>What the question needs to know about a MIDI file: how many tracks it makes and which mode suits it.</summary>
