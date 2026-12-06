@@ -114,6 +114,8 @@ public enum EngineCommand : byte
     GetParams = 48,
     /// <summary>Sets one plug-in parameter to a plain value (slot, chain index, parameter id, value): live, no chain rebuild, no answer.</summary>
     SetParam = 49,
+    /// <summary>Wakes a parked output; no payload.</summary>
+    Wake = 50,
     Shutdown = 99,
 }
 

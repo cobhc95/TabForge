@@ -61,6 +61,8 @@ public sealed class PluginSettings
     public bool UseAllInputs { get; set; } = true;
     /// <summary>Fade the sound out before the audio device or its settings change, and back in afterwards.</summary>
     public bool ProtectFromPops { get; set; } = true;
+    /// <summary>While no TabForge window is active and nothing has sounded for 30 s, the engine stops its output stream (not in exclusive mode).</summary>
+    public bool ReleaseDeviceWhenIdle { get; set; }
     /// <summary>Per audio device name: the inputs its track pickers and the live input menu leave out. No entry: every input shows.</summary>
     public Dictionary<string, TabForge.Models.HiddenAudioInputs> HiddenInputs { get; set; } = new();
     /// <summary>ASIO: first output channel (0-based).</summary>

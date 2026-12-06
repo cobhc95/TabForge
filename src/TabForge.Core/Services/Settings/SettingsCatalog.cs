@@ -245,7 +245,8 @@ public static partial class SettingsCatalog
         (Playback, "Note preview", "audio.preview audio.previewlen* audio.letring*"),
         (Playback, "Several tabs", "tabs.playbackonswitch"),
 
-        (AudioVst, "Output device", "vst.driver vst.device vst.asio.configure vst.buffer vst.samplerate vst.renderlimiter vst.asio.out* vst.asio.outlast* vst.followvolume* vst.livelimiter* vst.popguard*"),
+        (AudioVst, "Output device", "vst.driver vst.device vst.asio.configure vst.buffer vst.samplerate vst.renderlimiter vst.asio.out* vst.asio.outlast*"
+            + " vst.followvolume* vst.livelimiter* vst.popguard* vst.parkidle*"),
         (AudioVst, "Playback engine", "vst.soundengine vst.playall* vst.autogm* vst.winmidilatency*"),
         (AudioVst, "Plug-ins", "vst.folders vst.commonfolders* vst.rememberscan* vst.dock* vst.ontop* vst.scanstandard* vst.allowinstalled* vst.isolate* vst.autopitch* vst.startuptracks* vst.quarantine*"),
 

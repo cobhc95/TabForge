@@ -7,6 +7,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 ### Added
 
 - Settings > Playback > Scrolling and following has a "Playhead smoothness" choice under More options. "Display rate" (the default) redraws the playhead on every screen refresh as before; "Half" or "Third" redraws it on every second or third refresh, which uses less CPU and GPU while a song plays. While recording, the playhead always redraws on every refresh.
+- Settings > Audio & Plug-ins > Output device has a "Pause the audio stream when idle" option under More options (off by default). When it is on, no TabForge window is active and nothing has sounded for 30 seconds, the audio engine stops its output stream, so the computer can idle and the engine uses no CPU; the next note, command or a TabForge window becoming active starts it again, and that first sound may start a little late. WASAPI exclusive mode, ASIO and DirectSound keep their stream running, as do an open plug-in editor, a recording, an armed input and a playing song.
 
 ### Changed
 

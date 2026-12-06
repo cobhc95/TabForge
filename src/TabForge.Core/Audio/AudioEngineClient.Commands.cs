@@ -136,10 +136,24 @@ public sealed partial class AudioEngineClient : IDisposable
         // A note-on stamps its slot (one array write), so a meter can show the plug-in receiving MIDI.
         if (message.Flags == 0 && (message.Status & 0xF0) == 0x90 && message.Data2 > 0 && (uint)message.Slot < (uint)_noteOnStamps.Length)
             Volatile.Write(ref _noteOnStamps[message.Slot], message.Timestamp);
-        bool written;
-        lock (_writeGate) written = Volatile.Read(ref _shared)?.TryWrite(message) ?? false;
+        bool written, wake;
+        lock (_writeGate)
+        {
+            var shared = Volatile.Read(ref _shared);
+            written = shared?.TryWrite(message) ?? false;
+            wake = written && shared!.ClaimParkedWake();   // the engine parked its output: the first writer since then wakes it
+        }
+        if (wake) Send(EngineCommand.Wake);
         if (written) NoteActivity();
         return written;
+    }
+
+    /// <summary>UI thread: no TabForge window is active (true) or one is again; the engine may park its idle output only in the background.</summary>
+    public void SetUiBackground(bool background)
+    {
+        if (Volatile.Read(ref _shared) is not { } shared) return;
+        shared.UiInBackground = background;
+        if (!background && shared.ClaimParkedWake()) Send(EngineCommand.Wake);   // back in use: the stream runs before the first click
     }
 
     public void Panic() { if (IsRunning) Send(EngineCommand.Panic); }

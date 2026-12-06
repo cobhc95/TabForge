@@ -299,6 +299,19 @@ public sealed class MixEngine : ISampleProvider
     /// <summary>Audio callback timing (duration vs deadline, regularity, allocations); summarised in the engine log.</summary>
     public readonly CallbackMetrics Metrics = new();
 
+    // Frames in a row with a silent output and no MIDI waiting (audio thread writes; the engine main thread reads it to park the output).
+    private long _quietFrames;
+
+    /// <summary>How many frames in a row the output has been silent with no MIDI waiting.</summary>
+    public long QuietFrames => Volatile.Read(ref _quietFrames);
+
+    /// <summary>Engine main thread, before a stopped output restarts: restarts the silence count and the heartbeat (the watchdog must not take the pause for a hang).</summary>
+    public void ClearQuiet()
+    {
+        Volatile.Write(ref _quietFrames, 0);
+        Volatile.Write(ref _heartbeat, Stopwatch.GetTimestamp());
+    }
+
     /// <summary>The pop guard of the device output; null (no work) while it is switched off.</summary>
     public OutputFade? Fade;
 
@@ -333,6 +346,7 @@ public sealed class MixEngine : ISampleProvider
         var songTempo = _song.Tempo;
 
         var done = 0;
+        var heard = false;
         while (done < frames)
         {
             var n = Math.Min(_maxBlock, frames - done);
@@ -353,9 +367,10 @@ public sealed class MixEngine : ISampleProvider
                 inputBlock = _inputBlock;
             }
             RenderGraphBlock(chains, Volatile.Read(ref _graph), n, inputBlock);
-            WriteOutputBlock(buffer, offset, done, n);
+            heard |= WriteOutputBlock(buffer, offset, done, n);
             done += n;
         }
+        Volatile.Write(ref _quietFrames, heard || _pendingCount > 0 ? 0 : _quietFrames + frames);
         Fade?.Apply(buffer, offset, frames);   // last gain before the device (after the recording tap)
         Volatile.Write(ref _heartbeat, Stopwatch.GetTimestamp());
         var ended = Stopwatch.GetTimestamp();
@@ -398,8 +413,11 @@ public sealed class MixEngine : ISampleProvider
         _pendingCount = keep;
     }
 
-    /// <summary>Audio thread: the master level, the live limiter and the ceiling written to the device buffer; a non-finite block is silenced whole, then the recording tap sees it.</summary>
-    private void WriteOutputBlock(float[] buffer, int offset, int done, int n)
+    /// <summary>
+    /// Audio thread: the master level, the live limiter and the ceiling written to the device buffer; a non-finite block is silenced whole,
+    /// then the recording tap sees it. True when any sample was not zero (before the master level: a muted master still counts as playing).
+    /// </summary>
+    private bool WriteOutputBlock(float[] buffer, int offset, int done, int n)
     {
         var master = MasterGain; var ceiling = Ceiling;
         if (!float.IsFinite(master)) master = 0f;
@@ -417,13 +435,16 @@ public sealed class MixEngine : ISampleProvider
         for (var i = 0; i < n; i++) poison += (_left[i] - _left[i]) + (_right[i] - _right[i]);
         if (poison != 0f) { Array.Clear(_left, 0, n); Array.Clear(_right, 0, n); }
         _meter.Process(_left, _right, n);   // the transport bar's master meter: the master before the output level and the clamp, as the plug-in meters see it
+        var heard = false;
         for (var i = 0; i < n; i++)
         {
+            heard |= _left[i] != 0f | _right[i] != 0f;
             buffer[offset + 2 * (done + i)] = Math.Clamp(_left[i] * master, -ceiling, ceiling);
             buffer[offset + 2 * (done + i) + 1] = Math.Clamp(_right[i] * master, -ceiling, ceiling);
         }
         if (_tapPreMonitor) WriteTapBeforeMonitor(n, master, ceiling);
         else Tap?.Write(buffer, offset + 2 * done, n);
+        return heard;
     }
 
     /// <summary>Audio thread: the live recording (video) gets the mix before the Monitor FX, at the output level and ceiling; a non-finite sample is silenced.</summary>

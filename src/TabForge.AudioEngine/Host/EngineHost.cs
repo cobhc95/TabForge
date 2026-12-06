@@ -147,6 +147,7 @@ public static partial class EngineHost
             }
             _s.TrimMemoryWhenDue();
             _s.UpdateTimerNeed();   // gives the 1 ms resolution back once nothing needs it
+            _s.ParkOutputIfIdle();
             if (_parent.HasExited) { Log.Write("TabForge has exited; the engine ends"); return false; }
             // Watchdog: a plug-in that freezes the audio thread would silence everything. End the engine; the
             // breadcrumb names the plug-in, TabForge switches it off and restarts the engine without it.

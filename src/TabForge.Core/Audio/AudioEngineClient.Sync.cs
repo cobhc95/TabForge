@@ -60,6 +60,11 @@ public sealed partial class AudioEngineClient : IDisposable
         var ownIdle = wanted.Count == 0;
         var idle = ownIdle && liveElsewhere.Count == 0;   // R-10: the engine stays warm (no Stop) until WarmIdle has passed without engine tracks
         if (!IsRunning && !Start()) return;
+        if (Volatile.Read(ref _shared) is { } block)
+        {
+            block.ParkWhenIdle = settings.ReleaseDeviceWhenIdle;
+            if (!settings.ReleaseDeviceWhenIdle && block.ClaimParkedWake()) Send(EngineCommand.Wake);   // switched off while parked
+        }
         // Group buses and the master chain run only alongside real engine tracks (they never start the engine themselves).
         if (project is not null && !ownIdle) wanted.AddRange(SongRigs.Running(project, null, SongRigKind.Bus | SongRigKind.Master).Select(r => r.AsTrack()));
         // Monitor FX (speaker calibration): after the master, live output only; the app-wide chain or the song's own. Global slot: wanted while any document's tracks are live.

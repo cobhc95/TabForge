@@ -17,6 +17,8 @@ public static partial class EngineHost
     /// </summary>
     private static void HandleCommand(byte type, BinaryReader r)
     {
+        // A parked output restarts before any command's work runs (Ping is the liveness probe: it never wakes it).
+        if (type != (byte)EngineCommand.Ping && _shared?.StreamParked > 0) Threads.Post(() => _session.UnparkOutput());
         // Parse on this thread (bounded reads), act on the main thread.
         if (HandleLifecycleCommand(type, r) || HandleChainCommand(type, r) || HandlePluginSettingCommand(type, r) || HandleMixCommand(type, r) || HandleTransportCommand(type, r)) return;
         // Version skew or a stray frame: said so (log + NACK), not silently ignored.
@@ -41,6 +43,7 @@ public static partial class EngineHost
 #endif
             case EngineCommand.Configure: { var c = r.ReadConfig(); Threads.Post(() => _session.Configure(c)); break; }
             case EngineCommand.Shutdown: RequestExit(); break;
+            case EngineCommand.Wake: break;   // the unpark is posted above
             case EngineCommand.RenderCancel: _session.RenderCancel = true; break;   // reader thread: works while the engine renders
             case EngineCommand.RenderOffline:
             {

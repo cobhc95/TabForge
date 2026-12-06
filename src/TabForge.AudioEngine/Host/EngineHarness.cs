@@ -85,6 +85,18 @@ public static partial class EngineHost
             return _session.TimerHeld;
         }
 
+        /// <summary>The idle turn's output park check (see <see cref="EngineSession.ParkOutputIfIdle"/>); returns whether the output is parked.</summary>
+        public static bool ParkIfIdle()
+        {
+            _session.ParkOutputIfIdle();
+            return _session.OutputParked;
+        }
+
+        /// <summary>How long the output must stay silent before it parks (the engine's default is 30 s); Detach restores the default.</summary>
+        public static void SetParkAfterMs(int ms) => _session.ParkAfterMs = ms;
+
+        public static bool OutputParked => _session.OutputParked;
+
         public static void SetMidiLogWatch(int slot, bool watch) => _session.SetMidiLogWatch(slot, watch);
 
         /// <summary>The main loop's non-finite-output check: sends (here: drops) one PluginMisbehaved per newly caught plug-in; returns how many.</summary>
@@ -132,6 +144,7 @@ public static partial class EngineHost
             _shared = null;
             s.PluginFactory = null;
             s.SampleRate = 48000;
+            s.ParkAfterMs = 30_000;
             s.Config = new EngineConfig(AudioOutputFactory.WasapiShared, "", 48000, 256, false);
         }
     }

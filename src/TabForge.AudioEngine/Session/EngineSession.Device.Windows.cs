@@ -375,6 +375,54 @@ internal sealed partial class EngineSession
         try { Player?.Stop(); Player?.Dispose(); }
         catch (Exception ex) { Log.Write($"output stop failed: {ex.Message}"); }
         Player = null;
+        Shared?.SetStreamParked(false);
+    }
+
+    /// <summary>How long the output must stay silent with no TabForge window active before it is parked (a test shortens it).</summary>
+    internal int ParkAfterMs = 30_000;
+
+#if WINDOWS
+    // Event-driven WASAPI restarts in place (Stop ends its thread, Play starts a new one, no re-init); ASIO and DirectSound keep running.
+    private bool PlayerParkable => Player is NullOutput or NAudio.Wave.WasapiOut;
+#else
+    private bool PlayerParkable => Player is NullOutput;
+#endif
+
+    /// <summary>True while the output is parked by <see cref="ParkOutputIfIdle"/>.</summary>
+    internal bool OutputParked => Shared?.StreamParked > 0;
+
+    /// <summary>
+    /// Engine main thread, each idle turn: stops the output stream when the user allows it, no TabForge window is active, the output has been
+    /// silent for <see cref="ParkAfterMs"/> and nothing else needs the callback. WASAPI exclusive is never parked: it keeps its hold on the device.
+    /// </summary>
+    internal void ParkOutputIfIdle()
+    {
+        AssertMain();
+        if (Shared is not { ParkWhenIdle: true, UiInBackground: true, StreamParked: 0 } sh || Mix is not { } mix) return;
+        if (Player is not { PlaybackState: PlaybackState.Playing } player || !PlayerParkable || Config.Driver == AudioOutputFactory.WasapiExclusive) return;
+        if (mix.QuietFrames < (long)ParkAfterMs * SampleRate / 1000) return;
+        if (Editors.OpenCount > 0 || RenderActive || Recorder is not null || _draining.Count > 0 || Tap.On || Input is not null || Retired.Count > 0
+            || AnyTransportPlaying())
+            return;
+        sh.SetStreamParked(true);
+        if (sh.HasPendingMidi) { sh.SetStreamParked(false); return; }   // a write that still saw "running": the stream stays up for it
+        try { player.Stop(); }
+        catch (Exception ex) { Log.Write($"output park failed: {ex.Message}"); sh.SetStreamParked(false); return; }
+        sh.CpuLoad = 0;
+        Log.Write($"output parked: silent for {ParkAfterMs / 1000.0:0.#} s with no TabForge window active");
+    }
+
+    /// <summary>Engine main thread: restarts a parked output (any command but Ping; Wake). A failed restart reopens the device.</summary>
+    internal void UnparkOutput()
+    {
+        AssertMain();
+        if (Shared is not { StreamParked: > 0 } sh) return;
+        Mix?.ClearQuiet();
+        Mix?.ResetClock();
+        sh.SetStreamParked(false);
+        if (Player is not { } player) return;
+        try { player.Play(); Log.Write("output resumed"); }
+        catch (Exception ex) { Log.Write($"output restart after park failed: {ex.Message}"); ReopenOutput(player, "restart after park failed"); }
     }
 
     /// <summary>What each ASIO driver offered when first asked (key: installed driver name). Ceiling: the installed ASIO drivers. Thread: engine main thread.</summary>

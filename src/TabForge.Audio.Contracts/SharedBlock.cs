@@ -163,6 +163,23 @@ public sealed unsafe partial class SharedBlock : IDisposable
 
     private float* Meters => (float*)(_base + HeaderBytes + RingCapacity * sizeof(TimedMidi));
 
+    // Output parking (header bytes 80..91). "Background" is inverted on purpose: a fresh block reads 0 = a window is in use.
+    private const int OffUiBackground = 80, OffParkWhenIdle = 84, OffStreamParked = 88;
+    public bool UiInBackground { get => Volatile.Read(ref *(int*)(_base + OffUiBackground)) != 0; set => Volatile.Write(ref *(int*)(_base + OffUiBackground), value ? 1 : 0); }
+    public bool ParkWhenIdle { get => Volatile.Read(ref *(int*)(_base + OffParkWhenIdle)) != 0; set => Volatile.Write(ref *(int*)(_base + OffParkWhenIdle), value ? 1 : 0); }
+
+    /// <summary>0 = the output runs, 1 = parked, 2 = parked and a wake was already asked for.</summary>
+    public int StreamParked => Volatile.Read(ref *(int*)(_base + OffStreamParked));
+
+    /// <summary>Engine main thread: marks the output parked or running.</summary>
+    public void SetStreamParked(bool parked) => Interlocked.Exchange(ref *(int*)(_base + OffStreamParked), parked ? 1 : 0);
+
+    /// <summary>TabForge: true for exactly one caller after the output was parked (that caller sends the wake).</summary>
+    public bool ClaimParkedWake() => Interlocked.CompareExchange(ref *(int*)(_base + OffStreamParked), 2, 1) == 1;
+
+    /// <summary>Messages written to the ring that the audio thread has not read yet.</summary>
+    public bool HasPendingMidi => Volatile.Read(ref *WriteIndex) != Volatile.Read(ref *ReadIndex);
+
     /// <summary>Engine: a track slot's output peak for the last block (0..1+).</summary>
     public void SetPeak(int slot, float peak) { if (slot is >= 0 and < MeterSlots) Meters[slot] = peak; }
 

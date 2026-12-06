@@ -131,7 +131,7 @@ public class OutputSettingsTests
         Assert.False(rate.More);
         Assert.Equal("Sample rate", rate.Title);
         Assert.Equal(buffer.Order + 1, rate.Order);
-        Assert.Equal(5, rows.Count(r => r.More));   // the other five stay behind More options
+        Assert.Equal(6, rows.Count(r => r.More));   // the other six stay behind More options
         Assert.Contains("rate", rate.SearchText, StringComparison.OrdinalIgnoreCase);
     }
 

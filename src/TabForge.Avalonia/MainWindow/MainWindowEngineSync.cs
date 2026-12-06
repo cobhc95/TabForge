@@ -38,6 +38,9 @@ public static class MainWindowEngineSync
                 TabForge.Avalonia.Platform.AvaloniaUiThread.ForApplication());
             Action<AppSettings> onSettings = _ => events.ApplyRouteSettings();
             settings.SettingsChanged += onSettings;
+            // The engine may park its idle output only while no TabForge window is active (a modal dialog counts as background).
+            window.Activated += (_, _) => engine.SetUiBackground(false);
+            window.Deactivated += (_, _) => engine.SetUiBackground(true);
             window.Closed += (_, _) => { settings.SettingsChanged -= onSettings; events.Dispose(); };
         }
         var liveMix = new MainWindowLiveMix(playback);
