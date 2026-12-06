@@ -118,10 +118,13 @@ internal static class RasterGlyphs
         {
             var apart = new RasterBlobs(page, b.Left, b.Top, b.Right + 1, b.Bottom + 1, staff: tab);
             patches.RemoveAll(p => p.Blob == b);
-            patches.AddRange(apart.Blobs.Where(a => a.Width <= 1.1 * sp).Select(a => (apart, a)));
+            patches.AddRange(apart.Blobs.SelectMany(a => Dashes(apart, tab, a)).Where(a => a.Width <= 1.1 * sp).Select(a => (apart, a)));
         }
+        // Hyphens drawn between frets ("7-12-7") touch the digits beside them: their columns are cut out of the patch.
+        patches = patches.SelectMany(p => Dashes(p.Blobs, tab, p.Blob).Select(b => (p.Blobs, b))).ToList();
         var unjoined = Rejoin(page, tab, patches);
         patches = patches.SelectMany(p => Touching(p.Blobs, p.Blob).Select(b => (p.Blobs, b))).ToList();
+        patches = Mended(page, tab, patches);
         foreach (var (owner, b) in patches)
         {
             var line = Nearest(tab.Ys, b.CentreY);
@@ -143,21 +146,91 @@ internal static class RasterGlyphs
         int from = b.Width / 4, to = 3 * b.Width / 4;
         var cut = Enumerable.Range(from, Math.Max(1, to - from + 1)).MinBy(i => counts[i]);
         if (counts[cut] > 0.25 * counts.Max()) return new[] { b };
-        RasterBlob Columns(int x0, int x1)
-        {
-            int left = int.MaxValue, right = -1, top = int.MaxValue, bottom = -1, count = 0;
-            for (var x = x0; x <= x1; x++)
-                for (var y = b.Top; y <= b.Bottom; y++)
-                {
-                    if (blobs.LabelAt(x, y) != b.Label) continue;
-                    count++;
-                    left = Math.Min(left, x); right = Math.Max(right, x); top = Math.Min(top, y); bottom = Math.Max(bottom, y);
-                }
-            return count == 0 ? b with { Pixels = 0 } : new RasterBlob(left, top, right, bottom, count, b.Label);
-        }
-        RasterBlob first = Columns(b.Left, b.Left + cut - 1), second = Columns(b.Left + cut + 1, b.Right);
+        RasterBlob first = Columns(blobs, b, b.Left, b.Left + cut - 1), second = Columns(blobs, b, b.Left + cut + 1, b.Right);
         if (first.Pixels == 0 || second.Pixels == 0 || first.Height < 0.6 * b.Height || second.Height < 0.6 * b.Height) return new[] { b };
         return new[] { first, second };
+    }
+
+    /// <summary>Digits a line left out has cut (a 2 whose foot lies on its string, a 9 split where its bowl meets the line): patches on one
+    /// string whose columns overlap or touch, or a patch reaching much further to one side of its line than the other (digits are centred on their
+    /// string), are read again as one patch, the lines kept, over their box made even about the line.</summary>
+    private static List<(RasterBlobs Blobs, RasterBlob Blob)> Mended(RasterPage page, RasterStaff tab, List<(RasterBlobs Blobs, RasterBlob Blob)> patches)
+    {
+        var sp = tab.Spacing;
+        var mended = new List<(RasterBlobs Blobs, RasterBlob Blob)>();
+        var cut = patches.Where(p => p.Blobs.LeavesLinesOut && p.Blob.Height <= 1.0 * sp && p.Blob.Width <= 1.1 * sp
+            && Math.Abs(tab.Ys[Nearest(tab.Ys, p.Blob.CentreY)] - p.Blob.CentreY) <= 0.45 * sp).ToList();
+        foreach (var line in cut.GroupBy(p => Nearest(tab.Ys, p.Blob.CentreY)))
+        {
+            var y = tab.Ys[line.Key];
+            var row = line.OrderBy(p => p.Blob.Left).ToList();
+            for (var i = 0; i < row.Count;)
+            {
+                var group = new List<RasterBlob> { row[i].Blob };
+                int left = row[i].Blob.Left, right = row[i].Blob.Right, top = row[i].Blob.Top, bottom = row[i].Blob.Bottom;
+                for (i++; i < row.Count && row[i].Blob.Left <= right + 1 && Math.Max(right, row[i].Blob.Right) - left + 1 <= 0.8 * sp; i++)
+                {
+                    group.Add(row[i].Blob);
+                    (right, top, bottom) = (Math.Max(right, row[i].Blob.Right), Math.Min(top, row[i].Blob.Top), Math.Max(bottom, row[i].Blob.Bottom));
+                }
+                double above = y - top, below = bottom - y, reach = Math.Min(0.5 * sp, Math.Max(above, below));
+                if (group.Count == 1 && Math.Min(above, below) >= 0.6 * Math.Max(above, below)) continue;
+                var again = new RasterBlobs(page, left, (int)Math.Floor(y - reach), right + 1, (int)Math.Ceiling(y + reach) + 1);
+                if (again.Blobs.Count == 0) continue;
+                var whole = again.Blobs.MaxBy(b => b.Pixels);
+                patches.RemoveAll(p => group.Contains(p.Blob));
+                mended.Add((again, whole));
+            }
+        }
+        patches.AddRange(mended);
+        return patches;
+    }
+
+    /// <summary>The columns <paramref name="x0"/> to <paramref name="x1"/> of a patch, its box shrunk to the ink there (no pixels: none).</summary>
+    private static RasterBlob Columns(RasterBlobs blobs, RasterBlob b, int x0, int x1)
+    {
+        int left = int.MaxValue, right = -1, top = int.MaxValue, bottom = -1, count = 0;
+        for (var x = x0; x <= x1; x++)
+            for (var y = b.Top; y <= b.Bottom; y++)
+            {
+                if (blobs.LabelAt(x, y) != b.Label) continue;
+                count++;
+                left = Math.Min(left, x); right = Math.Max(right, x); top = Math.Min(top, y); bottom = Math.Max(bottom, y);
+            }
+        return count == 0 ? b with { Pixels = 0 } : new RasterBlob(left, top, right, bottom, count, b.Label);
+    }
+
+    /// <summary>A patch wider than a digit with a hyphen on its string: runs of at least a quarter spacing of columns whose ink is no taller than 0.3 of a spacing
+    /// and centred within 0.3 of the line are a dash; they are cut out and the columns between them are patches of their own.</summary>
+    private static IEnumerable<RasterBlob> Dashes(RasterBlobs blobs, RasterStaff tab, RasterBlob b)
+    {
+        var sp = tab.Spacing;
+        if (b.Width <= 0.8 * sp || b.Height > 1.6 * sp) return new[] { b };   // one digit (a 4's bar, a 2's foot) is never cut
+        var line = tab.Ys[Nearest(tab.Ys, b.CentreY)];
+        var dash = new bool[b.Width];
+        for (var i = 0; i < b.Width; i++)
+        {
+            int top = int.MaxValue, bottom = -1;
+            for (var y = b.Top; y <= b.Bottom; y++)
+                if (blobs.LabelAt(b.Left + i, y) == b.Label) { top = Math.Min(top, y); bottom = y; }
+            dash[i] = bottom >= 0 && bottom - top + 1 <= Math.Max(2, 0.3 * sp) && Math.Abs((top + bottom) / 2.0 - line) <= 0.3 * sp;
+        }
+        var cut = new bool[b.Width];
+        for (int i = 0, start = 0; i <= b.Width; i++)
+        {
+            if (i < b.Width && dash[i]) continue;
+            if (i - start >= 0.25 * sp) for (var k = start; k < i; k++) cut[k] = true;
+            start = i + 1;
+        }
+        if (!cut.Contains(true)) return new[] { b };
+        var parts = new List<RasterBlob>();
+        for (int i = 0, start = 0; i <= b.Width; i++)
+        {
+            if (i < b.Width && !cut[i]) continue;
+            if (i > start && Columns(blobs, b, b.Left + start, b.Left + i - 1) is { Pixels: > 0 } part) parts.Add(part);
+            start = i + 1;
+        }
+        return parts;
     }
 
     /// <summary>A digit broken into pieces (thin strokes a blur or a pale print left lighter than the glyph level): pieces shorter than a

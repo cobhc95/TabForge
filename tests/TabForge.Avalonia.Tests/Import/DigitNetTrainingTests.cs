@@ -29,7 +29,7 @@ public sealed class DigitNetTrainingTests
     private const int Seed = 2026;
     private const string NotFret = "ACEFHKMNRTUVWYacdefhkmnrtuvwy#%&*@?+=";
 
-    private static IEnumerable<string> Fonts()
+    internal static IEnumerable<string> Fonts()
     {
         var assets = Path.Combine(TestRepo.CheckoutRoot(), "Source", "src", "TabForge.Avalonia", "Assets", "Fonts");
         return new[] { "Inter-Regular.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf", "JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf" }.Select(n => Path.Combine(assets, n));
@@ -39,7 +39,7 @@ public sealed class DigitNetTrainingTests
     private sealed record Placed(char Class, double Left, double Top, double Right, double Bottom);
 
     /// <summary>One glyph's grey pixels (255 paper), drawn black at <paramref name="size"/> px on a square of side <paramref name="side"/>.</summary>
-    private static byte[] Draw(SKTypeface face, string text, float size, int side)
+    internal static byte[] Draw(SKTypeface face, string text, float size, int side)
     {
         using var bitmap = new SKBitmap(new SKImageInfo(side, side, SKColorType.Rgba8888, SKAlphaType.Premul));
         using (var canvas = new SKCanvas(bitmap))
@@ -55,10 +55,10 @@ public sealed class DigitNetTrainingTests
         return grey;
     }
 
-    private static double Gauss(Random r) => Math.Sqrt(-2 * Math.Log(1 - r.NextDouble())) * Math.Cos(2 * Math.PI * r.NextDouble());
+    internal static double Gauss(Random r) => Math.Sqrt(-2 * Math.Log(1 - r.NextDouble())) * Math.Cos(2 * Math.PI * r.NextDouble());
 
     /// <summary>The glyph turned, sheared, stretched and warped (a 5 x 5 grid of random offsets, smoothly interpolated), then thickened or thinned.</summary>
-    private static byte[] Warp(byte[] g, int side, double height, Random r, bool hand)
+    internal static byte[] Warp(byte[] g, int side, double height, Random r, bool hand)
     {
         var angle = (r.NextDouble() * 10 - 5) * Math.PI / 180;
         double shear = (r.NextDouble() - 0.5) * (hand ? 0.4 : 0.2), stretch = 0.85 + 0.3 * r.NextDouble(), amp = (hand ? 0.07 : 0.015) * height;
@@ -91,7 +91,7 @@ public sealed class DigitNetTrainingTests
     }
 
     /// <summary>A square min (thicker ink) or max (thinner ink) filter.</summary>
-    private static byte[] Filter(byte[] g, int side, int radius, bool thicker)
+    internal static byte[] Filter(byte[] g, int side, int radius, bool thicker)
     {
         var output = new byte[g.Length];
         for (var y = 0; y < side; y++)
@@ -196,7 +196,7 @@ public sealed class DigitNetTrainingTests
     }
 
     /// <summary>A light blur (half the sheets), grain (half) and JPEG at quality 30 to 90 (a third), decoded by the app's decoder.</summary>
-    private static GreyImage Degrade(GreyImage image, Random r)
+    internal static GreyImage Degrade(GreyImage image, Random r)
     {
         int w = image.Width, h = image.Height;
         var px = image.Pixels;
@@ -280,9 +280,11 @@ public sealed class DigitNetTrainingTests
         return (right / (double)Math.Max(1, frets), sureWrong / (double)Math.Max(1, frets), missed / (double)Math.Max(1, rejects), frets);
     }
 
-    private static (float[] W1, float[] B1, float[] W2, float[] B2) Train(List<(float[] X, int Y)> data, Random r, int epochs, Action<string> log)
+    internal static (float[] W1, float[] B1, float[] W2, float[] B2) Train(List<(float[] X, int Y)> data, Random r, int epochs, Action<string> log,
+        string names = DigitNet.Classes)
     {
-        const int inputs = DigitNet.Inputs, hidden = DigitNet.Hidden, outputs = DigitNet.Outputs;
+        const int inputs = DigitNet.Inputs, hidden = DigitNet.Hidden;
+        var outputs = names.Length;
         float[] Init(int n, int fanIn) => Enumerable.Range(0, n).Select(_ => (float)(Gauss(r) * Math.Sqrt(2.0 / fanIn))).ToArray();
         var parameters = new[] { Init(hidden * inputs, inputs), new float[hidden], Init(outputs * hidden, hidden), new float[outputs] };
         var m = parameters.Select(p => new float[p.Length]).ToArray();
@@ -304,7 +306,7 @@ public sealed class DigitNetTrainingTests
                 for (var b = 0; b < batch; b++)
                 {
                     var (x, y) = data[order[start + b]];
-                    var p = new DigitNet(parameters[0], parameters[1], parameters[2], parameters[3]).Forward(x, h);
+                    var p = new DigitNet(parameters[0], parameters[1], parameters[2], parameters[3], names).Forward(x, h);
                     loss -= Math.Log(Math.Max(1e-7, p[y]));
                     p[y] -= 1;
                     Array.Clear(dh);

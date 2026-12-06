@@ -50,6 +50,10 @@ internal sealed class RasterReading
 
     public List<PdfFret> Frets(PdfStaff tab) => _frets.GetValueOrDefault(tab) ?? new List<PdfFret>();
 
+    /// <summary>Whether only tab staves were read and nothing at all was found on them: no fret or unknown symbol (an empty typed or printed tab
+    /// staff). A page with notation staves is never blank, since notes the reader missed are not notes that are absent.</summary>
+    public bool Blank => _frets.Count > 0 && _notes.Count == 0 && _frets.Values.All(f => f.Count == 0) && _unknown.Values.All(u => u.Count == 0);
+
     public bool UnknownIn(PdfStaff tab, double x0, double x1) => _unknown.GetValueOrDefault(tab)?.Any(x => x >= x0 && x < x1) == true;
 
     public List<(double X, int Numerator, int Denominator)> Signatures(PdfStaff staff) => _signatures.GetValueOrDefault(staff) ?? new();

@@ -1,6 +1,6 @@
 namespace TabForge.Services.Import;
 
-// Owns: making a page picture fit to measure before its staves are looked for: a dark page turned to dark-on-light, uneven light evened
+// Owns: making a page picture fit to measure before its staves are looked for: a photo's page cut out (RasterPhoto), a dark page turned to dark-on-light, uneven light evened
 //   (the local paper level divided out, then a Sauvola local threshold turning shading and speckle to paper), grain and speckle quietened,
 //   a blur sharpened, a skew of up to 6 degrees
 //   turned level (the angle whose row profile is sharpest) and a wobble or bow in the lines taken out (strips of the page shifted up or down
@@ -20,6 +20,9 @@ internal static class RasterCleanup
     public static GreyImage Prepare(GreyImage image, ImportContext context)
     {
         if (image.Width < 32 || image.Height < 32) return image;
+        // A photo's dark background would turn the whole picture over: the page is cut out first.
+        image = RasterPhoto.Page(image, context);
+        context.Check();
         image = LightOnDark(image);
         context.Check();
         image = EvenLight(image, context);
@@ -30,6 +33,8 @@ internal static class RasterCleanup
         image = ReferenceEquals(quiet, image) ? Sharp(image, context) : quiet;
         context.Check();
         image = Level(image, context);
+        context.Check();
+        image = RasterDashes.Joined(image, context);
         context.Check();
         return Straight(image, context);
     }
@@ -50,14 +55,14 @@ internal static class RasterCleanup
     }
 
     /// <summary>A grid of cells over the picture, each about a fortieth of its shorter side.</summary>
-    private static (int Cell, int Columns, int Rows) Grid(GreyImage image)
+    internal static (int Cell, int Columns, int Rows) Grid(GreyImage image)
     {
         var cell = Math.Clamp(Math.Min(image.Width, image.Height) / 40, 16, 128);
         return (cell, (image.Width + cell - 1) / cell, (image.Height + cell - 1) / cell);
     }
 
     /// <summary>A value of the cell grid at pixel (x, y), interpolated between cell centres.</summary>
-    private static double Sample(double[] grid, int columns, int rows, int cell, int x, int y)
+    internal static double Sample(double[] grid, int columns, int rows, int cell, int x, int y)
     {
         double gx = Math.Clamp((x + 0.5) / cell - 0.5, 0, columns - 1), gy = Math.Clamp((y + 0.5) / cell - 0.5, 0, rows - 1);
         int x0 = (int)gx, y0 = (int)gy, x1 = Math.Min(columns - 1, x0 + 1), y1 = Math.Min(rows - 1, y0 + 1);
@@ -266,7 +271,7 @@ internal static class RasterCleanup
         return image with { Pixels = pixels };
     }
 
-    private static byte Bilinear(byte[] src, int w, int h, double x, double y, int outside)
+    internal static byte Bilinear(byte[] src, int w, int h, double x, double y, int outside)
     {
         int x0 = (int)Math.Floor(x), y0 = (int)Math.Floor(y);
         double fx = x - x0, fy = y - y0;

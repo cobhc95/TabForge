@@ -178,11 +178,17 @@ internal sealed class RasterPage
     {
         int w = Width, h = Height;
         var runs = new int[64];
-        for (var x = 0; x < w; x += 4)
+        // Only runs whose middle lies on 13 pixels of ink across count: speckle and a text page's thin strokes would otherwise set the thickness to 1.
+        bool Across(int x, int y)
+        {
+            for (var dx = -6; dx <= 6; dx++) if (_px[y * w + x + dx] > FaintLevel) return false;
+            return true;
+        }
+        for (var x = 6; x < w - 6; x += 4)
             for (int y = 0, run = 0; y <= h; y++)
             {
                 if (y < h && _px[y * w + x] <= FaintLevel) { run++; continue; }
-                if (run > 0) runs[Math.Min(run, 63)]++;
+                if (run > 0 && Across(x, y - (run + 1) / 2)) runs[Math.Min(run, 63)]++;
                 run = 0;
             }
         LineThickness = Math.Max(1, Array.IndexOf(runs, runs.Skip(1).Max()));
