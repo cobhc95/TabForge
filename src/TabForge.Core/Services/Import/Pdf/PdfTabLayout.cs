@@ -3,6 +3,9 @@ namespace TabForge.Services.Import;
 /// <summary>A staff: its horizontal extent and its line heights, top line first.</summary>
 internal sealed record PdfStaff(double Left, double Right, double[] Ys, bool IsTab)
 {
+    /// <summary>A notation staff whose heads were read as pitches (a notation-only page picture): it gives a track of its own.</summary>
+    public bool Pitched { get; init; }
+
     public double Spacing => (Ys[0] - Ys[^1]) / (Ys.Length - 1);
     public double Top => Ys[0];
     public double Bottom => Ys[^1];
@@ -19,8 +22,9 @@ internal sealed record PdfSystem(int Page, int Number, List<PdfUnit> Units, List
 }
 
 /// <summary>A fret number read from the tab staff: string (0 = top line), fret, whether its glyph is not read for certain (an inferred code,
-/// an unsure picture glyph), and a dead (X) or ghost (bracketed) note.</summary>
-internal readonly record struct PdfFret(double X, int String, int Fret, bool Unconfirmed, bool Dead = false, bool Ghost = false);
+/// an unsure picture glyph), and a dead (X) or ghost (bracketed) note. A note read from a notation staff with no tab has its MIDI
+/// <paramref name="Pitch"/> instead (its string is only its place in the chord; the fingering engine chooses string and fret) and may be tied in.</summary>
+internal readonly record struct PdfFret(double X, int String, int Fret, bool Unconfirmed, bool Dead = false, bool Ghost = false, int Pitch = 0, bool TiedIn = false);
 
 // Owns: finding staves (equally spaced long horizontal strokes), grouping them into systems, the bar lines of each system, and the fret
 //   numbers on a tab staff (Guitar Pro symbol-font digits, string by the nearest line, adjacent digits joined).
@@ -33,6 +37,8 @@ internal static class PdfTabLayout
     public const double ProbeTabSpacing = 6.797;
     public const double ProbeNotationSpacing = 4.406;
 
+    /// <summary>The systems of a page. A system with no tab staff whose notation staves carry pitches (a notation-only page picture) gives
+    /// one unit per such staff, the staff standing in for the tab.</summary>
     public static List<PdfSystem> Systems(PdfPage page, int pageNumber)
     {
         var staves = page.Staves ?? Staves(page);
@@ -100,7 +106,9 @@ internal static class PdfTabLayout
             }
             units.Add(new PdfUnit(staves[i], i > 0 && !staves[i - 1].IsTab ? staves[i - 1] : null));
         }
+        if (units.Count == 0) units.AddRange(staves.Where(s => s.Pitched).Select(s => new PdfUnit(s, null)));
         if (units.Count == 0) return;
+        if (!units[0].Tab.IsTab) notationOnly = 0;
         systems.Add(new PdfSystem(page, systems.Count + 1, units, BarLines(units[0].Tab, verticals), notationOnly));
     }
 

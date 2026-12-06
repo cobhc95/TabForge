@@ -39,10 +39,12 @@ internal static class PdfScoreImport
     public const string RhythmGuessed = "rhythm guessed", LengthMismatch = "bar length does not match the time signature", UnknownSymbol = "unknown symbol skipped",
         Unconfirmed = "fret glyph code not confirmed", LegatoSkipped = "slur or legato mark skipped", PalmMuteGuessed = "palm mute length guessed",
         StaffCountChanged = "staff count changed", NotationOnly = "notation-only staff skipped", TuningGuessed = "tuning not found: standard tuning assumed",
-        TempoGuessed = "tempo not found: 120 assumed",
+        TempoGuessed = "tempo not found: 120 assumed", RhythmFilled = "one note value taken from what the bar leaves",
+        SignatureGuessed = "time signature not found: 4/4 assumed",
         TuningUnconfirmed = "tuning name and string notes disagree: the notes were used", TuningFromFirstTrack = "tuning taken from the first track's label",
-        TieGuessed = "tied notes copied from the previous beat", FretUnsure = "fret number not read with certainty";
-    public const string NoStaffInPictures = "TabForge read the page pictures of this file but found no tab staff in them. Only tab (4 to 8 string lines) can be read.";
+        TieGuessed = "tied notes copied from the previous beat", FretUnsure = "fret number not read with certainty",
+        PitchUnsure = "note pitch not read with certainty";
+    public const string NoStaffInPictures = "TabForge read the page pictures of this file but found no staff lines in them, so there is no music to import.";
     public const string NoFretsInPictures = "TabForge found a tab staff in the page pictures of this file, but could not read its fret numbers.";
     /// <summary>The smallest share of its page a picture covers to be read as (part of) the page: logos and icons are smaller.</summary>
     internal const double PictureShare = 0.1;
@@ -145,6 +147,7 @@ internal static class PdfScoreImport
         var bars = new List<PdfBar>();
         var signature = (Numerator: 4, Denominator: 4);
         var previousUnits = systems[0].Units.Count;
+        var signatureRead = false;
         foreach (var system in systems)
         {
             context.Check();
@@ -159,6 +162,7 @@ internal static class PdfScoreImport
             var lead = system.Units[0];
             var music = page.Glyphs.Where(g => g.Font >= 0 && set.Fonts[g.Font].IsMusic).ToList();
             var signatures = page.Raster?.Signatures(lead.Notation ?? lead.Tab) ?? PdfRhythm.TimeSignatures(lead.Notation ?? lead.Tab, music);
+            signatureRead |= signatures.Count > 0;
             for (var b = 0; b + 1 < system.BarXs.Count; b++)
             {
                 foreach (var ts in signatures.Where(t => t.X >= system.BarXs[b] && t.X < system.BarXs[b + 1])) signature = (ts.Numerator, ts.Denominator);
@@ -171,6 +175,9 @@ internal static class PdfScoreImport
                 if (BarAt(system, x) is var bar and >= 0) bars[first + bar].Tempo ??= bpm;
             foreach (var (bar, name) in PdfHeader.Sections(page, set, system)) bars[first + bar].Section ??= name;
         }
+        // A picture may leave the signature out or draw it unreadably; the bars were cut at 4/4 then.
+        if (!signatureRead && bars.Count > 0 && set.Pages.Any(p => p.Raster is not null))
+            review.Add(new PdfReviewItem(0, 1, bars[0].Page, bars[0].System, SignatureGuessed));
         return bars;
     }
 
@@ -210,6 +217,7 @@ internal static class PdfScoreImport
         var unknown = new List<int>();
         var raster = page.Raster;
         var frets = raster?.Frets(tab) ?? PdfTabLayout.Frets(page, set, tab, unknown);
+        var rhythm = notation ?? (raster?.HasRhythm(tab) == true ? tab : null);   // a picture's tab may carry its rhythm over it
         var palmMutes = PdfHeader.PalmMutes(page, tab);
         for (var b = 0; b + 1 < system.BarXs.Count; b++)
         {
@@ -218,11 +226,12 @@ internal static class PdfScoreImport
             foreach (var column in PdfTabLayout.Columns(frets.Where(f => f.X >= x0 && f.X < x1), sp))
             {
                 var beat = new PdfBeat { X = column[0].X, Denominator = notation is null || raster is not null ? 0 : PdfRhythm.ValueAt(column[0].X, notation, tabScale, notationZone, page) };
-                if (notation is not null) raster?.Fill(beat, notation);
+                if (rhythm is not null) raster?.Fill(beat, rhythm);
                 beat.Frets.AddRange(column);
                 beats.Add(beat);
             }
             if (notation is not null) beats.AddRange(raster?.Rests(notation, x0, x1) ?? PdfRhythm.Rests(notation, x0, x1, notationZone, page));
+            else if (rhythm is not null) beats.AddRange(raster!.Rests(rhythm, x0, x1));
             if (notation is not null) beats.AddRange(raster?.TiedOver(notation, x0, x1, beats) ?? PdfRhythm.TiedOver(notation, tabScale, x0, x1, notationZone, page, beats));
             beats.Sort((a, c) => a.X.CompareTo(c.X));
             var track = u + 1;
@@ -232,7 +241,7 @@ internal static class PdfScoreImport
             if (zone.Any(g => g.X >= x0 && g.X < x1 && !PdfRhythm.IsKnown(g.Code)) || unknown.Any(i => page.Glyphs[i].X >= x0 && page.Glyphs[i].X < x1)
                 || raster?.UnknownIn(tab, x0, x1) == true)
                 flag(track, b, UnknownSymbol);
-            if (beats.Any(beat => beat.Frets.Any(f => f.Unconfirmed))) flag(track, b, raster is null ? Unconfirmed : FretUnsure);
+            if (beats.Any(beat => beat.Frets.Any(f => f.Unconfirmed))) flag(track, b, raster is null ? Unconfirmed : tab.IsTab ? FretUnsure : PitchUnsure);
             if (page.Fills.Any(f => f.Curved && f.MinX >= x0 && f.MaxX < x1 && f.MinY >= tab.Bottom - 0.5 * sp && f.MaxY <= tab.Top + 0.5 * sp))
                 flag(track, b, LegatoSkipped);
             foreach (var (from, to, single) in palmMutes)

@@ -61,6 +61,8 @@ public sealed class PdfImportPromptPresenter
     public const string AddText = "+ Add PDFs…", CancelText = CommonText.Cancel, SkippedText = "Skipped", NoneText = "—";
     public const string VectorChip = "Guitar Pro text", PicturesChip = "Pictures (scan)", AttachedChip = "TabForge song inside";
     public const string NotationDetail = "notation only · no tab", DrumsLabel = "Drums (standard kit)";
+    /// <summary>The line under a track read from notation with no tab (TabForge chose its strings and frets).</summary>
+    public const string FromNotationDetail = "notation · frets chosen by TabForge";
     /// <summary>The Add PDFs… picker's filter (the same files File > Import > PDF or picture opens).</summary>
     public const string FileFilter = "Tab PDF or picture (*.pdf;*.png;*.jpg;*.jpeg)|*.pdf;*.png;*.jpg;*.jpeg";
 
@@ -107,7 +109,8 @@ public sealed class PdfImportPromptPresenter
             {
                 var track = source.Project.Tracks[t];
                 if (track.IsAudio) continue;
-                var row = new PdfImportRow(file, t, track.Name, Detail(track, exact), DefaultInstrument(track, source.Facts?.Kind), notationOnly: false);
+                var detail = source.Facts?.FromNotation.Contains(t) == true ? FromNotationDetail : Detail(track, exact);
+                var row = new PdfImportRow(file, t, track.Name, detail, DefaultInstrument(track, source.Facts?.Kind), notationOnly: false);
                 _rows.Add(row);
                 _newOrder.Add(row);
             }

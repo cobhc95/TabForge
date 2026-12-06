@@ -5,7 +5,11 @@ namespace TabForge.Services.Import;
 
 /// <summary>A tuning read from a page picture: the open strings high to low (null when only the name was read), the printed name, and
 /// whether the name and the string notes agree (or the notes carry their octaves, which needs no check).</summary>
-internal sealed record RasterTuningLabel(int[]? HighToLow, string? Name, bool Confirmed);
+internal sealed record RasterTuningLabel(int[]? HighToLow, string? Name, bool Confirmed)
+{
+    /// <summary>The capo fret printed with the label ("Capo 2"), 0 when none was read.</summary>
+    public int Capo { get; init; }
+}
 
 // Owns: turning label text into a tuning: TabForge's own label ("Tuning  D standard" over "D  G  C  F  A  D  low → high"), with the
 //   name checked against the notes the way TuningLabel names them; the "1 = E4" legend (octaves given); and string letters printed left
@@ -18,14 +22,34 @@ internal static partial class RasterTuning
     /// <summary>The tuning label among the header lines of the first page, or null when there is none.</summary>
     public static RasterTuningLabel? FromHeader(List<RasterTextLine> lines)
     {
+        var capo = lines.Select(l => Capo(l.Text)).FirstOrDefault(c => c > 0);
+        return FromLines(lines) is { } label ? label with { Capo = capo } : capo > 0 ? new RasterTuningLabel(null, null, false) { Capo = capo } : null;
+    }
+
+    /// <summary>"Capo 2" (or "capo: 2") in a line of text, else 0.</summary>
+    private static int Capo(string text)
+    {
+        var m = CapoPattern().Match(text);
+        return m.Success && int.TryParse(m.Groups[1].Value, out var fret) && fret is > 0 and <= 24 ? fret : 0;
+    }
+
+    private static RasterTuningLabel? FromLines(List<RasterTextLine> lines)
+    {
         if (Legend(lines) is { } legend) return new RasterTuningLabel(legend, null, true);
         for (var i = 0; i < lines.Count; i++)
         {
             var words = lines[i].Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (words.Length == 0 || Distance(words[0].ToLowerInvariant(), "tuning") > 2) continue;
-            // The name is the first stretch after the caption; a shift chip ("1 step down") follows after a wider gap or starts with a digit.
-            var rest = lines[i].Text[(lines[i].Text.IndexOf(words[0], StringComparison.Ordinal) + words[0].Length)..];
-            var name = rest.Split("  ", StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).FirstOrDefault(s => s.Length > 0);
+            if (words.Length == 0) continue;
+            string? name;
+            if (Distance(words[0].ToLowerInvariant(), "tuning") <= 2)
+            {
+                // The name is the first stretch after the caption; a shift chip ("1 step down") follows after a wider gap or starts with a digit.
+                var rest = lines[i].Text[(lines[i].Text.IndexOf(words[0], StringComparison.Ordinal) + words[0].Length)..];
+                name = rest.Split("  ", StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim().TrimStart(':').Trim()).FirstOrDefault(s => s.Length > 0);
+            }
+            else if (words.Length > 1 && Distance(words[1].TrimEnd(':').ToLowerInvariant(), "tuning") <= 2) name = words[0];   // "Standard Tuning: Capo 2"
+            else continue;
+            if (name is not null && CapoPattern().Match(name) is { Success: true } capo) name = capo.Index > 0 ? name[..capo.Index].Trim() : null;
             if (name is not null && Regex.Match(name, @"\s\d") is { Success: true } chip) name = name[..chip.Index];
             var below = lines.Where(l => l.Top > lines[i].Bottom && l.Top - lines[i].Bottom < 3 * lines[i].CapHeight).OrderBy(l => l.Top).FirstOrDefault();
             var notes = below is null ? new List<int>() : Notes(below.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
@@ -135,6 +159,9 @@ internal static partial class RasterTuning
         }
         return row[b.Length];
     }
+
+    [GeneratedRegex(@"(?i)\bcap[o0]\s*:?\s*(\d{1,2})\b")]
+    private static partial Regex CapoPattern();
 
     [GeneratedRegex("^([A-G])([#b]?)$")]
     private static partial Regex NotePattern();

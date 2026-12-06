@@ -39,10 +39,21 @@ internal static class PdfSongBuilder
         var budget = new ImportBudget(context);
         var channel = -1;
         var trackCount = bars[0].Beats.Length;
+        var pitched = new List<int>();
         for (var t = 0; t < trackCount; t++)
         {
-            var tab = systems.First(s => s.Units.Count > t).Units[t].Tab;
+            var system = systems.First(s => s.Units.Count > t);
+            var tab = system.Units[t].Tab;
             var strings = tab.Ys.Length;
+            if (PdfPitchedTrack.IsPitched(bars, t))
+            {
+                var clef = set.Pages[system.Page - 1].Raster?.ClefOf(tab).Clef ?? RasterClef.Treble;
+                var open = PdfPitchedTrack.Prepare(bars, t, clef, review);
+                channel = GuitarProTrackConverter.NextMelodicChannel(channel);
+                project.Tracks.Add(BuildTrack(bars, t, open, trackCount, channel, budget, review));
+                pitched.Add(t);
+                continue;
+            }
             if (IsDrumTab(bars, t))
             {
                 project.Tracks.Add(BuildTrack(bars, t, DrumKitLines(), trackCount, 9, budget, review, drums: true));
@@ -53,15 +64,20 @@ internal static class PdfSongBuilder
             else if ((legend is null || legend.Length != strings) && tuneDown == 0) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, PdfScoreImport.TuningGuessed));
             channel = GuitarProTrackConverter.NextMelodicChannel(channel);
             project.Tracks.Add(BuildTrack(bars, t, tuning, trackCount, channel, budget, review));
+            if (first.Raster?.Tuning is { Capo: > 0 } label) project.Tracks[^1].Capo = label.Capo;
         }
         ApplyBars(project, bars);
+        foreach (var t in pitched) PdfPitchedTrack.Finger(project.Tracks[t], t, bars, context, review);
         foreach (var track in project.Tracks) GuitarProImporter.LinkTieOrigins(track);
         ProjectValidator.Validate(project);
         project.IsDirty = false;
         var unique = review.DistinctBy(r => (r.Track, r.Bar, r.Reason)).ToList();
         context.PdfNotice = Notice(project, unique, kind);
         context.PdfFacts = new PdfImportFacts(kind == PdfScoreImport.VectorKind ? PdfReadKind.Vector : PdfReadKind.Pictures, set.Pages.Count,
-            unique.Where(r => r.Bar > 0).Select(r => r.Bar).Distinct().Count(), systems.Max(s => s.NotationOnlyStaves));
+            unique.Where(r => r.Bar > 0).Select(r => r.Bar).Distinct().Count(), systems.Max(s => s.NotationOnlyStaves))
+        {
+            FromNotation = pitched,
+        };
         return new PdfImportResult(project, unique);
     }
 
@@ -145,10 +161,29 @@ internal static class PdfSongBuilder
         return track;
     }
 
+    /// <summary>One beat of a bar with no value read, the others read: it gets what the bar leaves when that is one plain or dotted value
+    /// (a whole note with no stem at the end of a piece).</summary>
+    private static bool FillOne(List<PdfBeat> beats, int slots)
+    {
+        if (beats.Count(b => b.Denominator <= 0) != 1) return false;
+        var left = slots - beats.Where(b => b.Denominator > 0).Sum(b => 16.0 / b.Denominator * (b.Dots > 0 ? 1.5 : 1) * (b.Tuplet == 3 ? 2.0 / 3 : 1));
+        foreach (var den in new[] { 1, 2, 4, 8, 16, 32 })
+            foreach (var dots in new[] { 0, 1 })
+                if (Math.Abs(16.0 / den * (dots > 0 ? 1.5 : 1) - left) < 1e-6)
+                {
+                    var beat = beats.First(b => b.Denominator <= 0);
+                    beat.Denominator = den;
+                    beat.Dots = dots;
+                    return true;
+                }
+        return false;
+    }
+
     /// <summary>The cells of one bar: the written values when they add up to the bar, else onsets spread by x over the bar (and a reason).</summary>
     private static List<TabCell> Fit(TrackModel track, List<PdfBeat> beats, int slots, double endX, out string? reason)
     {
         reason = null;
+        var filled = FillOne(beats, slots);
         var known = beats.All(b => b.Denominator > 0);
         var lengths = beats.Select(b => b.Denominator > 0 ? 16.0 / b.Denominator * (b.Dots > 0 ? 1.5 : 1) * (b.Tuplet == 3 ? 2.0 / 3 : 1) : 0).ToList();
         var onsets = new List<double>();
@@ -172,12 +207,14 @@ internal static class PdfSongBuilder
             }
             lengths = onsets.Select((o, i) => (i + 1 < onsets.Count ? onsets[i + 1] : slots) - o).ToList();
         }
+        var written = reason is null;
+        if (written && filled) reason = PdfScoreImport.RhythmFilled;
         var cells = new List<TabCell>();
         var lastEnd = 0.0;
         var grid = new int[slots / 4 + 2];
         for (var i = 0; i < beats.Count; i++)
         {
-            var pieces = reason is null
+            var pieces = written
                 ? new List<(double Position, (double Slots, int Den, int Dots, int Tuplet) Option)> { (onsets[i], (lengths[i], beats[i].Denominator, beats[i].Dots, beats[i].Tuplet)) }
                 : MidiToSong.Pieces(onsets[i], lengths[i], grid);
             var firstPiece = true;
@@ -189,16 +226,20 @@ internal static class PdfSongBuilder
                     TupletNumerator = option.Tuplet, TupletDenominator = option.Tuplet > 0 ? 2 : 0, IsTriplet = option.Tuplet == 3,
                 };
                 var drums = track.Kind == TrackKind.Drums;
-                foreach (var fret in beats[i].Frets.Where(f => f.String < track.StringTunings.Count && !(drums && (f.Dead || f.Fret > MidiLimits.Max))))
+                foreach (var fret in beats[i].Frets.Where(f => (f.Pitch > 0 || f.String < track.StringTunings.Count) && !(drums && (f.Dead || f.Fret > MidiLimits.Max))))
                 {
-                    // A drum number is the GM sound itself (as the Guitar Pro import keeps it), on its kit group's line.
+                    // A drum number is the GM sound itself (as the Guitar Pro import keeps it), on its kit group's line; a pitch read from notation
+                    // takes a first place on the neck (the fingering engine chooses the real one once the song is built).
+                    var (stringIndex, fretNumber) = fret.Pitch > 0 ? PdfPitchedTrack.Place(track.StringTunings, fret.Pitch) : (fret.String, fret.Fret);
                     var note = new TabNote
                     {
-                        StringIndex = drums ? GuitarProImporter.DrumLine(fret.Fret) : fret.String, Fret = fret.Fret,
-                        MidiValue = drums ? fret.Fret : track.NoteMidi(fret.String, fret.Fret), Tied = beats[i].Tied || !firstPiece, Dead = fret.Dead, Ghost = fret.Ghost,
+                        StringIndex = drums ? GuitarProImporter.DrumLine(fret.Fret) : stringIndex, Fret = fretNumber,
+                        MidiValue = drums ? fret.Fret : fret.Pitch > 0 ? fret.Pitch : track.NoteMidi(fret.String, fret.Fret),
+                        Tied = beats[i].Tied || !firstPiece || fret.TiedIn, Dead = fret.Dead, Ghost = fret.Ghost,
                     };
                     if (beats[i].PalmMute && !drums) note.Techniques.Add(TechniqueNames.PalmMute);
-                    if (cell.Notes.All(n => drums ? n.MidiValue != note.MidiValue : n.StringIndex != note.StringIndex)) cell.Notes.Add(note);
+                    var pitchedNote = fret.Pitch > 0;
+                    if (cell.Notes.All(n => drums || pitchedNote ? n.MidiValue != note.MidiValue : n.StringIndex != note.StringIndex)) cell.Notes.Add(note);
                 }
                 // The editor's rule (as the MIDI import): the index is the onset slot unless an earlier long beat pushed it.
                 var index = Math.Max((int)Math.Floor(position + 1e-9), cells.Count);

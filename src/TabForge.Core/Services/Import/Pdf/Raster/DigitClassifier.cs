@@ -30,11 +30,20 @@ internal sealed class DigitFeatures
 
     public static DigitFeatures FromGrid(float[] grid, float aspect, int holes, float top = float.NaN, float bottom = float.NaN) => new(grid, aspect, holes, top, bottom);
 
+    /// <summary>The glyph's size in the picture as it came (before any enlarging), for a glyph so small that the classifier compares it with templates
+    /// shrunk to the same size; 0 when not given.</summary>
+    public int SourceWidth { get; private init; }
+    public int SourceHeight { get; private init; }
+
+    /// <summary>The same glyph, marked as <paramref name="width"/> x <paramref name="height"/> pixels in the picture as it came.</summary>
+    public DigitFeatures FromSource(int width, int height) => new(Grid, Aspect, Holes, Top, Bottom) { SourceWidth = width, SourceHeight = height };
+
     /// <summary>The same glyph placed on its text line (see <see cref="Top"/>).</summary>
     public DigitFeatures At(float top, float bottom) => new(Grid, Aspect, Holes, top, bottom);
 
-    /// <summary>Features of a tight cut of ink values (0 paper .. 1 ink), <paramref name="w"/> x <paramref name="h"/>.</summary>
-    public static DigitFeatures From(float[] ink, int w, int h)
+    /// <summary>Features of a tight cut of ink values (0 paper .. 1 ink), <paramref name="w"/> x <paramref name="h"/>; <paramref name="scale"/>: how many times
+    /// the picture was enlarged (a hole must be at least two of its own pixels).</summary>
+    public static DigitFeatures From(float[] ink, int w, int h, int scale = 1)
     {
         var nw = Math.Clamp((int)Math.Round(w * (double)GridRows / h), 1, GridColumns);
         var scaled = Resample(Resample(ink, w, h, nw, true), nw, h, GridRows, false);
@@ -42,11 +51,11 @@ internal sealed class DigitFeatures
         var x0 = (GridColumns - nw) / 2;
         for (var y = 0; y < GridRows; y++)
             for (var x = 0; x < nw; x++) grid[y * GridColumns + x0 + x] = scaled[y * nw + x];
-        return new DigitFeatures(grid, w / (float)h, CountHoles(ink, w, h));
+        return new DigitFeatures(grid, w / (float)h, CountHoles(ink, w, h, 2 * scale * scale, scale > 1 ? SmallGapInk : 0.5f));
     }
 
     /// <summary>Area-average resampling along one axis (<paramref name="across"/>: x) to <paramref name="n"/> cells.</summary>
-    private static float[] Resample(float[] src, int w, int h, int n, bool across)
+    internal static float[] Resample(float[] src, int w, int h, int n, bool across)
     {
         int length = across ? w : h, other = across ? h : w;
         var output = new float[across ? n * h : w * n];
@@ -65,12 +74,15 @@ internal sealed class DigitFeatures
         return output;
     }
 
-    /// <summary>Background areas (ink below half) enclosed by ink and not touching the cut's edge, at least 1/150 of its area.</summary>
-    private static int CountHoles(float[] ink, int w, int h)
+    /// <summary>In an enlarged picture a glyph's narrow gaps (the open side of a 3) hold grey; below this much ink they still count as paper.</summary>
+    private const float SmallGapInk = 0.8f;
+
+    /// <summary>Background areas (ink below <paramref name="paper"/>) enclosed by ink and not touching the cut's edge, at least 1/150 of its area.</summary>
+    private static int CountHoles(float[] ink, int w, int h, int least, float paper)
     {
         int pw = w + 2, ph = h + 2;
         var seen = new bool[pw * ph];
-        bool Background(int x, int y) => x == 0 || y == 0 || x == pw - 1 || y == ph - 1 || ink[(y - 1) * w + x - 1] < 0.5f;
+        bool Background(int x, int y) => x == 0 || y == 0 || x == pw - 1 || y == ph - 1 || ink[(y - 1) * w + x - 1] < paper;
         int Flood(int start)
         {
             var stack = new Stack<int>();
@@ -94,7 +106,7 @@ internal sealed class DigitFeatures
         Flood(0);
         var holes = 0;
         for (var i = 0; i < seen.Length; i++)
-            if (!seen[i] && Background(i % pw, i / pw) && Flood(i) >= Math.Max(2, w * h / 150)) holes++;
+            if (!seen[i] && Background(i % pw, i / pw) && Flood(i) >= Math.Max(least, w * h / 150)) holes++;
         return holes;
     }
 }
@@ -116,6 +128,14 @@ internal sealed class DigitClassifier
     /// <summary>A glyph read with a margin below this, or a score below <see cref="SureScore"/>, is kept as the best guess and flagged.</summary>
     public const float SureMargin = 0.06f, SureScore = 0.55f;
     private const int LearnedPerClass = 20;
+    /// <summary>Glyphs shorter than this in the picture as it came are compared with templates shrunk to their size: a 7-pixel 3 and 8 differ only in
+    /// a few grey pixels, which the full-size templates do not show.</summary>
+    public const int SmallGlyph = 12;
+    private const float SmallSureMargin = 0.2f;
+    private const float HolePenalty = 0.25f;
+
+    private readonly Dictionary<(int W, int H, int Columns), float[][]> _shrunk = new();
+    private int[]? _usualHoles;
 
     private readonly List<(char Class, DigitFeatures Features)> _templates = new();
     private readonly string _classes;
@@ -190,13 +210,22 @@ internal sealed class DigitClassifier
         Span<int> holeMask = stackalloc int[_classes.Length];
         holeMask.Clear();
         foreach (var (cls, t) in _templates) holeMask[_classes.IndexOf(cls)] |= 1 << Math.Min(t.Holes, 3);
-        foreach (var (cls, t) in _templates)
+        var small = f.SourceHeight is > 0 and < SmallGlyph;
+        var shrunk = small ? Shrunk(f) : null;
+        var usual = small ? UsualHoles() : null;
+        var own = small ? Unit(Columns(f.Grid, Columns(f.Aspect))) : f.Vector;
+        for (var k = 0; k < _templates.Count; k++)
         {
+            var (cls, t) = _templates[k];
+            if (small && t.SourceHeight > 0) continue;   // learned small glyphs carry their own blur twice over: measured, they only add misreads
             var c = _classes.IndexOf(cls);
+            var vector = shrunk?[k] ?? t.Vector;
             var dot = 0f;
-            for (var i = 0; i < DigitFeatures.Size; i++) dot += f.Vector[i] * t.Vector[i];
+            for (var i = 0; i < own.Length; i++) dot += own[i] * vector[i];
             var score = dot - 0.5f * MathF.Abs(MathF.Log(Math.Max(0.05f, f.Aspect) / Math.Max(0.05f, t.Aspect)));
-            if ((holeMask[c] & (1 << Math.Min(f.Holes, 3))) == 0) score -= 0.25f;
+            if ((holeMask[c] & (1 << Math.Min(f.Holes, 3))) == 0) score -= HolePenalty;
+            // A small glyph's holes survive at its own size (an 8 keeps at least one, a 3 has none), so a count two away from the class's usual one is vetoed too.
+            else if (usual is not null && Math.Abs(f.Holes - usual[c]) >= 2) score -= HolePenalty;
             if (f.HasPosition && t.HasPosition) score -= MathF.Abs(f.Top - t.Top) + MathF.Abs(f.Bottom - t.Bottom);   // o and O, p and P
             if (score > best[c]) best[c] = score;
         }
@@ -207,10 +236,60 @@ internal sealed class DigitClassifier
             else if (second < 0 || best[c] > best[second]) second = c;
         }
         if (best[first] == float.MinValue) return ('?', 0, 0);
-        return (_classes[first], best[first], second < 0 || best[second] == float.MinValue ? 1 : best[first] - best[second]);
+        var margin = second < 0 || best[second] == float.MinValue ? 1 : best[first] - best[second];
+        // A small glyph's margin counts for less: at 4 by 7 pixels a 3 and an 8 differ by a pixel or two, so it is sure only well clear of the next class.
+        return (_classes[first], best[first], small ? margin * SureMargin / SmallSureMargin : margin);
     }
 
     public static bool IsSure((char Class, float Score, float Margin) read) => read.Margin >= SureMargin && read.Score >= SureScore;
+
+    /// <summary>Every template shrunk to the glyph's size in the picture as it came and grown back to the glyph's own columns of the grid, so both lose
+    /// the same detail; compared over those columns only (the empty columns either side say nothing about a narrow glyph). Cached per size for this import.</summary>
+    private float[][] Shrunk(DigitFeatures f)
+    {
+        int w = Math.Max(1, f.SourceWidth), h = Math.Max(1, f.SourceHeight);
+        var columns = Columns(f.Aspect);
+        if (_shrunk.TryGetValue((w, h, columns), out var cached) && cached.Length == _templates.Count) return cached;
+        var all = new float[_templates.Count][];
+        for (var k = 0; k < all.Length; k++)
+        {
+            var t = _templates[k].Features;
+            var tw = Columns(t.Aspect);
+            var own = Columns(t.Grid, tw);
+            var tiny = DigitFeatures.Resample(DigitFeatures.Resample(own, tw, DigitFeatures.GridRows, w, true), w, DigitFeatures.GridRows, h, false);
+            all[k] = Unit(DigitFeatures.Resample(DigitFeatures.Resample(tiny, w, h, columns, true), columns, h, DigitFeatures.GridRows, false));
+        }
+        return _shrunk[(w, h, columns)] = all;
+    }
+
+    /// <summary>How many grid columns a glyph of this aspect fills (centred).</summary>
+    private static int Columns(float aspect) => Math.Clamp((int)Math.Round(aspect * DigitFeatures.GridRows), 1, DigitFeatures.GridColumns);
+
+    /// <summary>The <paramref name="columns"/> centred columns of a grid, row by row.</summary>
+    private static float[] Columns(float[] grid, int columns)
+    {
+        var x0 = (DigitFeatures.GridColumns - columns) / 2;
+        var cut = new float[columns * DigitFeatures.GridRows];
+        for (var y = 0; y < DigitFeatures.GridRows; y++) Array.Copy(grid, y * DigitFeatures.GridColumns + x0, cut, y * columns, columns);
+        return cut;
+    }
+
+    /// <summary>Zero mean, unit length (all zero stays zero).</summary>
+    private static float[] Unit(float[] values)
+    {
+        var mean = values.Average();
+        var v = values.Select(x => x - mean).ToArray();
+        var norm = MathF.Sqrt(v.Sum(x => x * x));
+        if (norm > 0) for (var i = 0; i < v.Length; i++) v[i] /= norm;
+        return v;
+    }
+
+    /// <summary>The usual (median) hole count of each class's templates.</summary>
+    private int[] UsualHoles() => _usualHoles ??= _classes.Select(c =>
+    {
+        var holes = _templates.Where(t => t.Class == c).Select(t => t.Features.Holes).Order().ToList();
+        return holes.Count == 0 ? 0 : holes[holes.Count / 2];
+    }).ToArray();
 
     /// <summary>Adds up to 20 of the document's own clearly read glyphs per class as templates for this import only: the best-read one, then
     /// each time the one least like those already taken, so the document's variants (sub-pixel positions, sizes) are all covered.</summary>
@@ -230,6 +309,7 @@ internal sealed class DigitClassifier
             }
             foreach (var features in taken) _templates.Add((group.Key, features));
         }
+        _usualHoles = null;
     }
 
     private static float Dot(DigitFeatures a, DigitFeatures b)

@@ -17,6 +17,12 @@ internal sealed class RasterReading
     private readonly Dictionary<PdfStaff, List<(double X, int Numerator, int Denominator)>> _signatures = new(ReferenceEqualityComparer.Instance);
 
     private readonly Dictionary<PdfStaff, int[]> _tunings = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<PdfStaff, (RasterClef Clef, bool Found)> _clefs = new(ReferenceEqualityComparer.Instance);
+
+    public void AddClef(PdfStaff staff, RasterClef clef, bool found) => _clefs[staff] = (clef, found);
+
+    /// <summary>The clef read at the start of a notation-only staff (treble, not found, when it was not read).</summary>
+    public (RasterClef Clef, bool Found) ClefOf(PdfStaff staff) => _clefs.GetValueOrDefault(staff, (RasterClef.Treble, false));
 
     /// <summary>The page's tuning label (first page only), or null.</summary>
     public RasterTuningLabel? Tuning { get; set; }
@@ -38,6 +44,9 @@ internal sealed class RasterReading
         _rests[staff] = rests;
         _signatures[staff] = signatures;
     }
+
+    /// <summary>Whether note values were read for <paramref name="staff"/> (a notation staff, or a tab staff with rhythm drawn over it).</summary>
+    public bool HasRhythm(PdfStaff staff) => _notes.GetValueOrDefault(staff) is { Count: > 0 };
 
     public List<PdfFret> Frets(PdfStaff tab) => _frets.GetValueOrDefault(tab) ?? new List<PdfFret>();
 

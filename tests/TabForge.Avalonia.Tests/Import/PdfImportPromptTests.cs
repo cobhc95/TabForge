@@ -167,6 +167,22 @@ public sealed class PdfImportPromptTests
         Assert.Equal(new[] { "Rhythm", "Bass" }, document.Project.Tracks.Select(t => t.Name));
     }
 
+    /// <summary>A notation-only picture gives tracks like any other, checked, their line saying TabForge chose the frets; the facts line
+    /// carries which tracks those are.</summary>
+    [Fact]
+    public void ATrackReadFromNotationIsCheckedAndSaysTabForgeChoseItsFrets()
+    {
+        var source = new PdfImportSource(@"C:\pdfs\melody.png", new SongProject { Title = "melody", Tracks = { Track("Guitar", TrackKind.Guitar, 8) } },
+            new PdfImportFacts(PdfReadKind.Pictures, 1, 0, 0) { FromNotation = new[] { 0 } }, null);
+        var row = Assert.Single(new PdfImportPromptPresenter(new[] { source }).Rows);
+        Assert.True(row.Checked);
+        Assert.False(row.NotationOnly);
+        Assert.Equal(PdfImportPromptPresenter.FromNotationDetail, row.Detail);
+        Assert.Equal("notation · frets chosen by TabForge", row.Detail);
+        var notices = new List<string> { source.Facts!.ToNotice() };
+        Assert.Equal(source.Facts, PdfImportFacts.Take(notices));
+    }
+
     [Fact]
     public void TheFactsLineTravelsWithTheNoticesAndIsTakenBackOut()
     {

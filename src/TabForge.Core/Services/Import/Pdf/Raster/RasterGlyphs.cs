@@ -70,13 +70,13 @@ internal sealed class RasterBlobs
 /// <summary>Finds the fret glyphs on one tab staff; the TAB clef at the staff's start is left out.</summary>
 internal static class RasterGlyphs
 {
-    public static (List<RasterDigit> Digits, List<double> Unknown) TabGlyphs(RasterPage page, RasterStaff tab)
+    public static (List<RasterDigit> Digits, List<double> Unknown) TabGlyphs(RasterPage page, RasterStaff tab, double? from = null)
     {
         var sp = tab.Spacing;
-        var blobs = new RasterBlobs(page, (int)(tab.Left + 1.5 * sp), (int)(tab.Top - 0.7 * sp), (int)tab.Right, (int)(tab.Bottom + 0.7 * sp) + 1);
+        var blobs = new RasterBlobs(page, (int)(from ?? tab.Left + 1.5 * sp), (int)(tab.Top - 0.7 * sp), (int)tab.Right, (int)(tab.Bottom + 0.7 * sp) + 1);
         var digits = new List<RasterDigit>();
         var unknown = new List<double>();
-        foreach (var b in blobs.Blobs)
+        foreach (var b in blobs.Blobs.SelectMany(b => Stacked(blobs, tab, b)))
         {
             var line = Nearest(tab.Ys, b.CentreY);
             var onLine = Math.Abs(tab.Ys[line] - b.CentreY) <= 0.35 * sp;
@@ -87,6 +87,41 @@ internal static class RasterGlyphs
         return (digits, unknown);
     }
 
+    /// <summary>A patch as tall as digits on two or more neighbouring strings and no wider than one (a chord's digits touching in a small picture)
+    /// is cut into one patch per string at the row with the least ink between each two lines; any other patch stays whole.</summary>
+    private static IEnumerable<RasterBlob> Stacked(RasterBlobs blobs, RasterStaff tab, RasterBlob b)
+    {
+        var sp = tab.Spacing;
+        var inside = Enumerable.Range(0, tab.Ys.Length).Where(k => tab.Ys[k] >= b.Top - 0.2 * sp && tab.Ys[k] <= b.Bottom + 0.2 * sp).ToList();
+        if (b.Height <= 1.1 * sp || b.Width > 1.1 * sp || b.Width < 0.25 * sp || inside.Count < 2 || b.Height > (inside.Count + 0.2) * sp
+            || b.Top <= tab.Top + 0.2 * sp && b.Bottom >= tab.Bottom - 0.2 * sp) return new[] { b };   // a bar line spans the staff
+        var parts = new List<RasterBlob>();
+        var top = b.Top;
+        for (var i = 0; i + 1 < inside.Count; i++)
+        {
+            int from = (int)(tab.Ys[inside[i]] + 0.25 * sp), to = (int)(tab.Ys[inside[i + 1]] - 0.25 * sp);
+            var cut = Enumerable.Range(from, Math.Max(1, to - from + 1)).MinBy(y => Enumerable.Range(b.Left, b.Width).Count(x => blobs.LabelAt(x, y) == b.Label));
+            parts.Add(Part(blobs, b, top, cut - 1));
+            top = cut + 1;
+        }
+        parts.Add(Part(blobs, b, top, b.Bottom));
+        return parts.Where(p => p.Pixels > 0);
+    }
+
+    /// <summary>The rows <paramref name="top"/> to <paramref name="bottom"/> of a patch, its box shrunk to the ink there.</summary>
+    private static RasterBlob Part(RasterBlobs blobs, RasterBlob b, int top, int bottom)
+    {
+        int left = int.MaxValue, right = -1, t = int.MaxValue, bt = -1, count = 0;
+        for (var y = top; y <= bottom; y++)
+            for (var x = b.Left; x <= b.Right; x++)
+            {
+                if (blobs.LabelAt(x, y) != b.Label) continue;
+                count++;
+                left = Math.Min(left, x); right = Math.Max(right, x); t = Math.Min(t, y); bt = Math.Max(bt, y);
+            }
+        return count == 0 ? b with { Pixels = 0 } : new RasterBlob(left, t, right, bt, count, b.Label);
+    }
+
     public static int Nearest(double[] ys, double y)
     {
         var best = 0;
@@ -94,9 +129,11 @@ internal static class RasterGlyphs
         return best;
     }
 
-    /// <summary>The features of one patch: its ink (other patches masked out) cut to the pixels darker than a quarter of the ink level.</summary>
+    /// <summary>The features of one patch: its ink (other patches masked out) cut to the pixels darker than a quarter of the ink level. In an
+    /// enlarged picture the cut is a little darker than the glyph level (a small glyph's grey fringe would fill its gaps) and the glyph keeps its own size.</summary>
     public static DigitFeatures Features(RasterPage page, RasterBlobs blobs, RasterBlob b)
     {
+        var edge = page.Scale > 1 ? page.InkOfLevel(page.GlyphLevel + (page.Paper - page.GlyphLevel) / 5) : 0.25f;
         int x0 = Math.Max(0, b.Left - 1), y0 = Math.Max(0, b.Top - 1), x1 = Math.Min(page.Width - 1, b.Right + 1), y1 = Math.Min(page.Height - 1, b.Bottom + 1);
         int w = x1 - x0 + 1, h = y1 - y0 + 1;
         var ink = new float[w * h];
@@ -105,16 +142,17 @@ internal static class RasterGlyphs
             for (var x = 0; x < w; x++)
             {
                 var label = blobs.LabelAt(x0 + x, y0 + y);
-                if (label != 0 && label != b.Label) continue;
+                if (label != 0 && label != b.Label || label == b.Label && (y0 + y < b.Top || y0 + y > b.Bottom)) continue;   // a cut chord keeps its own rows
                 var v = page.InkOf(x0 + x, y0 + y);
                 ink[y * w + x] = v;
-                if (v <= 0.25f) continue;
+                if (v <= edge) continue;
                 left = Math.Min(left, x); right = Math.Max(right, x); top = Math.Min(top, y); bottom = Math.Max(bottom, y);
             }
         if (right < left) return DigitFeatures.From(new float[] { 1 }, 1, 1);
         int cw = right - left + 1, ch = bottom - top + 1;
         var cut = new float[cw * ch];
         for (var y = 0; y < ch; y++) Array.Copy(ink, (top + y) * w + left, cut, y * cw, cw);
-        return DigitFeatures.From(cut, cw, ch);
+        var features = DigitFeatures.From(cut, cw, ch, page.Scale);
+        return page.Scale > 1 ? features.FromSource(Math.Max(1, cw / page.Scale), Math.Max(1, ch / page.Scale)) : features;
     }
 }

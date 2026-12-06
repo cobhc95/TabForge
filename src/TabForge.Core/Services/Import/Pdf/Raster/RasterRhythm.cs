@@ -1,8 +1,8 @@
 namespace TabForge.Services.Import;
 
 /// <summary>A note column of a notation staff in pixels: its x (the heads' centre), written value (1 ... 32, 0 = not read), dots, head count
-/// and the far end of its stem.</summary>
-internal sealed record RasterNote(double X, int Denominator, int Dots, int Heads, double Far, bool Up);
+/// and the far end of its stem; the heads' top and bottom (pitch, on a staff with no tab) when they were found.</summary>
+internal sealed record RasterNote(double X, int Denominator, int Dots, int Heads, double Far, bool Up, (double Top, double Bottom)[]? HeadSpans = null);
 
 /// <summary>A digit-sized mark beside the stems (a tuplet number, once read) and the x range of its bracket (or of the note under it).</summary>
 internal sealed record RasterMark(DigitFeatures Features, double From, double To);
@@ -34,6 +34,8 @@ internal sealed class RasterRhythm
     private readonly ushort[] _across, _down;   // glyph-ink run length through each pixel, along x and along y
     private readonly RasterBlobs _blobs;
     private readonly RasterNotation _result = new();
+    /// <summary>How far above and below the staff heads are looked for, in spacings (a low bass part written in treble has six ledger lines).</summary>
+    private const double Reach = 8;
 
     private RasterRhythm(RasterPage page, RasterStaff staff, double minY, double maxY)
     {
@@ -41,9 +43,9 @@ internal sealed class RasterRhythm
         _staff = staff;
         _s = staff.Spacing;
         _x0 = (int)staff.Left;
-        _y0 = (int)Math.Max(0, Math.Max(minY, staff.Top - 5 * _s));
+        _y0 = (int)Math.Max(0, Math.Max(minY, staff.Top - Reach * _s));
         _w = (int)Math.Min(page.Width, staff.Right) - _x0;
-        _h = (int)Math.Min(page.Height, Math.Min(maxY, staff.Bottom + 5 * _s)) - _y0;
+        _h = (int)Math.Min(page.Height, Math.Min(maxY, staff.Bottom + Reach * _s)) - _y0;
         _across = new ushort[Math.Max(0, _w * _h)];
         _down = new ushort[_across.Length];
         for (var y = 0; y < _h; y++) Runs(y * _w, 1, _w, _across);
@@ -128,11 +130,13 @@ internal sealed class RasterRhythm
             int top = group.Min(h => h.Top), bottom = group.Max(h => h.Bottom);
             var far = up ? y0 : y1;
             var beams = Beams(stemX, far, up, up ? top : bottom);
-            _result.Notes.Add(new RasterNote(x, 4 << Math.Min(beams, 3), Dots(group.Max(h => h.Right), top, bottom), group.Count, far, up));
+            _result.Notes.Add(new RasterNote(x, 4 << Math.Min(beams, 3), Dots(group.Max(h => h.Right), top, bottom), group.Count, far, up, Spans(group)));
         }
         ReadHollowNotes();
         _result.Notes.Sort((a, b) => a.X.CompareTo(b.X));
     }
+
+    private static (double Top, double Bottom)[] Spans(List<Head> heads) => heads.Select(h => ((double)h.Top, (double)h.Bottom)).OrderBy(h => h.Item1).ToArray();
 
     /// <summary>Half notes (a hollow head on a stem) and whole notes (a hollow head alone); a chord's heads share the stem or the x.</summary>
     private void ReadHollowNotes()
@@ -151,7 +155,7 @@ internal sealed class RasterRhythm
             var stemmed = y1 > y0;
             var up = stemmed && top - y0 > y1 - bottom;
             _result.Notes.Add(new RasterNote(group.Average(h => h.CentreX), stemmed ? 2 : 1, Dots(group.Max(h => h.Right), top, bottom), group.Count,
-                stemmed ? (up ? y0 : y1) : (top + bottom) / 2.0, up));
+                stemmed ? (up ? y0 : y1) : (top + bottom) / 2.0, up, Spans(group)));
         }
     }
 
@@ -213,10 +217,9 @@ internal sealed class RasterRhythm
         var ledger = (int)Math.Round(centre < _staff.Top ? _staff.Top - _s : _staff.Bottom + _s);
         for (var y = Math.Max(0, ledger - 2); y <= Math.Min(_page.Height - 1, ledger + 2); y++)
         {
+            // The ledger line runs under the head and a little past it (its faint ends may fall short of the margin).
             int from = Math.Max(0, (int)(head.Left - 0.2 * _s)), to = Math.Min(_page.Width - 1, (int)(head.Right + 0.2 * _s));
-            var x = from;
-            while (x <= to && _page.At(x, y) <= _page.LineLevel) x++;
-            if (x > to) return true;
+            if (Enumerable.Range(from, to - from + 1).Count(x => _page.At(x, y) <= _page.LineLevel) >= 0.85 * (to - from + 1)) return true;
         }
         return false;
     }
@@ -335,9 +338,31 @@ internal sealed class RasterRhythm
             if (w is < 0.6 or > 1.3 || h is < 1.2 or > 3.0 || RasterGlyphs.Features(_page, _blobs, b).Holes > 0) continue;
             if (_result.Notes.Any(n => Math.Abs(n.X - b.CentreX) < 0.8 * _s)) continue;
             var spots = ThickSpots(b);
-            var value = h >= 1.9 && h <= 2.9 && spots >= 3 ? 4 : h <= 2.2 && spots == 1 ? 8 : h >= 2.2 && spots == 2 ? 16 : 0;
+            // A quarter rest zigzags: its rows swing right and left again at least twice (a thin one shows no thick spots).
+            var value = h >= 1.9 && h <= 2.9 && (spots >= 3 || Turns(b) >= 2) ? 4 : h <= 2.2 && spots == 1 ? 8 : h >= 2.2 && spots == 2 ? 16 : 0;
             if (value > 0) _result.Rests.Add((b.CentreX, value));
         }
+    }
+
+    /// <summary>How often the middle of a patch's rows changes direction across (by at least 0.15 spacings each way).</summary>
+    private int Turns(RasterBlob b)
+    {
+        int turns = 0, direction = 0;
+        double? anchor = null;
+        for (var y = b.Top; y <= b.Bottom; y++)
+        {
+            var xs = Enumerable.Range(b.Left, b.Width).Where(x => _blobs.LabelAt(x, y) == b.Label).ToList();
+            if (xs.Count == 0) continue;
+            var mid = xs.Average();
+            if (anchor is null) { anchor = mid; continue; }
+            var move = mid - anchor.Value;
+            if (Math.Abs(move) < 0.15 * _s) continue;
+            var now = Math.Sign(move);
+            if (direction != 0 && now != direction) turns++;
+            direction = now;
+            anchor = mid;
+        }
+        return turns;
     }
 
     /// <summary>Groups of rows of a patch that hold a pixel whose ink runs at least 0.3 spacings both ways.</summary>

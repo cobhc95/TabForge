@@ -35,6 +35,8 @@ internal sealed class RasterPage
     public int GlyphLevel { get; private set; }
     /// <summary>Pixels at or below this are line ink (staff and bar lines included).</summary>
     public int LineLevel { get; private set; }
+    /// <summary>Pixels at or below this may be part of a staff line: a thin grey line that falls between two pixel rows paints both of them pale.</summary>
+    public int FaintLevel { get; private set; }
     public int LineThickness { get; private set; }
     public List<RasterStaff> Staves { get; } = new();
     public List<RasterVertical> Verticals { get; } = new();
@@ -43,21 +45,66 @@ internal sealed class RasterPage
     /// <summary>A 5-line staff was taken for a tab staff from its spacing alone.</summary>
     public bool KindGuessed { get; private set; }
 
+    /// <summary>The line spacing, in pixels, below which a picture is enlarged before its glyphs are read (small screenshots and low-resolution scans).</summary>
+    public const double ReadableSpacing = 14;
+    private const long MaxEnlargedPixels = 30_000_000;
+
+    /// <summary>The median line spacing of every staff found (0 when there is none).</summary>
+    public double StaffSpacing
+    {
+        get
+        {
+            var all = Staves.Select(s => s.Spacing).Order().ToList();
+            return all.Count == 0 ? 0 : all[all.Count / 2];
+        }
+    }
+
+    /// <summary>How many times larger a picture whose staves are <paramref name="spacing"/> pixels apart is read (1 = as it is).</summary>
+    public static int EnlargeFactor(GreyImage image, double spacing)
+    {
+        if (spacing <= 0 || spacing >= ReadableSpacing) return 1;
+        var factor = Math.Min(4, (int)Math.Ceiling(ReadableSpacing / spacing));
+        while (factor > 1 && (long)image.Width * image.Height * factor * factor > MaxEnlargedPixels) factor--;
+        return factor;
+    }
+
+    /// <summary>A copy <paramref name="factor"/> times larger each way, every pixel repeated (no smoothing: the holes and gaps of small glyphs stay
+    /// as they were, and shrinking a glyph back gives exactly its own pixels).</summary>
+    public static GreyImage Enlarged(GreyImage image, int factor, ImportContext context)
+    {
+        int w = image.Width * factor, h = image.Height * factor, sw = image.Width;
+        var src = image.Pixels;
+        var pixels = new byte[w * h];
+        for (var y = 0; y < h; y++)
+        {
+            if ((y & 255) == 0) context.Check();
+            var row = (y / factor) * sw;
+            for (var x = 0; x < w; x++) pixels[y * w + x] = src[row + x / factor];
+        }
+        return new GreyImage(w, h, pixels);
+    }
+
+    /// <summary>How many times the picture was enlarged before it was read (1 = as it came).</summary>
+    public int Scale { get; private init; } = 1;
+
     public byte At(int x, int y) => _px[y * Image.Width + x];
     public bool IsGlyph(int x, int y) => _px[y * Image.Width + x] <= GlyphLevel;
     /// <summary>Ink strength 0..1 of a pixel (paper 0, the page's ink level 1).</summary>
-    public float InkOf(int x, int y) => Math.Clamp((Paper - _px[y * Image.Width + x]) / (float)Math.Max(1, Paper - Ink), 0, 1);
+    public float InkOf(int x, int y) => InkOfLevel(_px[y * Image.Width + x]);
+
+    /// <summary>Ink strength 0..1 of a grey level.</summary>
+    public float InkOfLevel(int level) => Math.Clamp((Paper - level) / (float)Math.Max(1, Paper - Ink), 0, 1);
 
     /// <summary>Levels, staves and verticals of <paramref name="image"/> (a dark page is inverted first).</summary>
-    public static RasterPage Analyse(GreyImage image, ImportContext context)
+    public static RasterPage Analyse(GreyImage image, ImportContext context, int scale = 1)
     {
-        var page = new RasterPage(image);
+        var page = new RasterPage(image) { Scale = scale };
         page.Levels();
         context.Check();
         var lines = page.Lines(context);
         page.GroupStaves(lines);
         context.Check();
-        if (page.TabSpacing > 0) page.FindVerticals(context);
+        if (page.Staves.Count > 0) page.FindVerticals(context);
         return page;
     }
 
@@ -74,6 +121,7 @@ internal sealed class RasterPage
         }
         Paper = mode;
         LineLevel = (int)(0.8 * Paper);
+        FaintLevel = (int)(0.9 * Paper);
         // Otsu over the pixels that are clearly not paper: it separates black glyphs from grey lines and anti-aliasing.
         var limit = (int)(0.9 * Paper);
         double total = 0, sum = 0;
@@ -104,7 +152,7 @@ internal sealed class RasterPage
         for (var x = 0; x < w; x += 4)
             for (int y = 0, run = 0; y <= h; y++)
             {
-                if (y < h && _px[y * w + x] <= LineLevel) { run++; continue; }
+                if (y < h && _px[y * w + x] <= FaintLevel) { run++; continue; }
                 if (run > 0) runs[Math.Min(run, 63)]++;
                 run = 0;
             }
@@ -116,7 +164,7 @@ internal sealed class RasterPage
             if ((x & 255) == 0) context.Check();
             for (int y = 0, run = 0; y <= h; y++)
             {
-                if (y < h && _px[y * w + x] <= LineLevel) { run++; continue; }
+                if (y < h && _px[y * w + x] <= FaintLevel) { run++; continue; }
                 if (run is > 0 && run <= thin) for (var k = y - run; k < y; k++) score[k]++;
                 run = 0;
             }
@@ -134,7 +182,7 @@ internal sealed class RasterPage
                 centre += score[y] * (double)y;
                 for (int x = 0, run = 0; x <= w; x++)
                 {
-                    if (x < w && _px[y * w + x] <= LineLevel) { run++; continue; }
+                    if (x < w && _px[y * w + x] <= FaintLevel) { run++; continue; }
                     if (run >= minRun) { left = Math.Min(left, x - run); right = Math.Max(right, x - 1); }
                     run = 0;
                 }
@@ -173,22 +221,33 @@ internal sealed class RasterPage
             double narrow = groups.Min(Gap), wide = groups.Max(Gap);
             if (wide >= 1.4 * narrow) { tabGaps = groups.Select(Gap).Where(g => g >= 0.75 * wide).Order().ToList(); KindGuessed = true; }
         }
-        if (tabGaps.Count == 0) return;
+        if (tabGaps.Count == 0)
+        {
+            // Notation only: every 5-line staff is read for its notes.
+            foreach (var g in groups.Where(g => g.Count == 5)) Staves.Add(Staff(g, false));
+            return;
+        }
         TabSpacing = tabGaps[tabGaps.Count / 2];
         foreach (var g in groups)
         {
             var isTab = Gap(g) >= 0.75 * TabSpacing;
             if (!isTab && g.Count != 5) continue;   // a staff cut by the page edge, or another kind of ruling
-            var lefts = g.Select(l => l.Left).Order().ToList();
-            var rights = g.Select(l => l.Right).Order().ToList();
-            Staves.Add(new RasterStaff(lefts[lefts.Count / 2], rights[rights.Count / 2], g.Select(l => l.Y).ToArray(), isTab));
+            Staves.Add(Staff(g, isTab));
         }
+    }
+
+    private static RasterStaff Staff(List<(double Y, int Left, int Right)> lines, bool isTab)
+    {
+        var lefts = lines.Select(l => l.Left).Order().ToList();
+        var rights = lines.Select(l => l.Right).Order().ToList();
+        return new RasterStaff(lefts[lefts.Count / 2], rights[rights.Count / 2], lines.Select(l => l.Y).ToArray(), isTab);
     }
 
     /// <summary>Vertical runs of line ink at least 0.9 of a 4-line tab staff tall, adjacent columns joined; wider than half a tab spacing is no line.</summary>
     private void FindVerticals(ImportContext context)
     {
-        int w = Width, h = Height, minLength = (int)(0.9 * 3 * TabSpacing);
+        var sp = TabSpacing > 0 ? TabSpacing : StaffSpacing;
+        int w = Width, h = Height, minLength = (int)(0.9 * 3 * sp);
         var open = new List<(int X0, int X1, int Top, int Bottom, double SumX, int Columns)>();
         var done = new List<(int X0, int X1, int Top, int Bottom, double SumX, int Columns)>();
         for (var x = 0; x <= w; x++)
@@ -211,7 +270,7 @@ internal sealed class RasterPage
             done.AddRange(open);
             open = next;
         }
-        foreach (var v in done.Where(v => v.Columns <= Math.Max(3, 0.5 * TabSpacing)).OrderBy(v => v.SumX / v.Columns))
+        foreach (var v in done.Where(v => v.Columns <= Math.Max(3, 0.5 * sp)).OrderBy(v => v.SumX / v.Columns))
             Verticals.Add(new RasterVertical(v.SumX / v.Columns, v.Top, v.Bottom, v.Columns));
     }
 }

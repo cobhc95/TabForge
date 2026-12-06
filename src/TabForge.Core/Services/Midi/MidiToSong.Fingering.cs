@@ -69,6 +69,23 @@ internal static partial class MidiToSong
         return events;
     }
 
+    /// <summary>A guitar or bass track written from notation (a notation-only PDF page or picture): the tuning that fits its notes is chosen as
+    /// for a MIDI import, then the engine gives every note its string and fret. <paramref name="notes"/> are in quarter notes from the song's
+    /// start; <paramref name="bars"/> are the time signature of each bar. Returns the tuning's name when it changed, and how many notes no
+    /// string reaches.</summary>
+    internal static (string? Tuning, int Unplaced) FingerNotation(TrackModel track, IReadOnlyList<(double Start, double End, int Pitch)> notes,
+        IReadOnlyList<(int Num, int Den)> bars, ImportContext context)
+    {
+        const int division = 960;
+        var events = notes.Select(n => new SmfNote((long)Math.Round(n.Start * division), (long)Math.Round(n.End * division), 0, n.Pitch, 100, 0))
+            .OrderBy(n => n.Start).ThenBy(n => n.Pitch).ToList();
+        var name = events.Count > 0 ? DetectTuning(track, events, division, context) : null;
+        var kept = track.Measures.Select(m => (m.TimeSigNum, m.TimeSigDenom)).ToList();
+        for (var b = 0; b < Math.Min(bars.Count, track.Measures.Count); b++) { track.Measures[b].TimeSigNum = bars[b].Num; track.Measures[b].TimeSigDenom = bars[b].Den; }
+        try { return (name, TrackFingering.Apply(track, 0, track.Measures.Count - 1, new FingeringOptions(), check: context.Check).Unplaced); }
+        finally { for (var b = 0; b < kept.Count; b++) (track.Measures[b].TimeSigNum, track.Measures[b].TimeSigDenom) = kept[b]; }
+    }
+
     /// <summary>Runs the fingering engine over the written bars of a guitar or bass track. The bars carry their time signature only for the run
     /// (the master bars are written later). A slide whose target the new string cannot reach loses its target and marks: the slide rule of
     /// NoteMapper.PruneAfterRefret, which this namespace may not call (Services.Editing names Services.Midi); harmonics and fingered notes are
