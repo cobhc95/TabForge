@@ -1,6 +1,6 @@
 # TabForge 0.9.14
 
-**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, imports MIDI files and Guitar Pro tab PDFs, and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
+**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, imports MIDI files, tab PDFs and pictures of tab, and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
 
 [![TabForge with a drum plug-in](docs/media/screenshots/github-main.jpg)](docs/media/screenshots/github-main.jpg)
 
@@ -60,8 +60,9 @@ For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`Tab
 
 0.9.14 is a stable release. ✨
 
-- **Import Guitar Pro tab PDFs:** File > Import > PDF… turns a tab PDF made by Guitar Pro into a song, with frets, rhythm, ties, tuning, tempo and sections. Bars it is unsure about are listed for you to check.
-- **Export PDF window:** choose the current track, a band score or separate parts, one file or one per track, and the page size.
+- **Import tab PDFs and pictures:** File > Import > PDF or picture… turns Guitar Pro tab PDFs, picture PDFs (scans, TabForge exports) and PNG or JPEG pictures into songs, with frets, rhythm, tuning and tempo; drum tabs become drum tracks. Pick several files at once and choose each track's name, sound and place, in a new song or the open one. Bars it is unsure about are listed for you to check.
+- **MIDI import options:** File > Import > MIDI… and the Import MIDI question pick playable fingerings over the whole phrase and detect the tuning (drop tunings, 7 and 8 strings, 5-string bass) by default.
+- **Export PDF window:** choose the current track, a band score or separate parts, one file or one per track, and the page size. The song goes inside the PDF, so TabForge can open it back exactly.
 - **Track sliders on every song:** volume and pan sliders now work on songs that change the level along the way (Mix Tables, MIDI volume and pan). A change plays as a share of the track's level, so moving a slider moves the whole track. Prefer Guitar Pro 5's way? Settings > Playback > Mixer > "Mix changes".
 - **FLAC clips play from the right place:** a FLAC clip, or a split piece of one, plays from the playhead instead of from the start of the file. FLAC, M4A and WMA clips land on the exact sample.
 - **Clearer tuning label:** "Tuning D standard [1 step down]" with the strings low to high, instead of a block of "1 = D4" lines.
@@ -697,7 +698,7 @@ This is experimental. The audio route has been measured on automated test machin
 | TabForge project (`.tforge`) | ✔ | ✔ |
 | TuxGuitar file (`.tg`) | ✔ | ✔ |
 | Standard MIDI (`.mid`) | ✔ | export |
-| Guitar Pro tab PDF | File > Import > PDF… | |
+| Tab PDF, PNG or JPEG picture | File > Import > PDF or picture… | |
 | ASCII tab (`.txt`), PDF, MusicXML (`.musicxml`) | | export |
 | Audio (WAV, MP3) and video (MP4) | | export |
 
@@ -705,7 +706,7 @@ This is experimental. The audio route has been measured on automated test machin
 - **Recording** covers the score, Band view, the whole window, or score with instrument. A red REC time shows in the status bar; stopping saves the file in Videos\TabForge.
 - Score-only export is about twice as fast, and the progress bar shows the phase and time left.
 - **PDF** gives engraved notation and tab on white pages. The Export PDF window picks the current track, a band score of several tracks or each track as its own part, one file or one file per track, and the page size. **Print** and **Print preview** are in the File menu.
-- **PDF import:** File > Import > PDF… reads a tab PDF made by Guitar Pro (tab drawn as text, not a scan): frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes. Bars it is unsure about are listed in the import notice.
+- **PDF and picture import:** File > Import > PDF or picture… reads tab PDFs made by Guitar Pro (frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes), PDFs made of page pictures and PNG or JPEG pictures (frets, rhythm, tuning, tempo, time signatures, drum tabs), and TabForge's own PDFs exactly. Several files can be chosen; a window then sets each track's name, sound and place. Bars it is unsure about are listed in the import notice.
 - **MIDI:** opening a MIDI file asks whether to make tab and notation tracks or MIDI tracks. File > Export > MIDI picks the tracks and range, plays the song through each track's MIDI processors, and can apply articulation maps.
 
 <details><summary>More details</summary>
