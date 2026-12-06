@@ -1,7 +1,11 @@
 namespace TabForge.Services.Import;
 
 /// <summary>A note column read from a notation staff picture, in page points: value, dots, tuplet (3 or 0) and head count.</summary>
-internal readonly record struct RasterValue(double X, int Denominator, int Dots, int Tuplet, int Heads);
+internal readonly record struct RasterValue(double X, int Denominator, int Dots, int Tuplet, int Heads, bool Up = true)
+{
+    /// <summary>The value's length in sixteenths (0 when it was not read).</summary>
+    public double Slots => Denominator > 0 ? 16.0 / Denominator * (Dots > 0 ? 1.5 : 1) * (Tuplet == 3 ? 2.0 / 3 : 1) : 0;
+}
 
 // Owns: what the picture reader found on one page, in the page points the PDF pipeline works in: each tab staff's frets and unknown
 //   symbols, each notation staff's note values, rests and time signatures, the tuning label and string letters; and handing them to the score reader beat by beat.
@@ -13,7 +17,7 @@ internal sealed class RasterReading
     private readonly Dictionary<PdfStaff, List<PdfFret>> _frets = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PdfStaff, List<double>> _unknown = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PdfStaff, List<RasterValue>> _notes = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<PdfStaff, List<(double X, int Denominator)>> _rests = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<PdfStaff, List<(double X, int Denominator, bool? Up)>> _rests = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PdfStaff, List<(double X, int Numerator, int Denominator)>> _signatures = new(ReferenceEqualityComparer.Instance);
 
     private readonly Dictionary<PdfStaff, int[]> _tunings = new(ReferenceEqualityComparer.Instance);
@@ -38,7 +42,7 @@ internal sealed class RasterReading
         _unknown[tab] = unknown;
     }
 
-    public void AddNotation(PdfStaff staff, List<RasterValue> notes, List<(double X, int Denominator)> rests, List<(double, int, int)> signatures)
+    public void AddNotation(PdfStaff staff, List<RasterValue> notes, List<(double X, int Denominator, bool? Up)> rests, List<(double, int, int)> signatures)
     {
         _notes[staff] = notes;
         _rests[staff] = rests;
@@ -58,13 +62,18 @@ internal sealed class RasterReading
 
     public List<(double X, int Numerator, int Denominator)> Signatures(PdfStaff staff) => _signatures.GetValueOrDefault(staff) ?? new();
 
-    /// <summary>Gives <paramref name="beat"/> the value of the note column over it (within 0.8 notation spacings); none leaves it unread.</summary>
+    /// <summary>Gives <paramref name="beat"/> the value of the note column over it (within 0.8 notation spacings); none leaves it unread. A
+    /// staff that has stems both ways also gives the beat each voice's value there (the nearest up and down stem).</summary>
     public void Fill(PdfBeat beat, PdfStaff notation)
     {
         if (Near(notation, beat.X) is not { } note) return;
         beat.Denominator = note.Denominator;
         beat.Dots = note.Dots;
         beat.Tuplet = note.Tuplet;
+        var all = _notes.GetValueOrDefault(notation) ?? new List<RasterValue>();
+        if (!all.Any(n => n.Up) || all.All(n => n.Up)) return;
+        var near = all.Where(n => Math.Abs(n.X - beat.X) <= 0.8 * notation.Spacing && n.Denominator > 0).ToList();
+        beat.Voiced = near.GroupBy(n => n.Up).Select(g => (g.Key, g.MinBy(n => Math.Abs(n.X - beat.X)).Slots)).ToList();
     }
 
     private RasterValue? Near(PdfStaff notation, double x)
@@ -76,7 +85,7 @@ internal sealed class RasterReading
     }
 
     public List<PdfBeat> Rests(PdfStaff notation, double x0, double x1) =>
-        (_rests.GetValueOrDefault(notation) ?? new()).Where(r => r.X >= x0 && r.X < x1).Select(r => new PdfBeat { X = r.X, Denominator = r.Denominator }).ToList();
+        (_rests.GetValueOrDefault(notation) ?? new()).Where(r => r.X >= x0 && r.X < x1).Select(r => new PdfBeat { X = r.X, Denominator = r.Denominator, RestUp = r.Up }).ToList();
 
     /// <summary>Note columns with no fret under them: TabForge prints no fret for a tied-to note, so they hold the previous beat's frets.</summary>
     public List<PdfBeat> TiedOver(PdfStaff notation, double x0, double x1, List<PdfBeat> read) =>

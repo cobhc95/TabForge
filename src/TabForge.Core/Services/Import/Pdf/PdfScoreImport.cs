@@ -14,8 +14,8 @@ internal sealed class PdfBar
 {
     public int Page { get; init; }
     public int System { get; init; }
-    public int Numerator { get; init; }
-    public int Denominator { get; init; }
+    public int Numerator { get; set; }
+    public int Denominator { get; set; }
     public double EndX { get; init; }
     public int? Tempo { get; set; }
     public string? Section { get; set; }
@@ -43,7 +43,7 @@ internal static class PdfScoreImport
         SignatureGuessed = "time signature not found: 4/4 assumed",
         TuningUnconfirmed = "tuning name and string notes disagree: the notes were used", TuningFromFirstTrack = "tuning taken from the first track's label",
         TieGuessed = "tied notes copied from the previous beat", FretUnsure = "fret number not read with certainty",
-        PitchUnsure = "note pitch not read with certainty";
+        PitchUnsure = "note pitch not read with certainty", NothingRead = "no note or rest read in this bar";
     public const string NoStaffInPictures = "TabForge read the page pictures of this file but found no staff lines in them, so there is no music to import.";
     public const string NoFretsInPictures = "TabForge found a tab staff in the page pictures of this file, but could not read its fret numbers.";
     public const string EmptyStavesInPictures = "The staves in the page pictures of this file are empty (no fret numbers or notes are written on them), so there is no music to import.";
@@ -253,10 +253,43 @@ internal static class PdfScoreImport
                 if (BarAt(system, x) is var bar and >= 0) bars[first + bar].Tempo ??= bpm;
             foreach (var (bar, name) in PdfHeader.Sections(page, set, system)) bars[first + bar].Section ??= name;
         }
-        // A picture may leave the signature out or draw it unreadably; the bars were cut at 4/4 then.
+        // A picture may leave the signature out or draw it unreadably (a lone "3", an outlined digit): the length most bars add up to gives
+        // it, and only the song is flagged; with no such length the bars stay at 4/4 and the first bar is flagged.
         if (!signatureRead && bars.Count > 0 && set.Pages.Any(p => p.Raster is not null))
-            review.Add(new PdfReviewItem(0, 1, bars[0].Page, bars[0].System, SignatureGuessed));
+        {
+            if (MeterFromBars(bars) is { } meter)
+            {
+                foreach (var bar in bars) (bar.Numerator, bar.Denominator) = meter;
+                review.Add(new PdfReviewItem(0, 0, bars[0].Page, bars[0].System, meter == (4, 4) ? SignatureGuessed
+                    : FormattableString.Invariant($"time signature not found: {meter.Numerator}/{meter.Denominator} taken from the bar lengths")));
+            }
+            else review.Add(new PdfReviewItem(0, 1, bars[0].Page, bars[0].System, SignatureGuessed));
+        }
         return bars;
+    }
+
+    /// <summary>The signature of the length (in sixteenths) that at least two bars and 40% of the bars whose values were all read add up to;
+    /// null when no length is that common or it has no plain signature.</summary>
+    internal static (int Numerator, int Denominator)? MeterFromBars(List<PdfBar> bars)
+    {
+        // A bar in two voices may add up as either voice alone: each length it may have counts once for it.
+        var lengths = new List<double>();
+        var read = 0;
+        foreach (var bar in bars)
+        {
+            var beats = bar.Beats.FirstOrDefault(b => b is { Count: > 0 } && b.All(x => x.Denominator > 0));
+            if (beats is null) continue;
+            read++;
+            lengths.AddRange(PdfVoices.Lengths(beats).Select(l => Math.Round(l, 3)).Distinct());
+        }
+        var common = lengths.GroupBy(l => l).MaxBy(g => g.Count());
+        if (common is null || common.Count() < Math.Max(2, 0.4 * read)) return null;
+        return common.Key switch
+        {
+            4 => (1, 4), 8 => (2, 4), 12 => (3, 4), 16 => (4, 4), 20 => (5, 4), 24 => (6, 4), 28 => (7, 4),
+            6 => (3, 8), 10 => (5, 8), 14 => (7, 8), 18 => (9, 8), 30 => (15, 8), 32 => (4, 2),
+            _ => null,
+        };
     }
 
     /// <summary>Gives each tied-over beat the frets of the beat before it (the previous bar's last for the first); one with nothing before it is
@@ -320,6 +353,8 @@ internal static class PdfScoreImport
                 || raster?.UnknownIn(tab, x0, x1) == true)
                 flag(track, b, UnknownSymbol);
             if (beats.Any(beat => beat.Frets.Any(f => f.Unconfirmed))) flag(track, b, raster is null ? Unconfirmed : tab.IsTab ? FretUnsure : PitchUnsure);
+            // A picture's bar with nothing read in it plays as a rest, but a printed bar holds at least a rest: what it holds was missed.
+            if (raster is not null && beats.Count == 0) flag(track, b, NothingRead);
             if (page.Fills.Any(f => f.Curved && f.MinX >= x0 && f.MaxX < x1 && f.MinY >= tab.Bottom - 0.5 * sp && f.MaxY <= tab.Top + 0.5 * sp))
                 flag(track, b, LegatoSkipped);
             foreach (var (from, to, single) in palmMutes)

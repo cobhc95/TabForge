@@ -1,4 +1,4 @@
-using System.Runtime.ExceptionServices;
+﻿using System.Runtime.ExceptionServices;
 using TabForge.Services.Files;
 
 namespace TabForge.Services.Import;
@@ -90,12 +90,51 @@ internal static class RasterPageReader
     /// <summary>The page geometry of a picture (cleaned by RasterCleanup: even light, level, straight), enlarged first when its staves are too close to read the glyphs between them.</summary>
     internal static RasterPage Measure(GreyImage image, ImportContext context)
     {
-        var page = RasterPage.Analyse(RasterCleanup.Prepare(image, context), context);
+        var prepared = RasterCleanup.Prepare(image, context);
+        var darkened = Darkened(prepared);
+        var page = Tracked(RasterPage.Analyse(darkened, context), context);
+        page.Faint = !ReferenceEquals(darkened, prepared);
         var factor = RasterPage.EnlargeFactor(image, page.StaffSpacing);
         if (factor <= 1) return page;
         context.Check();
         var enlarged = RasterPage.Analyse(RasterPage.Enlarged(page.Image, factor, context, page.StaffSpacing >= RasterPage.ReadableSpacing), context, factor);
         return enlarged.Staves.Count >= page.Staves.Count ? enlarged : page;
+    }
+
+    /// <summary>A page written in pale ink (its darkest ink well above black: pencil, faded brown ink) with its greys stretched so that ink
+    /// reaches black and paper stays paper; a page with dark ink as it was.</summary>
+    internal static GreyImage Darkened(GreyImage image)
+    {
+        var histogram = new int[256];
+        foreach (var p in image.Pixels) histogram[p]++;
+        var paper = Array.IndexOf(histogram, histogram.Max());
+        if (paper < 128) return image;
+        // The ink level: the grey a twentieth of the clearly-not-paper pixels are at or under (a sparse page's black is still black).
+        long marks = 0;
+        for (var v = 0; v < paper - 20; v++) marks += histogram[v];
+        if (marks == 0) return image;
+        long seen = 0;
+        var ink = 0;
+        for (; ink < 256 && (seen += histogram[ink]) < 0.05 * marks; ink++) { }
+        if (ink < 0.45 * paper || ink >= paper - 20) return image;
+        var pixels = new byte[image.Pixels.Length];
+        for (var i = 0; i < pixels.Length; i++)
+            pixels[i] = (byte)Math.Clamp((int)Math.Round((image.Pixels[i] - ink) * (double)paper / (paper - ink)), 0, 255);
+        return image with { Pixels = pixels };
+    }
+
+    /// <summary>The page flattened along its traced staff lines (RasterStaffTracker) when that finds more staves, or the same staves with a
+    /// fifth of a staff's line length bent off its row (a hand-ruled or bowed page); else the page as it was. A page with tab staves is kept as it was
+    /// unless flattening finds more staves: fret digits sit on the lines and are bent by the flattening, and RasterCleanup's strip shifts
+    /// already straighten a wobbly tab page.</summary>
+    private static RasterPage Tracked(RasterPage page, ImportContext context)
+    {
+        if (RasterStaffTracker.Flatten(page.Image, context) is not { } flat) return page;
+        var other = RasterPage.Analyse(flat.Image, context);
+        if (page.Staves.Any(s => s.IsTab) && other.Staves.Count <= page.Staves.Count) return page;
+        if (!(other.Staves.Count > page.Staves.Count || other.Staves.Count == page.Staves.Count && other.Staves.Count > 0 && flat.Warp >= 0.2)) return page;
+        other.Tracked = true;
+        return other;
     }
 
     private static Sheet ReadSheet(RasterPage page, ImportContext context, bool first, DigitNet? letterNet)
@@ -238,12 +277,15 @@ internal static class RasterPageReader
         foreach (var (staff, notation) in sheet.Notations)
         {
             var tuplets = notation.Marks.Where(m => classifier.Classify(m.Features) is { Class: '3' } read && DigitClassifier.IsSure(read)).ToList();
-            var notes = notation.Notes.Select(n => new RasterValue(n.X * k, n.Denominator, n.Dots, tuplets.Any(m => n.X >= m.From && n.X <= m.To) ? 3 : 0, n.Heads)).ToList();
+            var notes = notation.Notes.Select(n => new RasterValue(n.X * k, n.Denominator, n.Dots, tuplets.Any(m => n.X >= m.From && n.X <= m.To) ? 3 : 0, n.Heads, n.Up)).ToList();
             var signatures = new List<(double, int, int)>();
             foreach (var sig in notation.Signatures)
                 if (Number(sig.Top, classifier) is { } top and >= 1 and <= 32 && Number(sig.Bottom, classifier) is { } bottom && bottom is 1 or 2 or 4 or 8 or 16 or 32 or 64)
                     signatures.Add((sig.X * k, top, bottom));
-            reading.AddNotation(staves[staff], notes, notation.Rests.Select(r => (r.X * k, r.Denominator)).ToList(), signatures);
+            // A rest well above the middle line belongs to the upper voice, well below to the lower; one near the middle to either.
+            var middle = (staff.Top + staff.Bottom) / 2;
+            var rests = notation.Rests.Select(r => (r.X * k, r.Denominator, r.Y < middle - 0.9 * staff.Spacing ? true : r.Y > middle + 0.9 * staff.Spacing ? false : (bool?)null)).ToList();
+            reading.AddNotation(staves[staff], notes, rests, signatures);
         }
         foreach (var (staff, pitches) in sheet.Pitches)
         {
@@ -266,9 +308,9 @@ internal static class RasterPageReader
         var near = 0.8 * tab.Spacing;
         bool OverFret(double x) => frets.Any(f => Math.Abs(f.X - x) <= near);
         var notes = rhythm.Notes.Select(n => new RasterValue(n.X * k, n.Denominator, n.Dots, 0, n.Heads)).Where(n => OverFret(n.X)).ToList();
-        var rests = new List<(double X, int Denominator)>();
+        var rests = new List<(double X, int Denominator, bool? Up)>();
         foreach (var (x, value) in rhythm.Rests.Select(r => (r.X * k, r.Denominator)))
-            if (!OverFret(x)) rests.Add((x, value));
+            if (!OverFret(x)) rests.Add((x, value, null));
             else if (!notes.Any(n => Math.Abs(n.X - x) <= near)) notes.Add(new RasterValue(x, value, 0, 0, 0));
         var signatures = new List<(double, int, int)>();
         // A bottom digit that looks like the read top one is the same digit (4/4 and 2/2 are the usual signatures; an outlined digit reads poorly).

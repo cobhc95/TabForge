@@ -73,6 +73,7 @@ internal static class PdfSongBuilder
         project.IsDirty = false;
         var unique = review.DistinctBy(r => (r.Track, r.Bar, r.Reason)).ToList();
         context.PdfNotice = Notice(project, unique, kind);
+        context.PdfReview = unique;
         context.PdfFacts = new PdfImportFacts(kind == PdfScoreImport.VectorKind ? PdfReadKind.Vector : PdfReadKind.Pictures, set.Pages.Count,
             unique.Where(r => r.Bar > 0).Select(r => r.Bar).Distinct().Count(), systems.Max(s => s.NotationOnlyStaves))
         {
@@ -190,10 +191,18 @@ internal static class PdfSongBuilder
         var known = beats.All(b => b.Denominator > 0);
         var lengths = beats.Select(b => b.Denominator > 0 ? 16.0 / b.Denominator * (b.Dots > 0 ? 1.5 : 1) * (b.Tuplet == 3 ? 2.0 / 3 : 1) : 0).ToList();
         var onsets = new List<double>();
+        var voiced = false;
         if (known && Math.Abs(lengths.Sum() - slots) < 1e-6)
         {
             var at = 0.0;
             foreach (var length in lengths) { onsets.Add(at); at += length; }
+        }
+        else if (PdfVoices.Onsets(beats, slots) is { } times)
+        {
+            // Two voices that each fill the bar: every column starts where its voice has got to, and lasts until the next column starts.
+            (beats, onsets) = PdfVoices.Merge(beats, times);
+            lengths = onsets.Select((o, i) => (i + 1 < onsets.Count ? onsets[i + 1] : slots) - o).ToList();
+            voiced = true;
         }
         else
         {
@@ -210,7 +219,7 @@ internal static class PdfSongBuilder
             }
             lengths = onsets.Select((o, i) => (i + 1 < onsets.Count ? onsets[i + 1] : slots) - o).ToList();
         }
-        var written = reason is null;
+        var written = reason is null && !voiced;
         if (written && filled) reason = PdfScoreImport.RhythmFilled;
         var cells = new List<TabCell>();
         var lastEnd = 0.0;

@@ -14,12 +14,14 @@ internal sealed record RasterSignature(double X, List<DigitFeatures> Top, List<D
 internal sealed class RasterNotation
 {
     public List<RasterNote> Notes { get; } = new();
-    public List<(double X, int Denominator)> Rests { get; } = new();
+    /// <summary>Rests: x, value and the centre's y (in two-voice writing the upper voice's rests sit high, the lower's low).</summary>
+    public List<(double X, int Denominator, double Y)> Rests { get; } = new();
     public List<RasterMark> Marks { get; } = new();
     public List<RasterSignature> Signatures { get; } = new();
 }
 
-// Owns: reading rhythm from a notation staff in a page picture: filled note heads (thick ink 0.55 to 1.6 line spacings tall), their stem,
+// Owns: reading rhythm from a notation staff in a page picture: filled note heads (thick ink 0.55 to 1.6 line spacings tall, and on a
+//   flattened hand-ruled page thinner patches the trained HeadNet calls a head), their stem (which may lean a column at a time),
 //   the beams or flags at the stem's far end, augmentation dots, rests (whole and half blocks, quarter, eighth and sixteenth rest shapes),
 //   tuplet-number candidates with their brackets, and time-signature digits.
 // Does not own: the staves (RasterPage) or reading the digits (DigitClassifier).
@@ -116,6 +118,7 @@ internal sealed class RasterRhythm
     private void ReadNotes()
     {
         var heads = HeadPatches();
+        heads.AddRange(Proposed(heads));
         var columns = new List<(int StemX, int Y0, int Y1, bool Up, List<Head> Heads)>();
         foreach (var head in heads)
         {
@@ -124,8 +127,17 @@ internal sealed class RasterRhythm
             if (at >= 0) columns[at].Heads.Add(head);
             else columns.Add((stem.X, stem.Y0, stem.Y1, stem.Up, new List<Head> { head }));
         }
+        // A grace note's head is printed small (about two thirds of the staff's usual head): it takes no time in the bar, so it is left out. A
+        // hand's heads vary in size, so on a flattened page a head must be small both ways and its stem shorter than the usual one.
+        static int Area(Head h) => (h.Right - h.Left + 1) * (h.Bottom - h.Top + 1);
+        var widths = heads.Select(h => h.Right - h.Left + 1).Order().ToList();
+        var areas = columns.Select(c => c.Heads.Max(Area)).Order().ToList();
+        var stems = columns.Select(c => c.Y1 - c.Y0).Order().ToList();
+        double usual = widths.Count >= 4 ? widths[widths.Count / 2] : 0, usualArea = areas.Count >= 4 ? areas[areas.Count / 2] : 0;
+        var usualStem = stems.Count >= 4 ? stems[stems.Count / 2] : 0;
         foreach (var (stemX, y0, y1, _, group) in columns)
         {
+            if (_page.Tracked ? group.Max(Area) < 0.55 * usualArea && y1 - y0 < 0.9 * usualStem : group.Max(h => h.Right - h.Left + 1) < 0.75 * usual) continue;
             // The stem points away from all of its heads: one head of a chord alone can see the stem through the others as pointing its way.
             var up = group.Min(h => h.Top) - y0 > y1 - group.Max(h => h.Bottom);
             // Heads sit left of an up stem and right of a down stem; a second's head on the other side does not move the column.
@@ -228,12 +240,27 @@ internal sealed class RasterRhythm
         return false;
     }
 
+    /// <summary>Heads the trained net (HeadNet) proposes where the shape test found none, on a flattened page (a hand's staff; a printed page's
+    /// heads all pass the shape test, and there the net's guesses at beam ends and flags only add notes): thinner patches of ink (a head drawn
+    /// small, flat or broken by a line) that the net calls a filled head with 0.8 or more. A proposed head still needs its stem (ReadNotes).</summary>
+    private IEnumerable<Head> Proposed(List<Head> found)
+    {
+        if (!_page.Tracked || HeadNet.Load() is not { } net) yield break;
+        foreach (var head in HeadPatches(0.45, 0.35))
+        {
+            if (found.Any(f => f.Left <= head.Right && head.Left <= f.Right && f.Top <= head.Bottom && head.Top <= f.Bottom)) continue;
+            if (head.Right - head.Left + 1 > 1.9 * _s || head.Bottom - head.Top + 1 > 1.3 * _s) continue;
+            var p = net.Probabilities(HeadNet.Patch(_page, head.CentreX, (head.Top + head.Bottom) / 2.0, _s));
+            if (p[HeadNet.Filled] >= 0.8) yield return head;
+        }
+    }
+
     /// <summary>Patches of pixels whose ink runs 0.7 to 3 spacings across and 0.55 to 1.6 down (a filled head; beams are thinner, stems narrower).</summary>
-    private List<Head> HeadPatches()
+    private List<Head> HeadPatches(double across = 0.7, double down = 0.55)
     {
         var core = new bool[_w * _h];
         for (var i = 0; i < core.Length; i++)
-            core[i] = _across[i] >= 0.7 * _s && _across[i] <= 3 * _s && _down[i] >= 0.55 * _s && _down[i] <= 1.6 * _s;
+            core[i] = _across[i] >= across * _s && _across[i] <= 3 * _s && _down[i] >= down * _s && _down[i] <= 1.6 * _s;
         var heads = new List<Head>();
         var stack = new Stack<int>();
         for (var i = 0; i < core.Length; i++)
@@ -268,9 +295,7 @@ internal sealed class RasterRhythm
             foreach (var y in new[] { head.Top, (head.Top + head.Bottom) / 2, head.Bottom })
             {
                 if (!Glyph(x, y)) continue;
-                int a = y, b = y;
-                while (Glyph(x, a - 1)) a--;
-                while (Glyph(x, b + 1)) b++;
+                int a = Walk(x, y, -1), b = Walk(x, y, 1);
                 int above = head.Top - a, below = b - head.Bottom;
                 // A stem ending in a beam may be short (a high note under a sloping beam); a free one is at least 2.5 spacings long. The
                 // beam (1.2 spacings of ink across) is looked for in the stem's last 0.6 spacing: a steep beam meets the stem's end in a corner only.
@@ -283,6 +308,33 @@ internal sealed class RasterRhythm
                 if (best is null || b - a > best.Value.Y1 - best.Value.Y0) best = (x, a, b, above > below);
             }
         return best;
+    }
+
+    /// <summary>Stem ink at (x, y): glyph ink, or a stem that leans across two columns (a hand's stem, or one turned level with its page), each
+    /// grey but together as dark as glyph ink and a fifth more (a staff line's two grey pixels are not).</summary>
+    private bool StemInk(int x, int y)
+    {
+        if (!Inside(x, y)) return false;
+        if (_page.IsGlyph(x, y)) return true;
+        int Cover(int px) => Inside(px, y) ? Math.Max(0, _page.Paper - _page.At(px, y)) : 0;
+        var least = 1.2 * (_page.Paper - _page.GlyphLevel);
+        return Cover(x) + Cover(x + 1) >= least || Cover(x - 1) + Cover(x) >= least;
+    }
+
+    /// <summary>The far row of the stem ink run from (x, y) going <paramref name="step"/> (-1 up, 1 down); the run may lean a column at a
+    /// time, up to a quarter of a spacing from <paramref name="x"/>.</summary>
+    private int Walk(int x, int y, int step)
+    {
+        var drift = Math.Max(1, (int)(0.25 * _s));
+        var at = x;
+        while (true)
+        {
+            var next = y + step;
+            if (StemInk(at, next)) { y = next; continue; }
+            if (Math.Abs(at - 1 - x) <= drift && StemInk(at - 1, next)) { at--; y = next; continue; }
+            if (Math.Abs(at + 1 - x) <= drift && StemInk(at + 1, next)) { at++; y = next; continue; }
+            return y;
+        }
     }
 
     /// <summary>Whether the ink at (x, y) is a patch no bigger than a dot (a dotted note's dot beside a short stem is not a beam).</summary>
@@ -335,8 +387,8 @@ internal sealed class RasterRhythm
             double w = b.Width / _s, h = b.Height / _s;
             if (w is >= 0.8 and <= 1.6 && h is >= 0.3 and <= 0.75 && b.Pixels >= 0.8 * b.Width * b.Height)
             {
-                if (Math.Abs(b.Top - _staff.Ys[1]) <= 0.3 * _s) _result.Rests.Add((b.CentreX, 1));
-                else if (Math.Abs(b.Bottom - _staff.Ys[2]) <= 0.3 * _s) _result.Rests.Add((b.CentreX, 2));
+                if (Math.Abs(b.Top - _staff.Ys[1]) <= 0.3 * _s) _result.Rests.Add((b.CentreX, 1, b.CentreY));
+                else if (Math.Abs(b.Bottom - _staff.Ys[2]) <= 0.3 * _s) _result.Rests.Add((b.CentreX, 2, b.CentreY));
                 continue;
             }
             if (w is < 0.6 or > 1.3 || h is < 1.2 or > 3.0 || RasterGlyphs.Features(_page, _blobs, b).Holes > 0) continue;
@@ -344,7 +396,7 @@ internal sealed class RasterRhythm
             var spots = ThickSpots(b);
             // A quarter rest zigzags: its rows swing right and left again at least twice (a thin one shows no thick spots).
             var value = h >= 1.9 && h <= 2.9 && (spots >= 3 || Turns(b) >= 2) ? 4 : h <= 2.2 && spots == 1 ? 8 : h >= 2.2 && spots == 2 ? 16 : 0;
-            if (value > 0) _result.Rests.Add((b.CentreX, value));
+            if (value > 0) _result.Rests.Add((b.CentreX, value, b.CentreY));
         }
     }
 

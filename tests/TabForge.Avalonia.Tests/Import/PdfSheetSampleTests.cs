@@ -16,7 +16,9 @@ namespace TabForge.Avalonia.Tests;
 //   never copied: tab, scanned tab, notation, scans, photos, small screenshots, handwriting, lute tablature; PDF, PNG, JPG, GIF), every file
 //   there is imported through the app's own path (GuitarProImporter.Import, its time budget and picture decoder) and a table is written to
 //   report.md beside the folder: per file its category, pages, tracks, bars, notes, flagged bars, time and the result or the refusal; SVG is
-//   listed as not read. The test fails only on a crash (an exception that is not a plain refusal, a time limit or the memory guard).
+//   listed as not read. When the folder has answer keys (PdfSheetKeys: keys/<file>.json), the report also gives per file and per category
+//   how many of the key's notes the import got right, right in time, and the bars with a miss the import did not flag. The test fails only
+//   on a crash (an exception that is not a plain refusal, a time limit or the memory guard).
 // Does not own: the owner's picture files (PdfPictureSampleTests, PdfRasterImportTests) or the degraded copies (PdfPictureRobustnessTests).
 // Tests: PdfSheetSampleTests (this file).
 public sealed class PdfSheetSampleTests
@@ -35,7 +37,12 @@ public sealed class PdfSheetSampleTests
         }
     }
 
-    private sealed record Row(string File, string Category, int Pages, int Tracks, int Bars, int Notes, int Flagged, double Seconds, string Result, bool Crashed);
+    private sealed record Row(string File, string Category, int Pages, int Tracks, int Bars, int Notes, int Flagged, double Seconds, string Result, bool Crashed)
+    {
+        public SheetKeyScore? Key { get; init; }
+
+        public string Reasons { get; init; } = "";
+    }
 
     /// <summary>The category is the word after the file's number ("12-tabscan-....png" is tabscan).</summary>
     private static string Category(string file)
@@ -44,7 +51,7 @@ public sealed class PdfSheetSampleTests
         return parts.Length >= 2 ? parts[1].ToLowerInvariant() : "other";
     }
 
-    private static Row Import(string path)
+    private static Row Import(string path, string? keys, List<string> log)
     {
         var name = Path.GetFileName(path);
         var category = Category(name);
@@ -56,8 +63,15 @@ public sealed class PdfSheetSampleTests
             var tracks = song.Tracks.Where(t => !t.IsAudio).ToList();
             var notes = tracks.Sum(t => t.Measures.Sum(m => m.Cells.Sum(c => c.Notes.Count)));
             var facts = context.PdfFacts;
+            var review = context.PdfReview ?? Array.Empty<PdfReviewItem>();
+            var flagged = review.Where(r => r.Bar > 0 && r.Track <= 1).Select(r => r.Bar).ToHashSet();
+            var reasons = string.Join(", ", review.Where(r => r.Bar > 0).GroupBy(r => r.Reason).OrderByDescending(g => g.Count()).Select(g => $"{g.Key}: {g.Count()}"));
             return new Row(name, category, facts?.Pages ?? 0, tracks.Count, tracks.Count == 0 ? 0 : tracks.Max(t => t.Measures.Count), notes, facts?.FlaggedBars ?? 0,
-                watch.Elapsed.TotalSeconds, facts is null ? "imported" : $"imported ({facts.Kind})", false);
+                watch.Elapsed.TotalSeconds, facts is null ? "imported" : $"imported ({facts.Kind})", false)
+            {
+                Key = PdfSheetKeys.Score(keys, name, song, flagged, log),
+                Reasons = reasons,
+            };
         }
         catch (Exception ex) when (ex is InvalidDataException or OperationCanceledException or TimeoutException or OutOfMemoryException or IOException
             or UnauthorizedAccessException or NotSupportedException)
@@ -66,12 +80,29 @@ public sealed class PdfSheetSampleTests
             var inner = ex.InnerException;
             var cause = inner is null ? "" : $" (cause: {inner.GetType().Name}: {inner.Message} {inner.StackTrace?.Split('\n').FirstOrDefault()?.Trim()})";
             return new Row(name, category, 0, 0, 0, 0, 0, watch.Elapsed.TotalSeconds, $"refused: {ex.GetType().Name}: {ex.Message}{cause}", inner is not null && inner is not
-                (InvalidDataException or OperationCanceledException or OutOfMemoryException));
+                (InvalidDataException or OperationCanceledException or OutOfMemoryException))
+            {
+                // A refusal is told to the reader, so its bars count as flagged.
+                Key = PdfSheetKeys.Score(keys, name, null, Enumerable.Range(1, 1000).ToHashSet()),
+            };
         }
         catch (Exception ex)
         {
             return new Row(name, category, 0, 0, 0, 0, 0, watch.Elapsed.TotalSeconds, $"CRASH: {ex.GetType().Name}: {ex.Message} {ex.StackTrace?.Split('\n').FirstOrDefault()?.Trim()}", true);
         }
+    }
+
+    private static string KeyCell(SheetKeyScore? key) => key is null ? "no key | | "
+        : key.NoMusic ? $"no music: {(key.Extra == 0 ? "none read" : $"{key.Extra} notes read")} | | {key.UnflaggedMissBars} of 1"
+        : $"{key.Right}/{key.Expected} ({100 * key.Accuracy:0.#}%{(key.Extra > 0 ? $", +{key.Extra}" : "")}) | {key.Timed}/{key.TimedOf} ({100 * key.TimedAccuracy:0.#}%) | "
+          + $"{key.UnflaggedMissBars} of {key.Bars} bars";
+
+    private static string KeyColumns(List<SheetKeyScore> keys)
+    {
+        if (keys.Count == 0) return "0 | | | ";
+        var sum = SheetKeyScore.Sum(keys);
+        return $"{keys.Count} | {sum.Right}/{sum.Expected} ({100 * sum.Accuracy:0.#}%{(sum.Extra > 0 ? $", +{sum.Extra}" : "")}) | {sum.Timed}/{sum.TimedOf} ({100 * sum.TimedAccuracy:0.#}%) | "
+            + $"{sum.UnflaggedMissBars} of {sum.Bars} bars";
     }
 
     private static string Cell(string text) => text.Replace("|", "/", StringComparison.Ordinal).Replace("\r", " ", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
@@ -83,31 +114,42 @@ public sealed class PdfSheetSampleTests
         var folder = Environment.GetEnvironmentVariable(Variable)!;
         Assert.True(Directory.Exists(folder), folder);
         var files = Directory.GetFiles(folder).Where(f => !Path.GetFileName(f).StartsWith('.')).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        var keys = PdfSheetKeys.Folder(folder);
+        var only = Environment.GetEnvironmentVariable(Variable + "_ONLY");
+        if (only is { Length: > 0 }) files = files.Where(f => Path.GetFileName(f).StartsWith(only, StringComparison.OrdinalIgnoreCase)).ToList();
         var rows = new List<Row>();
         foreach (var path in files)
         {
-            var row = Import(path);
+            var log = new List<string>();
+            var row = Import(path, keys, log);
             rows.Add(row);
             _output.WriteLine($"{row.File}: {row.Category}, pages {row.Pages}, tracks {row.Tracks}, bars {row.Bars}, notes {row.Notes}, flagged {row.Flagged}, "
-                + $"{row.Seconds:0.0} s, {row.Result}");
+                + $"{row.Seconds:0.0} s, {row.Result}; key {KeyCell(row.Key)}; flags {row.Reasons}");
+            foreach (var line in log) _output.WriteLine(line);
         }
         var report = new StringBuilder();
         report.AppendLine($"# Sample sheet import report ({DateTime.Now:yyyy-MM-dd HH:mm}, {rows.Count} files)");
         report.AppendLine();
-        report.AppendLine("| Category | Files | Imported | Refused | Not read | Bars | Notes | Flagged bars | Time (s) |");
-        report.AppendLine("|---|---|---|---|---|---|---|---|---|");
+        report.AppendLine(keys is null ? "No answer keys found (put keys/<file>.json beside the sheets folder, or set TABFORGE_SHEET_KEYS)."
+            : $"Answer keys: {keys}. Key notes = notes right / notes in the key's bars (extra notes read); in time = right and starting where the key puts them; "
+            + "unflagged = bars with a wrong, missing or extra note that the import did not flag.");
+        report.AppendLine();
+        report.AppendLine("| Category | Files | Imported | Refused | Not read | Bars | Notes | Flagged bars | Time (s) | Keyed | Key notes | In time | Unflagged misses |");
+        report.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var group in rows.GroupBy(r => r.Category).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
             var imported = group.Where(r => r.Result.StartsWith("imported", StringComparison.Ordinal)).ToList();
             report.AppendLine($"| {group.Key} | {group.Count()} | {imported.Count} | {group.Count(r => r.Result.StartsWith("refused", StringComparison.Ordinal) || r.Crashed)} | "
                 + $"{group.Count(r => r.Result.StartsWith("not read", StringComparison.Ordinal))} | {imported.Sum(r => r.Bars)} | {imported.Sum(r => r.Notes)} | "
-                + $"{imported.Sum(r => r.Flagged)} | {group.Sum(r => r.Seconds):0.0} |");
+                + $"{imported.Sum(r => r.Flagged)} | {group.Sum(r => r.Seconds):0.0} | {KeyColumns(group.Select(r => r.Key).OfType<SheetKeyScore>().ToList())} |");
         }
         report.AppendLine();
-        report.AppendLine("| File | Category | Pages | Tracks | Bars | Notes | Flagged bars | Time (s) | Result |");
-        report.AppendLine("|---|---|---|---|---|---|---|---|---|");
+        var keyed = rows.Select(r => r.Key).OfType<SheetKeyScore>().ToList();
+        if (keyed.Count > 0) report.AppendLine($"All keyed sheets: {KeyColumns(keyed).Replace(" | ", "; ", StringComparison.Ordinal)}.").AppendLine();
+        report.AppendLine("| File | Category | Pages | Tracks | Bars | Notes | Flagged bars | Time (s) | Key notes | In time | Unflagged misses | Result |");
+        report.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var r in rows)
-            report.AppendLine($"| {Cell(r.File)} | {r.Category} | {r.Pages} | {r.Tracks} | {r.Bars} | {r.Notes} | {r.Flagged} | {r.Seconds:0.0} | {Cell(r.Result)} |");
+            report.AppendLine($"| {Cell(r.File)} | {r.Category} | {r.Pages} | {r.Tracks} | {r.Bars} | {r.Notes} | {r.Flagged} | {r.Seconds:0.0} | {KeyCell(r.Key)} | {Cell(r.Result)} |");
         var target = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar))!, "report.md");
         File.WriteAllText(target, report.ToString());
         _output.WriteLine("report: " + target);

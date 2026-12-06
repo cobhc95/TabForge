@@ -15,6 +15,11 @@ internal sealed class PdfBeat
     public bool Tied { get; init; }
     public int Heads { get; set; }
     public bool IsRest => Frets.Count == 0;
+    /// <summary>On a picture's staff with stems both ways: the length in sixteenths of the upper (true) and lower voice's note here; null when
+    /// the staff has one voice.</summary>
+    public List<(bool Up, double Slots)>? Voiced { get; set; }
+    /// <summary>A rest's voice when its height tells it (true: upper, false: lower, null: either).</summary>
+    public bool? RestUp { get; init; }
 }
 
 // Owns: the rhythm of a tab column read from the notation staff paired above it (note-head kind, flags, beams counted on the stem), the
