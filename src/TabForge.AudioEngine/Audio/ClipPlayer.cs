@@ -234,6 +234,7 @@ public sealed class ClipPlayer : IDisposable
                 return;
             }
             var sourcePos = Spec.OffsetSec + intoClip;
+            var placing = Stopwatch.StartNew();
             var how = PlaceReader(Math.Min(sourcePos, _reader.TotalTime.TotalSeconds));
             // Disk thread, once per seek: where the clip was asked to read and where the decoder landed (diagnoses a clip heard from the wrong place).
             Log.Write($"audio clip seek: song {songSec:0.000} s, clip at {Spec.StartSec:0.000} s, source {sourcePos:0.000} s, decoder at {_reader.CurrentTime.TotalSeconds:0.000} of {_reader.TotalTime.TotalSeconds:0.000} s{how}: {Path.GetFileName(Spec.File)}");
@@ -246,6 +247,16 @@ public sealed class ClipPlayer : IDisposable
             var speed = Volatile.Read(ref _speed);
             SetTempo(speed);
             var ring = new RingBuffer(new RingPlace(songSec, speed));   // fresh: the audio thread may still be copying from the old one
+            // A place reached by decoding forward (a FLAC file, a decoder that could not jump) can take a while, and the song ran on meanwhile:
+            // the ring is filled past where the song is now before the audio thread sees it, so it skips the stale part instead of asking
+            // for the place again (and again: the clip would never start).
+            var behind = placing.Elapsed.TotalSeconds;
+            if (behind > 0.015)
+            {
+                var want = Math.Min(RingFrames - 4096, (long)((behind * 2 + 0.25) * _rate));
+                for (var stalls = 0; Volatile.Read(ref ring.Write) < want && !_sourceDone && stalls < 8;)
+                    stalls = Produce(ring, 4096) > 0 ? 0 : stalls + 1;
+            }
             _ring = ring;
             Volatile.Write(ref _lastUsed, Environment.TickCount64);
             // A first block right away; a stretch needs a few reads before its first output.

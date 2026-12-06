@@ -2,7 +2,9 @@ using NAudio.Wave;
 
 namespace TabForge.AudioEngine.Audio;
 
-// Owns: opening one clip file as float samples: the managed MP3/OGG decoder first, NAudio's file reader (Media Foundation underneath on Windows) for everything else or when the managed one rejects the file.
+// Owns: opening one clip file as float samples: the managed MP3/OGG decoder first; on Windows Media Foundation with an exact seek
+//     (MediaFoundationClipDecoder) for FLAC, M4A, WMA and any other compressed file; NAudio's file reader for WAV/AIFF (exact readers),
+//     off Windows, and when the others reject the file.
 // Does not own: resampling, channel mixing or the stretch (ClipPlayer).
 // Tests: AudioDecoderTests (the decoder seam).
 internal sealed class ClipReader : ISampleProvider, IDisposable
@@ -12,13 +14,27 @@ internal sealed class ClipReader : ISampleProvider, IDisposable
 
     public ClipReader(string path)
     {
-        _decoder = AudioDecoders.TryOpenManaged(path);
+        _decoder = AudioDecoders.TryOpenManaged(path) ?? TryOpenMediaFoundation(path);
         if (_decoder is null)
         {
             AudioDecoders.ThrowIfUnreadableHere(path);
             _file = new AudioFileReader(path);
         }
         WaveFormat = _decoder is { } d ? WaveFormat.CreateIeeeFloatWaveFormat(d.SampleRate, d.Channels) : _file!.WaveFormat;
+    }
+
+    // NAudio's Media Foundation reader ignores or misplaces a jump in a FLAC file and reports the asked place anyway (the clip then plays
+    // from the file's start while the log says otherwise): every compressed file it would read goes through the exact-seek decoder instead.
+    private static IAudioDecoder? TryOpenMediaFoundation(string path)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        var ext = Path.GetExtension(path);
+        if (ext.Equals(".wav", StringComparison.OrdinalIgnoreCase) || ext.Equals(".aif", StringComparison.OrdinalIgnoreCase) || ext.Equals(".aiff", StringComparison.OrdinalIgnoreCase)) return null;
+        try { return new MediaFoundationClipDecoder(path); }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidCastException or ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            return null;   // not readable this way: NAudio's reader reports or plays it
+        }
     }
 
     public WaveFormat WaveFormat { get; }

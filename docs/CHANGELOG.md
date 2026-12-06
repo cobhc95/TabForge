@@ -19,6 +19,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 - During playback the string lines no longer run across the fret numbers of the row being played; the numbers stay on top of the lines, as they are when stopped.
 - Fret numbers sit centred on their string in the TAB. They were centred by the font's line height, which left the digits slightly below the line.
 - With View > Highlight playing bar on, the fret numbers of the playing bar no longer show a dark patch behind them; the patch takes the highlight's colour.
+- A FLAC audio clip now plays from the playhead when playback starts in its middle, and the second piece of a split FLAC clip plays its own part, instead of both playing from the start of the file: Windows ignored the jump in FLAC files. FLAC, M4A/AAC and WMA clips now land on the exact sample.
 - An MP3 audio clip no longer starts with a short burst of noise when playback starts or jumps into the middle of it. A clip file whose decoder cannot jump is read forward to the playhead instead of playing from its start.
 
 ## 0.9.13
