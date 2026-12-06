@@ -87,7 +87,7 @@ internal static class RasterTabRhythm
             if (b.Height < 0.8 * sp || b.Height > 2.6 * sp || b.Width < 0.3 * sp || b.Width > 1.1 * sp || b.Bottom > tab.Top - 0.2 * sp || b.CentreX < from) continue;
             if (stems.Any(s => s.X >= b.Left - 0.3 * sp && s.X <= b.Right + 0.3 * sp) || RasterGlyphs.Features(page, blobs, b).Holes > 0) continue;
             var h = b.Height / sp;
-            result.Rests.Add((b.CentreX, h < 1.6 ? 8 : h < 2.2 ? 16 : 4));
+            result.Rests.Add((b.CentreX, h < 1.6 ? 8 : h < 2.2 ? 16 : 4, b.CentreY));
         }
         result.Notes.Sort((a, b) => a.X.CompareTo(b.X));
         return result;

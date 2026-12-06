@@ -119,6 +119,8 @@ public sealed class ImportContext
     public string? PdfNotice { get; internal set; }
     /// <summary>What the last PDF import found besides the song (how it read the file, pages, bars to check); null for other files.</summary>
     public PdfImportFacts? PdfFacts { get; internal set; }
+    /// <summary>The review items of the last PDF or picture import (track and bar, 1-based; bar 0 = the whole song or track); null for other files.</summary>
+    internal IReadOnlyList<PdfReviewItem>? PdfReview { get; set; }
     /// <summary>Decodes JPEG and picture files for the PDF and picture import (the app's SkiaSharp decoder in the import worker); null = only
     /// FlateDecode page pictures can be read.</summary>
     internal IPictureDecoder? Pictures { get; init; }

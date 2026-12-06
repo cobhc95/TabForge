@@ -30,6 +30,10 @@ internal sealed class RasterPage
     public int Width => Image.Width;
     public int Height => Image.Height;
     public int Paper { get; private set; }
+    /// <summary>The page was flattened along traced staff lines (RasterStaffTracker): a hand-ruled or bent page, whose heads sit less exactly.</summary>
+    public bool Tracked { get; set; }
+    /// <summary>The page's ink was pale and was darkened before it was measured: thin strokes may have broken into pieces.</summary>
+    public bool Faint { get; set; }
     public int Ink { get; private set; }
     /// <summary>Pixels at or below this are glyph ink (digits, heads, stems, beams); grey staff lines usually lie above it.</summary>
     public int GlyphLevel { get; private set; }

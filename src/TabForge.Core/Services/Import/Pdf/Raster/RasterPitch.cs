@@ -25,6 +25,30 @@ internal static class RasterPitch
     /// <summary>The diatonic number (octave * 7 + letter) of the bottom line: E4 in treble, G2 in bass.</summary>
     private static int BottomLine(RasterClef clef) => clef == RasterClef.Treble ? 4 * 7 + 2 : 2 * 7 + 4;
 
+    /// <summary>Whether a head beyond the staff of a flattened page has as many ledger lines from it to the staff as its step needs (a hand's
+    /// spacing outside the staff is not the spacing inside it, so the step counted from the staff may be one off). A ledger line is a row
+    /// dark on both sides just past the head (where a ledger line runs on beyond its head). A head near the staff, or on a page that was not
+    /// flattened, passes.</summary>
+    private static bool LedgersFit(RasterPage page, RasterStaff staff, double x, double y, int step)
+    {
+        if (!page.Tracked || step is > -2 and < 10) return true;
+        var sp = staff.Spacing;
+        var needed = step >= 10 ? step / 2 - 4 : -step / 2;
+        int from = (int)Math.Round(step >= 10 ? y - 0.3 * sp : staff.Bottom + 0.5 * sp), to = (int)Math.Round(step >= 10 ? staff.Top - 0.5 * sp : y + 0.3 * sp);
+        int near = (int)Math.Round(0.68 * sp), far = Math.Max(near, (int)Math.Round(0.8 * sp)), cx = (int)Math.Round(x);
+        if (cx - far < 0 || cx + far >= page.Width) return true;
+        bool Dark(int from2, int to2, int row) => Enumerable.Range(from2, to2 - from2 + 1).All(px => page.At(px, row) <= page.LineLevel);
+        var found = 0;
+        var inLine = false;
+        for (var row = Math.Max(0, from); row <= Math.Min(page.Height - 1, to); row++)
+        {
+            var line = Dark(cx - far, cx - near, row) && Dark(cx + near, cx + far, row);
+            if (line && !inLine) found++;
+            inLine = line;
+        }
+        return found == needed;
+    }
+
     public static RasterPitchReading Read(RasterPage page, RasterStaff staff, RasterNotation notation, List<RasterVertical> verticals)
     {
         var sp = staff.Spacing;
@@ -35,8 +59,17 @@ internal static class RasterPitch
         var heads = notes.SelectMany(n => n.HeadSpans!.Select(h => (n.X, Y: (h.Top + h.Bottom) / 2))).ToList();
         bool HoldsHead(RasterBlob b) => heads.Any(h => h.X >= b.Left - 0.2 * sp && h.X <= b.Right + 0.2 * sp && h.Y >= b.Top && h.Y <= b.Bottom);
         bool InSignature(RasterBlob b) => notation.Signatures.Any(s => b.Left >= s.X - 0.5 * sp && b.Left <= s.X + 2.5 * sp);
-        var accidentals = blobs.Blobs.Where(b => b.Height >= 1.0 * sp && b.Height <= 3.8 * sp && b.Width >= 0.12 * sp && b.Width <= 1.5 * sp
-            && b.Left > clefRight && !HoldsHead(b) && !InSignature(b)).Select(b => (Blob: b, Shape: Shape(blobs, b, sp))).Where(a => a.Shape != '?').ToList();
+        // TabForge's own sharp is barely a spacing tall, a little less when its ink is faint: a mark under a spacing counts only as a sharp.
+        var marks = blobs.Blobs.Where(b => b.Height >= 0.85 * sp && b.Height <= 3.8 * sp && b.Width >= 0.12 * sp && b.Width <= 1.5 * sp
+            && b.Left > clefRight && !HoldsHead(b) && !InSignature(b)).Select(b => (Blob: b, Shape: Shape(blobs, b, sp)))
+            .Where(m => m.Blob.Height >= 1.0 * sp || m.Shape == '#').ToList();
+        var accidentals = marks.Where(a => a.Shape != '?').ToList();
+        // An accidental-sized mark that is no sharp, flat or natural (faint ink, a hand-drawn sign): the notes it may belong to are unsure.
+        var unread = marks.Where(a => a.Shape == '?').Select(a => a.Blob).ToList();
+        // On a pale page an accidental's thin strokes may break where a staff line crosses: its pieces make the notes beside them unsure.
+        if (page.Faint)
+            unread.AddRange(blobs.Blobs.Where(b => b.Height >= 0.45 * sp && b.Height < 0.85 * sp && b.Width >= 0.12 * sp && b.Width <= 1.5 * sp
+                && b.Left > clefRight && !HoldsHead(b) && !InSignature(b)));
 
         // The key signature: accidentals of one kind between the clef and the time signature (or the first note's own accidental).
         var keyEnd = notation.Signatures.Count > 0 && notation.Signatures.Min(s => s.X) < (notes.FirstOrDefault()?.X ?? double.MaxValue)
@@ -44,7 +77,9 @@ internal static class RasterPitch
         var keyMarks = accidentals.Where(a => a.Blob.Right < keyEnd && a.Blob.Left < clefRight + 9 * sp).ToList();
         var key = keyMarks.Count == 0 || keyMarks.Any(a => a.Shape != keyMarks[0].Shape) || keyMarks[0].Shape == 'n' ? 0
             : Math.Min(7, keyMarks.Count) * (keyMarks[0].Shape == '#' ? 1 : -1);
-        var keyUnsure = keyMarks.Count > 0 && key == 0;
+        // A key's sign stands on the staff: a mark above it there is a tempo's note or a word, not part of the key.
+        var keyUnsure = keyMarks.Count > 0 && key == 0 || unread.Any(b => b.Left > clefRight && b.Right < keyEnd && b.Left < clefRight + 9 * sp
+            && b.Bottom > staff.Top && b.Top < staff.Bottom);
         accidentals = accidentals.Except(keyMarks).ToList();
 
         var bars = BarLines(verticals, staff, notation);
@@ -60,7 +95,9 @@ internal static class RasterPitch
             {
                 var step = (staff.Bottom - y) / (sp / 2);
                 var r = (int)Math.Round(step);
-                unsure |= split || Math.Abs(step - r) > 0.3;
+                // A flattened page's head may sit a little off its step: a fifth of a step off is already unsure there.
+                unsure |= split || Math.Abs(step - r) > (page.Tracked ? 0.2 : 0.3) || !LedgersFit(page, staff, n.X, y, r)
+                    || unread.Any(b => b.Right <= n.X - 0.3 * sp && b.Right >= n.X - 2.6 * sp && y >= b.Top - 0.3 * sp && y <= b.Bottom + 0.3 * sp);
                 var d = BottomLine(clef) + r;
                 var mark = accidentals.Where(a => a.Blob.Right <= n.X - 0.3 * sp && a.Blob.Right >= n.X - 2.6 * sp && Fits(a.Blob, a.Shape, y, sp))
                     .OrderByDescending(a => a.Blob.Right).Select(a => (char?)a.Shape).FirstOrDefault();
@@ -86,11 +123,12 @@ internal static class RasterPitch
     }
 
     /// <summary>The tallest glyph at the staff's start (drawn at any size, on the lines or left of them): a bass clef when two dots stand one
-    /// over the other right of it, else treble; with its right edge. None found: treble, not found.</summary>
+    /// over the other right of it, else treble; with its right edge (a brace is passed over). None found: treble, not found.</summary>
     private static (RasterClef Clef, bool Found, double Right) Clef(RasterBlobs blobs, RasterStaff staff)
     {
         var sp = staff.Spacing;
-        var first = blobs.Blobs.Where(b => b.Left < staff.Left + 2.5 * sp && b.Height >= 2.0 * sp && b.Width >= 0.8 * sp && b.Width <= 4 * sp)
+        // A piano system's brace is as tall but far narrower for its height (a clef is under four times as tall as it is wide).
+        var first = blobs.Blobs.Where(b => b.Left < staff.Left + 2.5 * sp && b.Height >= 2.0 * sp && b.Width >= 0.8 * sp && b.Width <= 4 * sp && b.Height <= 4.5 * b.Width)
             .OrderByDescending(b => b.Height).Select(b => (RasterBlob?)b).FirstOrDefault();
         if (first is not { } clef) return (RasterClef.Treble, false, staff.Left + sp);
         var dots = blobs.Blobs.Where(d => d.Width <= 0.6 * sp && d.Height <= 0.6 * sp && d.Width >= 0.15 * sp && d.Left >= clef.Right - 0.2 * sp
