@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO.Compression;
+using TabForge.Models;
 using TabForge.Services.Files;
 using TabForge.Services.Midi;
 
@@ -116,6 +117,8 @@ public sealed class ImportContext
     public string? MidiNotice { get; internal set; }
     /// <summary>The report of the last PDF import: tracks and bars read, then the bars that need review and why; null for other files.</summary>
     public string? PdfNotice { get; internal set; }
+    /// <summary>What the last PDF import found besides the song (how it read the file, pages, bars to check); null for other files.</summary>
+    public PdfImportFacts? PdfFacts { get; internal set; }
     /// <summary>Decodes JPEG and picture files for the PDF and picture import (the app's SkiaSharp decoder in the import worker); null = only
     /// FlateDecode page pictures can be read.</summary>
     internal IPictureDecoder? Pictures { get; init; }
@@ -144,6 +147,7 @@ public sealed class ImportContext
         if (MidiNotice is { } midi) notices.Add(midi);
         if (TuxGuitarNotice is { } tux) notices.Add(tux);
         if (PdfNotice is { } pdf) notices.Add(pdf);
+        if (PdfFacts is { } facts) notices.Add(facts.ToNotice());
     }
 }
 

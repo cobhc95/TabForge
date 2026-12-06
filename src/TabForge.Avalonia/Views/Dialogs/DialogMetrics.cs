@@ -492,4 +492,18 @@ internal static class DialogMetrics
 
     /// <summary>Gives a footer action button the standard padding and minimum width.</summary>
     public static Button ActionButton(Button button) { button.Padding = ActionButtonPadding; button.MinWidth = DialogButtonMinWidth; return button; }
+
+    /// <summary>The Import PDF prompt: its width, the file list's tallest height before it scrolls, the check box column, the Instrument and Lands on
+    /// columns, the file icon, the chip and card corners, and the divider line.</summary>
+    public const double PdfImportWidth = 880, PdfImportListMaxHeight = 440, PdfImportCheckWidth = 30, PdfImportInstrumentWidth = 220, PdfImportLandsWidth = 200,
+        PdfImportIconSize = 16, PdfImportIconStroke = 1, PdfImportChipCornerSize = 9, PdfImportCardCornerSize = 6, PdfImportDividerHeight = 1;
+
+    /// <summary>The Import PDF prompt: the gap under the Import into row, the column captions, inside and between the file cards, under a card's header,
+    /// between track rows, beside a column, around a chip, the detail line under a name, and the icon's gap.</summary>
+    public static readonly Thickness PdfImportIntoGap = new(0, 0, 0, 10), PdfImportRadioGap = new(14, 0, 0, 0), PdfImportCaptionGap = new(0, 10, 0, 4),
+        PdfImportCardInset = new(10, 8), PdfImportCardGap = new(0, 0, 0, 8), PdfImportHeaderGap = new(0, 0, 0, 6), PdfImportRowGap = new(0, 6, 0, 0),
+        PdfImportCellGap = new(0, 0, 10, 0), PdfImportChipPadding = new(8, 1), PdfImportChipGap = new(6, 0, 0, 0), PdfImportDetailGap = new(0, 2, 0, 0),
+        PdfImportIconGap = new(0, 0, 8, 0), PdfImportDividerGap = new(0, 4, 0, 4), PdfImportCardOutline = new(1);
+
+    public static readonly CornerRadius PdfImportChipCorner = new(PdfImportChipCornerSize), PdfImportCardCorner = new(PdfImportCardCornerSize);
 }

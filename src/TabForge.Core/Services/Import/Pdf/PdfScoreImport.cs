@@ -77,7 +77,11 @@ internal static class PdfScoreImport
     private static PdfImportResult ReadPdf(byte[] raw, string path, ImportContext context)
     {
         var document = PdfDocument.Open(raw, context);
-        if (AttachedSong(document) is { } song) return new PdfImportResult(song, new List<PdfReviewItem>());
+        if (AttachedSong(document) is { } song)
+        {
+            context.PdfFacts = new PdfImportFacts(PdfReadKind.AttachedSong, PageCount(document), 0, 0);
+            return new PdfImportResult(song, new List<PdfReviewItem>());
+        }
         var set = PdfContent.Read(document, context);
         // No text at all and a page-sized picture somewhere (a short song's export or a cropped scan covers only part of its page).
         var picturesOnly = set.Pages.All(p => p.Glyphs.Count == 0) && set.Pages.Any(p => p.Images.Any(i => i.Area >= PictureShare * p.Area));
@@ -126,6 +130,13 @@ internal static class PdfScoreImport
             Log.Trace.Error(Log.Trace.Import, "PDF attached song: " + ex.Message);
             return null;
         }
+    }
+
+    /// <summary>The page count the document's page tree states (0 when it states none).</summary>
+    private static int PageCount(PdfDocument document)
+    {
+        var pages = document.Dict(document.Dict(document.Trailer.GetValueOrDefault("Root"))?.GetValueOrDefault("Pages"));
+        return (int)Math.Clamp(document.Number(pages?.GetValueOrDefault("Count")), 0, int.MaxValue);
     }
 
     private static List<PdfBar> ReadBars(PdfPageSet set, List<PdfSystem> systems, List<PdfReviewItem> review, ImportContext context)

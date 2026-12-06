@@ -60,6 +60,8 @@ internal static class PdfSongBuilder
         project.IsDirty = false;
         var unique = review.DistinctBy(r => (r.Track, r.Bar, r.Reason)).ToList();
         context.PdfNotice = Notice(project, unique, kind);
+        context.PdfFacts = new PdfImportFacts(kind == PdfScoreImport.VectorKind ? PdfReadKind.Vector : PdfReadKind.Pictures, set.Pages.Count,
+            unique.Where(r => r.Bar > 0).Select(r => r.Bar).Distinct().Count(), systems.Max(s => s.NotationOnlyStaves));
         return new PdfImportResult(project, unique);
     }
 

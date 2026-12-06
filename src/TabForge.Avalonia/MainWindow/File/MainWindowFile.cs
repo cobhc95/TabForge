@@ -20,7 +20,8 @@ using TabForge.Services.Project;
 
 namespace TabForge.Avalonia;
 
-// Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File > Import > PDF (the same open with a PDF-only dialog),
+// Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File > Import > PDF or picture
+//   (several files read one by one in the import worker with progress and Cancel on the top bar, then the Import PDF prompt, then a new song or the open song),
 //   File > Export MIDI, File > Export ASCII tab and File > Export MusicXML (the save dialog, then the Core exporter of that format), File > New from template (the template picker, then UserTemplates.Create as an
 //   untitled tab) and File > Save as template (the name prompt, then UserTemplates.Save) of the Avalonia window; a failure is reported and opens nothing.
 // Does not own: reading the files (DocumentController, GuitarProImporter, ProjectService), writing MIDI (MidiExportService), the template list and
@@ -45,6 +46,8 @@ public sealed class MainWindowFile
     private readonly Func<TabSettings?>? _tabSettings;
     private readonly Action? _saveSettings;
     private readonly Func<string, MidiImportPreview, Task<MidiImportAnswer?>>? _askMidi;
+    private readonly Action<string?, Action?>? _importProgress;
+    private readonly Func<PdfImportPromptPresenter, Func<Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? _askPdf;
     private bool _opening;
 
     /// <param name="dialogs">Asks which files to open and where to export.</param>
@@ -53,9 +56,14 @@ public sealed class MainWindowFile
     /// <param name="tabSettings">The Tabs settings (the remembered MIDI import mode); null: always ask.</param>
     /// <param name="saveSettings">Stores the settings after "Remember my choice".</param>
     /// <param name="askMidi">Shows the Import MIDI question; null = the app's window over the owner.</param>
+    /// <param name="importProgress">Shows a reading line with a Cancel action (text, cancel), or hides it (null, null).</param>
+    /// <param name="askPdf">Shows the Import PDF prompt (the presenter and the Add PDFs… reader); null = the app's window over the owner.</param>
     public MainWindowFile(IFileDialogs dialogs, object? owner, MainWindowTabs tabs, Action<string> report,
-        Func<TabSettings?>? tabSettings = null, Action? saveSettings = null, Func<string, MidiImportPreview, Task<MidiImportAnswer?>>? askMidi = null)
+        Func<TabSettings?>? tabSettings = null, Action? saveSettings = null, Func<string, MidiImportPreview, Task<MidiImportAnswer?>>? askMidi = null,
+        Action<string?, Action?>? importProgress = null, Func<PdfImportPromptPresenter, Func<Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? askPdf = null)
     {
+        _importProgress = importProgress;
+        _askPdf = askPdf;
         _tabSettings = tabSettings;
         _saveSettings = saveSettings;
         _askMidi = askMidi;
@@ -79,11 +87,81 @@ public sealed class MainWindowFile
         Multiselect = true,
     }, () => !inNewTab && _tabs.OpenReplacesActive);
 
-    /// <summary>File > Import > PDF or picture: asks for tab PDFs or pictures (PNG, JPEG) and imports each into a new tab through the import worker; the review list arrives as the import notice.</summary>
-    public Task ImportPdf() => PickAndOpen(new FileDialogOptions
+    /// <summary>File > Import > PDF or picture: asks for tab PDFs or pictures (PNG, JPEG), reads each in the import worker, then shows them all in
+    /// the Import PDF prompt; the chosen tracks become a new song or go into the open song (one undo step). Every file's review list arrives as the
+    /// import notice under its file name.</summary>
+    public async Task ImportPdf()
     {
-        Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = "Import PDF or picture", Filter = "Tab PDF or picture (*.pdf;*.png;*.jpg;*.jpeg)|*.pdf;*.png;*.jpg;*.jpeg", Multiselect = true,
-    }, static () => false);
+        if (_opening) return;
+        _opening = true;
+        try
+        {
+            var sources = await PickAndReadPdfs();
+            if (sources.Count == 0) return;
+            var open = HasContent(_tabs.Active) ? _tabs.Active : null;
+            var presenter = new PdfImportPromptPresenter(sources, open?.Project.Title, open?.Project.Tracks.Select(t => t.Name).ToList());
+            var plan = await (_askPdf?.Invoke(presenter, PickAndReadPdfs) ?? PdfImportPromptWindow.AskAsync(_owner as Window, presenter, PickAndReadPdfs));
+            if (plan is null || plan.Picks.Count == 0) return;
+            var notes = new List<string>();
+            if (plan.IntoOpenSong && open is not null) PdfImportMerge.IntoSong(open, plan, notes);
+            else
+            {
+                var merged = PdfImportMerge.NewSong(plan, notes);
+                ProjectValidator.Validate(merged);
+                merged.IsDirty = false;
+                var song = new SongDocument(() => null) { Project = merged, ImportSourcePath = plan.Picks[0].Source.Path };
+                song.IsNew = true;
+                song.Media.SetSourceDirectory(Path.GetDirectoryName(plan.Picks[0].Source.Path));
+                song.MarkClean();
+                _tabs.Open(song);
+            }
+            if (PdfImportMerge.Notice(plan.Sources, notes) is { } notice) _report("Imported: " + notice);
+            IdleCollection.After(Busy);
+        }
+        catch (Exception ex)
+        {
+            // Menu/key commands do not await this task; a failure is reported here and nothing changes.
+            _report.Error("Could not import: " + ex.Message);
+        }
+        finally { _opening = false; }
+    }
+
+    private static FileDialogOptions PdfDialog() => new()
+    {
+        Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = "Import PDF or picture", Filter = PdfImportPromptPresenter.FileFilter, Multiselect = true,
+    };
+
+    /// <summary>Asks for PDFs or pictures and reads each in the import worker, one after another, with a progress line and Cancel on the top bar;
+    /// a file that cannot be read is reported and left out. Empty when nothing was chosen, read, or Cancel was pressed.</summary>
+    private async Task<IReadOnlyList<PdfImportSource>> PickAndReadPdfs()
+    {
+        var chosen = await _dialogs.OpenFilesAsync(PdfDialog(), _owner);
+        var read = new List<PdfImportSource>();
+        if (chosen is null) return read;
+        using var cancel = new System.Threading.CancellationTokenSource();
+        try
+        {
+            for (var i = 0; i < chosen.Length; i++)
+            {
+                var name = Path.GetFileName(chosen[i]);
+                _importProgress?.Invoke($"Reading {name} ({i + 1} of {chosen.Length})…", cancel.Cancel);
+                try
+                {
+                    if (FilePathBoundary.RefusalReason(chosen[i]) is { } refusal) { _report.Error($"Could not open {name}: {refusal}."); continue; }
+                    var opened = await _scores.OpenAsync(chosen[i], cancel: cancel.Token);
+                    read.Add(new PdfImportSource(chosen[i], opened.Project, opened.Pdf, opened.Notice));
+                }
+                catch (OperationCanceledException) { _report("Import cancelled"); return Array.Empty<PdfImportSource>(); }
+                catch (Exception ex) { _report.Error($"Could not open {name}: {ex.Message}"); }
+            }
+        }
+        finally { _importProgress?.Invoke(null, null); }
+        return read;
+    }
+
+    /// <summary>Whether a song is worth importing into: it has a note on any track, or it was saved.</summary>
+    private static bool HasContent(SongDocument song) =>
+        song.Path is not null || song.Project.Tracks.Any(t => t.Measures.Any(m => m.Cells.Any(c => c.Notes.Count > 0)));
 
     private async Task PickAndOpen(FileDialogOptions options, Func<bool> replaceActive)
     {

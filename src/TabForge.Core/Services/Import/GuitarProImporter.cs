@@ -178,6 +178,7 @@ public static class GuitarProImporter
         context.Gp3To4 = false;
         context.MidiNotice = null;
         context.PdfNotice = null;
+        context.PdfFacts = null;
         context.ChannelBlock = null;
         context.RawMixes = null;
         context.Check();

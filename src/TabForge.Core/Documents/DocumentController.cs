@@ -11,7 +11,9 @@ using TabForge.Services.Project;
 namespace TabForge.Documents;
 
 /// <param name="Notice">Something the user should know about the opened file (e.g. its .tfaudio did not match); null when all is well.</param>
-public readonly record struct OpenedScore(SongProject Project, string? SessionPath, bool ImportedFromGuitarPro, string? Notice = null, string? SourcePath = null);
+/// <param name="Pdf">What a PDF or picture import found besides the song (the import prompt shows it); null for other files.</param>
+public readonly record struct OpenedScore(SongProject Project, string? SessionPath, bool ImportedFromGuitarPro, string? Notice = null, string? SourcePath = null,
+    PdfImportFacts? Pdf = null);
 
 // Owns: opening and creating scores into explicit documents (file read, import, session and project assembly).
 // Does not own: writing files (DocumentSaveFlow) and the window's tabs.
@@ -57,6 +59,7 @@ public sealed class DocumentController
             context.AddNoticesTo(notices);
         }
         else project = importGuitarPro(path, notices);
+        var pdf = PdfImportFacts.Take(notices);
         // A warned import may have recovered only part of the source. Keep that source separate from the saved copy.
         var sessionPath = notices.Count == 0 && path.EndsWith(".gp", StringComparison.OrdinalIgnoreCase) ? path : null;
         // The song's own title wins (also for a TabForge-embedded project); the file name only fills an empty one.
@@ -68,7 +71,7 @@ public sealed class DocumentController
             notices.Add($"{Path.GetFileName(AudioDataFile.PathFor(path))} was not applied: {Path.GetFileName(path)} holds its own TabForge project, and the .tfaudio is from an earlier save");
         else if (path.EndsWith(".gp", StringComparison.OrdinalIgnoreCase)) AudioDataFile.TryApply(project, path, notices);
         if (CoverClips(project) is { } extended) notices.Add(extended);
-        return new OpenedScore(project, sessionPath, true, notices.Count == 0 ? null : string.Join("; ", notices), path);
+        return new OpenedScore(project, sessionPath, true, notices.Count == 0 ? null : string.Join("; ", notices), path, pdf);
     }
 
     private static string? Join(string? a, string? b) => a is null ? b : b is null ? a : a + "; " + b;

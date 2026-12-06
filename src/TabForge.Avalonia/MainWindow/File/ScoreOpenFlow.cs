@@ -28,16 +28,17 @@ public sealed class ScoreOpenFlow
 
     /// <summary>Opens <paramref name="path"/> off the calling thread. Throws when the file cannot be opened or its protected import cannot start.</summary>
     /// <param name="midiMode">How a MIDI file's tracks are made (tab and notation tracks, or MIDI tracks); other files ignore it.</param>
-    public Task<OpenedScore> OpenAsync(string path, MidiImportMode midiMode = MidiImportMode.Tab)
+    /// <param name="cancel">Stops a worker import (the worker is ended; <see cref="OperationCanceledException"/>).</param>
+    public Task<OpenedScore> OpenAsync(string path, MidiImportMode midiMode = MidiImportMode.Tab, CancellationToken cancel = default)
     {
         if (!GuitarProImporter.SupportedExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
-            return Task.Run(() => _documents.Open(path));
-        return Task.Run(() => OpenInWorker(path, midiMode));
+            return Task.Run(() => _documents.Open(path), cancel);
+        return Task.Run(() => OpenInWorker(path, midiMode, cancel), cancel);
     }
 
-    private OpenedScore OpenInWorker(string path, MidiImportMode midiMode)
+    private OpenedScore OpenInWorker(string path, MidiImportMode midiMode, CancellationToken cancel)
     {
-        var context = new ImportContext(new ImportGuard(CancellationToken.None, ImportGuard.TimeBudgetFor(path))) { MidiMode = midiMode };
+        var context = new ImportContext(new ImportGuard(cancel, ImportGuard.TimeBudgetFor(path))) { MidiMode = midiMode };
         try
         {
             return _documents.Open(path, (file, notices) => ImportWorker.Import(file, _options, notices, context), context);

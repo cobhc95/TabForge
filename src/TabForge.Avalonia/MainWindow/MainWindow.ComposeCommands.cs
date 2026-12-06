@@ -258,7 +258,14 @@ public sealed partial class MainWindow
         var score = compose.Score;
         var commands = compose.Commands;
         var showStatus = shared.ShowStatus;
-        var files = new MainWindowFile(dialogs, this, songs, showStatus, () => settings?.Settings.Tabs, () => settings?.SaveSettings());
+        // A PDF import's reading line sits on the top bar with Cancel, like the other background imports.
+        var files = new MainWindowFile(dialogs, this, songs, showStatus, () => settings?.Settings.Tabs, () => settings?.SaveSettings(),
+            importProgress: (text, cancel) =>
+            {
+                if (text is null) { topBar.HideSticky(NotificationBar.ImportSource); return; }
+                topBar.Show(text, NotificationKind.Info, NoticeCategory.Info, (CommonText.Cancel, () => { cancel?.Invoke(); topBar.HideSticky(NotificationBar.ImportSource); }),
+                    source: NotificationBar.ImportSource);
+            });
         compose.File = files;
         compose.Media.Bind(songs, panes);
         compose.Media.Register(commands, compose.ContextMenus);

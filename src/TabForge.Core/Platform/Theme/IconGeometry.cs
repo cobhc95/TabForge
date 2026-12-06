@@ -86,6 +86,9 @@ public static class IconGeometry
     /// <summary>A warning triangle (the tab prompt).</summary>
     public const string Warning = "M8,2 L14.5,13.5 L1.5,13.5 Z M8,6.5 L8,9.5 M8,11.6 L8,11.7";
 
+    /// <summary>A file page with its corner folded (the Import PDF prompt's file cards).</summary>
+    public const string FilePage = "M3.5,1.5 L10,1.5 L12.5,4 L12.5,14.5 L3.5,14.5 Z M10,1.5 L10,4 L12.5,4";
+
     /// <summary>The piano roll's Glue tool (a later version): two notes joined.</summary>
     public const string ToolGlue = "M2.5,8 L6.5,8 M9.5,8 L13.5,8 M6.5,5.5 L6.5,10.5 M9.5,5.5 L9.5,10.5 M7.2,8 L8.8,8";
 
