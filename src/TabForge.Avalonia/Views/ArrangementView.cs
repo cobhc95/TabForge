@@ -57,8 +57,8 @@ public sealed partial class ArrangementView : UserControl
         // The behaviour wiring stays in the view: every subscription below runs a handler this class owns on the controls the composition built.
         // The cap follows the new rows before the window fits the pane to them: the split reads it in that same pass, not after a second one.
         _trackRows.RowsCountChanged += () => { TrackMeters.Reload(_document.Project); _trackRows.UpdateNaturalMaxHeight(); TrackRowsCountChanged?.Invoke(); };
-        // The timeline's height is set while the pane lays out; the armed layer and the row bar take it in the same pass instead of from the next LayoutUpdated.
-        Timeline.PropertyChanged += (_, e) => { if (e.Property == HeightProperty) { _trackRows.Armed.Sync(); _trackRows.Bar.Refresh(); } };
+        // The armed layer and the row scroll bar follow the timeline's height from LayoutUpdated (ArrangementTrackRows), never from a Height change
+        // inside the pane's layout pass: writing their Height/Margin/IsVisible there looped the layout at startup ("Infinite layout loop detected").
         Header.MeterMenuRequested = TrackMeters.OpenMenu;
         Input.TrackRowClicked += SelectTrackRow;
         Timeline.ClipDragPreviewChanged += ShowClipDragOnStrip;

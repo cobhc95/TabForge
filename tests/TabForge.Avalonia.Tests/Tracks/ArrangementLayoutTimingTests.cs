@@ -35,7 +35,7 @@ public class ArrangementLayoutTimingTests
     }
 
     [AvaloniaFact]
-    public void AHeightCappedPaneLaysOutTheArmedRowsAndTheAddTrackStripInOnePass()
+    public void AShrunkPaneKeepsTheAddTrackStripInsideAndTheArmedRowsFollow()
     {
         var song = Song(10, armFirst: true);
         var view = new ArrangementView(song.Project, song);
@@ -46,15 +46,20 @@ public class ArrangementLayoutTimingTests
         window.UpdateLayout();
 
         pane.Height = 240;
-        window.UpdateLayout();   // one pass: no LayoutUpdated follow-up is run before the checks
+        window.UpdateLayout();
+        // The armed layer and the row scroll bar follow from LayoutUpdated (the app's layout manager re-runs layout before the frame is drawn),
+        // never from inside the pane's layout: writing them there looped the real app's startup. One follow-up pass settles everything;
+        // the track meter column, which nothing re-measured, kept the strip out of the pane for good before it listened to the timeline's Height.
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
 
         var timeline = view.Timeline;
         var rows = timeline.TrackRowsBottom - timeline.TrackRowsTop;
-        Assert.Equal(rows, view.ArmedRows.Height, 3);
-        Assert.Equal(rows, view.ArmedRows.Bounds.Height, 3);
         var stripTop = view.AddTrackBar.TranslatePoint(new Point(0, 0), pane)!.Value.Y;
         var state = $"strip {stripTop}+{view.AddTrackBar.Bounds.Height} in pane {pane.Bounds.Height}, timeline {timeline.Bounds.Height}, rows {rows}";
         Assert.True(stripTop >= 0 && stripTop + view.AddTrackBar.Bounds.Height <= pane.Bounds.Height + 0.5, state);
+        Assert.Equal(rows, view.ArmedRows.Height, 3);
+        Assert.Equal(rows, view.ArmedRows.Bounds.Height, 3);
         window.Close();
     }
 
