@@ -12,7 +12,8 @@ internal sealed record RasterStaff(double Left, double Right, double[] Ys, bool 
 internal readonly record struct RasterVertical(double X, int Top, int Bottom, int Width);
 
 // Owns: the levels of one page picture (paper, ink, the glyph threshold by Otsu on non-paper pixels, the line threshold at 0.8 of
-//   paper), its staff lines (thin horizontal ink rows, equally spaced groups with the same ends), the kind of each staff and its vertical strokes.
+//   paper), its staff lines (thin horizontal ink rows, equally spaced groups with the same ends; a scan's dark page edge, a ledger-line
+//   row or a pale frame line is no staff line), the kind of each staff and its vertical strokes (one per double or repeat bar).
 // Does not own: decoding (PdfImageRef), glyphs (RasterGlyphs) or rhythm (RasterRhythm).
 // Tests: PdfRasterImportTests.
 /// <summary>The geometry of one page picture that everything else is measured against. Every distance is relative to the staff spacing.</summary>
@@ -137,6 +138,17 @@ internal sealed class RasterPage
         var lines = page.Lines(context);
         page.GroupStaves(lines);
         context.Check();
+        // Textured or stained paper as dark as a pale line fills the gaps of a small staff, which then reads as one thick band (or not at all):
+        // the lines are looked for again at the line level, and that reading kept when it finds staves.
+        if (page.Staves.Count == 0 || page.LineThickness >= 0.35 * page.StaffSpacing)
+        {
+            var again = new RasterPage(image) { Scale = scale };
+            again.Levels();   // the pixels are black on white by now: they are not turned again
+            again.FaintLevel = again.LineLevel;
+            again.GroupStaves(again.Lines(context));
+            if (again.Staves.Count > 0 && again.LineThickness < 0.35 * again.StaffSpacing) page = again;
+            context.Check();
+        }
         if (page.Staves.Count > 0) page.FindVerticals(context);
         return page;
     }
@@ -178,7 +190,7 @@ internal sealed class RasterPage
 
     /// <summary>Rows where thin runs of line ink (at most twice the most common line thickness tall) cover a quarter of the width, as
     /// lines: centre row, thickness and ends. Beams and note heads are thick, so they do not join the lines they cross.</summary>
-    private List<(double Y, int Left, int Right)> Lines(ImportContext context)
+    private List<RasterLine> Lines(ImportContext context)
     {
         int w = Width, h = Height;
         var runs = new int[64];
@@ -208,7 +220,7 @@ internal sealed class RasterPage
                 run = 0;
             }
         }
-        var lines = new List<(double, int, int)>();
+        var lines = new List<RasterLine>();
         var minRun = Math.Max(8, w / 100);
         var joinGap = LineThickness + 2;
         for (var y = 0; y < h; y++)
@@ -225,25 +237,81 @@ internal sealed class RasterPage
                 {
                     if (x < w && _px[y * w + x] <= FaintLevel) { if (run == 0) start = x; run = x - start + 1; gap = 0; continue; }
                     if (x < w && run > 0 && ++gap <= joinGap) continue;
-                    if (run >= minRun) { left = Math.Min(left, start); right = Math.Max(right, start + run - 1); }
+                    if (run >= minRun && !Upright(start, start + run - 1, y, 3 * thin)) { left = Math.Min(left, start); right = Math.Max(right, start + run - 1); }
                     run = 0;
                     gap = 0;
                 }
             }
-            if (y - from <= 3 * thin && right > left) lines.Add((centre / weight, left, right));
+            if (y - from <= 3 * thin && right > left) lines.Add(Measured(centre / weight, left, right, from, y));
         }
         return lines;
+    }
+
+    /// <summary>Whether most columns of a run on row <paramref name="y"/> are solid ink from <paramref name="reach"/> rows above to as far below: the dark
+    /// band a scan's page edge leaves, which crosses every row and would stretch each staff line out to the edge.</summary>
+    private bool Upright(int x0, int x1, int y, int reach)
+    {
+        if (y - reach < 0 || y + reach >= Height) return false;
+        var inked = 0;
+        for (var x = x0; x <= x1; x++)
+        {
+            var solid = true;
+            for (var r = y - reach; r <= y + reach && solid; r++) solid = _px[r * Width + x] <= FaintLevel;
+            if (solid) inked++;
+        }
+        return inked > (x1 - x0 + 1) / 2;
+    }
+
+    /// <summary>A line found on rows <paramref name="from"/> to <paramref name="to"/> (exclusive) with how much of its length holds ink and how dark.</summary>
+    private RasterLine Measured(double y, int left, int right, int from, int to)
+    {
+        int covered = 0, w = Width;
+        long dark = 0;
+        for (var x = left; x <= right; x++)
+        {
+            var least = 255;
+            for (var r = Math.Max(0, from - 1); r <= Math.Min(Height - 1, to); r++) least = Math.Min(least, _px[r * w + x]);
+            if (least > FaintLevel) continue;
+            covered++;
+            dark += Paper - least;
+        }
+        var cover = covered / (double)(right - left + 1);
+        return new RasterLine(y, left, right, cover, covered == 0 ? 0 : dark / (double)covered / Math.Max(1, Paper));
+    }
+
+    /// <summary>A staff line: its centre row, ends, the share of its length that holds ink and its mean darkness (0 paper, 1 black).</summary>
+    private readonly record struct RasterLine(double Y, int Left, int Right, double Cover, double Dark);
+
+    /// <summary>A group's end lines that are not staff lines of it: a ledger-line row over chords or a beam (much of its length bare) or a pale
+    /// frame or page edge just past the last line (far paler than the staff's lines). They are dropped while more than five lines are left (a faint top line of a notation staff
+    /// must not leave a 4-line group, which would pass for tab).</summary>
+    private static List<RasterLine> Trimmed(List<RasterLine> group)
+    {
+        bool Stray(RasterLine line, List<RasterLine> others)
+        {
+            var cover = others.Select(l => l.Cover).Order().ElementAt(others.Count / 2);
+            var dark = others.Select(l => l.Dark).Order().ElementAt(others.Count / 2);
+            // A thin line between two pixel rows paints both half grey, so only a line under 0.4 of the others' darkness is pale.
+            return line.Cover < 0.7 * cover || line.Dark < 0.4 * dark;
+        }
+        while (group.Count > 5)
+        {
+            if (Stray(group[0], group.Skip(1).ToList())) group = group.Skip(1).ToList();
+            else if (Stray(group[^1], group.Take(group.Count - 1).ToList())) group = group.Take(group.Count - 1).ToList();
+            else break;
+        }
+        return group;
     }
 
     /// <summary>Runs of 4 to 8 evenly spaced lines (each gap within 20% of the mean so far: a hand-ruled or stretched staff is uneven) with the same ends
     /// make a staff. Tab staves are told apart from notation staves by spacing: any staff with other than 5 lines
     /// sets the tab spacing; with 5-line staves only, the wider of two spacings at least 1.4 apart.</summary>
-    private void GroupStaves(List<(double Y, int Left, int Right)> lines)
+    private void GroupStaves(List<RasterLine> lines)
     {
-        var groups = new List<List<(double Y, int Left, int Right)>>();
+        var groups = new List<List<RasterLine>>();
         for (var i = 0; i < lines.Count;)
         {
-            var group = new List<(double Y, int Left, int Right)> { lines[i] };
+            var group = new List<RasterLine> { lines[i] };
             var gap = 0.0;
             for (var j = i + 1; j < lines.Count; j++)
             {
@@ -251,22 +319,39 @@ internal sealed class RasterPage
                 // One end may stray (a label or a clef's ink touching the line on its row): the other must agree.
                 if (Math.Abs(next.Left - group[0].Left) > 0.03 * Width && Math.Abs(next.Right - group[0].Right) > 0.03 * Width) continue;
                 var step = next.Y - group[^1].Y;
-                // Lines at least twice their thickness apart (a small picture's staff is about 5 pixels a space, its lines 1 to 2 thick).
-                if (gap == 0 && step >= Math.Max(3, 2 * LineThickness) && step <= Height / 4.5) gap = step;   // a cut-out of one staff is barely taller than it
+                // Lines at least 1.5 times their thickness apart (a small picture's staff is about 5 pixels a space, its lines 1 to 3 thick).
+                if (gap == 0 && step >= Math.Max(3, 1.5 * LineThickness) && step <= Height / 4.5) gap = step;   // a cut-out of one staff is barely taller than it
                 else if (gap == 0 || Math.Abs(step - gap) > 0.2 * gap) break;
                 group.Add(next);
                 if (group.Count > 2) gap = (next.Y - group[0].Y) / (group.Count - 1);
                 if (group.Count == 8) break;
             }
-            if (group.Count >= 4) { groups.Add(group); i = lines.IndexOf(group[^1]) + 1; }
+            if (group.Count >= 4) { groups.Add(Trimmed(group)); i = lines.IndexOf(group[^1]) + 1; }
             else i++;
         }
-        static double Gap(List<(double Y, int Left, int Right)> g) => (g[^1].Y - g[0].Y) / (g.Count - 1);
+        static double Gap(List<RasterLine> g) => (g[^1].Y - g[0].Y) / (g.Count - 1);
+        // A 4-line group among 5-line staves of its own spacing that mostly start with a G clef, with no group of another count, is a notation
+        // staff whose faint first or last line was missed (a worn scan, a manuscript): it gets that line back rather than turning every staff
+        // on the page into tab. Without clefs the 5-line staves may be number tablature (Italian, Spanish), and the 4-line group says tab.
+        var fives = groups.Where(g => g.Count == 5).Select(Gap).Order().ToList();
+        if (fives.Count >= 1 && groups.All(g => g.Count is 4 or 5) && groups.Any(g => g.Count == 4)
+            && 2 * groups.Count(g => g.Count == 5 && RasterGlyphs.HasClef(this, Staff(g, false))) > fives.Count)
+        {
+            var usual = fives[fives.Count / 2];
+            for (var i = 0; i < groups.Count; i++)
+                if (groups[i].Count == 4 && Math.Abs(Gap(groups[i]) - usual) <= 0.12 * usual) groups[i] = Completed(groups[i], Gap(groups[i]));
+        }
         var tabGaps = groups.Where(g => g.Count != 5).Select(Gap).Order().ToList();
         if (tabGaps.Count == 0 && groups.Count > 0)
         {
             double narrow = groups.Min(Gap), wide = groups.Max(Gap);
-            if (wide >= 1.4 * narrow) { tabGaps = groups.Select(Gap).Where(g => g >= 0.75 * wide).Order().ToList(); KindGuessed = true; }
+            // Tab under notation comes in pairs: one odd staff of another spacing (a smaller last system, a misread scan) is no tab.
+            var wides = groups.Count(g => Gap(g) >= 0.75 * wide);
+            if (wide >= 1.4 * narrow && 2 * Math.Min(wides, groups.Count - wides) >= Math.Max(wides, groups.Count - wides))
+            {
+                tabGaps = groups.Select(Gap).Where(g => g >= 0.75 * wide).Order().ToList();
+                KindGuessed = true;
+            }
         }
         if (tabGaps.Count == 0)
         {
@@ -284,11 +369,47 @@ internal sealed class RasterPage
         }
     }
 
-    private static RasterStaff Staff(List<(double Y, int Left, int Right)> lines, bool isTab)
+    /// <summary>A 4-line group with a fifth line one gap above or below, on the side whose row holds more ink.</summary>
+    private List<RasterLine> Completed(List<RasterLine> group, double gap)
+    {
+        int left = group.Min(l => l.Left), right = group.Max(l => l.Right);
+        int Ink(double y)
+        {
+            var count = 0;
+            for (var r = (int)Math.Round(y) - 1; r <= (int)Math.Round(y) + 1; r++)
+                if (r >= 0 && r < Height)
+                    for (var x = left; x <= right; x++) if (_px[r * Width + x] <= FaintLevel) count++;
+            return count;
+        }
+        double above = group[0].Y - gap, below = group[^1].Y + gap;
+        var line = group[0] with { Y = Ink(above) >= Ink(below) ? above : below };
+        return line.Y < group[0].Y ? group.Prepend(line).ToList() : group.Append(line).ToList();
+    }
+
+    private static RasterStaff Staff(List<RasterLine> lines, bool isTab)
     {
         var lefts = lines.Select(l => l.Left).Order().ToList();
         var rights = lines.Select(l => l.Right).Order().ToList();
         return new RasterStaff(lefts[lefts.Count / 2], rights[rights.Count / 2], lines.Select(l => l.Y).ToArray(), isTab);
+    }
+
+    /// <summary>The strokes of one double, final or repeat bar (":||:" draws four strokes over two spacings) kept as its first stroke: strokes that overlap
+    /// in height, each within 1.5 tab spacings of the one before, are one bar line; otherwise the bar finder, which joins only strokes within 1.5 spacings
+    /// of a bar's first stroke, makes an empty bar between the two halves of a repeat sign. A page with no tab keeps every stroke.</summary>
+    public static List<RasterVertical> OneStrokePerBar(List<RasterVertical> verticals, double tabSpacing)
+    {
+        if (tabSpacing <= 0) return verticals;
+        var kept = new List<RasterVertical>();
+        var last = new Dictionary<int, RasterVertical>();   // the latest stroke of each kept bar, by its index in kept
+        foreach (var v in verticals.OrderBy(v => v.X))
+        {
+            var bar = last.Where(p => v.X - p.Value.X <= 1.5 * tabSpacing && Math.Min(v.Bottom, p.Value.Bottom) - Math.Max(v.Top, p.Value.Top) > tabSpacing)
+                .Select(p => p.Key).DefaultIfEmpty(-1).Max();
+            if (bar >= 0) { last[bar] = v; continue; }
+            kept.Add(v);
+            last[kept.Count - 1] = v;
+        }
+        return kept;
     }
 
     /// <summary>Vertical runs of line ink at least 0.9 of a 4-line tab staff tall, adjacent columns joined; wider than half a tab spacing is no line.</summary>

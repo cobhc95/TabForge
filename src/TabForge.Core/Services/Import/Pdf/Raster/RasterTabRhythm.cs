@@ -14,8 +14,13 @@ internal static class RasterTabRhythm
     {
         var sp = tab.Spacing;
         var from = tab.Left + 1.5 * sp;
-        var blobs = new RasterBlobs(page, (int)tab.Left + 2, (int)(tab.Top - 0.5 * sp), (int)(tab.Left + 8 * sp), (int)(tab.Bottom + 0.5 * sp) + 1);
-        var clef = blobs.Blobs.Where(b => b.Left < tab.Left + 1.5 * sp && b.Height >= 0.8 * sp && b.Height <= 2.6 * sp).ToList();
+        int x0 = (int)tab.Left + 2, y0 = (int)(tab.Top - 0.5 * sp), x1 = (int)(tab.Left + 8 * sp), y1 = (int)(tab.Bottom + 0.5 * sp) + 1;
+        var blobs = new RasterBlobs(page, x0, y0, x1, y1);
+        bool Clef(RasterBlob b) => b.Left < tab.Left + 1.5 * sp && b.Height >= 0.8 * sp && b.Height <= 2.6 * sp;
+        // Lines as dark as the clef join its letters to the first frets along them (a small screenshot) or to the system's bracket: read again
+        // with the lines left out.
+        if (!blobs.Blobs.Any(b => Clef(b) && b.Width <= 2 * sp)) blobs = new RasterBlobs(page, x0, y0, x1, y1, staff: tab);
+        var clef = blobs.Blobs.Where(Clef).ToList();
         var clefRight = clef.Count > 0 ? clef.Max(b => b.Right) : tab.Left;
         if (clef.Count > 0) from = Math.Max(from, clefRight + 0.3 * sp);
         if (clef.Count == 0) return (null, from);

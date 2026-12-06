@@ -100,28 +100,43 @@ internal sealed class RasterBlobs
     public int LabelAt(int x, int y) => x < X0 || y < Y0 || x >= X0 + W || y >= Y0 + H ? 0 : Labels[(y - Y0) * W + x - X0];
 }
 
-// Owns: the glyphs of a tab staff in a page picture: digit-sized patches on a string line (0.4 to 1.0 line spacings tall, centred within
-//   0.35 of the line) with their features (also with the lines kept, and read at a fainter level), and the larger patches on the strings that
-//   are reported as unknown symbols.
+// Owns: the glyphs of a tab staff in a page picture: digit-sized patches on a string line (0.4 to 1.1 line spacings tall, centred within
+//   0.35 of the line) with their features (also with the lines kept, and read at a fainter level; a staff whose grey digits fall apart is
+//   read again at a lighter level), and the larger patches on the strings that are reported as unknown symbols. Also whether a staff
+//   starts with a G clef.
 // Does not own: telling digits apart (DigitClassifier) or joining them into frets (RasterPageReader).
 // Tests: PdfRasterImportTests.
 /// <summary>Finds the fret glyphs on one tab staff; the TAB clef at the staff's start is left out.</summary>
 internal static class RasterGlyphs
 {
+    /// <summary>The tallest a fret digit stands, in line spacings: a bold font's digits fill the whole gap between their neighbours' lines.</summary>
+    private const double Tallest = 1.1;
+
     public static (List<RasterDigit> Digits, List<double> Unknown) TabGlyphs(RasterPage page, RasterStaff tab, double? from = null)
+    {
+        var read = TabGlyphs(page, tab, from, page.GlyphLevel);
+        // Digits drawn in grey anti-aliased strokes (a small JPEG) fall apart at a glyph level set by black lines: the staff is read again
+        // between the glyph and the line level, and that reading kept when it finds more digits.
+        var lighter = (page.GlyphLevel + page.LineLevel) / 2;
+        if (lighter <= page.GlyphLevel + 8) return read;
+        var again = TabGlyphs(page, tab, from, lighter);
+        return again.Digits.Count > read.Digits.Count + Math.Max(1, read.Digits.Count / 10) ? again : read;
+    }
+
+    private static (List<RasterDigit> Digits, List<double> Unknown) TabGlyphs(RasterPage page, RasterStaff tab, double? from, int level)
     {
         var sp = tab.Spacing;
         int x0 = (int)(from ?? tab.Left + 1.5 * sp), y0 = (int)(tab.Top - 0.7 * sp), x1 = (int)tab.Right, y1 = (int)(tab.Bottom + 0.7 * sp) + 1;
-        var blobs = new RasterBlobs(page, x0, y0, x1, y1);
+        var blobs = new RasterBlobs(page, x0, y0, x1, y1, level);
         // Lines as dark as the digits (no gap left for them) join every digit to its string: read again with the lines left out.
-        if (blobs.Blobs.Any(b => b.Width > 4 * sp && b.Height > 2 * sp)) blobs = new RasterBlobs(page, x0, y0, x1, y1, staff: tab);
+        if (blobs.Blobs.Any(b => b.Width > 4 * sp && b.Height > 2 * sp)) blobs = new RasterBlobs(page, x0, y0, x1, y1, level, tab);
         var digits = new List<RasterDigit>();
         var unknown = new List<double>();
         var patches = blobs.Blobs.SelectMany(b => Stacked(blobs, tab, b)).Select(b => (Blobs: blobs, Blob: b)).ToList();
         // A patch longer than a digit lying along a string is a digit a blur or a thick line has joined to its line: read again with the lines left out.
         foreach (var (_, b) in patches.Where(p => p.Blob.Width > 1.1 * sp && p.Blob.Height <= 1.6 * sp).ToList())
         {
-            var apart = new RasterBlobs(page, b.Left, b.Top, b.Right + 1, b.Bottom + 1, staff: tab);
+            var apart = new RasterBlobs(page, b.Left, b.Top, b.Right + 1, b.Bottom + 1, level, tab);
             patches.RemoveAll(p => p.Blob == b);
             patches.AddRange(apart.Blobs.SelectMany(a => Dashes(apart, tab, a)).Where(a => a.Width <= 1.1 * sp).Select(a => (apart, a)));
         }
@@ -129,12 +144,12 @@ internal static class RasterGlyphs
         patches = patches.SelectMany(p => Dashes(p.Blobs, tab, p.Blob).Select(b => (p.Blobs, b))).ToList();
         var unjoined = Rejoin(page, tab, patches);
         patches = patches.SelectMany(p => Touching(p.Blobs, p.Blob).Select(b => (p.Blobs, b))).ToList();
-        patches = Mended(page, tab, patches);
+        patches = Mended(page, tab, patches, level);
         foreach (var (owner, b) in patches)
         {
             var line = Nearest(tab.Ys, b.CentreY);
             var onLine = Math.Abs(tab.Ys[line] - b.CentreY) <= 0.35 * sp;
-            if (b.Height >= 0.4 * sp && b.Height <= 1.0 * sp && b.Width >= 0.1 * sp && b.Width <= 1.1 * sp && onLine)
+            if (b.Height >= 0.4 * sp && b.Height <= Tallest * sp && b.Width >= 0.1 * sp && b.Width <= 1.1 * sp && onLine)
                 digits.Add(new RasterDigit(b, line, Features(page, owner, b))
                 {
                     WithLines = owner.LeavesLinesOut ? Features(page, owner, b, false) : null,
@@ -144,6 +159,15 @@ internal static class RasterGlyphs
         }
         unknown.AddRange(unjoined);
         return (digits, unknown);
+    }
+
+    /// <summary>A patch at the staff's start (within five spacings of its left end) over 1.5 times the staff's height: a G clef's sweep.</summary>
+    public static bool HasClef(RasterPage page, RasterStaff s)
+    {
+        var sp = s.Spacing;
+        var height = s.Bottom - s.Top;
+        var blobs = new RasterBlobs(page, (int)s.Left, (int)(s.Top - 2 * sp), (int)(s.Left + 5 * sp), (int)(s.Bottom + 2 * sp) + 1, staff: s);
+        return blobs.Blobs.Any(b => b.Height >= 1.5 * height && b.Width <= 3 * sp && b.Width >= 0.5 * sp);
     }
 
     /// <summary>Two digits a small or blurred picture has run together (a 16 at 150 dpi): a patch wider than 0.85 of its height whose thinnest
@@ -163,7 +187,7 @@ internal static class RasterGlyphs
     /// <summary>Digits a line left out has cut (a 2 whose foot lies on its string, a 9 split where its bowl meets the line): patches on one
     /// string whose columns overlap or touch, or a patch reaching much further to one side of its line than the other (digits are centred on their
     /// string), are read again as one patch, the lines kept, over their box made even about the line.</summary>
-    private static List<(RasterBlobs Blobs, RasterBlob Blob)> Mended(RasterPage page, RasterStaff tab, List<(RasterBlobs Blobs, RasterBlob Blob)> patches)
+    private static List<(RasterBlobs Blobs, RasterBlob Blob)> Mended(RasterPage page, RasterStaff tab, List<(RasterBlobs Blobs, RasterBlob Blob)> patches, int level)
     {
         var sp = tab.Spacing;
         var mended = new List<(RasterBlobs Blobs, RasterBlob Blob)>();
@@ -184,7 +208,7 @@ internal static class RasterGlyphs
                 }
                 double above = y - top, below = bottom - y, reach = Math.Min(0.5 * sp, Math.Max(above, below));
                 if (group.Count == 1 && Math.Min(above, below) >= 0.6 * Math.Max(above, below)) continue;
-                var again = new RasterBlobs(page, left, (int)Math.Floor(y - reach), right + 1, (int)Math.Ceiling(y + reach) + 1);
+                var again = new RasterBlobs(page, left, (int)Math.Floor(y - reach), right + 1, (int)Math.Ceiling(y + reach) + 1, level);
                 if (again.Blobs.Count == 0) continue;
                 var whole = again.Blobs.MaxBy(b => b.Pixels);
                 patches.RemoveAll(p => group.Contains(p.Blob));
@@ -204,7 +228,7 @@ internal static class RasterGlyphs
         var reach = (int)Math.Ceiling(0.2 * sp);
         var again = new RasterBlobs(page, b.Left - reach, b.Top - 1, b.Right + reach + 1, b.Bottom + 2, (page.GlyphLevel + page.LineLevel) / 2, tab);
         var whole = again.Blobs.Where(a => a.Left <= b.Right && a.Right >= b.Left && a.Top <= b.Bottom && a.Bottom >= b.Top).DefaultIfEmpty().MaxBy(a => a.Pixels);
-        return whole.Pixels == 0 || whole.Height > 1.0 * sp || whole.Width > 1.1 * sp ? null : Features(page, again, whole);
+        return whole.Pixels == 0 || whole.Height > Tallest * sp || whole.Width > 1.1 * sp ? null : Features(page, again, whole);
     }
 
     /// <summary>The columns <paramref name="x0"/> to <paramref name="x1"/> of a patch, its box shrunk to the ink there (no pixels: none).</summary>
