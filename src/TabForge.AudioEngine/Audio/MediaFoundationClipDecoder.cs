@@ -19,7 +19,7 @@ internal sealed class MediaFoundationClipDecoder : IAudioDecoder
     private const int AllStreams = unchecked((int)0xFFFFFFFE);    // MF_SOURCE_READER_ALL_STREAMS
     private const int MediaSource = unchecked((int)0xFFFFFFFF);   // MF_SOURCE_READER_MEDIASOURCE
     // How far before the place a jump is retried when Media Foundation lands after it (seconds); then the file's start.
-    private static readonly double[] EarlierBy = { 0, 1, 5, 30 };
+    private static ReadOnlySpan<double> EarlierBy => [0, 1, 5, 30];
 
     private readonly string _path;
     private IMFSourceReader? _reader;

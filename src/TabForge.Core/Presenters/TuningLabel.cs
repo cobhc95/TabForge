@@ -1,16 +1,15 @@
-using TabForge.Models;
 using TabForge.Services.Instruments;
 using TabForge.Services.Music;
 
-namespace TabForge.Score;
+namespace TabForge.Presenters;
 
 // Owns: the words of the score's tuning label: the tuning's name ("D standard", "Drop C", "Custom"), how far a whole tuning sits from the
 //     instrument's standard ("1 step down"), and the string notes low to high ("D G C F A D").
 // Does not own: drawing it (ScoreRenderer.DrawTuningBlock), the preset table (TuningPresets).
-// Tests: TabForge.Avalonia.Tests.ScoreTuningLabelTests.
-internal static class ScoreTuningLabel
+// Tests: TabForge.Avalonia.Tests.ScoreTuningLabelTests (kept beside the score that shows it).
+internal static class TuningLabel
 {
-    /// <summary>The label of <paramref name="tuning"/> (high to low, like <see cref="TrackModel.StringTunings"/>).</summary>
+    /// <summary>The label of <paramref name="tuning"/> (high to low, like a track's StringTunings).</summary>
     public static (string Name, string? Shift, string Notes) Describe(IReadOnlyList<int> tuning, bool bass)
     {
         var presets = TuningPresets.For(tuning.Count, bass).ToList();

@@ -1,6 +1,7 @@
 using System.Globalization;
 using TabForge.Models;
 using TabForge.Platform;
+using TabForge.Presenters;
 using TabForge.Playback;
 using TabForge.Services.Bars;
 using TabForge.Services.Music;
@@ -19,7 +20,7 @@ internal sealed partial class ScoreRenderer
     {
         if (!ScoreLayoutEngine.HasStringTuning(track)) return;
         // One line names the tuning (with a chip when the whole tuning is shifted from standard), the next lists the strings low to high.
-        var (name, shift, notes) = ScoreTuningLabel.Describe(track.StringTunings, track.Kind == TrackKind.Bass);
+        var (name, shift, notes) = TuningLabel.Describe(track.StringTunings, track.Kind == TrackKind.Bass);
         var x = _host.GridLeft;
         var caption = ScoreText.MakeTextIn(d, ScoreTextArea.Header, "Tuning", 10.5, faint);
         ScoreText.DrawFormatted(d, caption, x, 66);

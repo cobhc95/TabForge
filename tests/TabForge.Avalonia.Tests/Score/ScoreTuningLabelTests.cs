@@ -1,4 +1,4 @@
-using TabForge.Score;
+using TabForge.Presenters;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -11,7 +11,7 @@ public class ScoreTuningLabelTests
     [Fact]
     public void DStandardIsNamedWithAWholeStepDownChipAndItsNotesLowToHigh()
     {
-        var (name, shift, notes) = ScoreTuningLabel.Describe(new[] { 62, 57, 53, 48, 43, 38 }, bass: false);
+        var (name, shift, notes) = TuningLabel.Describe(new[] { 62, 57, 53, 48, 43, 38 }, bass: false);
         Assert.Equal("D standard", name);
         Assert.Equal("1 step down", shift);
         Assert.Equal("D G C F A D", notes);
@@ -20,7 +20,7 @@ public class ScoreTuningLabelTests
     [Fact]
     public void StandardHasNoChipAndReadsEStandard()
     {
-        var (name, shift, notes) = ScoreTuningLabel.Describe(new[] { 64, 59, 55, 50, 45, 40 }, bass: false);
+        var (name, shift, notes) = TuningLabel.Describe(new[] { 64, 59, 55, 50, 45, 40 }, bass: false);
         Assert.Equal("E standard", name);
         Assert.Null(shift);
         Assert.Equal("E A D G B E", notes);
@@ -29,7 +29,7 @@ public class ScoreTuningLabelTests
     [Fact]
     public void ADropTuningIsNamedWithoutAChip()
     {
-        var (name, shift, _) = ScoreTuningLabel.Describe(new[] { 62, 57, 53, 48, 43, 36 }, bass: false);
+        var (name, shift, _) = TuningLabel.Describe(new[] { 62, 57, 53, 48, 43, 36 }, bass: false);
         Assert.Equal("Drop C", name);
         Assert.Null(shift);
     }
@@ -37,7 +37,7 @@ public class ScoreTuningLabelTests
     [Fact]
     public void HalfStepDownDropsTheRemarkFromThePresetName()
     {
-        var (name, shift, _) = ScoreTuningLabel.Describe(new[] { 63, 58, 54, 49, 44, 39 }, bass: false);
+        var (name, shift, _) = TuningLabel.Describe(new[] { 63, 58, 54, 49, 44, 39 }, bass: false);
         Assert.Equal("Eb standard", name);
         Assert.Equal("½ step down", shift);
     }
@@ -45,8 +45,8 @@ public class ScoreTuningLabelTests
     [Fact]
     public void AnUnknownTuningIsCustomAndAFourStringBassIsComparedWithBassStandard()
     {
-        Assert.Equal("Custom", ScoreTuningLabel.Describe(new[] { 64, 60, 55, 50, 44, 41 }, bass: false).Name);
-        var bass = ScoreTuningLabel.Describe(new[] { 41, 36, 31, 26 }, bass: true);
+        Assert.Equal("Custom", TuningLabel.Describe(new[] { 64, 60, 55, 50, 44, 41 }, bass: false).Name);
+        var bass = TuningLabel.Describe(new[] { 41, 36, 31, 26 }, bass: true);
         Assert.Equal("1 step down", bass.Shift);
         Assert.Equal("D G C F", bass.Notes);
     }
