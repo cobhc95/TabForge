@@ -3,7 +3,7 @@ using NAudio.Wave;
 namespace TabForge.AudioEngine.Audio;
 
 // Owns: opening one clip file as float samples: the managed MP3/OGG decoder first; on Windows Media Foundation with an exact seek
-//     (MediaFoundationClipDecoder) for FLAC, M4A, WMA and any other compressed file; NAudio's file reader for WAV/AIFF (exact readers),
+//     (WindowsMediaFoundationClipDecoder) for FLAC, M4A, WMA and any other compressed file; NAudio's file reader for WAV/AIFF (exact readers),
 //     off Windows, and when the others reject the file.
 // Does not own: resampling, channel mixing or the stretch (ClipPlayer).
 // Tests: AudioDecoderTests (the decoder seam).
@@ -30,7 +30,7 @@ internal sealed class ClipReader : ISampleProvider, IDisposable
         if (!OperatingSystem.IsWindows()) return null;
         var ext = Path.GetExtension(path);
         if (ext.Equals(".wav", StringComparison.OrdinalIgnoreCase) || ext.Equals(".aif", StringComparison.OrdinalIgnoreCase) || ext.Equals(".aiff", StringComparison.OrdinalIgnoreCase)) return null;
-        try { return new MediaFoundationClipDecoder(path); }
+        try { return new WindowsMediaFoundationClipDecoder(path); }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidCastException or ArgumentException or IOException or UnauthorizedAccessException)
         {
             return null;   // not readable this way: NAudio's reader reports or plays it

@@ -171,8 +171,7 @@ public sealed partial class PlaybackEngine
         SetMetronomeSettings(options.Metronome, options.MetronomeVolume, options.MetronomeAccentVolume,
             options.MetronomeClickVolume, options.MetronomeAccentNote, options.MetronomeClickNote,
             options.MetronomeSubdivision);
-        _onPosition = onPosition;
-        _onFinished = onFinished;
+        _listeners = new Listeners(onPosition, onFinished);
         Speed = options.Speed <= 0 ? 1.0 : options.Speed;
 
         // Playback timelines hold candidate clicks for every supported subdivision. The scheduler

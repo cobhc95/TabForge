@@ -28,7 +28,7 @@ public sealed partial class PlaybackEngine
         var timeline = song?.Timeline;
         if (timeline is null || !_running) return;
         var ids = song!.TrackIds;
-        Volatile.Write(ref _mixTrims, new MixTrims(timeline, LiveMixLevels.Trims(project, ids)));
+        Volatile.Write(ref timeline.LiveMixTrims, LiveMixLevels.Trims(project, ids));
         var moved = send && Preferences.MixChangesSetLevel ? _sentLevels.Moved(project) : null;
         var latest = LatestChannelState(timeline, timeline.PlayFromMs, Volatile.Read(ref _currentStreamMs), -1);
         foreach (var e in timeline.ChannelSetup)
@@ -67,11 +67,6 @@ public sealed partial class PlaybackEngine
         _output.Send(e.DeviceId, e.Status, data1, data2);
     }
 
-    // The trim of the playing timeline's mix points, by its track numbers, from the live song at the last live push; read by Outgoing on the scheduler
-    // thread through one volatile reference. A timeline compiled later has the levels compiled in, so a trim made for another timeline is never used.
-    private sealed record MixTrims(ScoreTimeline Timeline, MixTrim?[] ByTrack);
-    private MixTrims? _mixTrims;
-
     // Guitar Pro 5 style: the levels as last sent, so a push knows which slider moved. Owner (UI) thread only.
     private readonly LiveMixLevels _sentLevels = new();
 
@@ -84,8 +79,8 @@ public sealed partial class PlaybackEngine
     private (int Data1, int Data2) Outgoing(ScoreTimeline timeline, ScoreEvent e, int data1, int data2, bool trimMixPoint = true)
     {
         // A mix point's volume or pan, trimmed by its track's sliders as they are now (allocation-free: one volatile read and an array index).
-        if (trimMixPoint && e.MixRaw >= 0 && (e.Status & 0xF0) == MidiStatus.ControlChange && Volatile.Read(ref _mixTrims) is { } trims
-            && ReferenceEquals(trims.Timeline, timeline) && e.TrackIndex >= 0 && e.TrackIndex < trims.ByTrack.Length && trims.ByTrack[e.TrackIndex] is { } trim)
+        if (trimMixPoint && e.MixRaw >= 0 && (e.Status & 0xF0) == MidiStatus.ControlChange && Volatile.Read(ref timeline.LiveMixTrims) is { } trims
+            && e.TrackIndex >= 0 && e.TrackIndex < trims.Length && trims[e.TrackIndex] is { } trim)
             data2 = trim.Apply(data1, e.MixRaw);
         if ((e.Status & 0xF0) == MidiStatus.ControlChange && data1 == MidiCc.Volume && !e.IsMetronome && e.TrackIndex >= 0 && Focus is { IsOn: true } focus
             && (timeline.TrackIds ?? Volatile.Read(ref _song)?.TrackIds) is { } ids && e.TrackIndex < ids.Length)

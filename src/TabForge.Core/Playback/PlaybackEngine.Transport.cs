@@ -194,8 +194,9 @@ public sealed partial class PlaybackEngine : IDisposable
 
     private void RestartKeepingState(SongProject project, PlaybackOptions opts, bool wasPaused)
     {
-        var onPosition = _onPosition ?? (_ => { });
-        var onFinished = _onFinished ?? (() => { });
+        var listeners = _listeners;
+        var onPosition = listeners.OnPosition ?? (_ => { });
+        var onFinished = listeners.OnFinished ?? (() => { });
         opts.CountIn = false; // seeks / speed / option changes mid-song never replay the count-in
         Start(project, opts, onPosition, onFinished, startPaused: wasPaused);
     }

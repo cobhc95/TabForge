@@ -228,7 +228,7 @@ public sealed partial class PlaybackEngine : IDisposable
             CurrentBar = pos.Bar;
             CurrentCell = pos.Cell;
         }
-        _onPosition?.Invoke(pos);
+        _listeners.OnPosition?.Invoke(pos);
     }
 
     private bool IsGenerationCurrent(int generation)

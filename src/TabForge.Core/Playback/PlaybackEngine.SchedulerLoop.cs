@@ -146,7 +146,7 @@ public sealed partial class PlaybackEngine
         {
             _timer.Set(false);
             PanicAsync();
-            _onFinished?.Invoke();
+            _listeners.OnFinished?.Invoke();
             return LoopStep.Break;
         }
         s.Timeline = rebuilt!;
@@ -183,7 +183,7 @@ public sealed partial class PlaybackEngine
         RestoreChannelStateAt(s.Timeline, s.Timeline.PlayFromMs, s.StartMs);
         var seekPosition = CommitPendingSeekPosition(generation, s.Timeline, seekRequest, s.StartMs);
         if (seekPosition is not { } acceptedPosition) return LoopStep.Continue;
-        _onPosition?.Invoke(acceptedPosition);
+        _listeners.OnPosition?.Invoke(acceptedPosition);
         s.Ms = s.StartMs;
         return LoopStep.Proceed;
     }
@@ -341,7 +341,7 @@ public sealed partial class PlaybackEngine
         _timer.Set(false);
         PanicAsync();
         ReportPosition(s.Report, reportMs, s.Timeline, generation);
-        _onFinished?.Invoke();
+        _listeners.OnFinished?.Invoke();
         return LoopStep.Break;
     }
 

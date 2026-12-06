@@ -59,8 +59,9 @@ public sealed partial class PlaybackEngine : IDisposable
     private double _startMs;
     /// <summary>A count-in plays before a start inside a loop: the scheduler plays it on its own thread, then starts at <see cref="_startMs"/>.</summary>
     private bool _countInBeforeStart;
-    private Action<PlaybackPosition>? _onPosition;
-    private Action? _onFinished;
+    // The start's position and finish callbacks, set together by a start and read by the scheduler.
+    private sealed record Listeners(Action<PlaybackPosition>? OnPosition, Action? OnFinished);
+    private Listeners _listeners = new(null, null);
     private int _generation;
     private int _metronomeEnabled;
     private int _metronomeVolume = 70;

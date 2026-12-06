@@ -178,6 +178,11 @@ public sealed class ScoreTimeline
     public double PlayFromMs;
     /// <summary>The start skipped performed bars or lane (clip controller) points, so the setup carries the mix and lane values chased from them (<see cref="ScoreEvent.IsChased"/>).</summary>
     public bool StartedAfterMixPoints;
+    /// <summary>
+    /// The trim of this timeline's mix points by track number, from the live song at the last live push (null until one): written on the owner thread,
+    /// read by the engine's Outgoing on the scheduler thread through one volatile read. A later timeline has the levels compiled in and starts without.
+    /// </summary>
+    public TabForge.Models.MixTrim?[]? LiveMixTrims;
 
     /// <summary>
     /// Number of same-pitch releases that still land on the next attack after gap correction.

@@ -13,7 +13,7 @@ namespace TabForge.AudioEngine.Audio;
 //     place, and decodes forward to the exact frame.
 // Does not own: the managed MP3/OGG decoders (AudioDecoders), WAV/AIFF (exact readers, ClipReader), resampling or channel mixing (ClipPlayer).
 // Tests: TabForge.Avalonia.Tests.ClipSeekFormatTests.
-internal sealed class MediaFoundationClipDecoder : IAudioDecoder
+internal sealed class WindowsMediaFoundationClipDecoder : IAudioDecoder
 {
     private const int FirstAudio = unchecked((int)0xFFFFFFFD);    // MF_SOURCE_READER_FIRST_AUDIO_STREAM
     private const int AllStreams = unchecked((int)0xFFFFFFFE);    // MF_SOURCE_READER_ALL_STREAMS
@@ -29,7 +29,7 @@ internal sealed class MediaFoundationClipDecoder : IAudioDecoder
     private long _frame;          // the frame the next Read returns
     private bool _ended;
 
-    public MediaFoundationClipDecoder(string path)
+    public WindowsMediaFoundationClipDecoder(string path)
     {
         _path = path;
         MediaFoundationApi.Startup();

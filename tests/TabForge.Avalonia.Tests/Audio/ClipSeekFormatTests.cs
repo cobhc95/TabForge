@@ -12,7 +12,7 @@ namespace TabForge.Avalonia.Tests;
 
 // Owns: the proof that an audio clip in every compressed format Windows reads (FLAC, M4A/AAC, WMA) is heard from the song position,
 //     not from the file's start: Media Foundation ignores a jump into a FLAC file (and NAudio's reader reports the asked place anyway),
-//     so the clip reader places it from the true sample times (MediaFoundationClipDecoder).
+//     so the clip reader places it from the true sample times (WindowsMediaFoundationClipDecoder).
 // Does not own: MP3 (ClipStartPositionTests), OGG (no encoder here; managed decoder, AudioDecoderTests), the song position itself.
 // Tests: this file.
 public class ClipSeekFormatTests
