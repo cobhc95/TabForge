@@ -64,12 +64,11 @@ public sealed class PdfSheetSampleTests
             var notes = tracks.Sum(t => t.Measures.Sum(m => m.Cells.Sum(c => c.Notes.Count)));
             var facts = context.PdfFacts;
             var review = context.PdfReview ?? Array.Empty<PdfReviewItem>();
-            var flagged = review.Where(r => r.Bar > 0 && r.Track <= 1).Select(r => r.Bar).ToHashSet();
             var reasons = string.Join(", ", review.Where(r => r.Bar > 0).GroupBy(r => r.Reason).OrderByDescending(g => g.Count()).Select(g => $"{g.Key}: {g.Count()}"));
             return new Row(name, category, facts?.Pages ?? 0, tracks.Count, tracks.Count == 0 ? 0 : tracks.Max(t => t.Measures.Count), notes, facts?.FlaggedBars ?? 0,
                 watch.Elapsed.TotalSeconds, facts is null ? "imported" : $"imported ({facts.Kind})", false)
             {
-                Key = PdfSheetKeys.Score(keys, name, song, flagged, log),
+                Key = PdfSheetKeys.Score(keys, name, song, review, log),
                 Reasons = reasons,
             };
         }
@@ -82,8 +81,8 @@ public sealed class PdfSheetSampleTests
             return new Row(name, category, 0, 0, 0, 0, 0, watch.Elapsed.TotalSeconds, $"refused: {ex.GetType().Name}: {ex.Message}{cause}", inner is not null && inner is not
                 (InvalidDataException or OperationCanceledException or OutOfMemoryException))
             {
-                // A refusal is told to the reader, so its bars count as flagged.
-                Key = PdfSheetKeys.Score(keys, name, null, Enumerable.Range(1, 1000).ToHashSet()),
+                // A refusal is told to the reader, so its bars count as flagged; it reads none of the key's notes.
+                Key = PdfSheetKeys.Score(keys, name, null, null, log),
             };
         }
         catch (Exception ex)
@@ -94,6 +93,7 @@ public sealed class PdfSheetSampleTests
 
     private static string KeyCell(SheetKeyScore? key) => key is null ? "no key | | "
         : key.NoMusic ? $"no music: {(key.Extra == 0 ? "none read" : $"{key.Extra} notes read")} | | {key.UnflaggedMissBars} of 1"
+        : key.Empty ? $"no notes keyed{(key.Extra > 0 ? $" (+{key.Extra} read)" : "")} | | {key.UnflaggedMissBars} of {key.Bars} bars"
         : $"{key.Right}/{key.Expected} ({100 * key.Accuracy:0.#}%{(key.Extra > 0 ? $", +{key.Extra}" : "")}) | {key.Timed}/{key.TimedOf} ({100 * key.TimedAccuracy:0.#}%) | "
           + $"{key.UnflaggedMissBars} of {key.Bars} bars";
 
@@ -132,7 +132,9 @@ public sealed class PdfSheetSampleTests
         report.AppendLine();
         report.AppendLine(keys is null ? "No answer keys found (put keys/<file>.json beside the sheets folder, or set TABFORGE_SHEET_KEYS)."
             : $"Answer keys: {keys}. Key notes = notes right / notes in the key's bars (extra notes read); in time = right and starting where the key puts them; "
-            + "unflagged = bars with a wrong, missing or extra note that the import did not flag.");
+            + "unflagged = bars with a wrong, missing or extra note that the import did not flag; key matched at = the track, start bar or octave the key was "
+            + "scored at when not the key's own track from the first bar of the key's page (PdfSheetKeys). A refused import reads none of the key's notes; "
+            + "a key with no readable bar is not scored.");
         report.AppendLine();
         report.AppendLine("| Category | Files | Imported | Refused | Not read | Bars | Notes | Flagged bars | Time (s) | Keyed | Key notes | In time | Unflagged misses |");
         report.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
@@ -146,10 +148,11 @@ public sealed class PdfSheetSampleTests
         report.AppendLine();
         var keyed = rows.Select(r => r.Key).OfType<SheetKeyScore>().ToList();
         if (keyed.Count > 0) report.AppendLine($"All keyed sheets: {KeyColumns(keyed).Replace(" | ", "; ", StringComparison.Ordinal)}.").AppendLine();
-        report.AppendLine("| File | Category | Pages | Tracks | Bars | Notes | Flagged bars | Time (s) | Key notes | In time | Unflagged misses | Result |");
-        report.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
+        report.AppendLine("| File | Category | Pages | Tracks | Bars | Notes | Flagged bars | Time (s) | Key notes | In time | Unflagged misses | Key matched at | Result |");
+        report.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var r in rows)
-            report.AppendLine($"| {Cell(r.File)} | {r.Category} | {r.Pages} | {r.Tracks} | {r.Bars} | {r.Notes} | {r.Flagged} | {r.Seconds:0.0} | {KeyCell(r.Key)} | {Cell(r.Result)} |");
+            report.AppendLine($"| {Cell(r.File)} | {r.Category} | {r.Pages} | {r.Tracks} | {r.Bars} | {r.Notes} | {r.Flagged} | {r.Seconds:0.0} | {KeyCell(r.Key)} | "
+                + $"{Cell(r.Key?.Choice ?? "")} | {Cell(r.Result)} |");
         var target = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar))!, "report.md");
         File.WriteAllText(target, report.ToString());
         _output.WriteLine("report: " + target);
