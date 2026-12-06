@@ -322,7 +322,7 @@ public static partial class GuitarProExporter
         {
             var cell = cells[i];
             var start = cell.RhythmicPosition ?? Math.Max(i, cursor);
-            GpifAutomationWriter.Collect(s.MixPoints, cell.Mix, score.Tracks.Count, project.NotationTracks.Count(), b, start / Math.Max(1, slots));
+            GpifAutomationWriter.Collect(s.MixPoints, project, cell.Mix, score.Tracks.Count, b, start / Math.Max(1, slots));
             if (IsAnnotationOnly(cell))
             {
                 if (AnnotationRest(cells, i, cursor, slots) is not { } carrier) continue;   // inside a held note: GpExportPreflight reports it

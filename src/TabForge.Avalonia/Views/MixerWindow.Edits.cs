@@ -1,6 +1,8 @@
 using System;
 using TabForge.Documents;
+using TabForge.Models;
 using TabForge.Platform;
+using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
 
@@ -38,4 +40,8 @@ public sealed partial class MixerWindow
         BeginEdit();
         Mutate(apply);
     }
+
+    /// <summary>A fader move of <paramref name="track"/>'s volume or pan: its mix points follow it or keep their level, by the "Mix changes" setting.</summary>
+    private void EditLevel(TrackModel track, Action change) =>
+        MixPointLevels.EditLevel(_project, track, MixChangeModes.SetsLevel(_settings?.Audio?.MixChanges), change);
 }

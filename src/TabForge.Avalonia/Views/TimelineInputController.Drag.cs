@@ -61,9 +61,10 @@ public sealed partial class TimelineInputController
         var volume = preview.Cell == TrackRowCells.Cell.Volume;
         var level = volume ? TrackLevel.Volume : TrackLevel.Pan;
         var rows = _selection.Tracks.Targets(_document.Project.Tracks, preview.Row);
+        var setsLevel = SlidersSetLevel();
         var changed = DocumentEdits.Run(_document, song => reset
-            ? TrackGroupEdits.ResetLevel(song, rows, level, volume ? preview.Value : preview.Value + 64)
-            : TrackGroupEdits.ShiftLevel(song, rows, level, preview.Value - TrackRowCells.SliderValue(song.Tracks[preview.Row], preview.Cell)),
+            ? TrackGroupEdits.ResetLevel(song, rows, level, volume ? preview.Value : preview.Value + 64, setsLevel)
+            : TrackGroupEdits.ShiftLevel(song, rows, level, preview.Value - TrackRowCells.SliderValue(song.Tracks[preview.Row], preview.Cell), setsLevel),
             invalidatesTimeline: false, label: volume ? "Track volume" : "Track pan").Changed;
         Repaint();
         if (changed) TrackLevelChanged?.Invoke();

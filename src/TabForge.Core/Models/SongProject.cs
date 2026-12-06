@@ -218,6 +218,13 @@ public sealed class TrackModel
     public string MidiOutputDeviceName { get; set; } = "";
     public int Volume { get; set; } = 100;
     public int Pan { get; set; } = 64;
+    /// <summary>The volume the track had when its mix points were written (import, the Mix Table): the points play scaled by <see cref="Volume"/> / this
+    /// (<see cref="MixPointLevels"/>). Null (no points, older songs): they play as written. Absent in older files.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? MixBaseVolume { get; set; }
+    /// <summary>The pan the track had when its mix points were written: their pan moves by <see cref="Pan"/> − this. Null: as written.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? MixBasePan { get; set; }
     public int Chorus { get; set; } = 0;
     public int Reverb { get; set; } = 24;
     public int Transpose { get; set; } = 0;

@@ -73,6 +73,7 @@ internal static partial class MidiToSong
             context.DamageNotice = $"{lost.Notes:N0} MIDI note{(lost.Notes == 1 ? "" : "s")} could not be written: more than two overlapping lines in a track, or no string can play them."
                 + (lost.Below is int low && context.MidiTuning == MidiTuning.Detect ? $" The lowest, {NoteNames.Name(low)}, is below every tuning tried." : "");
         context.MidiNotice = MidiImportNotice.Text(context.MidiMode, project.Tracks.Count, project.Markers.Count, lost.Controllers, lost.Tunings);
+        MixPointLevels.SetAtImport(project);   // the clips' CC7 / CC10 points play as written at the track's level, and its sliders scale them
         ProjectValidator.Validate(project);
         project.IsDirty = false;
         return project;

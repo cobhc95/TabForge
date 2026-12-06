@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Services.Import;
 
@@ -21,13 +22,23 @@ internal static class GpifAutomationWriter
     /// <summary>A volume and/or pan step (volume 0..16, pan -8..8) taking effect at a place in a bar of a track.</summary>
     internal readonly record struct MixPoint(int Track, int Bar, double Position, int? Volume, int? Pan);
 
-    /// <summary>Adds the change a cell carries (all tracks when it says so) to <paramref name="points"/>.</summary>
-    internal static void Collect(List<MixPoint> points, MixChange? mix, int track, int trackCount, int bar, double position)
+    /// <summary>
+    /// Adds the change a cell carries (all tracks when it says so) to <paramref name="points"/>, as heard: trimmed by the target track's sliders and group
+    /// (<see cref="MixPointLevels"/>), as the track's own level is written with its group. The file reopens with that level as the points' base, so it sounds the same.
+    /// </summary>
+    internal static void Collect(List<MixPoint> points, SongProject project, MixChange? mix, int track, int bar, double position)
     {
         if (mix is not { } m || m.Volume is null && m.Pan is null) return;
         var at = Math.Clamp(position, 0, 1);
-        foreach (var index in m.AllTracks ? Enumerable.Range(0, trackCount) : new[] { track })
-            points.Add(new MixPoint(index, bar, at, m.Volume, m.Pan));
+        var tracks = project.NotationTracks.ToList();
+        foreach (var index in m.AllTracks ? Enumerable.Range(0, tracks.Count) : new[] { track })
+        {
+            if (index >= tracks.Count) { points.Add(new MixPoint(index, bar, at, m.Volume, m.Pan)); continue; }
+            var trim = MixPointLevels.For(project, tracks[index]);
+            int? volume = m.Volume is int v ? GpMixerScale.MixerToStep(trim.Apply(MidiCc.Volume, v * 8)) : null;
+            int? pan = m.Pan is int p ? GpMixerScale.MixerToStep(trim.Apply(MidiCc.Pan, 64 + p * 8)) - 8 : null;
+            points.Add(new MixPoint(index, bar, at, volume, pan));
+        }
     }
 
     /// <summary>The gpif with the changes written into each track's ChannelStrip; unchanged when there are none or the text is not as expected.</summary>

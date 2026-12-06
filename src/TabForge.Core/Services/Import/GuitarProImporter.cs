@@ -151,6 +151,7 @@ public static class GuitarProImporter
         ReadMasterBarInfo(masterBars, project, context.Gp3To5, new GuitarProMixTableScanner.TempoRampFinder(data));
         ApplyHeaderKeyAndLastDoubleBar(project, masterBars, data);
         if (FileTypes.IsMusicXml(Path.GetExtension(path))) MusicXmlExtras.Apply(data, project);   // colours, mixer, mute / solo, section colours: alphaTab reads none of them from MusicXML
+        MixPointLevels.SetAtImport(project);   // the mix points play as written at the track's level, and its sliders scale them
         context.Check();
 
         if (project.Tracks.Count == 0)

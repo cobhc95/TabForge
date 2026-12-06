@@ -58,6 +58,7 @@ public sealed partial class MixerWindow : Window
     private readonly Func<int>? _masterPercent; // the process's master volume (the transport knob's value); null: the window keeps its own
     private readonly Action<int>? _setMasterPercent;
     private readonly Action? _openAudioSettings; // opens the Settings window on Audio & Plug-ins; null in the preview
+    private readonly AppSettings? _settings; // the "Mix changes" setting a fader edit follows (MixPointLevels.EditLevel); null: the default
     private readonly StackPanel _groups = new() { Name = "MixerGroups" };
     private readonly ComboBox _grouping = new() { Name = "Grouping", Width = 150, ItemsSource = MixerGrouping.Offered };
     private readonly Button _collapseAll = new() { Name = "CollapseAll", Padding = new Thickness(8, 3), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -88,6 +89,7 @@ public sealed partial class MixerWindow : Window
         _masterPercent = masterPercent;
         _setMasterPercent = setMasterPercent;
         _openAudioSettings = openAudioSettings;
+        _settings = sizing;
         _liveMixChanged = liveMixChanged is null ? null : new NextFrameCoalescer(_ui, liveMixChanged);
         Title = "Mixer";
         if (sizing is not null) PropertyChanged += (_, e) => RememberSize(sizing, saveSettings, e);

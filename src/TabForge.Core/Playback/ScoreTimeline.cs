@@ -30,6 +30,9 @@ public sealed class ScoreEvent
     public bool IsSetup;
     /// <summary>A setup message that carries the mix value chased at the start position (a mix point of the skipped bars), not the track's base; a live push keeps it.</summary>
     public bool IsChased;
+    /// <summary>A mix point's volume (CC7) or pan (CC10) as written, before its track's trim (<see cref="Models.MixPointLevels"/>); -1 for every other event.
+    /// The live send trims it again from the live track, so a slider move is heard on the points at once.</summary>
+    public int MixRaw = -1;
     /// <summary>Marks a metronome click whose note/velocity/subdivision can be selected at dispatch time.</summary>
     public bool IsMetronome;
     /// <summary>Count-in clicks remain enabled even when the playback metronome is toggled off.</summary>

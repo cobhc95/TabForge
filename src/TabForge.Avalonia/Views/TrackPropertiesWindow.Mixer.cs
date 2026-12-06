@@ -63,9 +63,12 @@ public sealed partial class TrackPropertiesWindow
     }
 
     // Runs inside the OK edit, after the fields.
+    // A moved knob is a fader edit: the track's mix points follow it or keep their level, by the "Mix changes" setting.
     private void WriteMix()
     {
-        _track.Volume = (int)_volumeKnob!.Value;
-        _track.Pan = (int)_panKnob!.Value;
+        var (volume, pan) = ((int)_volumeKnob!.Value, (int)_panKnob!.Value);
+        if (volume == _track.Volume && pan == _track.Pan) return;
+        var setsLevel = TabForge.Services.Settings.MixChangeModes.SetsLevel(_settingsGetter?.Invoke().Audio?.MixChanges);
+        TabForge.Models.MixPointLevels.EditLevel(_document?.Project, _track, setsLevel, () => (_track.Volume, _track.Pan) = (volume, pan));
     }
 }

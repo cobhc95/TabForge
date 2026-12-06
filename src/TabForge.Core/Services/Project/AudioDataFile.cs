@@ -48,7 +48,8 @@ public static class AudioDataFile
     public sealed class Contents
     {
         /// <summary>1: no per-track volume/pan (the mixer group is baked into the .gp's track volume/pan and is un-baked on apply).
-        /// 2: each track carries its own volume/pan, restored exactly.</summary>
+        /// 2: each track carries its own volume/pan, restored exactly. 3 (0.9.14): as 2, and the .gp's volume and pan changes are written as heard
+        /// (trimmed by the track's sliders and group), so the base the import gives them stays; a 2 file's changes are as written and keep their level.</summary>
         public int FormatVersion { get; set; } = 1;
         /// <summary>SHA-256 (hex) of the .gp bytes this file was saved with; "" in older files.</summary>
         public string GpSha256 { get; set; } = "";
@@ -67,7 +68,7 @@ public static class AudioDataFile
     {
         var contents = new Contents
         {
-            FormatVersion = 2,
+            FormatVersion = 3,
             GpSha256 = gpSha256,
             Mixer = project.Mixer,
             Tracks = project.Tracks.Select((t, i) => new TrackAudio { Index = i, Name = t.Name, Id = t.Id.ToString("N"), Volume = t.Volume, Pan = t.Pan,
@@ -126,7 +127,7 @@ public static class AudioDataFile
 
         // Work on a copy: nothing changes unless the result validates.
         var backup = (project.Mixer, project.Tracks.Select(t => (t.SoundSource, t.MixerGroup, t.Rig, t.MidiSound, t.AudioClips, t.Lanes)).ToList());
-        var volumePanBackup = project.Tracks.Select(t => (t.Volume, t.Pan)).ToList();
+        var volumePanBackup = project.Tracks.Select(t => (t.Volume, t.Pan, t.MixBaseVolume, t.MixBasePan)).ToList();
         project.Mixer = contents.Mixer;
         var matched = MatchTracks(project, contents, out var idMap, out var ambiguous);
         RestoreVolumePan(project, matched, gpChanged ? 1 : contents.FormatVersion);   // a changed .gp: its own volume/pan, with the group offset taken back out
@@ -143,7 +144,8 @@ public static class AudioDataFile
             project.Mixer = backup.Mixer;
             for (var i = 0; i < project.Tracks.Count; i++)
                 (project.Tracks[i].SoundSource, project.Tracks[i].MixerGroup, project.Tracks[i].Rig, project.Tracks[i].MidiSound, project.Tracks[i].AudioClips, project.Tracks[i].Lanes) = backup.Item2[i];
-            for (var i = 0; i < project.Tracks.Count; i++) (project.Tracks[i].Volume, project.Tracks[i].Pan) = volumePanBackup[i];
+            for (var i = 0; i < project.Tracks.Count; i++)
+                (project.Tracks[i].Volume, project.Tracks[i].Pan, project.Tracks[i].MixBaseVolume, project.Tracks[i].MixBasePan) = volumePanBackup[i];
             notices?.Add(NotApplied(path, "its settings are invalid"));
             return false;
         }
@@ -242,6 +244,9 @@ public static class AudioDataFile
             {
                 track.Volume = MidiLimits.Clamp(volume);
                 track.Pan = MidiLimits.Clamp(pan);
+                // Before 3 the .gp held its mix changes as written, played with the track's level: they keep playing as written.
+                if (formatVersion == 2 && track.MixBaseVolume is not null) track.MixBaseVolume = track.Volume > 0 ? track.Volume : null;
+                if (formatVersion == 2 && track.MixBasePan is not null) track.MixBasePan = track.Pan;
                 continue;
             }
             var levels = MixerGroups.LevelsFor(project, track);

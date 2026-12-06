@@ -63,6 +63,7 @@ public sealed partial class PlaybackEngine
         if (opts.Loop) opts.StartOccurrence = null;   // T1 enters a loop by bar/cell, not by a pass
         CurrentBar = opts.StartBar;
         CurrentCell = opts.StartCell;
+        _sentLevels.Remember(project);   // the levels the start compiles: a later push sends a slider moved from them (Guitar Pro 5 style)
         var snapshot = _seekRebuild.TakeSnapshot(project);   // decoded on the worker, not here
         var pending = new PendingStart(generation, project, snapshot, opts, onPosition, onFinished, startPaused);
         Volatile.Write(ref _pendingStart, pending);

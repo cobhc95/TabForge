@@ -79,6 +79,7 @@ public static class MainWindowEngineSync
             var mixPush = new TabForge.Platform.NextFrameCoalescer(AvaloniaUiThread.ForApplication(), () => PushShownMix(songs, playback));
             arrangement.Input.TrackMuteSoloToggled += mixPush.Request;
             arrangement.Input.TrackLevelChanged += mixPush.Request;
+            arrangement.Input.SlidersSetLevel = () => TabForge.Services.Settings.MixChangeModes.SetsLevel(settings.Settings.Audio?.MixChanges);
             window.Closed += (_, _) => mixPush.Cancel();
         };
     }

@@ -9,7 +9,8 @@ namespace TabForge.Playback;
 internal sealed partial class ScoreToMidiCompiler
 {
     private bool _chasing;
-    private readonly Dictionary<(int Track, int Channel, int Status, int Data1), int> _chased = new();
+    // The chased value per message, and the mix point's written value when it is a trimmed volume or pan (-1 otherwise; see ScoreEvent.MixRaw).
+    private readonly Dictionary<(int Track, int Channel, int Status, int Data1), (int Value, int MixRaw)> _chased = new();
 
     /// <summary>
     /// Folds the mix points of the performances before the start position (the same start rule as
@@ -43,18 +44,18 @@ internal sealed partial class ScoreToMidiCompiler
         finally { _chasing = false; }
     }
 
-    private void RecordChase(int channel, int statusBase, int data1, int data2, int trackIndex) =>
-        _chased[(trackIndex, channel, statusBase, statusBase is MidiStatus.ProgramChange or MidiStatus.ChannelPressure or MidiStatus.PitchBend ? 0 : data1)] = statusBase switch
+    private void RecordChase(int channel, int statusBase, int data1, int data2, int trackIndex, int mixRaw = -1) =>
+        _chased[(trackIndex, channel, statusBase, statusBase is MidiStatus.ProgramChange or MidiStatus.ChannelPressure or MidiStatus.PitchBend ? 0 : data1)] = (statusBase switch
         {
             MidiStatus.ProgramChange or MidiStatus.ChannelPressure => data1,   // one-data-byte messages: the program or pressure is the chase value
             MidiStatus.PitchBend => (data2 << 7) | (data1 & 0x7F),   // pitch bend chases as one 14-bit value
             _ => data2,
-        };
+        }, mixRaw);
 
     /// <summary>Writes the chased state over the base channel setup (appended to the setup when it has no such message, before any note is emitted).</summary>
     private void ApplyChase()
     {
-        foreach (var ((track, channel, status, data1), value) in _chased)
+        foreach (var ((track, channel, status, data1), (value, mixRaw)) in _chased)
         {
             var e = _timeline.ChannelSetup.FirstOrDefault(s => s.TrackIndex == track && s.Channel == channel
                 && (s.Status & 0xF0) == status && (status is MidiStatus.ProgramChange or MidiStatus.ChannelPressure or MidiStatus.PitchBend || s.Data1 == data1));
@@ -75,6 +76,7 @@ internal sealed partial class ScoreToMidiCompiler
             else if (status == MidiStatus.PitchBend) { e.Data1 = value & 0x7F; e.Data2 = (value >> 7) & 0x7F; }
             else e.Data2 = value;
             e.IsChased = true;
+            e.MixRaw = mixRaw;
         }
     }
 }

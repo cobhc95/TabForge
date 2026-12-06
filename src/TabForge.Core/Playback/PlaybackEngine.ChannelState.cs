@@ -6,7 +6,7 @@ namespace TabForge.Playback;
 /// <summary>
 /// Owns: the one live send of a running song's per-channel state (program, volume, pan, reverb and chorus sends): the channel setup the loop, seek and resume
 /// re-send is brought in line with the song as it is now, and the new values go to the output at once, each as the mix point in force at the playback position when the song has one (LatestChannelState);
-/// and the one choke point every timeline event's bytes pass on their way out (Outgoing: program preview, Focus Track, master).
+/// and the one choke point every timeline event's bytes pass on their way out (Outgoing: a mix point's trim by the live sliders, program preview, Focus Track, master).
 /// Does not own: the compiled setup (ScoreToMidiCompiler), the program preview override (PlaybackEngine.ProgramPreview.cs) or the plug-in track levels (the routing).
 /// Tests: VolPanLiveProbeTests, InstrumentChoiceTests, TestFocusTrackSurvivesSeek. Thread: owner (UI) thread; the setup events are written only under the output lock, where the scheduler reads them.
 /// </summary>
@@ -28,6 +28,8 @@ public sealed partial class PlaybackEngine
         var timeline = song?.Timeline;
         if (timeline is null || !_running) return;
         var ids = song!.TrackIds;
+        Volatile.Write(ref _mixTrims, new MixTrims(timeline, LiveMixLevels.Trims(project, ids)));
+        var moved = send && Preferences.MixChangesSetLevel ? _sentLevels.Moved(project) : null;
         var latest = LatestChannelState(timeline, timeline.PlayFromMs, Volatile.Read(ref _currentStreamMs), -1);
         foreach (var e in timeline.ChannelSetup)
         {
@@ -36,14 +38,17 @@ public sealed partial class PlaybackEngine
             lock (_outputGate)
             {
                 // The chased start value is the automation in force from a start after mix points: a base edit never replaces it. A flag on any other timeline is stale and cleared.
-                if (!timeline.StartedAfterMixPoints) e.IsChased = false;
+                if (!timeline.StartedAfterMixPoints) (e.IsChased, e.MixRaw) = (false, -1);
                 if (!e.IsChased)
                 {
                     if ((e.Status & 0xF0) == MidiStatus.ProgramChange) e.Data1 = value; else e.Data2 = value;
                 }
+                if (!send) continue;
+                // Guitar Pro 5 style: a moved slider is heard over the mix point in force, until the next one.
+                if (moved is not null && moved.Contains((liveTrack.Id, e.Data1)) && (e.Status & 0xF0) == MidiStatus.ControlChange) { SendValue(timeline, e, value); continue; }
                 // The setup keeps the base or chased value (a loop restart begins before the mix points); what is sent is the mix point in force at the position, else the setup.
-                var sent = latest.TryGetValue(ChannelStateKey(e), out var mix) && !mix.IsSetup ? mix : e;
-                if (send) SendState(timeline, sent);
+                // A mix point is trimmed by the live track in Outgoing, so a slider move scales the point in force.
+                SendState(timeline, latest.TryGetValue(ChannelStateKey(e), out var mix) && !mix.IsSetup ? mix : e);
             }
         }
     }
@@ -55,14 +60,33 @@ public sealed partial class PlaybackEngine
         _output.Send(e.DeviceId, e.Status, data1, data2);
     }
 
+    /// <summary>Sends <paramref name="e"/>'s controller at the track's own <paramref name="value"/> (not a mix point's), with Focus Track and the master. Caller holds the output lock.</summary>
+    private void SendValue(ScoreTimeline timeline, ScoreEvent e, int value)
+    {
+        var (data1, data2) = Outgoing(timeline, e, e.Data1, value, trimMixPoint: false);
+        _output.Send(e.DeviceId, e.Status, data1, data2);
+    }
+
+    // The trim of the playing timeline's mix points, by its track numbers, from the live song at the last live push; read by Outgoing on the scheduler
+    // thread through one volatile reference. A timeline compiled later has the levels compiled in, so a trim made for another timeline is never used.
+    private sealed record MixTrims(ScoreTimeline Timeline, MixTrim?[] ByTrack);
+    private MixTrims? _mixTrims;
+
+    // Guitar Pro 5 style: the levels as last sent, so a push knows which slider moved. Owner (UI) thread only.
+    private readonly LiveMixLevels _sentLevels = new();
+
     /// <summary>
     /// The one place a timeline event's data bytes become the bytes sent (the dispatch, the channel setup, a seek or loop restore and the live push all come here):
     /// the program preview override, then for a song track's channel volume (CC7) Focus Track for that track (found by the timeline's own track ids) and the master.
     /// The timeline always holds the song's own levels and nothing else scales them, so no start, seek, loop wrap, recompile or swap can lose or double Focus Track.
     /// The metronome and count-in clicks are never focus-scaled.
     /// </summary>
-    private (int Data1, int Data2) Outgoing(ScoreTimeline timeline, ScoreEvent e, int data1, int data2)
+    private (int Data1, int Data2) Outgoing(ScoreTimeline timeline, ScoreEvent e, int data1, int data2, bool trimMixPoint = true)
     {
+        // A mix point's volume or pan, trimmed by its track's sliders as they are now (allocation-free: one volatile read and an array index).
+        if (trimMixPoint && e.MixRaw >= 0 && (e.Status & 0xF0) == MidiStatus.ControlChange && Volatile.Read(ref _mixTrims) is { } trims
+            && ReferenceEquals(trims.Timeline, timeline) && e.TrackIndex >= 0 && e.TrackIndex < trims.ByTrack.Length && trims.ByTrack[e.TrackIndex] is { } trim)
+            data2 = trim.Apply(data1, e.MixRaw);
         if ((e.Status & 0xF0) == MidiStatus.ControlChange && data1 == MidiCc.Volume && !e.IsMetronome && e.TrackIndex >= 0 && Focus is { IsOn: true } focus
             && (timeline.TrackIds ?? Volatile.Read(ref _song)?.TrackIds) is { } ids && e.TrackIndex < ids.Length)
             data2 = focus.Scale(ids[e.TrackIndex], data2);

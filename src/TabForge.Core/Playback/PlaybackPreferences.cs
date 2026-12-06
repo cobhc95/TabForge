@@ -22,6 +22,8 @@ public sealed class PlaybackPreferences
     public bool CountInEachSection { get; set; }
     /// <summary>One bar of count-in clicks at the new spot after every seek while playing, and when resuming from a pause (follows the count-in switch).</summary>
     public bool CountInOnSeek { get; set; }
+    /// <summary>"Mix changes: Set the level (Guitar Pro 5)": a slider move is sent at once over the mix point in force, until the next one (off: the points follow the sliders).</summary>
+    public bool MixChangesSetLevel { get; set; }
     /// <summary>Loop behaviour read by the scheduler at every wrap (cheap: no recompile, no restart).</summary>
     public PlaybackEngine.LoopBehaviour Loop { get; set; } = new();
 }

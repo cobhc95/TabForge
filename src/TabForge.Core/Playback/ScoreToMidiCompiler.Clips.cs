@@ -23,14 +23,18 @@ internal sealed partial class ScoreToMidiCompiler
     private void EmitClipControllers(TrackModel track, int trackIndex, int channel, AudioClip clip, double startSec, double offsetSec, double lengthSec, double speed, double offsetMs, double fromMs)
     {
         if (clip.Controllers is not { Count: > 0 } points) return;
+        var trim = MixPointLevels.For(_project, track);
         foreach (var point in points)
         {
             if (point.StartSec < offsetSec - 1e-6 || point.StartSec >= offsetSec + lengthSec) continue;
             var atMs = (startSec + (point.StartSec - offsetSec) / speed) * 1000 * _speedScale - offsetMs;
             if (!ClipMessage(point, channel, out var statusBase, out var data1, out var data2)) continue;   // e.g. a program point on the percussion channel
+            // A CC7 / CC10 lane point is a mix point: it follows the track's sliders like the Mix Table's (MixPointLevels).
+            var mixRaw = statusBase == MidiStatus.ControlChange && data1 is MidiCc.Volume or MidiCc.Pan ? data2 : -1;
+            if (mixRaw >= 0) data2 = trim.Apply(data1, mixRaw);
             if (atMs < fromMs - 0.5)
             {
-                RecordChase(channel, statusBase, data1, data2, trackIndex);
+                RecordChase(channel, statusBase, data1, data2, trackIndex, mixRaw);
                 _clipChased = true;
                 continue;
             }
@@ -38,7 +42,7 @@ internal sealed partial class ScoreToMidiCompiler
             _timeline.Events.Add(new ScoreEvent
             {
                 TimeMs = atMs, DeviceId = OutputDeviceOf(track), Channel = channel, TrackIndex = trackIndex,
-                Status = statusBase | (channel & 0x0F), Data1 = data1, Data2 = data2,
+                Status = statusBase | (channel & 0x0F), Data1 = data1, Data2 = data2, MixRaw = mixRaw,
             });
         }
     }

@@ -206,6 +206,11 @@ public static partial class SettingsCatalog
                 "How long a previewed note sounds, in milliseconds (1000 = one second).", "preview duration ms milliseconds", "ms"),
             Int(Audio, "Note preview", "audio.letring", "Longest let-ring sustain", v => au.LetRingCapMs = v, () => au.LetRingCapMs, SettingRanges.LetRingCapMsMin, SettingRanges.LetRingCapMsMax,
                 "The longest a let-ring note keeps sounding, in milliseconds (1000 = one second).", "let ring tail limit ms milliseconds sustain drone cap", "ms"),
+            Choice(Audio, "Mixer", "audio.mixchanges", "Mix changes", v => au.MixChanges = v, () => au.MixChanges,
+                new[] { MixChangeModes.FollowSliders, MixChangeModes.SetLevel },
+                "How a track's mix changes (Mix Table volume and pan, MIDI volume and pan) meet its sliders. Follow the track sliders: a change plays as a share "
+                + "of the track's volume and moves with its pan, so the sliders always work. Set the level: a change sets the level as written, as in Guitar Pro 5; "
+                + "a slider move holds until the next change.", "mix table automation volume pan slider fader guitar pro gp5 relative absolute"),
             Number(Audio, "Note preview", "audio.vibratodepth", "Vibrato depth", v => au.NormalVibratoDepth = v, () => au.NormalVibratoDepth, 0.05, 3,
                 "How far a vibrato note bends the pitch each way, in semitones. A note can set its own (right-click, Vibrato settings).", "vibrato depth semitones st", "st", 0.01, 2),
             Number(Audio, "Note preview", "audio.widevibratodepth", "Wide vibrato depth", v => au.WideVibratoDepth = v, () => au.WideVibratoDepth, 0.05, 3,

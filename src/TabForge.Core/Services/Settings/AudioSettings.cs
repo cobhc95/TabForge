@@ -26,6 +26,8 @@ public sealed class AudioSettings
     public int PreviewLengthMs { get; set; } = 260;
     /// <summary>Let-ring tail ceiling in milliseconds.</summary>
     public int LetRingCapMs { get; set; } = 2000;
+    /// <summary>How a track's mix points meet its sliders (<see cref="MixChangeModes"/>): the points follow the sliders (default) or set the level as Guitar Pro 5 does.</summary>
+    public string MixChanges { get; set; } = MixChangeModes.FollowSliders;
     /// <summary>Vibrato depth in semitones (each way) of a note with no depth of its own: normal vibrato.</summary>
     public double NormalVibratoDepth { get; set; } = 0.38;
     /// <summary>Vibrato depth in semitones of a wide-vibrato note with no depth of its own.</summary>
@@ -66,4 +68,15 @@ public sealed class AudioSettings
     public bool LoopClearAreaOnDisable { get; set; }   // off: the Loop button keeps the region (user rule); opt-in in the loop settings
     /// <summary>Master volume applied on top of every track's volume, 0–100 percent.</summary>
     public int MasterVolume { get; set; } = 100;
+}
+
+/// <summary>The "Mix changes" choices (Settings > Playback).</summary>
+public static class MixChangeModes
+{
+    /// <summary>A mix point's volume is a share of the track's level and its pan an offset from the track's pan, so the sliders always work.</summary>
+    public const string FollowSliders = "Follow the track sliders";
+    /// <summary>A mix point sets the level as written; a slider move holds until the next mix point.</summary>
+    public const string SetLevel = "Set the level (Guitar Pro 5)";
+
+    public static bool SetsLevel(string? value) => value == SetLevel;
 }

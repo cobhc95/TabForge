@@ -243,6 +243,7 @@ public static partial class SettingsCatalog
         (Playback, "Practice", "audio.metronome audio.countin audio.speed audio.countinbars*"),
         (Playback, "Metronome", "audio.metrovolume audio.metroclick* audio.metroaccent* audio.metroaccentvolume* audio.metroclickvolume* audio.metrodivision*"),
         (Playback, "Note preview", "audio.preview audio.previewlen* audio.letring*"),
+        (Playback, "Mixer", "audio.mixchanges"),
         (Playback, "Several tabs", "tabs.playbackonswitch"),
 
         (AudioVst, "Output device", "vst.driver vst.device vst.asio.configure vst.buffer vst.samplerate vst.renderlimiter vst.asio.out* vst.asio.outlast*"

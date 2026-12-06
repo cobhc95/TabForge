@@ -220,11 +220,11 @@ public sealed partial class MixerWindow
         var pitch = Stepper(track.Transpose, v => ClickEdit(() => OnTrack(live => live.Transpose = v)), "Transposes this track by semitones");
         pitch.IsVisible = !_compact;
         Put(grid, pitch, MixerColumnLayout.Pitch);
-        Put(grid, Fader(() => MixerStripPresenter.PanSlider(Now()?.Pan ?? track.Pan), -64, 63, MixerStripPresenter.PanDefault, v => OnTrack(live => live.Pan = MixerStripPresenter.PanFromSlider(v)),
+        Put(grid, Fader(() => MixerStripPresenter.PanSlider(Now()?.Pan ?? track.Pan), -64, 63, MixerStripPresenter.PanDefault, v => OnTrack(live => EditLevel(live, () => live.Pan = MixerStripPresenter.PanFromSlider(v))),
             $"Track pan ({MixerStripPresenter.PanRange}; mouse wheel: 1 step, {TabForge.Services.Hotkeys.FixedKeys.CtrlWheel}: 8; double-click: centre)"), MixerColumnLayout.Pan);
         // The volume cell also holds the track's reverb and chorus sends (0..SendMax), each an undoable song edit like the other faders.
         var volumeCell = new StackPanel();
-        volumeCell.Children.Add(Fader(() => MixerStripPresenter.ClampVolume(Now()?.Volume ?? track.Volume), 0, MidiLimits.Max, MixerStripPresenter.VolumeDefault, v => OnTrack(live => live.Volume = MixerStripPresenter.ClampVolume(v)),
+        volumeCell.Children.Add(Fader(() => MixerStripPresenter.ClampVolume(Now()?.Volume ?? track.Volume), 0, MidiLimits.Max, MixerStripPresenter.VolumeDefault, v => OnTrack(live => EditLevel(live, () => live.Volume = MixerStripPresenter.ClampVolume(v))),
             $"Track volume (0-127; mouse wheel: 1 step, {TabForge.Services.Hotkeys.FixedKeys.CtrlWheel}: 8; double-click: 100)"));
         volumeCell.Children.Add(Fader(() => Math.Clamp(Now()?.Reverb ?? track.Reverb, 0, SendMax), 0, SendMax, MixerStripPresenter.ReverbDefault, v => OnTrack(live => live.Reverb = Math.Clamp(v, 0, SendMax)),
             $"Reverb send (0-127; mouse wheel: 1 step, {TabForge.Services.Hotkeys.FixedKeys.CtrlWheel}: 8; double-click: 24)"));

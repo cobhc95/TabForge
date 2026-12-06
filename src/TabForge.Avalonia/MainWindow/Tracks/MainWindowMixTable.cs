@@ -106,6 +106,7 @@ public static class MainWindowMixTable
                 if (tab.Cell < cells.Count) cells[tab.Cell].Mix = mix is { IsEmpty: false } ? mix : null;
             }
             BeatMix.SetTempo(project, bar, slot, result.Tempo is int bpm ? new BeatTempo(bpm, result.TempoTransitionBeats) : null);
+            MixPointLevels.SetWhereMissing(project);   // a track's first points are written at its level now: its sliders then scale them
             return true;
         });
 }

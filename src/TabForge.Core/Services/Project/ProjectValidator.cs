@@ -97,6 +97,8 @@ public static partial class ProjectValidator
             track.Pan is < 0 or > MidiLimits.Max || track.Chorus is < 0 or > MidiLimits.Max || track.Reverb is < 0 or > MidiLimits.Max ||
             track.Transpose is < -127 or > MidiLimits.Max)
             throw Invalid("A track contains numeric values outside the supported range.");
+        if (track.MixBaseVolume is < 1 or > MidiLimits.Max) track.MixBaseVolume = null;   // no usable base: the mix points play as written
+        if (track.MixBasePan is < 0 or > MidiLimits.Max) track.MixBasePan = null;
         // Channel 9 plays percussion: a pitched track saved on it moves to the first free melodic channel (its kind stays).
         if (!track.IsDrumTrack && !track.IsAudio && track.MidiChannel == 9) track.MidiChannel = NewTrackFactory.FindMidiChannel(project);
 

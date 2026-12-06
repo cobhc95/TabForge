@@ -183,6 +183,8 @@ public sealed partial class TimelineInputController
 
     /// <summary>Raised after a track's volume or pan slider changed the song (a release or a double-click reset), so the running playback takes the level at once.</summary>
     public event Action? TrackLevelChanged;
+    /// <summary>The "Mix changes" setting: true when a slider sets the level as Guitar Pro 5 does (the mix points keep their written level), see <see cref="MixPointLevels.EditLevel"/>.</summary>
+    public Func<bool> SlidersSetLevel { get; set; } = () => false;
 
     /// <summary>Raised after a drag drop changed the song (the view has been reloaded).</summary>
     public event Action? SongEdited;

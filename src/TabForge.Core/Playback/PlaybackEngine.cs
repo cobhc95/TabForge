@@ -139,6 +139,7 @@ public sealed partial class PlaybackEngine : IDisposable
         PlaybackSeekRebuild.KeepStartInsideLoop(project, options);
         if (options.Loop) options.StartOccurrence = null;   // T1 enters a loop by bar/cell, not by a pass
         // A loop compiles from its start and begins at the requested bar inside it (see PlaybackSeekRebuild.CompilerOptionsFor).
+        _sentLevels.Remember(project);   // the levels the start compiles: a later push sends a slider moved from them (Guitar Pro 5 style)
         var snapshot = _seekRebuild.TakeSnapshot(project);   // cached by content revision (every song edit, mixer included, bumps it); the timeline compiles from it and is published with it
         var timeline = snapshot.Compile(options, out var loopCompileStart);
         if (stamp != 0)

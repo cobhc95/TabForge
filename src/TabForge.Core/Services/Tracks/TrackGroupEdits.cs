@@ -40,15 +40,16 @@ public static class TrackGroupEdits
         else track.RecordArm = on;
     }
 
-    /// <summary>Moves the level of every row by <paramref name="delta"/>, each clamped to 0-127 on its own.</summary>
-    public static bool ShiftLevel(SongProject project, IEnumerable<int> rows, TrackLevel level, int delta) =>
-        SetLevels(project, rows, level, current => Math.Clamp(current + delta, 0, LevelMaximum));
+    /// <summary>Moves the level of every row by <paramref name="delta"/>, each clamped to 0-127 on its own. <paramref name="setsLevel"/>: the "Mix changes"
+    /// setting (<see cref="MixPointLevels.EditLevel"/>), whether the tracks' mix points follow the move or keep their written level.</summary>
+    public static bool ShiftLevel(SongProject project, IEnumerable<int> rows, TrackLevel level, int delta, bool setsLevel = false) =>
+        SetLevels(project, rows, level, current => Math.Clamp(current + delta, 0, LevelMaximum), setsLevel);
 
     /// <summary>Sets the level of every row to <paramref name="value"/> (MIDI 0-127).</summary>
-    public static bool ResetLevel(SongProject project, IEnumerable<int> rows, TrackLevel level, int value) =>
-        SetLevels(project, rows, level, _ => value);
+    public static bool ResetLevel(SongProject project, IEnumerable<int> rows, TrackLevel level, int value, bool setsLevel = false) =>
+        SetLevels(project, rows, level, _ => value, setsLevel);
 
-    private static bool SetLevels(SongProject project, IEnumerable<int> rows, TrackLevel level, Func<int, int> next)
+    private static bool SetLevels(SongProject project, IEnumerable<int> rows, TrackLevel level, Func<int, int> next, bool setsLevel)
     {
         var changed = false;
         foreach (var row in rows)
@@ -57,7 +58,7 @@ public static class TrackGroupEdits
             var current = level == TrackLevel.Volume ? track.Volume : track.Pan;
             var value = next(current);
             if (value == current) continue;
-            if (level == TrackLevel.Volume) track.Volume = value; else track.Pan = value;
+            MixPointLevels.EditLevel(project, track, setsLevel, () => { if (level == TrackLevel.Volume) track.Volume = value; else track.Pan = value; });
             changed = true;
         }
         return changed;

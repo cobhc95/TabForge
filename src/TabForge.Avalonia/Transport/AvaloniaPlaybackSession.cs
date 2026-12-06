@@ -327,6 +327,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
             preferences.MetronomeBoost = audio.MetronomeBoost;
             preferences.CountInAccentNote = notes.AccentNote;
             preferences.CountInClickNote = notes.ClickNote;
+            preferences.MixChangesSetLevel = TabForge.Services.Settings.MixChangeModes.SetsLevel(audio.MixChanges);
         });
         // Every later start takes the same settings (the engine's options are replaced at each start).
         _transport.SetStartTuning(options =>

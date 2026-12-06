@@ -373,13 +373,14 @@ internal sealed partial class ScoreToMidiCompiler
     private int[] _effectChannels = Array.Empty<int>();
     private int EffectChannelOf(int trackIndex) => trackIndex >= 0 && trackIndex < _effectChannels.Length ? _effectChannels[trackIndex] : -1;
 
-    /// <summary>Last value each mix-table controller was set to, per track, so a ramp starts where the previous change ended.</summary>
+    /// <summary>Last value each mix-table controller was set to (as written, before the track's trim), per track, so a ramp starts where the previous change ended.</summary>
     private readonly Dictionary<(int Track, int Controller), int> _mixLevels = new();
 
     /// <summary>
     /// Mix Table point: program change and controller values (volume CC7, pan CC10, chorus CC93,
     /// reverb CC91, phaser CC95, tremolo CC92), on this track or every track, immediately or ramped
     /// over the transition beats. These are ordinary channel-state events, so seeks and loops restore them.
+    /// Volume and pan follow the track's sliders and group (<see cref="MixPointLevels"/>): the event keeps the written value for the live send.
     /// </summary>
     private void EmitMix(MixChange mix, int trackIndex, double atMs, double beatMs)
     {
@@ -392,33 +393,33 @@ internal sealed partial class ScoreToMidiCompiler
             var channel = _channels.Length > index ? _channels[index] : target.MidiChannel;
             if (channel < 0) continue;   // an audio track without a channel has nothing to adjust
             var effect = EffectChannelOf(index);
+            var trim = MixPointLevels.For(_project, target);
             // Mix changes reach the track's effect channel too, so bent notes keep the track's sound and level.
-            void AddBoth(int statusBase, int data1, int data2, double at)
+            void AddBoth(int statusBase, int data1, int data2, double at, int raw = -1)
             {
-                Add(device, channel, statusBase, data1, data2, at, index);
-                if (effect >= 0) Add(device, effect, statusBase, data1, data2, at, index);
+                Add(device, channel, statusBase, data1, data2, at, index, raw);
+                if (effect >= 0) Add(device, effect, statusBase, data1, data2, at, index, raw);
             }
             if (mix.Program is int program && channel != ChannelAllocator.PercussionChannel)
                 AddBoth(MidiStatus.ProgramChange, MidiLimits.Clamp(program), 0, atMs);
             void Controller(int number, int? step, int current, bool pan = false)
             {
                 if (step is not int value) return;
-                // Mixer groups scale mix-table volume and offset its pan, like the track's own settings.
-                var levels = MixerGroups.LevelsFor(_project, target);
-                var end = pan ? MidiLimits.Clamp(64 + value * 8 + levels.Pan)
-                    : number == 7 ? MidiLimits.Clamp((int)Math.Round(value * 8 * levels.Volume / 100.0))
-                    : MidiLimits.Clamp(value * 8);
+                var trimmed = number is MidiCc.Volume or MidiCc.Pan;
+                var end = pan ? 64 + value * 8 : trimmed ? value * 8 : MidiLimits.Clamp(value * 8);   // volume and pan as written: the trim clamps them as they are added
                 var ramp = Math.Max(0, mix.TransitionBeats);
                 // Ramps used to start from the track's base level, jumping back after an earlier change.
                 if (_mixLevels.TryGetValue((index, number), out var last)) current = last;
                 _mixLevels[(index, number)] = end;
-                if (ramp == 0) { AddBoth(MidiStatus.ControlChange, number, end, atMs); return; }
+                void Send(int raw, double at) => AddBoth(MidiStatus.ControlChange, number, trim.Apply(number, raw), at, trimmed ? raw : -1);
+                if (ramp == 0) { Send(end, atMs); return; }
                 var steps = ramp * 4;
                 for (var s = 1; s <= steps; s++)
-                    AddBoth(MidiStatus.ControlChange, number, (int)Math.Round(current + (end - current) * s / (double)steps), atMs + beatMs * ramp * s / steps);
+                    Send((int)Math.Round(current + (end - current) * s / (double)steps), atMs + beatMs * ramp * s / steps);
             }
-            Controller(7, mix.Volume, target.Volume);
-            Controller(10, mix.Pan, target.Pan, pan: true);
+            // A ramp with no earlier change starts from the track's level, which is the base level as written.
+            Controller(7, mix.Volume, target.MixBaseVolume ?? target.Volume);
+            Controller(10, mix.Pan, target.MixBasePan ?? target.Pan, pan: true);
             Controller(93, mix.Chorus, target.Chorus);
             Controller(91, mix.Reverb, 40);
             Controller(95, mix.Phaser, 0);
@@ -426,14 +427,14 @@ internal sealed partial class ScoreToMidiCompiler
         }
     }
 
-    private void Add(int device, int channel, int statusBase, int data1, int data2, double timeMs, int trackIndex)
+    private void Add(int device, int channel, int statusBase, int data1, int data2, double timeMs, int trackIndex, int mixRaw = -1)
     {
-        if (_chasing) { RecordChase(channel, statusBase, data1, data2, trackIndex); return; }
+        if (_chasing) { RecordChase(channel, statusBase, data1, data2, trackIndex, mixRaw); return; }
         if (timeMs < 0) timeMs = 0;
         _timeline.Events.Add(new ScoreEvent
         {
             TimeMs = timeMs, DeviceId = device, Channel = channel,
-            Status = statusBase | (channel & 0x0F), Data1 = data1, Data2 = data2, TrackIndex = trackIndex
+            Status = statusBase | (channel & 0x0F), Data1 = data1, Data2 = data2, TrackIndex = trackIndex, MixRaw = mixRaw
         });
     }
 

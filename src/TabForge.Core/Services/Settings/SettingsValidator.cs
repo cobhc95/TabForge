@@ -279,6 +279,7 @@ public static class SettingsValidator
         value.CountInBars = Math.Clamp(value.CountInBars, SettingRanges.CountInBarsMin, SettingRanges.CountInBarsMax);
         value.PreviewLengthMs = Math.Clamp(value.PreviewLengthMs, SettingRanges.PreviewLengthMsMin, SettingRanges.PreviewLengthMsMax);
         value.LetRingCapMs = Math.Clamp(value.LetRingCapMs, SettingRanges.LetRingCapMsMin, SettingRanges.LetRingCapMsMax);
+        value.MixChanges = Choice(value.MixChanges, MixChangeModes.FollowSliders, MixChangeModes.FollowSliders, MixChangeModes.SetLevel);
         value.NormalVibratoDepth = InputLimits.ClampFinite(value.NormalVibratoDepth, 0.05, 3, 0.38);
         value.WideVibratoDepth = InputLimits.ClampFinite(value.WideVibratoDepth, 0.05, 3, 0.94);
         value.VibratoSpeedHz = InputLimits.ClampFinite(value.VibratoSpeedHz, 1, 12, 5.5);
