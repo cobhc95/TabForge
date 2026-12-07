@@ -87,6 +87,17 @@ public class ThemeTests
         }
     }
 
+    [AvaloniaFact]
+    public void ATextBoxPlaceholderIsDrawnAtFullOpacity()
+    {
+        // Fluent dims the placeholder part to half; the app sets it back (the muted ink is the dimming). Avalonia 12 renamed the part PART_Placeholder.
+        var box = new TextBox { PlaceholderText = "Search" };
+        var window = new Window { Content = box };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var placeholder = box.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PART_Placeholder");
+        Assert.Equal(1, placeholder.Opacity);
+    }
     [AvaloniaTheory]
     [InlineData("Button", false)]
     [InlineData("PrefsActionButton", false)]
@@ -101,7 +112,7 @@ public class ThemeTests
         var window = new Window { Content = button };
         window.Show();
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(TextRenderingMode.SubpixelAntialias, RenderOptions.GetTextRenderingMode(window));
+        Assert.Equal(TextRenderingMode.SubpixelAntialias, TextOptions.GetTextRenderingMode(window));
         var checkedSetters = 0;
         foreach (var rule in LookTable.Looks[look].Rules)
         {

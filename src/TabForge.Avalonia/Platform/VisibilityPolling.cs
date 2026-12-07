@@ -23,7 +23,7 @@ internal sealed class VisibilityPolling
         (_owner, _timer, _resumed) = (owner, timer, resumed);
         owner.AttachedToVisualTree += (_, _) => Attach();
         owner.DetachedFromVisualTree += (_, _) => Detach();
-        if (owner.GetVisualRoot() is not null) Attach();
+        if (owner.GetPresentationSource() is not null) Attach();
     }
 
     private void Attach()

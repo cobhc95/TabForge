@@ -10,7 +10,6 @@ using TabForge.Presenters;
 using TabForge.Services.Hotkeys;
 using TabForge.Services.Settings;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

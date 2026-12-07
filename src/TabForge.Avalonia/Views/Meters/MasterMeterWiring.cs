@@ -30,6 +30,6 @@ public static class MasterMeterWiring
         Func<bool> onTick = () => meter.Tick(clock.Elapsed.TotalMilliseconds);
         meter.AttachedToVisualTree += (_, _) => tick.SubscribeAuto(onTick);
         meter.DetachedFromVisualTree += (_, _) => tick.UnsubscribeAuto(onTick);
-        if (meter.GetVisualRoot() is not null) tick.SubscribeAuto(onTick);
+        if (meter.GetPresentationSource() is not null) tick.SubscribeAuto(onTick);
     }
 }

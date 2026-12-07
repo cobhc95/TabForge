@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -103,7 +104,7 @@ internal static class Stage15FullDiskKit
 /// <summary>A test that only runs when <see cref="Stage15FullDiskKit.Variable"/> points at a small, disposable volume.</summary>
 internal sealed class Stage15FullDiskFactAttribute : FactAttribute
 {
-    public Stage15FullDiskFactAttribute()
+    public Stage15FullDiskFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (Stage15FullDiskKit.Folder is null)
             Skip = $"{Stage15FullDiskKit.Variable} must name a writable volume of at most 64 MiB (never the owner's disk)";

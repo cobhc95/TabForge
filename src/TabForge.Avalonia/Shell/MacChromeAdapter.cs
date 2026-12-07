@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Platform;
 using TabForge.Avalonia.Platform;
 
 namespace TabForge.Avalonia.Shell;
@@ -10,8 +9,6 @@ namespace TabForge.Avalonia.Shell;
 /// <summary>The window chrome on macOS.</summary>
 public sealed class MacChromeAdapter : AvaloniaWindowChrome
 {
-    public MacChromeAdapter(Window window) : base(window)
-    {
-        window.ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.PreferSystemChrome | ExtendClientAreaChromeHints.OSXThickTitleBar;
-    }
+    // Avalonia 12 keeps the native traffic lights of an extended window and sizes the thick title bar from the height hint (TitleBarView).
+    public MacChromeAdapter(Window window) : base(window) { }
 }

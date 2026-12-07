@@ -34,7 +34,7 @@ internal sealed class CaptureImage
         AvaloniaDrawContext.WithClipsSkipped(scale != 1, () => target.Render(visual));   // Avalonia drops what is drawn after a clip when a bitmap renders at another scale (see the flag)
         using var readback = new WriteableBitmap(size, dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
         using var locked = readback.Lock();
-        target.CopyPixels(locked, AlphaFormat.Premul);
+        target.CopyPixels(locked);
         var bytes = new byte[size.Width * size.Height * 4];
         for (var y = 0; y < size.Height; y++)
             Marshal.Copy(locked.Address + y * locked.RowBytes, bytes, y * size.Width * 4, size.Width * 4);
@@ -76,7 +76,7 @@ internal sealed class CaptureImage
             for (var y = 0; y < Height; y++)
                 Marshal.Copy(straight, y * Width * 4, locked.Address + y * locked.RowBytes, Width * 4);
         }
-        bitmap.Save(path);
+        bitmap.Save(path, PngBitmapEncoderOptions.Default);
     }
 
     /// <summary>The pixels with the colour divided by the alpha again (the render holds premultiplied colour, a PNG straight colour); opaque pixels are copied as they are.</summary>

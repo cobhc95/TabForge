@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -15,7 +16,6 @@ using TabForge.Rendering;
 using TabForge.Services.Settings;
 using TabForge.Services.Tracks;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -238,7 +238,7 @@ public sealed class Native64EngineCrashTests
 /// <summary>A test that needs a real Synth1 64-bit build (TABFORGE_SYNTH1_VST64); never committed.</summary>
 internal sealed class RealSynth1FactAttribute : FactAttribute
 {
-    public RealSynth1FactAttribute()
+    public RealSynth1FactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The native 64-bit VST2 route is Windows-only";
         else

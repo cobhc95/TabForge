@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.Media.Imaging;
 using TabForge.Audio.Metering;
 using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Platform;
@@ -112,7 +113,7 @@ public class MasterMeterBarTests
         {
             Directory.CreateDirectory(dir);
             using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.");
-            frame.Save(Path.Combine(dir, "transport-bar-narrow-wrapped.png"));
+            frame.Save(Path.Combine(dir, "transport-bar-narrow-wrapped.png"), PngBitmapEncoderOptions.Default);
         }
         window.Close();
     }
@@ -142,7 +143,7 @@ public class MasterMeterBarTests
         popup.Panel.Measure(global::Avalonia.Size.Infinity);   // size the shot to the content, not to the first-open bounds
         popup.Panel.Arrange(new Rect(popup.Panel.DesiredSize));
         var size = new PixelSize((int)popup.Panel.DesiredSize.Width + 40, (int)popup.Panel.DesiredSize.Height + 40);
-        using (var bitmap = new global::Avalonia.Media.Imaging.RenderTargetBitmap(size)) { bitmap.Render(popup.Panel); bitmap.Save(shot); }
+        using (var bitmap = new global::Avalonia.Media.Imaging.RenderTargetBitmap(size)) { bitmap.Render(popup.Panel); bitmap.Save(shot, PngBitmapEncoderOptions.Default); }
         Assert.Equal(3, changes);
         popup.Close();
         window.Close();
@@ -165,7 +166,7 @@ public class MasterMeterBarTests
             using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.");
             var name = "transport-bar-master-meter-" + (light ? "light" : "dark") + ".png";
             var path = DialogTestKit.RenderPath(nameof(MasterMeterBarTests), name);
-            frame.Save(path);
+            frame.Save(path, PngBitmapEncoderOptions.Default);
             Assert.True(new FileInfo(path).Length > 0);
             if (Environment.GetEnvironmentVariable("TABFORGE_SHOT_DIR") is { Length: > 0 } dir)
             {

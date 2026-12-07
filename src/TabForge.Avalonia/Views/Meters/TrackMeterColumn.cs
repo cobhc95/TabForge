@@ -194,7 +194,7 @@ public sealed class TrackMeterColumn : Control
 
     private int _renders;
 
-    private double PixelsPerDip => (VisualRoot as TopLevel)?.RenderScaling ?? 1;
+    private double PixelsPerDip => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
 
     private MasterMeterModel ModelOf(TrackModel track)
     {

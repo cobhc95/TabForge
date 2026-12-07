@@ -61,7 +61,7 @@ public class InstrumentPanelKeyboardFocusTests
         view.NotePicked += picks.Add;
         Press(view, Key.Down);
         Press(view, Key.Enter);
-        global::Avalonia.Controls.TopLevel.GetTopLevel(view)!.FocusManager!.ClearFocus();   // the score took the focus, so no key-up arrived
+        global::Avalonia.Controls.TopLevel.GetTopLevel(view)!.FocusManager!.Focus(null);   // the score took the focus, so no key-up arrived
         view.Focus();
         Press(view, Key.Enter);
         Assert.Equal(2, picks.Count);

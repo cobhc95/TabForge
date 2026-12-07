@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -8,7 +9,6 @@ using System.Threading;
 using TabForge.Avalonia.Platform;
 using TabForge.Services.Import;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -30,7 +30,7 @@ public sealed class PdfSheetSampleTests
 
     private sealed class SheetSampleFactAttribute : FactAttribute
     {
-        public SheetSampleFactAttribute()
+        public SheetSampleFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
         {
             if (Environment.GetEnvironmentVariable(Variable) is not { Length: > 0 })
                 Skip = Variable + " is not set (the sample sheets are not in the repo)";

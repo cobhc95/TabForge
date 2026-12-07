@@ -31,7 +31,7 @@ public sealed class LeftStripCustomizeWindow : Window
     private readonly ObservableCollection<string> _on = new();
     private readonly ListBox _available = new() { Name = "AvailableList", Width = ChromeMetrics.LeftStripListWidth };
     private readonly ListBox _strip = new() { Name = "StripList", Width = ChromeMetrics.LeftStripListWidth };
-    private readonly TextBox _search = new() { Name = "SearchBox", Watermark = "Search", Margin = new Thickness(0, 0, 0, Gap) };
+    private readonly TextBox _search = new() { Name = "SearchBox", PlaceholderText = "Search", Margin = new Thickness(0, 0, 0, Gap) };
     private readonly RadioButton _left = new() { Content = "Left vertical", GroupName = "StripPosition" };
     private readonly RadioButton _beside = new() { Content = "Beside menus", GroupName = "StripPosition" };
     private readonly RadioButton _right = new() { Content = "Right vertical", GroupName = "StripPosition" };

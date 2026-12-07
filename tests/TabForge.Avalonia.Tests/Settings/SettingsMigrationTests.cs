@@ -5,7 +5,8 @@ using Xunit;
 
 namespace TabForge.Avalonia.Tests;
 
-// Owns: the "move to the next note after writing" settings migration (old AutoAdvance files take the new default once).
+// Owns: the "move to the next note after writing" settings migration (old AutoAdvance files take the new default once) and the one-time move of the
+//     Mixer and Help window sizes from scaled to inner DIPs.
 // Does not own: the settings values (AppSettings, EditingSettings) or the settings file I/O (SettingsFileService, AppSettingsStore).
 // Tests: this class.
 public sealed class SettingsMigrationTests : IDisposable
@@ -97,6 +98,28 @@ public sealed class SettingsMigrationTests : IDisposable
 
         Assert.False(loaded.Editing.MoveToNextNoteAfterWriting);
         Assert.Equal(1, loaded.Editing.MoveToNextNoteVersion);
+    }
+
+    [Fact]
+    public void ScaledMixerAndHelpSizesBecomeInnerSizesOnceAtTheUsersOwnScale()
+    {
+        // Saved at the user's interface size 1.5: the window was 1.5 times its inner size.
+        const string old = "{\"MixerWindowWidth\":1080,\"MixerWindowHeight\":720,\"HelpWindowWidth\":1500,\"HelpWindowHeight\":1200,"
+            + "\"Appearance\":{\"UiScale\":1.5,\"UiScaleUserOverridden\":true}}";
+        var first = SettingsFileService.Load(Write("old.json", old));
+        Assert.Equal((720d, 480d, 1000d, 800d), (first.MixerWindowWidth, first.MixerWindowHeight, first.HelpWindowWidth, first.HelpWindowHeight));
+        Assert.Equal(1, first.InnerWindowSizesVersion);
+        var second = SettingsFileService.Load(WriteBytes("migrated.json", SettingsFileService.SerializeToBytes(first)));
+        Assert.Equal((720d, 480d, 1000d, 800d), (second.MixerWindowWidth, second.MixerWindowHeight, second.HelpWindowWidth, second.HelpWindowHeight));
+    }
+
+    [Fact]
+    public void ScaledSizesSavedWhileTheSizeFollowedTheMonitorGoBackToTheDefaults()
+    {
+        // The monitor's scale is not in the file, so the inner size cannot be known: the defaults are used instead of a wrong size.
+        var loaded = SettingsFileService.Load(Write("old.json", "{\"MixerWindowWidth\":1080,\"HelpWindowHeight\":1200,\"Appearance\":{\"UiScale\":1.25,\"UiScaleUserOverridden\":false}}"));
+        var defaults = new AppSettings();
+        Assert.Equal((defaults.MixerWindowWidth, defaults.HelpWindowHeight), (loaded.MixerWindowWidth, loaded.HelpWindowHeight));
     }
 
     [Fact]

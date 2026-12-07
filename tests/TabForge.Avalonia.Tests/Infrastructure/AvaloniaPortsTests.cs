@@ -45,7 +45,7 @@ public class AvaloniaPortsTests
             draw.DrawText(draw.Text("Ab", "Arial", 12, ink, 1), 10, 48);
         }
         var png = Path.Combine(Path.GetTempPath(), $"tf-avalonia-ports-{Guid.NewGuid():N}.png");
-        bitmap.Save(png);
+        bitmap.Save(png, PngBitmapEncoderOptions.Default);
         Assert.True(new FileInfo(png).Length > 0);
     }
 }

@@ -60,7 +60,10 @@ public sealed partial class PresetManagerWindow : Window
     private readonly PresetManagerActions _actions;
     private readonly ListBox _tree = new() { BorderThickness = new Thickness(0), Name = "PresetCatalogKinds" };
     private readonly ListBox _list = new() { BorderThickness = new Thickness(0), SelectionMode = SelectionMode.Multiple, Name = "PresetList" };
-    private readonly TextBox _search = new() { Width = SearchWidth, Height = SearchHeight, Watermark = "Search all presets", VerticalContentAlignment = VerticalAlignment.Center, Name = "SearchPresets" };
+    private readonly TextBox _search = new()
+    {
+        Width = SearchWidth, Height = SearchHeight, PlaceholderText = "Search all presets", VerticalContentAlignment = VerticalAlignment.Center, Name = "SearchPresets",
+    };
     private readonly TextBlock _heading = new() { FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Name = "Heading" };
     private readonly TextBlock _message = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(RowPadding, MessageMarginY), IsVisible = false, Name = "Message" };
     private readonly TextBlock _empty = new() { Margin = new Thickness(EmptyMargin), TextWrapping = TextWrapping.Wrap, Name = "Empty" };

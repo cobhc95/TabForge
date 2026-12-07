@@ -6,6 +6,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.Styling;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Commands;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
@@ -48,7 +49,7 @@ public class TransportBarViewTests
         var groups = ((WrapPanel)bar.Child!).Children.OfType<StackPanel>().ToList();
         Assert.Same(bar.MasterVolumeKnob, groups[^2].Children.Last());
         using var frame = window.CaptureRenderedFrame();
-        frame!.Save(Path.Combine(DialogTestKit.RenderDirectory(nameof(TransportBarViewTests)), light ? "transport-light.png" : "transport-dark.png"));
+        frame!.Save(Path.Combine(DialogTestKit.RenderDirectory(nameof(TransportBarViewTests)), light ? "transport-light.png" : "transport-dark.png"), PngBitmapEncoderOptions.Default);
         window.Close();
     }
 

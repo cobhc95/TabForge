@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -7,7 +7,6 @@ using SkiaSharp;
 using TabForge.Avalonia.Platform;
 using TabForge.Services.Import;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

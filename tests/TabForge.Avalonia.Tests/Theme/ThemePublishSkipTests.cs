@@ -6,7 +6,6 @@ using Avalonia.Styling;
 using TabForge.Avalonia.Platform;
 using TabForge.Services.Settings;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Platform.Theme;
@@ -149,7 +150,7 @@ public class HoverSurfaceContrastTests
     {
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.");
         using var bytes = new MemoryStream();
-        frame.Save(bytes);
+        frame.Save(bytes, PngBitmapEncoderOptions.Default);
         return bytes.ToArray();
     }
 }

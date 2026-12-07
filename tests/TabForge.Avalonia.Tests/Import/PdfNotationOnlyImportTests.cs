@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Models;
@@ -15,7 +16,6 @@ using TabForge.Services.Import;
 using TabForge.Services.Music;
 using TabForge.Services.Settings;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -49,7 +49,7 @@ public sealed class PdfNotationOnlyImportTests
         var preview = ScorePdfExport.Preview(document, new AppSettings(), new ScorePdfExportChoice(new[] { 0 }, ScorePdfOutput.Parts, NotationMode.StaffOnly), scale);
         using var page = preview.FirstPage ?? throw new InvalidOperationException(preview.Problem ?? "no preview");
         var path = Path.Combine(Path.GetTempPath(), $"tf-notation-{Guid.NewGuid():N}.png");
-        page.Save(path);
+        page.Save(path, PngBitmapEncoderOptions.Default);
         return path;
     }
 

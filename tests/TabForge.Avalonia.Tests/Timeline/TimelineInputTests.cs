@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Avalonia;
@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Styling;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
@@ -44,7 +45,7 @@ public class TimelineInputTests
     {
         var dir = DialogTestKit.RenderDirectory(nameof(TimelineInputTests));
         using var frame = w.CaptureRenderedFrame();
-        frame!.Save(Path.Combine(dir, name + ".png"));
+        frame!.Save(Path.Combine(dir, name + ".png"), PngBitmapEncoderOptions.Default);
     }
 
     [AvaloniaFact]

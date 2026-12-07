@@ -21,7 +21,7 @@ public sealed class PreferencesSearchBar : Border
     public TextBox Box { get; } = new()
     {
         Name = "SearchBox", Classes = { AvaloniaFormControlStyles.PrefsFieldClass }, Padding = new Thickness(6, 0), VerticalContentAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
-        Watermark = "Search settings, e.g. theme, audio device, metronome",
+        PlaceholderText = "Search settings, e.g. theme, audio device, metronome",
     };
 
     public ComboBox Category { get; } = new()

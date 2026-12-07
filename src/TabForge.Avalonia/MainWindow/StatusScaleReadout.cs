@@ -81,7 +81,7 @@ internal sealed class StatusScaleReadout
         if (!Pick.HasResult) Pick.Recompute(Pick.Project, 0);
         if (!Pick.HasResult) return false;
         _popup?.Close();
-        var wide = (global::Avalonia.VisualTree.VisualExtensions.GetVisualRoot(anchor) as global::Avalonia.Controls.TopLevel)?.ClientSize.Width >= ScalePopupLayout.WideThreshold;
+        var wide = global::Avalonia.Controls.TopLevel.GetTopLevel(anchor)?.ClientSize.Width >= ScalePopupLayout.WideThreshold;
         _popup = new ScalePanel(FretboardHost(wide));
         _popup.OpenAbove(anchor);
         return true;

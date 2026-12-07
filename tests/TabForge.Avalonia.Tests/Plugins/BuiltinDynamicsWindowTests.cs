@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using TabForge.Audio.Contracts.Builtin;
 using TabForge.Audio.Contracts.Plugins;
 using TabForge.AudioEngine.Builtin;
@@ -38,7 +39,7 @@ public sealed class BuiltinDynamicsWindowTests
         Dispatcher.UIThread.RunJobs();
         using var frame = window.CaptureRenderedFrame();
         var dir = Environment.GetEnvironmentVariable("TABFORGE_SHOTS_DIR") is { Length: > 0 } custom ? Directory.CreateDirectory(custom).FullName : DialogTestKit.RenderDirectory(nameof(BuiltinDynamicsWindowTests));
-        frame!.Save(Path.Combine(dir, name + ".png"));
+        frame!.Save(Path.Combine(dir, name + ".png"), PngBitmapEncoderOptions.Default);
     }
 
     [AvaloniaTheory]

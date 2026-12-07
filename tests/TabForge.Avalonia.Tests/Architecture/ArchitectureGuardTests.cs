@@ -611,13 +611,13 @@ public sealed class ArchitectureGuardTests
     // An obsolete API is silenced only in these files, each for the one API named: a pragma elsewhere would also hide the next obsolete API used there.
     private static readonly string[] ObsoleteSilencedIn =
     {
-        DragAdapter,   // Avalonia's IDataObject drag API: every read of drag data goes through this file, so the move to the new drag API is here only
         AppSource + "Platform/AvaloniaUiThread.cs",   // DispatcherPriority.DataBind
         CoreSource + "Services/Export/GuitarProExporter.cs",   // alphaTab's master-bar double bar
         CoreSource + "Services/Export/LegacyGp/LegacyGpWriter.MasterBars.cs",   // alphaTab's master-bar double bar
     };
     private static readonly Regex ObsoleteSilencedPattern = new(@"#pragma\s+warning\s+disable\b[^\n]*\bCS0618\b", RegexOptions.Compiled);
-    private static readonly Regex DragDataPattern = new(@"\bI?DataObject\b", RegexOptions.Compiled);
+    // A drag's data (DragEventArgs.DataTransfer) or a drag start; the clipboard's DataTransfer is not a drag.
+    private static readonly Regex DragDataPattern = new(@"\.DataTransfer\b|\bDoDragDrop(?:Async)?\b", RegexOptions.Compiled);
 
     [Fact]
     public void ObsoleteApisAreSilencedOnlyInTheListedFilesAndDragDataIsReadInOne()
@@ -630,7 +630,7 @@ public sealed class ArchitectureGuardTests
         var extra = silenced.Keys.Except(ObsoleteSilencedIn).Order(StringComparer.Ordinal).ToList();
         Assert.True(extra.Count == 0, "CS0618 is silenced outside the allow-list (use the current API, or go through the listed file):\n" + string.Join("\n", extra));
         var named = drags.Keys.Where(rel => rel != DragAdapter).Order(StringComparer.Ordinal).ToList();
-        Assert.True(named.Count == 0, "Drag data is read only through DroppedFileUris; these files name IDataObject / DataObject:\n" + string.Join("\n", named));
+        Assert.True(named.Count == 0, "Drag data is read only through DroppedFileUris; these files read a drag's DataTransfer or start a drag:\n" + string.Join("\n", named));
     }
 
     [Fact]

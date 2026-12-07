@@ -7,7 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using TabForge.Avalonia.Metrics;
-using Xunit.Sdk;
+using Xunit.v3;
 
 [assembly: TabForge.Avalonia.Tests.TestWindowJanitor]
 
@@ -37,7 +37,7 @@ internal sealed class TestWindowJanitorAttribute : BeforeAfterTestAttribute
         Window.WindowClosedEvent.AddClassHandler<Window>((window, _) => Open.Remove(window), RoutingStrategies.Direct);
     }
 
-    public override void After(MethodInfo methodUnderTest)
+    public override void After(MethodInfo methodUnderTest, IXunitTest test)
     {
         // A plain [Fact] runs on a pool thread and opened no window: touching Dispatcher.UIThread from there would create the dispatcher on the wrong thread.
         if (!methodUnderTest.GetCustomAttributes(true).Any(a => a.GetType().Name.StartsWith("Avalonia", StringComparison.Ordinal))) return;

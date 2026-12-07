@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Styling;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Models;
@@ -75,7 +76,7 @@ public class InstrumentPanelViewTests
                 view.Kind = kind;
                 using var frame = window.CaptureRenderedFrame();
                 Assert.NotNull(frame);
-                frame!.Save(Path.Combine(dir, $"playing-{kind.ToString().ToLowerInvariant()}-{theme}.png"));
+                frame!.Save(Path.Combine(dir, $"playing-{kind.ToString().ToLowerInvariant()}-{theme}.png"), PngBitmapEncoderOptions.Default);
             }
             window.Content = null;
             window.Close();
@@ -101,7 +102,7 @@ public class InstrumentPanelViewTests
                 view.Kind = kind;
                 using var frame = window.CaptureRenderedFrame();
                 Assert.NotNull(frame);
-                frame!.Save(Path.Combine(dir, $"{kind.ToString().ToLowerInvariant()}-{theme}.png"));
+                frame!.Save(Path.Combine(dir, $"{kind.ToString().ToLowerInvariant()}-{theme}.png"), PngBitmapEncoderOptions.Default);
             }
             window.Content = null;
             window.Close();

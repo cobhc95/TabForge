@@ -11,6 +11,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Platform.Theme;
@@ -102,7 +103,7 @@ public class ChordFinderWindowTests
 
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.");
         var path = DialogTestKit.RenderPath(nameof(ChordFinderWindowTests), $"chord-finder-{themeName}.png");
-        frame.Save(path);
+        frame.Save(path, PngBitmapEncoderOptions.Default);
         Assert.True(new FileInfo(path).Length > 0);
 
         window.Close();

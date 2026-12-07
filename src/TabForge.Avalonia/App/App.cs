@@ -49,10 +49,10 @@ public sealed class App : Application
         Styles.Add(AvaloniaArrangementSlider.Build());
         Styles.Add(AvaloniaMenuTemplates.Build());
         Styles.Add(AvaloniaLooks.Build().Styles);
-        // Fluent paints a text box's watermark at half opacity, which drops the placeholder token (the muted ink) under AA contrast; the token itself is the dimming.
+        // Fluent paints a text box's placeholder at half opacity, which drops the placeholder token (the muted ink) under AA contrast; the token itself is the dimming.
         TemplatedControl.TemplateAppliedEvent.AddClassHandler<TextBox>((_, e) =>
         {
-            if (e.NameScope.Find<TextBlock>("PART_Watermark") is { } watermark) watermark.Opacity = 1;
+            if (e.NameScope.Find<TextBlock>("PART_Placeholder") is { } placeholder) placeholder.Opacity = 1;
         });
         // Sub-pixel (ClearType-style) text anti-aliasing for every control; greyscale looks heavier and blurred.
         // The menu bar and its popups (a logical descendant of a MenuItem) are greyscale: sub-pixel fringes look sharper and coloured there.
@@ -61,7 +61,7 @@ public sealed class App : Application
         Control.LoadedEvent.AddClassHandler<Control>((control, _) =>
         {
             var inMenu = control.FindLogicalAncestorOfType<MenuItem>(includeSelf: true) is not null;
-            RenderOptions.SetTextRenderingMode(control, inMenu ? TextRenderingMode.Antialias : TextRenderingMode.SubpixelAntialias);
+            TextOptions.SetTextRenderingMode(control, inMenu ? TextRenderingMode.Antialias : TextRenderingMode.SubpixelAntialias);
             control.InvalidateVisual();
         });
     }

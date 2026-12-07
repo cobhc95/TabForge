@@ -11,7 +11,7 @@ using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Platform.DragDrop;
 
-// Owns: every read of drag data (the one file that names Avalonia's obsolete IDataObject drag API; ArchitectureGuardTests): the files and the
+// Owns: every read of drag data (the one file that names Avalonia's IDataTransfer drag API; ArchitectureGuardTests): the files and the
 //   in-app text of a drag, starting an in-app drag, and the portable fallback for a file drag whose GetFiles() is empty (X11 file managers offer only
 //   text/uri-list or x-special/gnome-copied-files): the file:// URI parsing (percent-decoding, UTF-8, comments, the copy/cut word line) and the drag trace line.
 // Does not own: the drop decisions (MainWindowFileDrop, MainWindowAudioDrop).
@@ -73,11 +73,10 @@ public static class DroppedFileUris
         catch (Exception ex) { return "describe failed: " + ex.GetType().Name; }
     }
 
-#pragma warning disable CS0618 // Avalonia 11.3 marks the IDataObject drag API obsolete; it still delivers the dropped data.
     /// <summary>The local paths of the storage items a drag carries that are files, in their order (no uri-list fallback).</summary>
     internal static IEnumerable<string> StorageFiles(DragEventArgs e)
     {
-        foreach (var item in e.Data.GetFiles() ?? Array.Empty<IStorageItem>())
+        foreach (var item in e.DataTransfer.TryGetFiles() ?? Array.Empty<IStorageItem>())
             if (item.Path.IsFile) yield return item.Path.LocalPath;
     }
 
@@ -92,29 +91,35 @@ public static class DroppedFileUris
         }
         if (found) yield break;
         // X11 file managers may offer only text/uri-list: parse it when the storage list is empty.
-        foreach (var path in FromData(e.Data)) yield return path;
+        foreach (var path in FromData(e.DataTransfer)) yield return path;
     }
 
     /// <summary>Starts an in-app drag that carries <paramref name="text"/> under <paramref name="format"/>; the task ends with the drop's effect.</summary>
-    internal static Task<DragDropEffects> StartDrag(PointerEventArgs trigger, string format, string text, DragDropEffects allowed)
+    internal static Task<DragDropEffects> StartDrag(PointerPressedEventArgs trigger, string format, string text, DragDropEffects allowed)
     {
-        var data = new DataObject();
-        data.Set(format, text);
-        return global::Avalonia.Input.DragDrop.DoDragDrop(trigger, data, allowed);
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.Create(AppFormat(format), text));
+        return global::Avalonia.Input.DragDrop.DoDragDropAsync(trigger, data, allowed);
     }
 
     /// <summary>The text an in-app drag carries under <paramref name="format"/>; null when it carries none.</summary>
-    internal static string? TextOf(DragEventArgs e, string format) => e.Data.Contains(format) && e.Data.Get(format) is string text ? text : null;
+    internal static string? TextOf(DragEventArgs e, string format) =>
+        e.DataTransfer.Contains(AppFormat(format)) ? e.DataTransfer.TryGetValue(AppFormat(format)) : null;
+
+    // An in-app drag's own format (a string under the app's name, as the IDataObject drag's custom format was); equal by name, so made per use.
+    private static DataFormat<string> AppFormat(string format) => DataFormat.CreateStringApplicationFormat(format);
 
     /// <summary>The local paths a drag carries as uri-list text (empty when it carries none); never throws.</summary>
-    private static IReadOnlyList<string> FromData(IDataObject data)
+    private static IReadOnlyList<string> FromData(IDataTransfer data)
     {
         foreach (var format in Formats)
         {
             try
             {
-                var value = data.Get(format);
-                var text = value switch { string s => s, byte[] b => Encoding.UTF8.GetString(b), _ => null };
+                // The platform hands a uri-list over as text or as raw bytes, as the IDataObject drag did.
+                var text = data.Contains(DataFormat.CreateStringPlatformFormat(format)) ? data.TryGetValue(DataFormat.CreateStringPlatformFormat(format))
+                    : data.Contains(DataFormat.CreateBytesPlatformFormat(format)) && data.TryGetValue(DataFormat.CreateBytesPlatformFormat(format)) is { } bytes
+                        ? Encoding.UTF8.GetString(bytes) : null;
                 var paths = Parse(text);
                 if (paths.Count > 0) return paths;
             }
@@ -129,10 +134,9 @@ public static class DroppedFileUris
         if (!Trace.IsOn(Trace.Ui)) return;
         try
         {
-            var formats = string.Join(",", e.Data.GetDataFormats());
+            var formats = string.Join(",", e.DataTransfer.Formats);
             Trace.Write(Trace.Ui, $"drop {step}: formats=[{formats}] effects={e.DragEffects} paths=[{string.Join(" | ", paths)}] -> {decision}");
         }
         catch (Exception ex) { Trace.Write(Trace.Ui, $"drop {step}: trace failed {ex.GetType().Name}"); }
     }
-#pragma warning restore CS0618
 }

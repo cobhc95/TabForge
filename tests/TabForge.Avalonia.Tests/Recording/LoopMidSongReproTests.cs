@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -25,12 +26,23 @@ public sealed class LoopMidSongReproTests
     {
         var project = Song();
         var sink = new CaptureSink();
+        // The app starts and edits playback on its UI thread, where the start's compile is handed back (PlaybackEngine.BeginStart); without that
+        // owner thread the hand-back runs on a pool thread, and a loop set while it is half done was lost whenever the compile was warm.
+        var previous = SynchronizationContext.Current;
+        var owner = new OwnerThread();
+        SynchronizationContext.SetSynchronizationContext(owner);
+        try { PlayAndLoop(project, sink, owner); }
+        finally { SynchronizationContext.SetSynchronizationContext(previous); }
+    }
+
+    private static void PlayAndLoop(SongProject project, CaptureSink sink, OwnerThread owner)
+    {
         using var engine = new PlaybackEngine(sink, new PlaybackPreferences { MetronomeBoost = false });
         using var session = new AvaloniaPlaybackSession(engine, new AvaloniaPlaybackSessionTests.FakeUiThread(), () => project);
         // Start mid-song with loop off, like clicking bar 5 then Space.
         session.Seek(4, 0);
         session.PlayOrPause();
-        Assert.True(WaitFor(session, () => session.Transport.PlayheadBar >= 4), "never reached bar 5");
+        Assert.True(WaitFor(session, owner, () => session.Transport.PlayheadBar >= 4), "never reached bar 5");
         // UI order in SelectionLoopLink.SetLoopActive: flag first, then range.
         session.SetLoop(true);
         session.SetLoopRange(1, 2);
@@ -40,6 +52,7 @@ public sealed class LoopMidSongReproTests
         var looped = false;
         while (clock.Elapsed.TotalMilliseconds < TimeoutMs && !looped)
         {
+            owner.Drain();
             session.PumpFrame();
             foreach (var bar in sink.HeardBars.Skip(heard.Count)) heard.Add(bar);
             looped = ContainsSequence(heard, new[] { 1, 2, 1, 2 });
@@ -59,11 +72,12 @@ public sealed class LoopMidSongReproTests
         return false;
     }
 
-    private static bool WaitFor(AvaloniaPlaybackSession session, Func<bool> done)
+    private static bool WaitFor(AvaloniaPlaybackSession session, OwnerThread owner, Func<bool> done)
     {
         var clock = Stopwatch.StartNew();
         while (clock.Elapsed.TotalMilliseconds < TimeoutMs)
         {
+            owner.Drain();
             session.PumpFrame();
             if (done()) return true;
             Thread.Sleep(FrameSleepMs);
@@ -84,6 +98,14 @@ public sealed class LoopMidSongReproTests
         }
         project.Tracks.Add(track);
         return project;
+    }
+
+    /// <summary>The test thread as the UI thread: work posted to it runs when the frame loop drains it, as the dispatcher would.</summary>
+    private sealed class OwnerThread : SynchronizationContext
+    {
+        private readonly ConcurrentQueue<(SendOrPostCallback Work, object? State)> _posted = new();
+        public override void Post(SendOrPostCallback d, object? state) => _posted.Enqueue((d, state));
+        public void Drain() { while (_posted.TryDequeue(out var item)) item.Work(item.State); }
     }
 
     private sealed class CaptureSink : IMidiOutput

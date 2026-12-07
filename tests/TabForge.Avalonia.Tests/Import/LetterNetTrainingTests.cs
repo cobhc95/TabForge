@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using SkiaSharp;
 using TabForge.Services.Import;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.IO;
 using TabForge.Audio.Contracts;
 using TabForge.Audio.Contracts.Plugins;
@@ -86,7 +87,7 @@ internal static class Vst3TestAssets
 /// <summary>A test that needs the real 64-bit VST3 instrument (workflow-downloaded).</summary>
 internal sealed class Vst3WineInstrumentFactAttribute : FactAttribute
 {
-    public Vst3WineInstrumentFactAttribute()
+    public Vst3WineInstrumentFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsLinux()) Skip = "The Wine VST3 test runs on the Linux CI runner";
         else if (Vst32TestAssets.WineLoader is null) Skip = "TABFORGE_WINE does not point at a Wine loader";
@@ -98,7 +99,7 @@ internal sealed class Vst3WineInstrumentFactAttribute : FactAttribute
 /// <summary>A test that needs the real 32-bit VST3 effect (workflow-downloaded).</summary>
 internal sealed class Vst3WineEffect32FactAttribute : FactAttribute
 {
-    public Vst3WineEffect32FactAttribute()
+    public Vst3WineEffect32FactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsLinux()) Skip = "The Wine VST3 test runs on the Linux CI runner";
         else if (Vst32TestAssets.WineLoader is null) Skip = "TABFORGE_WINE does not point at a Wine loader";

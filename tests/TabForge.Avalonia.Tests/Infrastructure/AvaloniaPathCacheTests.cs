@@ -8,7 +8,6 @@ using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Platform;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

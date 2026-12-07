@@ -11,7 +11,7 @@
   </PropertyGroup>
   <!-- Managed MP3 and OGG decoders (both MIT): the portable audio decode seam in AudioDecoders.cs. -->
   <ItemGroup>
-    <PackageReference Include="NLayer" Version="3.0.0" />
+    <PackageReference Include="NLayer" Version="3.0.1" />
     <PackageReference Include="NVorbis" Version="0.10.5" />
   </ItemGroup>
   <ItemGroup>

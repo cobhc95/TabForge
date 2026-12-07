@@ -6,6 +6,10 @@
     <!-- The Linux CI job builds the portable graph (and its own lock file), so the Windows lock file stays untouched. -->
     <NuGetLockFilePath Condition="'$(TargetFramework)' == 'net10.0'">packages.portable.lock.json</NuGetLockFilePath>
     <IsPackable>false</IsPackable>
+    <!-- xunit v3 analyzer added with the upgrade (pass the test's cancellation token to awaited calls): the tests keep the v2 behaviour, so it stays off. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+    <!-- xunit v3 builds a Microsoft.Testing.Platform app; the gate and CI run it through VSTest (filtered dotnet test, trx), which MTP refuses on the .NET 10 SDK. -->
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
   </PropertyGroup>
   <!-- Same rule as TabForge.AudioEngine: its test hooks (the fake CLAP plug-in) exist only in Debug and full-suite builds, so the tests that use them do too. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(TabForgeFullSuite)' == 'true'">
@@ -49,11 +53,11 @@
     </AssemblyAttribute>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia.Headless.XUnit" Version="11.3.20" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.20" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="xunit" Version="2.9.2" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <ProjectReference Include="..\..\src\TabForge.Avalonia\TabForge.Avalonia.csproj" />
   </ItemGroup>
   <ItemGroup>

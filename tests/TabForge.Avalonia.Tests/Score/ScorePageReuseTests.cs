@@ -82,7 +82,7 @@ public class ScorePageReuseTests
             AssertOneRecord(score, window, "a loop tint", () => { probe.LoopTint = (0, 0, 1, 0); RepaintAsBase(score); });
             AssertOneRecord(score, window, "mirrored bars", () => { probe.MirrorBars = new[] { (3, 3) }; RepaintAsBase(score); });
             AssertOneRecord(score, window, "a look setting", () => { probe.Appearance.SelectionColor = new UiColor(255, 1, 2, 3); RepaintAsBase(score); });
-            AssertOneRecord(score, window, "the text mode", () => { RenderOptions.SetTextRenderingMode(score, TextRenderingMode.Antialias); RepaintAsBase(score); });
+            AssertOneRecord(score, window, "the text mode", () => { TextOptions.SetTextRenderingMode(score, TextRenderingMode.Antialias); RepaintAsBase(score); });
             AssertOneRecord(score, window, "a palette publish", () =>
             {
                 var appearance = new AppearanceSettings { ThemeMode = "Dark" };

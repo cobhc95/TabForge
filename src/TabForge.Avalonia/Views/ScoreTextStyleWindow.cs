@@ -56,7 +56,8 @@ public sealed class ScoreTextStyleWindow : Window
         _preview = preview;
         PickAsync = ChooseColour;
         Title = "Score text & fonts";
-        Width = DialogMetrics.TextStyleWindowWidth; SizeToContent = SizeToContent.Height; CanResize = false; ShowInTaskbar = false;
+        // At least the designed width, wider when a row needs it (the outline row did not fit the fixed width at any scale).
+        MinWidth = DialogMetrics.TextStyleWindowWidth; SizeToContent = SizeToContent.WidthAndHeight; CanResize = false; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         this[!ForegroundProperty] = new DynamicResourceExtension("TextPrimary");
 

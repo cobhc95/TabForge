@@ -37,8 +37,8 @@ public class ScoreGeometryProofTests
         using var bitmap = new RenderTargetBitmap(new PixelSize(1280, 800), new Vector(96, 96));
         List<DrawRecord> mine;
         using (var dc = bitmap.CreateDrawingContext())
-        using (dc.PushRenderOptions(new RenderOptions { TextRenderingMode = TextRenderingMode.Antialias })) mine = probe.Draw(draw.Use(dc), 4);
-        bitmap.Save(Path.Combine(dir, "score.png"));
+        using (dc.PushTextOptions(new TextOptions { TextRenderingMode = TextRenderingMode.Antialias })) mine = probe.Draw(draw.Use(dc), 4);
+        bitmap.Save(Path.Combine(dir, "score.png"), PngBitmapEncoderOptions.Default);
         File.WriteAllText(Path.Combine(dir, "geometry.json"), JsonSerializer.Serialize(mine));
 
         var wpfFile = Path.Combine(Root, "wpf", "geometry.json");
@@ -79,10 +79,10 @@ public class ScoreGeometryProofTests
     {
         using var bitmap = new RenderTargetBitmap(new PixelSize(1280, 400), new Vector(96, 96));
         using (var dc = bitmap.CreateDrawingContext())
-        using (dc.PushRenderOptions(new RenderOptions { TextRenderingMode = TextRenderingMode.Antialias })) probe.DrawPage(draw.Use(dc), 4);
+        using (dc.PushTextOptions(new TextOptions { TextRenderingMode = TextRenderingMode.Antialias })) probe.DrawPage(draw.Use(dc), 4);
         using var readback = new WriteableBitmap(bitmap.PixelSize, bitmap.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
         using var locked = readback.Lock();
-        bitmap.CopyPixels(locked, AlphaFormat.Premul);
+        bitmap.CopyPixels(locked);
         var bytes = new byte[locked.RowBytes * locked.Size.Height];
         Marshal.Copy(locked.Address, bytes, 0, bytes.Length);
         return bytes;

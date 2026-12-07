@@ -5,7 +5,6 @@ using TabForge.Presets;
 using TabForge.Services.Fingering;
 using TabForge.Services.Midi;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

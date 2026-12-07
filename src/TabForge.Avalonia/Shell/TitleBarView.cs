@@ -196,13 +196,19 @@ public sealed class TitleBarView : Border, ICaptionButtonRects
         return binding;
     }
 
+    // The drawn decorations without a template: nothing drawn and nothing hit-tested (NcHitTestHook answers the caption).
+    private static readonly global::Avalonia.Styling.ControlTheme NoDrawnDecorations = new(typeof(global::Avalonia.Controls.Chrome.WindowDrawnDecorations))
+    {
+        Setters = { new global::Avalonia.Styling.Setter(global::Avalonia.Controls.Chrome.WindowDrawnDecorations.TemplateProperty, null) },
+    };
     /// <summary>The title row of a preview window: makes the row the caption (extended client area, no system chrome) and wires the buttons.</summary>
     public static TitleBarView For(Window window, TabStripView tabs, MainWindowCommands commands)
     {
         window.ExtendClientAreaToDecorationsHint = true;
         // Linux draws its own single title row: no window-manager frame at all (X11 Motif hint), so mutter adds no second bar.
-        if (WindowChromeFactory.CurrentOs == ChromeOs.Linux) window.SystemDecorations = SystemDecorations.None;
-        if (WindowChromeFactory.CurrentOs != ChromeOs.MacOs) window.ExtendClientAreaChromeHints = global::Avalonia.Platform.ExtendClientAreaChromeHints.NoChrome;
+        if (WindowChromeFactory.CurrentOs == ChromeOs.Linux) window.WindowDecorations = WindowDecorations.None;
+        // Avalonia 12 draws its own title bar and caption buttons into an extended window (Windows, Linux); this row replaces them, so it draws none.
+        if (WindowChromeFactory.CurrentOs != ChromeOs.MacOs) window.WindowDecorationsTheme = NoDrawnDecorations;
         window.ExtendClientAreaTitleBarHeightHint = ChromeMetrics.CaptionRowHeight;
         // Maximised, the system draws the window a few pixels past the screen; the content moves in by that margin so nothing is clipped
         // while the title row and its buttons still reach the screen edge.

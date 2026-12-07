@@ -8,6 +8,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Platform;
@@ -177,6 +178,6 @@ public class DockFloatingWindowTests
         var window = dock.FloatingWindows.Values.Single();
         var dir = DialogTestKit.RenderDirectory(nameof(DockFloatingWindowTests));
         using var frame = window.CaptureRenderedFrame();
-        frame!.Save(Path.Combine(dir, "floating-" + (light ? "light" : "dark") + ".png"));
+        frame!.Save(Path.Combine(dir, "floating-" + (light ? "light" : "dark") + ".png"), PngBitmapEncoderOptions.Default);
     }
 }

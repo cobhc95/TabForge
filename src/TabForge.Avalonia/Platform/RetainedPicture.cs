@@ -20,34 +20,44 @@ internal static class RetainedPicture
 {
     /// <summary>Records <paramref name="draw"/> (control coordinates, clipped to <paramref name="bounds"/>) and adds the picture to <paramref name="context"/>.
     /// Without <paramref name="tiles"/> the picture is always replayed directly (no GPU tiles; <paramref name="retired"/> may be null).</summary>
-    public static void Draw(DrawingContext context, Rect bounds, RenderOptions options, RetiredTextures? retired, Action<DrawingContext> draw, bool tiles = true)
+    public static void Draw(DrawingContext context, Rect bounds, DrawOptions options, RetiredTextures? retired, Action<DrawingContext> draw, bool tiles = true)
     {
         using var picture = Record(bounds, options, retired, draw, tiles);
         picture?.AddTo(context);
     }
 
     /// <summary>Records <paramref name="draw"/> as <see cref="Draw"/> does into a picture the caller keeps for later frames (null for empty bounds).</summary>
-    public static Handle? Record(Rect bounds, RenderOptions options, RetiredTextures? retired, Action<DrawingContext> draw, bool tiles = true)
+    public static Handle? Record(Rect bounds, DrawOptions options, RetiredTextures? retired, Action<DrawingContext> draw, bool tiles = true)
     {
         if (bounds.Width <= 0 || bounds.Height <= 0) return null;
         using var recorder = new SKPictureRecorder();
         var canvas = recorder.BeginRecording(new SKRect((float)bounds.Left, (float)bounds.Top, (float)bounds.Right, (float)bounds.Bottom));
-        var impl = global::Avalonia.Skia.Helpers.DrawingContextHelper.WrapSkiaCanvas(canvas, new Vector(96, 96));
+        var impl = (IDrawingContextImpl)WrapCanvas.Invoke(null, new object[] { canvas, new Vector(96, 96) })!;
         SubpixelText?.SetValue(impl, false);   // the wrapper turns sub-pixel text off for a canvas it cannot see; the window's layer draws it on
         using (var recording = Wrap(impl))
-        using (recording.PushRenderOptions(options))
+        using (recording.PushRenderOptions(options.Render))
+        using (recording.PushTextOptions(options.Text))
             draw(recording);
         return new Handle(new SharedPicture(recorder.EndRecording(), tiles ? new PictureTileCache(retired!) : null), bounds);
     }
 
     /// <summary>The text, edge and bitmap options <paramref name="visual"/> draws with, so a recorded picture matches its direct drawing.</summary>
-    public static RenderOptions OptionsOf(Visual visual) => new()
+    public static DrawOptions OptionsOf(Visual visual) => new(new RenderOptions
     {
-        TextRenderingMode = RenderOptions.GetTextRenderingMode(visual),
         EdgeMode = RenderOptions.GetEdgeMode(visual),
         BitmapInterpolationMode = RenderOptions.GetBitmapInterpolationMode(visual),
         BitmapBlendingMode = RenderOptions.GetBitmapBlendingMode(visual),
-    };
+    }, TextOptions.GetTextOptions(visual));
+
+    /// <summary>The edge and bitmap options and the text options (the text mode) a picture is recorded with; equal options record the same picture.</summary>
+    public readonly record struct DrawOptions(RenderOptions Render, TextOptions Text);
+
+    // The public helper that wrapped a Skia canvas in Avalonia's drawing context became internal in Avalonia 12; it is called by name.
+    [DynamicDependency("WrapSkiaCanvas(SkiaSharp.SKCanvas,Avalonia.Vector)", typeof(global::Avalonia.Skia.Helpers.DrawingContextHelper))]
+    private static readonly System.Reflection.MethodInfo WrapCanvas =
+        typeof(global::Avalonia.Skia.Helpers.DrawingContextHelper).GetMethod("WrapSkiaCanvas", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public
+            | System.Reflection.BindingFlags.NonPublic, new[] { typeof(SKCanvas), typeof(Vector) })
+        ?? throw new MissingMethodException("Avalonia.Skia.Helpers.DrawingContextHelper.WrapSkiaCanvas(SKCanvas, Vector)");
 
     // Avalonia's own drawing context over a Skia canvas: the public helper gives the platform context, and its DrawingContext wrapper is internal.
     [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.NonPublicConstructors, "Avalonia.Media.PlatformDrawingContext", "Avalonia.Base")]

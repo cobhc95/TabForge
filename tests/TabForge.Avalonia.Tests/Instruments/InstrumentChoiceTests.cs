@@ -230,7 +230,8 @@ public class InstrumentChoiceTests
         rig.Output.Clear();
         rig.Choice.Commit(rig.Doc, rig.Target.Name);
         var channel = 0xC0 | rig.Track.MidiChannel;
-        Assert.Equal(0, rig.Output.Count(channel, rig.Target.Program));   // no send of its own: the re-arm sends the committed program
+        // No send of its own on this thread: the re-arm sends the committed program from the scheduler thread, which may already have run.
+        Assert.Equal(0, rig.Output.Count(channel, rig.Target.Program, Environment.CurrentManagedThreadId));
         Assert.True(Until(() => rig.Output.Count(channel, rig.Target.Program) > 0), "the re-arm must send the committed program");
     }
 
@@ -268,11 +269,11 @@ public class InstrumentChoiceTests
 
     private sealed class Recorder : IMidiOutput
     {
-        private readonly List<(int Status, int Data1)> _sent = new();
+        private readonly List<(int Status, int Data1, int Thread)> _sent = new();
         public IReadOnlyList<MidiOutputDeviceInfo> Devices { get; } = Array.Empty<MidiOutputDeviceInfo>();
         public void Send(int deviceId, int status, int data1, int data2)
         {
-            lock (_sent) _sent.Add((status, data1));
+            lock (_sent) _sent.Add((status, data1, Environment.CurrentManagedThreadId));
         }
         public int? LastProgram(int channel)
         {
@@ -282,9 +283,9 @@ public class InstrumentChoiceTests
                 return last.Status == 0 ? null : last.Data1;
             }
         }
-        public int Count(int status, int data1)
+        public int Count(int status, int data1, int? thread = null)
         {
-            lock (_sent) return _sent.Count(m => m.Status == status && m.Data1 == data1);
+            lock (_sent) return _sent.Count(m => m.Status == status && m.Data1 == data1 && (thread is null || m.Thread == thread));
         }
         public int NoteOns(int channel)
         {

@@ -124,13 +124,13 @@ public sealed class MiniSlider : Control
         e.Handled = true;
     }
 
-    protected override void OnGotFocus(GotFocusEventArgs e)
+    protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
         if (!_dragging) Paint(TrackRowCells.CellPaint.Hover);
     }
 
-    protected override void OnLostFocus(RoutedEventArgs e)
+    protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
         if (!_dragging && !IsPointerOver) Paint(TrackRowCells.CellPaint.Idle);

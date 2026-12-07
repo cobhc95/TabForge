@@ -36,7 +36,7 @@ public sealed class InstrumentPickerWindow : Window
     private readonly InstrumentPickerPresenter _presenter;
     private readonly Action<string>? _onPreview;
     private readonly IUiThread _ui = AvaloniaUiThread.ForApplication();
-    private readonly TextBox _search = new() { Watermark = InstrumentPickerPresenter.SearchHint, Margin = new Thickness(0, 0, 0, 10), FontSize = ChromeMetrics.TextEmphasis };
+    private readonly TextBox _search = new() { PlaceholderText = InstrumentPickerPresenter.SearchHint, Margin = new Thickness(0, 0, 0, 10), FontSize = ChromeMetrics.TextEmphasis };
     // Tiles built so far, by catalogue index. Refresh shows or hides each one by the search.
     private readonly Dictionary<int, Border> _tileByIndex = new();
     // Tiles not built yet, in family order, each with the panel it joins.

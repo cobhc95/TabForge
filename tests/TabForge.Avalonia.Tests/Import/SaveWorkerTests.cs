@@ -8,7 +8,6 @@ using TabForge.Services.Export;
 using TabForge.Services.Project;
 using TabForge.Presets.FullDemoSong;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

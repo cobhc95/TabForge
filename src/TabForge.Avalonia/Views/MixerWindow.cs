@@ -65,6 +65,7 @@ public sealed partial class MixerWindow : Window
     private readonly TextBlock _status = ToolWindowParts.Status("MixerStatus");
     private bool _building;
     private Size? _openingSize; // the size ApplyInitialSize chose; opening at it is not a user resize to remember
+    private double _uiScale; // the UI scale ApplyUiScale applied last; 0 before the first
 
     /// <param name="document">The song the mixer edits: each gesture is one undo step of it, and its changes mark it dirty.</param>
     /// <param name="liveMixChanged">Called after a track's pan, volume, mute or solo changes, so the engine takes the level now; null does nothing.</param>
@@ -220,6 +221,9 @@ public sealed partial class MixerWindow : Window
         if (width < MinWidth || height < MinHeight) return;
         // A scale change grows the minimum and the window with it; that is not a size the user chose to remember.
         if (Math.Abs(width - MinWidth) < 1.0 || Math.Abs(height - MinHeight) < 1.0) return;
+        // Remembered in inner DIPs (the size at UI scale 1), so it reopens and follows a scale change at the same proportions.
+        var scale = _uiScale > 0 ? _uiScale : 1.0;
+        width /= scale; height /= scale;
         if (sizing.MixerWindowWidth == width && sizing.MixerWindowHeight == height) return;
         sizing.MixerWindowWidth = width;
         sizing.MixerWindowHeight = height;

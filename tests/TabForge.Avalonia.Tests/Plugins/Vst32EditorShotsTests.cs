@@ -11,7 +11,6 @@ using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
 using TabForge.Avalonia.Shell.Win32;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

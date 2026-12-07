@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -8,7 +9,7 @@ namespace TabForge.Avalonia.Tests;
 // tests below still use the attribute and must compile (and skip) on Linux/macOS.
 internal sealed class Native64FactAttribute : FactAttribute
 {
-    public Native64FactAttribute()
+    public Native64FactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The native 64-bit VST2 route is Windows-only";
         else if (Vst32TestAssets.TestPluginPath64 is null) Skip = "passthrough64.dll is not built";

@@ -139,7 +139,7 @@ public class ShotSweepTests
                 // render of the popup alone would leave out. The checks then look only inside the popup.
                 DialogTestKit.RunQueuedUiWork();
                 global::Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.")) frame.Save(png);
+                using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.")) frame.Save(png, PngBitmapEncoderOptions.Default);
                 var scaledCounts = new Dictionary<string, int>();
                 var scaledFindings = ShotAnalysis.Run(window, ShotPixels.Load(png), light, false, name, theme, size, "rest", png, scaledCounts, part);
                 ShotAnalysis.Overlaps(window, scaledFindings, name, theme, size, "rest", png, scaledCounts, part);
@@ -150,7 +150,7 @@ public class ShotSweepTests
             if (part is null)
             {
                 using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.");
-                frame.Save(png);
+                frame.Save(png, PngBitmapEncoderOptions.Default);
             }
             else
             {
@@ -158,7 +158,7 @@ public class ShotSweepTests
                 var pixels = new PixelSize(Math.Max(1, (int)Math.Ceiling(part.Bounds.Width)), Math.Max(1, (int)Math.Ceiling(part.Bounds.Height)));
                 using var bitmap = new RenderTargetBitmap(pixels, new Vector(96, 96));
                 bitmap.Render(part);
-                bitmap.Save(png);
+                bitmap.Save(png, PngBitmapEncoderOptions.Default);
             }
             var counts = new Dictionary<string, int>();
             var findings = ShotAnalysis.Run(root, ShotPixels.Load(png), light, true, name, theme, size, "rest", png, counts);
@@ -230,7 +230,7 @@ public class ShotSweepTests
             window.UpdateLayout();
             DialogTestKit.RunQueuedUiWork();
             global::Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();   // the state changes above reach the frame only after a render tick
-            using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.")) frame.Save(png);
+            using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.")) frame.Save(png, PngBitmapEncoderOptions.Default);
             var px = ShotPixels.Load(png);
             var counts = new Dictionary<string, int>();
             var findings = ShotAnalysis.Run(window, px, light, false, shotName, theme, "strip", "all", png, counts);

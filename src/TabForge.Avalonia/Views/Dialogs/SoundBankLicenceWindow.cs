@@ -23,6 +23,7 @@ internal sealed class SoundBankLicenceWindow : Window
         Title = bank.Name + " licence";
         ShowInTaskbar = false;
         DialogMetrics.CentreOnOwner(this);
+        Width = DialogMetrics.TextWindowWidth;   // before Content: the UI-scale hook reads the window's inner size when the content arrives
         this[!BackgroundProperty] = new DynamicResourceExtension("WindowBackground");
 
         var head = new StackPanel { Spacing = 2 };
@@ -54,7 +55,6 @@ internal sealed class SoundBankLicenceWindow : Window
         stack.Children.Add(note);
         stack.Children.Add(actions);
         Content = DialogMetrics.Inset(stack);
-        Width = DialogMetrics.TextWindowWidth;
     }
 
     private static TextBlock Heading(string text) => new() { Text = text, FontWeight = FontWeight.SemiBold };

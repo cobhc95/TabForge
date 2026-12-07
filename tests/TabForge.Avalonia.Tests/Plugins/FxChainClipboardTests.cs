@@ -125,11 +125,13 @@ public class FxChainClipboardTests
         var a = windows.Open(first);
         var b = windows.Open(second);
         var listA = FxTestKit.List(a);
+        a.Activate();
         listA.Focus();
         listA.Click(1);
         Key(a, global::Avalonia.Input.Key.X, RawInputModifiers.Control);
         Assert.Equal(new[] { "Sample piano", "Sample delay" }, Names(first));
         var listB = FxTestKit.List(b);
+        b.Activate();
         listB.Focus();
         Key(b, global::Avalonia.Input.Key.V, RawInputModifiers.Control);
         Assert.Equal(new[] { "Sample piano", "Sample reverb" }, Names(second));

@@ -4,7 +4,6 @@ using System.Linq;
 using TabForge.Playback;
 using TabForge.Services.Import;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

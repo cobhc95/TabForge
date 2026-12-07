@@ -6,6 +6,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Presets;
@@ -68,7 +69,7 @@ public class TimelineSectionDragTests
         Assert.Equal(input.SectionAnimator.Targets[1], shown[1], 3);
         Assert.True(frames > 1 && frames < 200);
         var dir = DialogTestKit.RenderDirectory(nameof(TimelineSectionDragTests));
-        using (var frame = w.CaptureRenderedFrame()) frame!.Save(Path.Combine(dir, "section-lifted.png"));
+        using (var frame = w.CaptureRenderedFrame()) frame!.Save(Path.Combine(dir, "section-lifted.png"), PngBitmapEncoderOptions.Default);
         w.Close();
     }
 

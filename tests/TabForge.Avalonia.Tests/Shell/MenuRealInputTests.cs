@@ -40,7 +40,7 @@ public class MenuRealInputTests
         window.Show();
         menu.Open(host);
         Pump(50);
-        var root = (TopLevel)parent.GetVisualRoot()!;
+        var root = TopLevel.GetTopLevel(parent)!;
         root.MouseMove(CentreIn(parent, root));
         Pump(300);
         Assert.True(parent.IsSubMenuOpen);
@@ -71,7 +71,7 @@ public class MenuRealInputTests
         var clicked = 0;
         child.Click += (_, _) => clicked++;
         parent.PropertyChanged += (_, e) => { if (e.Property == MenuItem.IsSubMenuOpenProperty && e.NewValue is false) closer += string.Join("|", Environment.StackTrace.Split((char)10).Where(f => f.Contains("Menu") || f.Contains("Timer") || f.Contains("Dispatcher")).Select(f => f.Trim().Split(" in ")[0])); };
-        var parentRoot = (TopLevel)parent.GetVisualRoot()!;
+        var parentRoot = TopLevel.GetTopLevel(parent)!;
         log += $"parentRoot={parentRoot.GetType().Name} isWindow={ReferenceEquals(parentRoot, window)}; ";
         var start = CentreIn(parent, parentRoot);
         parentRoot.MouseMove(start);
@@ -79,7 +79,7 @@ public class MenuRealInputTests
         log += $"afterHover open={parent.IsSubMenuOpen} over={parent.IsPointerOver} start={start} bounds={parent.Bounds} sel={menu.SelectedItem}; ";
         Assert.True(parent.IsSubMenuOpen, log);
 
-        var childRoot = child.GetVisualRoot() as TopLevel;
+        var childRoot = TopLevel.GetTopLevel(child);
         log += $"childRoot={childRoot?.GetType().Name} same={ReferenceEquals(childRoot, parentRoot)}; ";
         Assert.NotNull(childRoot);
         var target = CentreIn(child, childRoot!);

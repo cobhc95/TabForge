@@ -87,7 +87,7 @@ internal sealed class AvaloniaWindowFrameCapture : IVideoCapture
         using (AvaloniaDrawContext.WithClipsSkippedScope(scaling != 1)) _target!.Render(root);   // a bitmap at another scale loses what is drawn after a clip (see the flag)
         using (var locked = _readback!.Lock())
         {
-            _target.CopyPixels(locked, AlphaFormat.Premul);
+            _target.CopyPixels(locked);
             if (IsBlack(locked, width, height) && ++_blackRenders <= 30) return;   // a render that came out black (window not drawn yet): try again, a real black window passes after 30
             _blackRenders = 0;
             lock (_gate)

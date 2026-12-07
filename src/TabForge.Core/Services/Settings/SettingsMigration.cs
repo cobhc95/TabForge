@@ -198,6 +198,8 @@ public static class SettingsMigration
         if (!Has(Find(root, "Appearance"), "UiScaleUserOverridden"))
             settings.Appearance.UiScaleUserOverridden = Math.Abs(settings.Appearance.UiScale - TabForge.Platform.Theme.UiDensity.DefaultScale) > 1e-9;
 
+        MigrateInnerWindowSizes(root, settings);
+
         // Ledger lines share the staff lines' colour and opacity. Appearance.LedgerLineOpacity / LedgerOpacityVersion keys in a file
         // are not properties: loading ignores them and the next save leaves them out. Nothing needs to run here.
 
@@ -305,6 +307,25 @@ public static class SettingsMigration
                 if (taken.TryGetValue(HotkeyCatalog.Canonical(gesture), out var owner) && !owner.Equals(action.Id, StringComparison.OrdinalIgnoreCase))
                     hotkeys.Disable(action.Id, slot);
             }
+    }
+
+    /// <summary>
+    /// The Mixer and Help sizes were saved as the window's scaled size and are now inner DIPs (at UI scale 1): divided once by the user's own
+    /// interface size; when the size followed the monitor, the scale they were saved at is not in the file, so they go back to the defaults.
+    /// </summary>
+    private static void MigrateInnerWindowSizes(JsonElement root, AppSettings settings)
+    {
+        if (Has(root, nameof(AppSettings.InnerWindowSizesVersion)) && settings.InnerWindowSizesVersion >= 1) return;
+        settings.InnerWindowSizesVersion = 1;
+        var saved = new[] { nameof(AppSettings.MixerWindowWidth), nameof(AppSettings.MixerWindowHeight), nameof(AppSettings.HelpWindowWidth), nameof(AppSettings.HelpWindowHeight) };
+        if (!saved.Any(name => Has(root, name))) return;
+        var defaults = new AppSettings();
+        var scale = settings.Appearance.UiScaleUserOverridden ? TabForge.Platform.Theme.UiDensity.ClampScale(settings.Appearance.UiScale) : double.NaN;
+        double Inner(double outer, double fallback) => double.IsFinite(scale) && scale > 0 ? outer / scale : fallback;
+        settings.MixerWindowWidth = Inner(settings.MixerWindowWidth, defaults.MixerWindowWidth);
+        settings.MixerWindowHeight = Inner(settings.MixerWindowHeight, defaults.MixerWindowHeight);
+        settings.HelpWindowWidth = Inner(settings.HelpWindowWidth, defaults.HelpWindowWidth);
+        settings.HelpWindowHeight = Inner(settings.HelpWindowHeight, defaults.HelpWindowHeight);
     }
 
     private static JsonElement Find(JsonElement element, string name)

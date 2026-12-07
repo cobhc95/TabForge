@@ -19,7 +19,7 @@ public sealed class DockDragGhost : Window
 
     public DockDragGhost()
     {
-        SystemDecorations = SystemDecorations.None;
+        WindowDecorations = global::Avalonia.Controls.WindowDecorations.None;
         Topmost = true;
         ShowInTaskbar = false;
         ShowActivated = false;

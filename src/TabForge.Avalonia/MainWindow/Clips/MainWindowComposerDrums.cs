@@ -106,7 +106,7 @@ internal sealed class MainWindowComposerDrums
 
     // ---------- drag ----------
 
-    private void Drag(DrumSample sample, PointerEventArgs trigger)
+    private void Drag(DrumSample sample, PointerPressedEventArgs trigger)
     {
         Stop();
         if (_panes.Arrangement is not { IsVisible: true })
@@ -117,7 +117,7 @@ internal sealed class MainWindowComposerDrums
         UiTasks.Forget(DragAsync(sample, trigger), "Dragging the drum groove", _status);
     }
 
-    private async Task DragAsync(DrumSample sample, PointerEventArgs trigger)
+    private async Task DragAsync(DrumSample sample, PointerPressedEventArgs trigger)
     {
         _status($"Drop '{sample.Name}' on a track at the bar to start from (Esc cancels)");
         var effect = await DroppedFileUris.StartDrag(trigger, DataFormat, sample.Id, DragDropEffects.Copy);

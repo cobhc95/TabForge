@@ -10,7 +10,6 @@ using TabForge.Presets;
 using TabForge.Services.Project;
 using TabForge.Services.Settings;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

@@ -4,7 +4,6 @@ using System.Linq;
 using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine.Isolation;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

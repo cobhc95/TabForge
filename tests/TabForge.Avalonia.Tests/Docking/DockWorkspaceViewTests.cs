@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Platform;
@@ -174,6 +175,6 @@ public class DockWorkspaceViewTests
     {
         var dir = DialogTestKit.RenderDirectory(nameof(DockWorkspaceViewTests));
         using var frame = w.CaptureRenderedFrame();
-        frame!.Save(Path.Combine(dir, name + ".png"));
+        frame!.Save(Path.Combine(dir, name + ".png"), PngBitmapEncoderOptions.Default);
     }
 }

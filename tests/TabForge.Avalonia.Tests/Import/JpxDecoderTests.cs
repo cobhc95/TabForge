@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -9,7 +10,6 @@ using SkiaSharp;
 using TabForge.Services.Files;
 using TabForge.Services.Import;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -28,7 +28,7 @@ public sealed class JpxDecoderTests
 
     private sealed class SampleFactAttribute : FactAttribute
     {
-        public SampleFactAttribute()
+        public SampleFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
         {
             if (Environment.GetEnvironmentVariable(SamplesVariable) is not { Length: > 0 })
                 Skip = SamplesVariable + " is not set (the sample sheets are not in the repo)";

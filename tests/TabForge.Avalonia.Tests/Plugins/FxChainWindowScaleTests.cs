@@ -7,7 +7,6 @@ using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Settings;
 using TabForge.Avalonia.Views;
 using Xunit;
-using Xunit.Abstractions;
 using static TabForge.Avalonia.Tests.DialogTestKit;
 
 namespace TabForge.Avalonia.Tests;

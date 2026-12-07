@@ -41,7 +41,7 @@ public sealed class PasteOptionsWindow : Window
         Width = 470;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
-        SystemDecorations = SystemDecorations.None;
+        WindowDecorations = global::Avalonia.Controls.WindowDecorations.None;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
         this[!ForegroundProperty] = new DynamicResourceExtension("TextPrimary");

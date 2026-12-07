@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using TabForge.Audio.Contracts.Builtin;
 using TabForge.Audio.Contracts.Midi;
 using TabForge.Audio.Contracts.Plugins;
@@ -79,7 +80,7 @@ public sealed class IrLoaderWindowTests
         Dispatcher.UIThread.RunJobs();
         using var frame = window.CaptureRenderedFrame();
         var dir = Environment.GetEnvironmentVariable("TABFORGE_SHOTS_DIR") is { Length: > 0 } custom ? Directory.CreateDirectory(custom).FullName : DialogTestKit.RenderDirectory(nameof(IrLoaderWindowTests));
-        frame!.Save(Path.Combine(dir, name + ".png"));
+        frame!.Save(Path.Combine(dir, name + ".png"), PngBitmapEncoderOptions.Default);
     }
 
     /// <summary>A guitar-cabinet-like IR: a sharp start with a few resonances, decaying over about 100 ms.</summary>

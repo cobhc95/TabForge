@@ -12,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Platform.Theme;
@@ -241,7 +242,7 @@ public class CommandPaletteSavePromptTuningTests
             Dispatcher.UIThread.RunJobs();
             using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.");
             var path = DialogTestKit.RenderPath(nameof(CommandPaletteSavePromptTuningTests), $"{name}-{(light ? "light" : "dark")}.png");
-            frame.Save(path);
+            frame.Save(path, PngBitmapEncoderOptions.Default);
             Assert.True(new FileInfo(path).Length > 0);
         }
         finally

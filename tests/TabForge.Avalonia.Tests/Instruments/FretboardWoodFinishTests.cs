@@ -37,7 +37,7 @@ public class FretboardWoodFinishTests
     {
         using var readback = new WriteableBitmap(source.PixelSize, source.Dpi, PixelFormat.Bgra8888, AlphaFormat.Unpremul);
         using var locked = readback.Lock();
-        source.CopyPixels(locked, AlphaFormat.Unpremul);
+        source.CopyPixels(locked);
         var width = source.PixelSize.Width * 4;
         var pixels = new byte[width * source.PixelSize.Height];
         for (var y = 0; y < source.PixelSize.Height; y++)

@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Views;
 using TabForge.Presenters;
 using TabForge.Presets;
@@ -70,7 +71,7 @@ public class TimelineViewTests
             window.Show();
             using var frame = window.CaptureRenderedFrame();
             Assert.NotNull(frame);
-            frame!.Save(Path.Combine(dir, name + ".png"));
+            frame!.Save(Path.Combine(dir, name + ".png"), PngBitmapEncoderOptions.Default);
             window.Content = null;
             window.Close();
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -7,7 +8,6 @@ using System.Threading;
 using TabForge.Audio.Contracts;
 using TabForge.AudioEngine;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -190,7 +190,7 @@ public sealed class Stage15StressTests
 /// <summary>Opt-in: starts all-core chains of real bridged plug-ins (TABFORGE_STRESS=1).</summary>
 internal sealed class Stage15LoadFactAttribute : FactAttribute
 {
-    public Stage15LoadFactAttribute()
+    public Stage15LoadFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (Environment.GetEnvironmentVariable("TABFORGE_STRESS") != "1")
             Skip = "TABFORGE_STRESS=1 is required (the load test starts all cores of bridged plug-ins)";
@@ -209,7 +209,7 @@ internal sealed class Stage15LoadFactAttribute : FactAttribute
 /// <summary>Opt-in: the long soak (TABFORGE_SOAK=1); it never runs as part of a normal local test pass.</summary>
 internal sealed class Stage15SoakFactAttribute : FactAttribute
 {
-    public Stage15SoakFactAttribute()
+    public Stage15SoakFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (Environment.GetEnvironmentVariable("TABFORGE_SOAK") != "1")
             Skip = "TABFORGE_SOAK=1 is required (60 minutes by default; CI only)";

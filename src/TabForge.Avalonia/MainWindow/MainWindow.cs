@@ -38,10 +38,10 @@ public sealed partial class MainWindow : Window
     private Features.LeftStrip.ComposerDrumHooks? _composerDrumHooks;
 
     public const string PreviewTitle = "TabForge";
-    /// <summary>The smallest window size in DIPs, as the main window (MainWindow.xaml MinWidth and MinHeight).</summary>
+    /// <summary>The smallest window size in inner DIPs (at UI scale 1); the enforced minimum grows with the UI scale.</summary>
     public const double MinimumWidth = 1080, MinimumHeight = 720;
 
-    /// <summary>The smallest width actually enforced, clamped to the current screen's working-area width
+    /// <summary>The smallest width actually enforced: the minimum times the UI scale, clamped to the current screen's working-area width
     /// so a portrait screen is never forced to 1080 outer DIPs. Checked: nothing inside the
     /// LayoutTransformControl sets a fixed min width (MainWindow.Compose.cs:486); inner controls peak at
     /// MinWidth 200-260 (PreferencesWindow.cs:410, RenderWindow.cs:50-51), far below the window.</summary>
@@ -50,8 +50,10 @@ public sealed partial class MainWindow : Window
     /// <summary>The smallest height actually enforced, clamped to the current screen's working-area height.</summary>
     internal static double EffectiveMinimumHeight(Window window) => EffectiveMinimum(window, MinimumHeight, false);
 
-    private static double EffectiveMinimum(Window window, double minimum, bool width)
+    private static double EffectiveMinimum(Window window, double inner, bool width)
     {
+        // Like the dialogs' minimums (WindowUiScale), the inner minimum is multiplied by the scale the content is drawn at.
+        var minimum = inner * (window.Content is LayoutTransformControl { LayoutTransform: global::Avalonia.Media.ScaleTransform scale } ? scale.ScaleX : 1.0);
         try
         {
             var screens = window.Screens;

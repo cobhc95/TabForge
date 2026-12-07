@@ -16,7 +16,7 @@ internal static class FretboardWoodFinish
         try
         {
             using var locked = result.Lock();
-            source.CopyPixels(locked, AlphaFormat.Unpremul);
+            source.CopyPixels(locked);
             var width = source.PixelSize.Width * 4;
             var height = source.PixelSize.Height;
             if (width == 0 || height == 0) return result;
