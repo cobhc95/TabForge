@@ -75,7 +75,7 @@ public static partial class HotkeyCatalog
     /// <summary>Two commands can share a key when they act in different contexts.</summary>
     public static bool SameContext(string a, string b) => ContextOf(a) == ContextOf(b);
 
-    private static readonly IReadOnlyList<HotkeyAction> Actions = BuildActions();
+    private static readonly IReadOnlyList<HotkeyAction> Actions = ForOs(BuildActions(), HostSystem.Current);
 
     /// <summary>Every bindable command (the fixed catalogue).</summary>
     public static IReadOnlyList<HotkeyAction> All => Actions;

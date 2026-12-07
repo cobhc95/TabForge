@@ -6,7 +6,7 @@ using TabForge.Services.Log;
 
 namespace TabForge.Avalonia.Platform;
 
-// Owns: the Avalonia app's crash log: one text file beside settings.json that each unhandled exception is appended to (local time, app
+// Owns: the Avalonia app's crash log: one text file beside settings.json (macOS: in the logs folder) that each unhandled exception is appended to (local time, app
 //   version, full exception), kept under a size ceiling by dropping the oldest lines.
 // Does not own: what happens after the exception (the process ends or the failed call ends, as before), the dispatcher (the caller passes
 // its UI thread adapter), the app's per-crash files (App.xaml.cs).
@@ -37,7 +37,11 @@ public sealed class AvaloniaCrashLog
 
     /// <summary>The log in the user's TabForge folder, stamped with the app version and local time.</summary>
     public static AvaloniaCrashLog ForUserFolder() =>
-        new(Path.Combine(UserPaths.Roaming, FileName), AppInfo.Version, () => DateTime.Now);
+        new(Path.Combine(FolderOn(TabForge.Audio.Contracts.Platform.HostSystem.Current), FileName), AppInfo.Version, () => DateTime.Now);
+
+    /// <summary>Beside settings.json; on macOS with the other logs in ~/Library/Logs/TabForge (UserPaths.Diagnostics).</summary>
+    internal static string FolderOn(TabForge.Audio.Contracts.Platform.HostOs os) =>
+        os == TabForge.Audio.Contracts.Platform.HostOs.MacOS ? UserPaths.Diagnostics : UserPaths.Roaming;
 
     /// <summary>Raised after each unhandled exception is recorded (on the thread that raised it): the app marks its windows degraded.</summary>
     public event Action? UnhandledRecorded;

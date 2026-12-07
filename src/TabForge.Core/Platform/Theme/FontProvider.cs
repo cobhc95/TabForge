@@ -1,9 +1,11 @@
+using TabForge.Audio.Contracts.Platform;
+
 namespace TabForge.Platform.Theme;
 
 // Owns: which typefaces the app really draws with: the Windows set (Segoe UI / Consolas) or the bundled set (Inter / JetBrains Mono), the
 //   one switch, and the mapping from the logical family names the drawing code uses to the real ones.
 // Does not own: loading the bundled font files (the Avalonia adapter, AvaloniaFonts) or the setting row.
-// Tests: no dedicated test class.
+// Tests: MacWordingTests (the Mac choice label); otherwise no dedicated test class.
 /// <summary>
 /// The font provider (one per app, held in the application resources and read by the text adapters). Drawing code names a family by its logical name ("Segoe UI" for interface text, "Consolas" for tab digits); every
 /// text adapter passes the name through <see cref="Map"/>, so the setting switches the whole app (interface, score, tab text) at once.
@@ -15,6 +17,12 @@ public sealed class FontProvider
     public const string BundledSans = "Inter", BundledMono = "JetBrains Mono";
 
     public static IReadOnlyList<string> SourceChoices { get; } = new[] { "Windows (Segoe UI / Consolas)", "TabForge bundled (Inter / JetBrains Mono)" };
+
+    /// <summary>The choice texts on <paramref name="os"/>: macOS names the first set "System fonts" (it has no Windows fonts of its own); the stored value is the same.</summary>
+    public static IReadOnlyList<string> SourceChoicesFor(HostOs os) => os == HostOs.MacOS ? new[] { "System fonts", SourceChoices[1] } : SourceChoices;
+
+    /// <summary>The choice text on <paramref name="os"/> for a stored source.</summary>
+    public static string ChoiceOf(string? source, HostOs os) => SourceChoicesFor(os)[ChoiceOf(source) == SourceChoices[1] ? 1 : 0];
 
     /// <summary>Windows on Windows, the bundled set elsewhere (those systems have neither Segoe UI nor Consolas).</summary>
     public static string DefaultSource => OperatingSystem.IsWindows() ? WindowsSource : BundledSource;

@@ -25,6 +25,10 @@ jobs:
         run: |
           bash tools/package-mac.sh
           version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -n1)"
+          # The VST3 helper (native/tfvst3/posix) is bundled when it builds; the app keeps VST3 off on macOS until it is tried on a real Mac,
+          # so a missing helper is a warning, not a failed package.
+          test -s dist/mac/TabForge.app/Contents/MacOS/libtfvst3.dylib || echo "::warning::libtfvst3.dylib was not built; the package has no VST3 helper"
+          test "$(plutil -extract UTExportedTypeDeclarations.0.UTTypeIdentifier raw dist/mac/TabForge.app/Contents/Info.plist)" = com.tabforge.tforge
           test -s "dist/mac/TabForge-$version-osx-arm64.zip"
           test -s "dist/mac/TabForge-$version-osx-arm64.dmg"
       - name: Upload macOS packages

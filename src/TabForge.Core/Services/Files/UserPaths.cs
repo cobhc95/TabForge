@@ -37,7 +37,8 @@ public static class UserPaths
     public static string SettingsFile => Path.Combine(Roaming, "settings.json");
     public static string Templates => Path.Combine(Roaming, "Templates");
     public static string Recovery => Path.Combine(Local, "Recovery");
-    public static string Diagnostics => Path.Combine(Local, "Diagnostics");
+    /// <summary>Crash, engine and self-test logs: the system's log folder (AppFolders.Logs), or Diagnostics inside a <c>--profile</c> folder.</summary>
+    public static string Diagnostics => ProfileRoot is { } profile ? Path.Combine(profile, "Diagnostics") : AppFolders.Current.Logs;
 
     /// <summary>Test seam: sets or clears the profile folder.</summary>
     internal static void SetProfile(string? folder) =>

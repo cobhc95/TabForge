@@ -111,13 +111,27 @@ public sealed unsafe partial class Vst3Plugin : IPluginInstance, IEditorResizeSo
         catch (EntryPointNotFoundException) { _noOfflineApi = true; }
     }
 
-    /// <summary>True when tfvst3.dll is present (VST3 hosting available).</summary>
-    public static bool Available => NativeLibrary.TryLoad(LibPath, out _);
+    /// <summary>True when tfvst3.dll is present (VST3 hosting available); on macOS only with the trial switch on.</summary>
+    public static bool Available => ShimAllowed(OperatingSystem.IsMacOS(), Environment.GetEnvironmentVariable(MacTrialVariable)) && NativeLibrary.TryLoad(LibPath, out _);
+
+    /// <summary>"1" switches VST3 on for a trial on a Mac: libtfvst3.dylib ships in the bundle, but VST3 stays off there until tried on a real Mac.</summary>
+    public const string MacTrialVariable = "TABFORGE_MAC_VST3";
+
+    public const string MacOffText = "VST3 plug-ins are not switched on for macOS yet.";
+
+    /// <summary>Whether the shim may load: always off macOS; on macOS only when the trial switch is "1".</summary>
+    internal static bool ShimAllowed(bool mac, string? trial) => !mac || trial == "1";
+
+    /// <summary>Why a VST3 cannot load when <see cref="Available"/> is false: switched off on macOS, else the helper library is missing.</summary>
+    internal static Exception Unavailable(bool mac, string? trial) => ShimAllowed(mac, trial) ? new DllNotFoundException() : new PlatformNotSupportedException(MacOffText);
+
+    internal static Exception Unavailable() => Unavailable(OperatingSystem.IsMacOS(), Environment.GetEnvironmentVariable(MacTrialVariable));
 
     private readonly EngineLogWriter _log;
 
     public Vst3Plugin(string path, bool wantInstrument, double sampleRate, int maxBlock, EngineLogWriter log, IPluginModuleLoader? loader = null)
     {
+        if (!ShimAllowed(OperatingSystem.IsMacOS(), Environment.GetEnvironmentVariable(MacTrialVariable))) throw Unavailable();
         RequireModule(path, loader, OperatingSystem.IsWindows());
         Path = path;
         _log = log;
