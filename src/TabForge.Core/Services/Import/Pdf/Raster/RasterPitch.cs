@@ -53,7 +53,8 @@ internal static class RasterPitch
     {
         var sp = staff.Spacing;
         // The clef may stand left of where the staff lines start (TabForge draws it there).
-        var blobs = new RasterBlobs(page, (int)(staff.Left - 3 * sp), (int)(staff.Top - 4.5 * sp), (int)staff.Right, (int)(staff.Bottom + 4.5 * sp));
+        var dark = RasterLines.Dark(page, staff);
+        var blobs = new RasterBlobs(page, (int)(staff.Left - 3 * sp), (int)(staff.Top - 4.5 * sp), (int)staff.Right, (int)(staff.Bottom + 4.5 * sp), staff: dark?.Staff);
         var notes = notation.Notes.Where(n => n.HeadSpans is { Length: > 0 }).OrderBy(n => n.X).ToList();
         var (clef, found, clefRight) = Clef(blobs, staff);
         var heads = notes.SelectMany(n => n.HeadSpans!.Select(h => (n.X, Y: (h.Top + h.Bottom) / 2))).ToList();
@@ -90,7 +91,7 @@ internal static class RasterPitch
         {
             while (bar < bars.Count && bars[bar] < n.X) { bar++; memory.Clear(); }
             var pitches = new List<int>();
-            var unsure = keyUnsure || !found;
+            var unsure = keyUnsure || !found || n.Doubtful;
             foreach (var (y, split) in Centres(n.HeadSpans!, sp))
             {
                 var step = (staff.Bottom - y) / (sp / 2);
@@ -109,7 +110,7 @@ internal static class RasterPitch
             var distinct = pitches.Distinct().Order().ToArray();
             result.Add(new RasterPitched(n.X, distinct, unsure, new bool[distinct.Length]));
         }
-        Ties(page, notes, result, sp);
+        Ties(page, dark, notes, result, sp);
         return new RasterPitchReading(result, clef, found, key);
     }
 
@@ -124,7 +125,7 @@ internal static class RasterPitch
 
     /// <summary>The tallest glyph at the staff's start (drawn at any size, on the lines or left of them): a bass clef when two dots stand one
     /// over the other right of it, else treble; with its right edge (a brace is passed over). None found: treble, not found.</summary>
-    private static (RasterClef Clef, bool Found, double Right) Clef(RasterBlobs blobs, RasterStaff staff)
+    internal static (RasterClef Clef, bool Found, double Right) Clef(RasterBlobs blobs, RasterStaff staff)
     {
         var sp = staff.Spacing;
         // A piano system's brace is as tall but far narrower for its height (a clef is under four times as tall as it is wide).
@@ -200,9 +201,9 @@ internal static class RasterPitch
     }
 
     /// <summary>A tie: glyph ink 0.3 to 1.6 spacings above or below a head at a quarter, half and three quarters of the way to the next note,
-    /// which holds the same pitch, with paper just above or below it at each place (the thin curve, not a stem or bar line): that pitch is
-    /// tied over into the next note.</summary>
-    private static void Ties(RasterPage page, List<RasterNote> notes, List<RasterPitched> pitched, double sp)
+    /// which holds the same pitch, with paper just above or below it at each place (the thin curve, not a stem, bar line or beam): that pitch
+    /// is tied over into the next note. A repeated note with no arc drawn is struck again.</summary>
+    private static void Ties(RasterPage page, RasterLines? dark, List<RasterNote> notes, List<RasterPitched> pitched, double sp)
     {
         for (var i = 0; i + 1 < pitched.Count; i++)
         {
@@ -218,7 +219,14 @@ internal static class RasterPitch
                     var at = (int)(y + side * dy);
                     if (at <= 0 || at >= page.Height - 1 || x <= 0 || x >= page.Width) return false;
                     var gap = (int)(0.4 * sp);
-                    if (page.IsGlyph(x, at) && !page.IsGlyph(x, Math.Max(0, at - gap)) && !page.IsGlyph(x, Math.Min(page.Height - 1, at + gap))) return true;
+                    // A staff line as dark as the glyphs is no tie (left out where nothing crosses it).
+                    bool Ink(int row) => RasterLines.Ink(page, dark, x, row);
+                    if (!Ink(at) || Ink(Math.Max(0, at - gap)) || Ink(Math.Min(page.Height - 1, at + gap))) continue;
+                    // A tie is a thin curve: a beam (half a spacing thick) between two notes of one pitch is none.
+                    int top = at, bottom = at;
+                    while (top > 0 && Ink(top - 1)) top--;
+                    while (bottom < page.Height - 1 && Ink(bottom + 1)) bottom++;
+                    if (bottom - top + 1 <= Math.Max(2, 0.3 * sp)) return true;
                 }
                 return false;
             });

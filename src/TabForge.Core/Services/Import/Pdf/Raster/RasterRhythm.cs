@@ -2,7 +2,11 @@ namespace TabForge.Services.Import;
 
 /// <summary>A note column of a notation staff in pixels: its x (the heads' centre), written value (1 ... 32, 0 = not read), dots, head count
 /// and the far end of its stem; the heads' top and bottom (pitch, on a staff with no tab) when they were found.</summary>
-internal sealed record RasterNote(double X, int Denominator, int Dots, int Heads, double Far, bool Up, (double Top, double Bottom)[]? HeadSpans = null);
+internal sealed record RasterNote(double X, int Denominator, int Dots, int Heads, double Far, bool Up, (double Top, double Bottom)[]? HeadSpans = null)
+{
+    /// <summary>A head kept on weaker evidence (a ring beyond the staff with no ledger line found): its pitch is unsure.</summary>
+    public bool Doubtful { get; init; }
+}
 
 /// <summary>A digit-sized mark beside the stems (a tuplet number, once read) and the x range of its bracket (or of the note under it).</summary>
 internal sealed record RasterMark(DigitFeatures Features, double From, double To);
@@ -23,8 +27,9 @@ internal sealed class RasterNotation
 // Owns: reading rhythm from a notation staff in a page picture: filled note heads (thick ink 0.55 to 1.6 line spacings tall, and on a
 //   flattened hand-ruled page thinner patches the trained HeadNet calls a head), their stem (which may lean a column at a time),
 //   the beams or flags at the stem's far end, augmentation dots, rests (whole and half blocks, quarter, eighth and sixteenth rest shapes),
-//   tuplet-number candidates with their brackets, and time-signature digits.
-// Does not own: the staves (RasterPage) or reading the digits (DigitClassifier).
+//   tuplet-number candidates with their brackets, time-signature digits (or a common-time C), the header a note or rest is not read in,
+//   the glyph level of a staff printed in grey, chord heads a third apart as one column, and notes nearer another notation staff left to it.
+// Does not own: the staves (RasterPage), the lines' dark stretches (RasterLines) or reading the digits (DigitClassifier).
 // Tests: PdfRasterImportTests.
 /// <summary>Notation-staff geometry of TabForge's own score pages, every distance scaled by the staff's line spacing.</summary>
 internal sealed class RasterRhythm
@@ -33,6 +38,9 @@ internal sealed class RasterRhythm
     private readonly RasterStaff _staff;
     private readonly double _s;
     private readonly int _x0, _y0, _w, _h;
+    private readonly int? _level;   // the glyph level, when the staff's glyphs are grey (else the page's)
+    private readonly RasterLines? _dark;   // the stretches of the staff's lines as dark as its glyphs
+    private readonly bool[] _ink;   // glyph ink, with those lines left out where no stroke crosses them
     private readonly ushort[] _across, _down;   // glyph-ink run length through each pixel, along x and along y
     private readonly RasterBlobs _blobs;
     private readonly RasterNotation _result = new();
@@ -48,21 +56,55 @@ internal sealed class RasterRhythm
         _y0 = (int)Math.Max(0, Math.Max(minY, staff.Top - Reach * _s));
         _w = (int)Math.Min(page.Width, staff.Right) - _x0;
         _h = (int)Math.Min(page.Height, Math.Min(maxY, staff.Bottom + Reach * _s)) - _y0;
-        _across = new ushort[Math.Max(0, _w * _h)];
+        _dark = RasterLines.Dark(page, staff);
+        _level = GreyLevel(page, staff);
+        _ink = new bool[Math.Max(0, _w * _h)];
+        for (var i = 0; i < _ink.Length; i++) _ink[i] = RasterLines.Ink(page, _dark, _x0 + i % _w, _y0 + i / _w, _level);
+        _across = new ushort[_ink.Length];
         _down = new ushort[_across.Length];
         for (var y = 0; y < _h; y++) Runs(y * _w, 1, _w, _across);
         for (var x = 0; x < _w; x++) Runs(x, _w, _h, _down);
-        _blobs = new RasterBlobs(page, _x0, _y0, _x0 + _w, _y0 + _h);
+        _blobs = new RasterBlobs(page, _x0, _y0, _x0 + _w, _y0 + _h, _level, _dark?.Staff);
     }
 
-    /// <summary>Reads <paramref name="staff"/>; the band searched stops at <paramref name="minY"/> and <paramref name="maxY"/> (the neighbouring staves).</summary>
-    public static RasterNotation Read(RasterPage page, RasterStaff staff, double minY, double maxY, ImportContext context)
+    /// <summary>The glyph level of a staff printed in grey with black lines and stems (a faded copy whose heads are far lighter than the page's
+    /// darkest ink): a level near the paper's, when the staff holds more grey ink than dark (its lines left out); else null, the page's.</summary>
+    private static int? GreyLevel(RasterPage page, RasterStaff staff)
+    {
+        var s = staff.Spacing;
+        int x0 = Math.Max(0, (int)staff.Left), x1 = Math.Min(page.Width, (int)staff.Right);
+        int y0 = Math.Max(0, (int)(staff.Top - 2 * s)), y1 = Math.Min(page.Height, (int)(staff.Bottom + 2 * s));
+        int pale = page.GlyphLevel + (page.Paper - page.GlyphLevel) / 3, level = page.Paper - (page.Paper - page.GlyphLevel) / 4;
+        var near = page.LineThickness / 2.0 + 1;
+        long dark = 0, grey = 0;
+        for (var y = y0; y < y1; y++)
+        {
+            if (staff.Ys.Any(line => Math.Abs(y - line) <= near)) continue;
+            for (var x = x0; x < x1; x++)
+            {
+                var v = page.At(x, y);
+                if (v <= page.GlyphLevel) dark++;
+                else if (v >= pale && v < level) grey++;
+            }
+        }
+        return grey > 1.5 * dark && grey >= 8 * s * s ? level : null;
+    }
+
+    /// <summary>Reads <paramref name="staff"/>; the band searched stops at <paramref name="minY"/> and <paramref name="maxY"/> (the neighbouring staves).
+    /// A note whose heads all lie nearer another notation staff of <paramref name="staves"/> is that staff's (the bands overlap).</summary>
+    public static RasterNotation Read(RasterPage page, RasterStaff staff, double minY, double maxY, ImportContext context,
+        IReadOnlyList<RasterStaff>? staves = null)
     {
         var reader = new RasterRhythm(page, staff, minY, maxY);
         if (reader._w <= 0 || reader._h <= 0) return reader._result;
         context.Check();
+        if (RasterPitch.Clef(reader._blobs, staff) is { Found: true } clef) reader._clefRight = clef.Right;
         reader.ReadSignatures();
         reader.ReadNotes();
+        var others = staves?.Where(s => !s.IsTab && s != staff).ToList() ?? new List<RasterStaff>();
+        static double Gap(RasterStaff s, double y) => y < s.Top ? s.Top - y : y > s.Bottom ? y - s.Bottom : 0;
+        reader._result.Notes.RemoveAll(n => n.HeadSpans is { Length: > 0 } spans && spans.All(h => others.Any(o =>
+            Gap(o, (h.Top + h.Bottom) / 2) < Gap(staff, (h.Top + h.Bottom) / 2))));
         context.Check();
         reader.ReadRests();
         reader.ReadMarks(page.Verticals);
@@ -80,21 +122,49 @@ internal sealed class RasterRhythm
         }
     }
 
-    private bool Glyph(int at) => _page.IsGlyph(_x0 + at % _w, _y0 + at / _w);
-    private bool Glyph(int x, int y) => x >= _x0 && y >= _y0 && x < _x0 + _w && y < _y0 + _h && _page.IsGlyph(x, y);
+    private bool Glyph(int at) => _ink[at];
+    private bool Glyph(int x, int y) => Inside(x, y) && _ink[(y - _y0) * _w + x - _x0];
     private bool Inside(int x, int y) => x >= _x0 && y >= _y0 && x < _x0 + _w && y < _y0 + _h;
     // Outside the region read (a probe past a crowded page's edge) there is no ink.
     private int Across(int x, int y) => Inside(x, y) ? _across[(y - _y0) * _w + x - _x0] : 0;
     private int Down(int x, int y) => Inside(x, y) ? _down[(y - _y0) * _w + x - _x0] : 0;
 
-    private bool InHeader(double x) => x < _staff.Left + 2 * _s || _result.Signatures.Any(sig => Math.Abs(x - sig.X) < 1.5 * _s);
+    private double _clefRight;
+    private readonly HashSet<Head> _doubtful = new();
 
-    /// <summary>Digit-sized patches 1.4 to 2.4 spacings tall inside the staff: those above the middle line are numerators, below denominators, paired by x.</summary>
+    /// <summary>Within the clef (which may reach past two spacings into the staff), left of a time signature at the staff's start (among the
+    /// key's accidentals), or beside any time signature.</summary>
+    private bool InHeader(double x) => x < HeaderEnd || _result.Signatures.Any(sig => Math.Abs(x - sig.X) < 1.5 * _s || x < sig.X && sig.X <= HeaderEnd + 8 * _s);
+
+    private double HeaderEnd => Math.Max(_staff.Left + 2 * _s, _clefRight);
+
+    /// <summary>Digit-sized patches 1.4 to 2.4 spacings tall inside the staff: those above the middle line are numerators, below denominators, paired by x.
+    /// The digits are looked for with the staff lines as ink first (a digit's stroke along a line stays whole), then with them left out.</summary>
     private void ReadSignatures()
     {
         var middle = (_staff.Top + _staff.Bottom) / 2;
-        var digits = _blobs.Blobs.Where(b => b.Height >= 1.4 * _s && b.Height <= 2.4 * _s && b.Width >= 0.6 * _s && b.Width <= 1.8 * _s
-            && b.Top >= _staff.Top - 0.4 * _s && b.Bottom <= _staff.Bottom + 0.4 * _s).OrderBy(b => b.Left).ToList();
+        var plain = new RasterBlobs(_page, _x0, _y0, _x0 + _w, _y0 + _h);
+        Pair(plain, plain.Blobs.Where(Digit).OrderBy(b => b.Left).ToList());
+        if (_result.Signatures.Count > 0) return;
+        // A numerator printed touching its denominator at the middle line is one patch the staff's height: it is cut along that line. A note
+        // as tall (a head on a stem) holds a head's solid ink, or one of its halves is only a stem; a thick bar line is narrower.
+        var half = _page.LineThickness / 2.0 + 0.5;
+        var patches = _blobs.Blobs.SelectMany(b => b.Height >= 3.4 * _s && b.Height <= 4.6 * _s && b.Width >= 0.9 * _s && b.Width <= 1.8 * _s
+            && b.Left >= _staff.Left + 2.5 * _s && Math.Abs(b.Top - _staff.Top) <= 0.4 * _s && Math.Abs(b.Bottom - _staff.Bottom) <= 0.4 * _s && !Solid(b)
+            ? new[] { b with { Bottom = (int)Math.Floor(middle - half) }, b with { Top = (int)Math.Ceiling(middle + half) } } : new[] { b })
+            .Where(b => InkWidth(b) >= 0.6 * _s);
+        Pair(_blobs, patches.Where(Digit).OrderBy(b => b.Left).ToList());
+        if (_result.Signatures.Count == 0 && CommonTime() is { } c) _result.Signatures.Add(new RasterSignature(c.Left, new(), new()));
+    }
+
+    private bool Digit(RasterBlob b) => b.Height >= 1.4 * _s && b.Height <= 2.4 * _s && b.Width >= 0.6 * _s && b.Width <= 1.8 * _s
+        && b.Top >= _staff.Top - 0.4 * _s && b.Bottom <= _staff.Bottom + 0.4 * _s;
+
+    /// <summary>Numerators (above the middle line) paired with the denominators under them, read from <paramref name="blobs"/>.</summary>
+    private void Pair(RasterBlobs blobs, List<RasterBlob> digits)
+    {
+        var middle = (_staff.Top + _staff.Bottom) / 2;
+        DigitFeatures Features(RasterBlob b) => RasterGlyphs.Features(_page, blobs, b);
         foreach (var top in digits.Where(b => b.CentreY < middle))
         {
             if (_result.Signatures.Any(sig => Math.Abs(sig.X - top.Left) < 2 * _s)) continue;
@@ -107,7 +177,52 @@ internal sealed class RasterRhythm
         }
     }
 
-    private DigitFeatures Features(RasterBlob b) => RasterGlyphs.Features(_page, _blobs, b);
+    /// <summary>A common-time C just after the clef and key: two spacings tall on the middle line, with no hole, its arcs running across
+    /// its top and bottom rows and its middle row inked only at the left (a quarter rest's top and foot are short strokes). It is kept as a
+    /// signature with no digits (none is read, so 4/4 is assumed and flagged), and nothing beside it is read as a rest or a note.</summary>
+    private RasterBlob? CommonTime()
+    {
+        var middle = (_staff.Top + _staff.Bottom) / 2;
+        foreach (var b in _blobs.Blobs.Where(b => b.Left >= _clefRight && b.Left <= HeaderEnd + 8 * _s).OrderBy(b => b.Left))
+        {
+            if (b.Height < 1.6 * _s || b.Height > 2.6 * _s || b.Width < 1.0 * _s || b.Width > 2.0 * _s || Math.Abs(b.CentreY - middle) > 0.4 * _s) continue;
+            if (RasterGlyphs.Features(_page, _blobs, b).Holes > 0) continue;
+            (int From, int To)? Span(int y0, int y1)
+            {
+                int left = int.MaxValue, right = -1;
+                for (var y = y0; y <= y1; y++)
+                    for (var x = b.Left; x <= b.Right; x++)
+                        if (_blobs.LabelAt(x, y) == b.Label) { left = Math.Min(left, x); right = Math.Max(right, x); }
+                return right < 0 ? null : (left, right);
+            }
+            var band = Math.Max(1, b.Height / 5);
+            if (Span(b.Top, b.Top + band) is not { } top || Span(b.Bottom - band, b.Bottom) is not { } foot
+                || Span((int)b.CentreY - 1, (int)b.CentreY + 1) is not { } waist) continue;
+            if (top.To - top.From >= 0.6 * b.Width && foot.To - foot.From >= 0.6 * b.Width && waist.To <= b.Left + 0.45 * b.Width) return b;
+        }
+        return null;
+    }
+
+    /// <summary>Whether a patch holds a head's solid ink (0.6 of a spacing squared of pixels whose ink runs head-wide both ways; a bold digit
+    /// has about half that).</summary>
+    private bool Solid(RasterBlob b)
+    {
+        var count = 0;
+        for (var y = b.Top; y <= b.Bottom; y++)
+            for (var x = b.Left; x <= b.Right; x++)
+                if (_blobs.LabelAt(x, y) == b.Label && Across(x, y) >= 0.7 * _s && Down(x, y) is var d && d >= 0.55 * _s && d <= 1.6 * _s) count++;
+        return count >= 0.6 * _s * _s;
+    }
+
+    /// <summary>How wide a patch's own ink is within its rows (a patch cut in two keeps its whole width in its box).</summary>
+    private int InkWidth(RasterBlob b)
+    {
+        int left = int.MaxValue, right = -1;
+        for (var y = b.Top; y <= b.Bottom; y++)
+            for (var x = b.Left; x <= b.Right; x++)
+                if (_blobs.LabelAt(x, y) == b.Label) { left = Math.Min(left, x); right = Math.Max(right, x); }
+        return right - left + 1;
+    }
 
     private sealed record Head(int Left, int Top, int Right, int Bottom)
     {
@@ -161,6 +276,12 @@ internal sealed class RasterRhythm
         foreach (var head in HollowHeads())
         {
             var stem = Stem(head);
+            // A flat's bowl is a ring with a stem rising from its bottom at its left side (a half note's up stem stands at its right, and a
+            // chord's stem runs on past a head set beside it).
+            if (stem is { Up: true } flat && flat.X <= head.Left + 0.25 * _s && flat.Y1 <= head.Bottom + 0.6 * _s) continue;
+            var doubtful = !Ledgered(head);
+            if (doubtful && stem is null) continue;
+            if (doubtful) _doubtful.Add(head);
             var at = columns.FindIndex(c => stem is { } st ? c.Y1 > c.Y0 && Math.Abs(c.StemX - st.X) <= 2 : c.Y1 == c.Y0 && Math.Abs(c.X - head.CentreX) < 0.6 * _s);
             if (at >= 0) columns[at].Heads.Add(head);
             else columns.Add(stem is { } s ? (s.X, s.Y0, s.Y1, head.CentreX, new List<Head> { head }) : (0, 0, 0, head.CentreX, new List<Head> { head }));
@@ -171,7 +292,7 @@ internal sealed class RasterRhythm
             var stemmed = y1 > y0;
             var up = stemmed && top - y0 > y1 - bottom;
             _result.Notes.Add(new RasterNote(group.Average(h => h.CentreX), stemmed ? 2 : 1, Dots(group.Max(h => h.Right), top, bottom), group.Count,
-                stemmed ? (up ? y0 : y1) : (top + bottom) / 2.0, up, Spans(group)));
+                stemmed ? (up ? y0 : y1) : (top + bottom) / 2.0, up, Spans(group)) { Doubtful = group.Any(_doubtful.Contains) });
         }
     }
 
@@ -204,9 +325,7 @@ internal sealed class RasterRhythm
                 // natural, or a clef's loop, has strokes running on past it on both sides.
                 if (Math.Min(_down[at], _down[y * _w + right]) > bottom - top + 1 + 0.3 * _s) continue;
                 // One printed ring: both sides, top and bottom are one patch of ink (a stem, a tie and a dot round paper are three).
-                var ring = _blobs.LabelAt(_x0 + x, _y0 + y);
-                if (ring == 0 || _blobs.LabelAt(_x0 + right, _y0 + y) != ring || _blobs.LabelAt(_x0 + cx, _y0 + top) != ring
-                    || _blobs.LabelAt(_x0 + cx, _y0 + bottom) != ring) continue;
+                if (!Joined(x, y, (right, y), (cx, top), (cx, bottom))) continue;
                 found.Add((x, top, right, bottom));
             }
         }
@@ -221,21 +340,64 @@ internal sealed class RasterRhythm
         }
         // A ring is crossed by several rows; one row alone is a gap between two strokes (an accidental, a clef's loop).
         return heads.Where(h => h.Rows >= Math.Max(2, 0.15 * _s) && !InHeader(h.Head.CentreX) && h.Head.Bottom - h.Head.Top + 1 <= 1.3 * _s
-            && h.Head.Right - h.Head.Left + 1 <= 1.9 * _s && Ledgered(h.Head)).Select(h => h.Head).ToList();
+            && h.Head.Right - h.Head.Left + 1 <= 1.9 * _s && (Ledgered(h.Head) || Near(h.Head))).Select(h => h.Head).ToList();
     }
 
-    /// <summary>Whether a head sits on or next to the staff, or has the first ledger line between it and the staff (a letter of a section
+    /// <summary>A ring within two spacings of the staff with no ledger line found (a drawing may leave its ledger lines out): kept only with a
+    /// stem, and its note marked doubtful.</summary>
+    private bool Near(Head head)
+    {
+        var centre = (head.Top + head.Bottom) / 2.0;
+        return centre >= _staff.Top - 2.1 * _s && centre <= _staff.Bottom + 2.1 * _s;
+    }
+
+    /// <summary>Whether the region points <paramref name="to"/> are ink joined (8-connected) to (<paramref name="x"/>, <paramref name="y"/>)
+    /// within the box around them all and a pixel more: staff lines left out (a ring on a line is still one patch), and grey ink counted
+    /// (a small picture's thin ring is grey where it curves).</summary>
+    private bool Joined(int x, int y, params (int X, int Y)[] to)
+    {
+        int left = to.Min(p => p.X), right = to.Max(p => p.X), top = to.Min(p => p.Y), bottom = to.Max(p => p.Y);
+        left = Math.Max(0, Math.Min(left, x) - 1); right = Math.Min(_w - 1, Math.Max(right, x) + 1);
+        top = Math.Max(0, Math.Min(top, y) - 1); bottom = Math.Min(_h - 1, Math.Max(bottom, y) + 1);
+        int bw = right - left + 1, bh = bottom - top + 1;
+        var seen = new bool[bw * bh];
+        var stack = new Stack<(int, int)>();
+        var lines = RasterLines.All(_page, _staff);
+        bool Dark(int px, int py) => RasterLines.Ink(_page, lines, _x0 + px, _y0 + py, _page.LineLevel);
+        if (!Dark(x, y)) return false;
+        seen[(y - top) * bw + x - left] = true;
+        stack.Push((x, y));
+        while (stack.Count > 0)
+        {
+            var (px, py) = stack.Pop();
+            for (var dy = -1; dy <= 1; dy++)
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    int nx = px + dx, ny = py + dy;
+                    if (nx < left || nx > right || ny < top || ny > bottom || seen[(ny - top) * bw + nx - left] || !Dark(nx, ny)) continue;
+                    seen[(ny - top) * bw + nx - left] = true;
+                    stack.Push((nx, ny));
+                }
+        }
+        return to.All(p => seen[(p.Y - top) * bw + p.X - left]);
+    }
+
+    /// <summary>Whether a head sits on or next to the staff, or has the outermost ledger line its height needs (a letter of a section
     /// name above the staff is a ring too, but nothing joins it to the lines).</summary>
     private bool Ledgered(Head head)
     {
         var centre = (head.Top + head.Bottom) / 2.0;
         if (centre >= _staff.Top - 0.7 * _s && centre <= _staff.Bottom + 0.7 * _s) return true;
-        var ledger = (int)Math.Round(centre < _staff.Top ? _staff.Top - _s : _staff.Bottom + _s);
+        // The outermost ledger line the head needs: on it, or just inside it (a beam crossing nearer the staff is no ledger of a far head).
+        var lines = Math.Max(1, Math.Floor((centre < _staff.Top ? _staff.Top - centre : centre - _staff.Bottom) / _s + 0.1));
+        var ledger = (int)Math.Round(centre < _staff.Top ? _staff.Top - lines * _s : _staff.Bottom + lines * _s);
         for (var y = Math.Max(0, ledger - 2); y <= Math.Min(_page.Height - 1, ledger + 2); y++)
         {
-            // The ledger line runs under the head and a little past it (its faint ends may fall short of the margin).
+            // The ledger line runs under the head and a little past it (its faint ends may fall short of the margin); it shows on both sides
+            // just outside the head (a letter's crossbar stops at its edges).
             int from = Math.Max(0, (int)(head.Left - 0.2 * _s)), to = Math.Min(_page.Width - 1, (int)(head.Right + 0.2 * _s));
-            if (Enumerable.Range(from, to - from + 1).Count(x => _page.At(x, y) <= _page.LineLevel) >= 0.85 * (to - from + 1)) return true;
+            if (Enumerable.Range(from, to - from + 1).Count(x => _page.At(x, y) <= _page.LineLevel) >= 0.85 * (to - from + 1)
+                && _page.At(Math.Max(0, head.Left - 2), y) <= _page.LineLevel && _page.At(Math.Min(_page.Width - 1, head.Right + 2), y) <= _page.LineLevel) return true;
         }
         return false;
     }
@@ -255,12 +417,13 @@ internal sealed class RasterRhythm
         }
     }
 
-    /// <summary>Patches of pixels whose ink runs 0.7 to 3 spacings across and 0.55 to 1.6 down (a filled head; beams are thinner, stems narrower).</summary>
+    /// <summary>Patches of pixels whose ink runs 0.7 to 3 spacings across and 0.55 to 1.6 down (a filled head; beams are thinner, stems narrower),
+    /// or up to 4.5 down for a patch a head wide (a chord's heads a third apart touch in one column; RasterPitch cuts it into heads).</summary>
     private List<Head> HeadPatches(double across = 0.7, double down = 0.55)
     {
         var core = new bool[_w * _h];
         for (var i = 0; i < core.Length; i++)
-            core[i] = _across[i] >= across * _s && _across[i] <= 3 * _s && _down[i] >= down * _s && _down[i] <= 1.6 * _s;
+            core[i] = _across[i] >= across * _s && _across[i] <= 3 * _s && _down[i] >= down * _s && _down[i] <= 4.5 * _s;
         var heads = new List<Head>();
         var stack = new Stack<int>();
         for (var i = 0; i < core.Length; i++)
@@ -282,6 +445,8 @@ internal sealed class RasterRhythm
                 }
             }
             var head = new Head(_x0 + left, _y0 + top, _x0 + right, _y0 + bottom);
+            // A tall patch is a column of heads only when it is a head wide (a thick bar line beside a thin one is narrower).
+            if (bottom - top + 1 > 1.6 * _s && right - left + 1 < 0.9 * _s) continue;
             if (right - left + 1 >= 0.4 * _s && bottom - top + 1 >= 0.25 * _s && !InHeader(head.CentreX)) heads.Add(head);
         }
         return heads;
@@ -315,7 +480,7 @@ internal sealed class RasterRhythm
     private bool StemInk(int x, int y)
     {
         if (!Inside(x, y)) return false;
-        if (_page.IsGlyph(x, y)) return true;
+        if (Glyph(x, y)) return true;
         int Cover(int px) => Inside(px, y) ? Math.Max(0, _page.Paper - _page.At(px, y)) : 0;
         var least = 1.2 * (_page.Paper - _page.GlyphLevel);
         return Cover(x) + Cover(x + 1) >= least || Cover(x - 1) + Cover(x) >= least;
@@ -456,7 +621,7 @@ internal sealed class RasterRhythm
                 var right = Bracket(b.Right + 1, y, 1);
                 if (left is { } l && right is { } r && r - l > 2.5 * _s) { from = Math.Min(from, l); to = Math.Max(to, r); }
             }
-            _result.Marks.Add(new RasterMark(Features(b), from, to));
+            _result.Marks.Add(new RasterMark(RasterGlyphs.Features(_page, _blobs, b), from, to));
         }
     }
 
