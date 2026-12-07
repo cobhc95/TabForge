@@ -335,13 +335,14 @@ internal sealed class MainWindowAudioDrop
         if (_songs.Active is not { } song || !ReferenceEquals(arrangement.Timeline.Song, song.Project)) return;
         var media = song.Media;
         var timelineSong = song.Project;
+        var ui = AvaloniaUiThread.ForApplication();   // taken here, on the UI thread: the worker must not read the UI dispatcher
         foreach (var file in usable)
         {
             var measured = file;
             _ = Task.Run(() =>
             {
                 var length = AudioDropLanding.LengthOf(measured, path => _songs.Waveforms.LengthOf(path, media));
-                AvaloniaUiThread.ForApplication().Post(() =>
+                ui.Post(() =>
                 {
                     if (_lengthsKey != key || !ReferenceEquals(arrangement.Timeline.Song, timelineSong)) return;
                     _lengths[measured] = length;

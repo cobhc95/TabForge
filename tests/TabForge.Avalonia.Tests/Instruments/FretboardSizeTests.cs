@@ -16,7 +16,6 @@ namespace TabForge.Avalonia.Tests;
 /// </summary>
 public class FretboardSizeTests
 {
-    private static readonly int[] StringCounts = { 4, 6, 7 };
     private static readonly int[] FretCounts = { 12, 24 };
     private static readonly double[] Widths = { 900, 1300, 1900 };
     private const double Tolerance = 0.5;

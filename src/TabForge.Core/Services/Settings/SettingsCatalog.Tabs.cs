@@ -52,7 +52,8 @@ public static partial class SettingsCatalog
                 "Off (default): a file dragged onto the window opens in the selected tab. On: it opens in a new tab.", "drag drop file tab new"),
             Choice(Tabs, "Opening", "tabs.midiimport", "MIDI import", v => tabs.MidiImportMode = MidiImportModes.Labels.Contains(v) ? v : MidiImportModes.Ask, () => tabs.MidiImportMode,
                 MidiImportModes.Labels,
-                "When a MIDI file is opened: ask each time, or always make guitar, bass and drum tracks you can read and edit as tab, or always keep every track as MIDI (notes, controllers and pitch bends) edited in the piano roll. \"Remember my choice\" in the question sets this too.",
+                "When a MIDI file is opened: ask each time, or always make guitar, bass and drum tracks you can read and edit as tab, or always keep every track as MIDI (notes, controllers and " +
+                    "pitch bends) edited in the piano roll. \"Remember my choice\" in the question sets this too.",
                 "midi import open mid file tab piano roll ask remember"),
             Choice(Tabs, "Opening", "tabs.midifingering", "MIDI import: strings and frets",
                 v => tabs.MidiImportFingering = MidiImportModes.Store(MidiImportModes.Fingering(v)), () => MidiImportModes.Store(MidiImportModes.Fingering(tabs.MidiImportFingering)),

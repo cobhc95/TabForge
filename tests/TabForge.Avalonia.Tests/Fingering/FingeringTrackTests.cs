@@ -9,6 +9,8 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: TrackFingering on real tracks: the demo-song round trip floor (strip, re-predict, compare), what it writes and what it leaves alone.
+// Does not own: the engine's choices on hand-made events (FingeringChordTests, FingeringLineTests) or the opt-in corpus report (FingeringCorpusEvalTests).
+// Tests: this class (TrackFingering).
 public sealed class FingeringTrackTests(ITestOutputHelper output)
 {
     /// <summary>Measured 42.9 % (350 of 816) on 2026-12-05, minus about five points; raise it when the weights are tuned (design D, F8).

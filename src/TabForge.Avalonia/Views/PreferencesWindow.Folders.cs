@@ -87,5 +87,6 @@ public sealed partial class PreferencesWindow
     /// <summary>The folders the user picks in the system folder dialog (the seam <see cref="PreferencesRowActions.PickFolders"/> replaces it); null when cancelled.</summary>
     private async System.Threading.Tasks.Task<string[]?> PickFolders(string title, string? start = null, bool multiple = true) =>
         _actions?.PickFolders is { } pick ? pick(this)
-            : await _dialogs.PickFoldersAsync(new TabForge.Platform.FileDialogOptions { Key = start is null ? TabForge.Services.Settings.DialogKeys.SettingsFolder : null, InitialDirectory = start, Title = multiple ? "Add folders: " + title : title, Multiselect = multiple }, this);
+            : await _dialogs.PickFoldersAsync(new TabForge.Platform.FileDialogOptions { Key = start is null ? TabForge.Services.Settings.DialogKeys.SettingsFolder : null, InitialDirectory = start,
+                Title = multiple ? "Add folders: " + title : title, Multiselect = multiple }, this);
 }

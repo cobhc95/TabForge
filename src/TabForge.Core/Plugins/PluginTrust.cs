@@ -473,7 +473,8 @@ public sealed class PluginTrust
             if (info.LinkTarget is not null && info.ResolveLinkTarget(returnFinalTarget: true) is FileInfo target) info = target;
             return info.Exists ? (info.Length, info.LastWriteTimeUtc.Ticks) : null;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in file info: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
+            Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in file info: " + ex.Message); return null; }
     }
 
     /// <summary>SHA-256 and valid Authenticode signer of a binary, cached by (path, size, last-write); null when unreadable. <paramref name="fresh"/> (approve

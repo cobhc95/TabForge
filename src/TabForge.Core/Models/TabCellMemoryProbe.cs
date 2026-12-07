@@ -42,6 +42,7 @@ internal static class TabCellMemoryProbe
         }
     }
 
-    /// <summary>Lower-bound retained bytes for the empty lists: an empty List object is about 32 bytes (header plus fields, no backing array). TabCell itself is much larger, so the lists are a small part of the gap unless the song is huge.</summary>
+    /// <summary>Lower-bound retained bytes for the empty lists: an empty List object is about 32 bytes (header plus fields, no backing array). TabCell itself is much larger, so the lists are a small
+    /// part of the gap unless the song is huge.</summary>
     public static long EstimatedEmptyListBytes(Counts counts) => (counts.EmptyNoteLists + counts.EmptyWhammyLists) * 32L;
 }

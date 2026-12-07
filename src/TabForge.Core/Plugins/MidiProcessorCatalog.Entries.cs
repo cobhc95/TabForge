@@ -272,7 +272,8 @@ public static partial class MidiProcessorCatalog
                 Num("Level", "Level", -60, 12, 0, "", 1, " dB"),
             }),
         new("looper", "Synchronized looper (Super8 style)", "Audio",
-            "Several loop tracks that share one loop length (the first recording, rounded to beats). Control with notes: record/overdub from the base note, play/stop 8 notes higher, clear 16 higher; track number adds one. " +
+            "Several loop tracks that share one loop length (the first recording, rounded to beats). Control with notes: record/overdub from the base note, play/stop 8 notes higher, clear 16 " +
+                "higher; track number adds one. " +
             "Control notes also reach the instrument: put a note range filter before this processor to silence them.",
             "looper super8 loop record overdub play clear tracks tempo sync synchronized audio",
             new[]

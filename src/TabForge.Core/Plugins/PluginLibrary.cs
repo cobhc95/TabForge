@@ -55,7 +55,8 @@ public static class PluginLibrary
             var db = preset.OutputDb is { } v && double.IsFinite(v) && v is >= -60 and <= 12 ? v : (double?)null;
             return (state, db);
         }
-        catch (Exception ex) when (ex is JsonException or IOException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in preset: read: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is JsonException or IOException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine,
+            "plug-in preset: read: " + ex.Message); return null; }
     }
 
     public static void DeletePreset(PluginSlot slot, string name)
@@ -88,6 +89,7 @@ public static class PluginLibrary
             ChainTree.Pack(chain, probe.Tracks[0].Rig.Containers);   // validated; they stay with the list until it lands on a track
             return chain;
         }
-        catch (Exception ex) when (ex is JsonException or IOException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in chain: read: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is JsonException or IOException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine,
+            "plug-in chain: read: " + ex.Message); return null; }
     }
 }

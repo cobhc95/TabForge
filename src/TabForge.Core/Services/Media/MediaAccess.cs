@@ -109,7 +109,8 @@ public static class MediaAccess
                     Cache[(key.File, key.Folder)] = (verdict, Environment.TickCount64);
                     if (!had || !old.Verdict.Equals(verdict)) changed = true;
                 }
-                catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "media access: check path: " + ex.Message); /* an unreadable path stays unresolved: asked again on the next sync */ }
+                catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "media access: check path: " + ex.Message);
+                    /* an unreadable path stays unresolved: asked again on the next sync */ }
                 finally { Queued.TryRemove(key, out _); }
             }
             if (changed) { try { Resolved?.Invoke(); } catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "media access: resolved handler: " + ex.Message); } }

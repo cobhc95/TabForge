@@ -65,7 +65,8 @@ public sealed partial class AudioEngineClient : IDisposable
         if (IsAnonymousOwner(owner)) return 0;
         foreach (var dead in _songIds.Sweep()) StopSongTransport(dead);   // a document dropped while it played: its engine transport must not keep playing
         var id = _songIds.IdOf(owner);
-        if (id == 0 && _songIds.TakeSharingNotice(owner)) { Services.Log.Trace.Error(Services.Log.Trace.Engine, $"audio engine: all {SongOwners.Max} song transports are taken; a further song shares transport 0"); }
+        if (id == 0 && _songIds.TakeSharingNotice(owner)) { Services.Log.Trace.Error(Services.Log.Trace.Engine,
+            $"audio engine: all {SongOwners.Max} song transports are taken; a further song shares transport 0"); }
         return id;
     }
 

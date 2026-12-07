@@ -5,6 +5,8 @@ using static TabForge.Avalonia.Tests.FingeringTestEvents;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the fingering engine's confidence per event and its choice between candidate tunings.
+// Does not own: where the notes are placed (FingeringChordTests, FingeringLineTests) or the cost weights (FingeringOptions).
+// Tests: this class (FingeringEngine.ChooseTuning and the confidence it reports).
 public sealed class FingeringConfidenceTests
 {
     private static readonly Fretboard DropD = new([64, 59, 55, 50, 45, 38], 24);

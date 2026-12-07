@@ -79,7 +79,8 @@ public sealed class PresetFolderStore : IPresetRestorable
             return !Directory.Exists(root) ? Array.Empty<string>() : Directory.EnumerateDirectories(root).Take(MaxPresets).Where(d => Directory.EnumerateFiles(d, "*" + extension).Any())
                 .Select(Path.GetFileName).OfType<string>().OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "presets: list folders: " + ex.Message); return Array.Empty<string>(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "presets: list folders: "
+            + ex.Message); return Array.Empty<string>(); }
     }
 
     public static PresetFolderStore FxChains() => new(PluginLibrary.ChainsFolder, ".tfchain");

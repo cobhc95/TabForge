@@ -213,19 +213,6 @@ public sealed partial class PreferencesWindow : Window, IPreferencesChangesHost
         return header;
     }
 
-    /// <summary>A rail row: the page's glyph, then its name.</summary>
-    private Grid NavigationRow(string page)
-    {
-        var glyph = new SettingsNavigationIconView(page) { Width = ChromeMetrics.SettingsRailIconSize, Height = ChromeMetrics.SettingsRailIconSize, VerticalAlignment = VerticalAlignment.Center };
-        _navigationIcons[page] = glyph;
-        var label = new TextBlock { Text = page, FontSize = ChromeMetrics.SettingsRailLabelFontSize, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(ChromeMetrics.SettingsRailLabelGap, 0, 0, 0), TextWrapping = TextWrapping.Wrap };
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions($"{ChromeMetrics.SettingsRailIconSize},*") };
-        row.Children.Add(glyph);
-        Grid.SetColumn(label, 1);
-        row.Children.Add(label);
-        return row;
-    }
-
     private void Rebuild()
     {
         _cards.Children.Clear();

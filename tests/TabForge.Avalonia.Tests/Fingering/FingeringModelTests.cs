@@ -7,6 +7,8 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the fingering engine's neck (capo, partial capo, fret range) and its options and presets.
+// Does not own: where the notes are placed on that neck (FingeringChordTests, FingeringLineTests, FingeringTrackTests).
+// Tests: this class (Fretboard, TrackFingering.Board, FingeringOptions).
 public sealed class FingeringModelTests
 {
     [Fact]

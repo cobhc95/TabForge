@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Avalonia.Headless.XUnit;
 using SkiaSharp;
 using TabForge.Avalonia.Platform;
 using Xunit;
@@ -8,6 +9,7 @@ namespace TabForge.Avalonia.Tests;
 /// <summary>
 /// Owns: the guards of the retained pictures' GPU tile lifetime as pure state: tiles from a run's third frame, the idle wait restarted at most twice a
 /// second, and the idle tick dropping only held tiles. Headless rendering has no GPU context, so no tile is ever made there to count live.
+/// Does not own: the tiles' pixels or the retained picture itself (RetainedPictureBridgeTests).
 /// Tests: TabForge.Avalonia.Platform.PictureTileCache, TabForge.Avalonia.Platform.RetiredTextures.
 /// </summary>
 public class PictureTileIdleTests
@@ -29,7 +31,8 @@ public class PictureTileIdleTests
         Assert.True(PictureTileCache.InRun(start + Ms(732), ref last, ref streak));
     }
 
-    [Fact]
+    // RetiredTextures takes Dispatcher.UIThread when made: on a plain test's pool thread that could make the pool thread Avalonia's UI thread.
+    [AvaloniaFact]
     public void TheIdleWaitIsRestartedAtMostTwiceASecond()
     {
         var bin = new RetiredTextures(() => { });
@@ -41,7 +44,7 @@ public class PictureTileIdleTests
         Assert.False(bin.Due(start + Ms(990)));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void TheIdleTickDropsHeldTilesAndNothingOnceTheyAreGone()
     {
         var drops = 0;

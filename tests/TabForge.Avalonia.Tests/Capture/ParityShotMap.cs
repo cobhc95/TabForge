@@ -38,7 +38,6 @@ namespace TabForge.Avalonia.Tests;
 internal static class ParityShotMap
 {
     private const string ContextReason = "Context menus open as popup windows, which the window renderer does not capture; no twin yet.";
-    private const string EffectReason = "The note effect editor for track 0, bar 3 is not reproduced yet.";
 
     /// <summary>The 14 menu shots (each in both themes): the shot name without its prefix, the top-level menu header it opens, and what the twin shows.</summary>
     private const string OrnamentNote = "The demo song's track 0, bar 3 with a fret 5 typed on the cursor's string in beat 1 (the WPF note step).";
@@ -324,8 +323,6 @@ internal static class ParityShotMap
         "Original composition written for TabForge. Public domain (CC0 1.0). RhyL 7-string drop A, RhyR 8-string, Clean capo 5.",
         "A demo and test song: it deliberately uses every technique, notation and playback option TabForge supports, so it is not meant to be taken seriously as music. Every riff, melody, lyric and drum part was written for TabForge.",
         "");
-
-    private const string DeleteBarsText = "Bars 12-14 are selected. What should Delete do?";
 
     /// <summary>The two example plug-ins of the WPF FxChain-example shot: an instrument, then an effect at 80 % wet.</summary>
     private static MidiProcessingWindow MidiShot()

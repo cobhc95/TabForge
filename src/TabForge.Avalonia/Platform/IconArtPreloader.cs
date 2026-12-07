@@ -53,8 +53,9 @@ public static class IconArtPreloader
     {
         try
         {
+            var ui = AvaloniaUiThread.ForApplication();   // taken before the await, on the UI thread
             var first = await System.Threading.Tasks.Task.Run(() => TabForge.Services.Instruments.InstrumentCatalog.All[0]);
-            AvaloniaUiThread.ForApplication().Post(() => _ = new InstrumentBadgeView(56) { Entry = first }.HasArt, TabForge.Platform.UiPriority.ApplicationIdle);
+            ui.Post(() => _ = new InstrumentBadgeView(56) { Entry = first }.HasArt, TabForge.Platform.UiPriority.ApplicationIdle);
         }
         catch (Exception ex)
         {
@@ -63,7 +64,8 @@ public static class IconArtPreloader
     }
 
     /// <summary>Loads the icon sets, then repaints the icon hosts once: hosts that painted before the load (blank) show the art at once, not on hover.</summary>
-    private static void PreloadAndRepaint(Window window) => UiTasks.Forget(PreloadAndRepaintAsync(window), "Icon preload", text => TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, text));
+    private static void PreloadAndRepaint(Window window) => UiTasks.Forget(PreloadAndRepaintAsync(window), "Icon preload",
+        text => TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, text));
 
     private static async Task PreloadAndRepaintAsync(Window window)
     {

@@ -48,13 +48,15 @@ public sealed class WinMmMidiInputBackend : IMidiInputBackend
 
         public void Stop()
         {
-            try { _input.Stop(); } catch (Exception ex) when (ex is NAudio.MmException or InvalidOperationException) { Services.Log.Trace.Error(Services.Log.Trace.Playback, "MIDI: stop input: " + ex.Message); }
+            try { _input.Stop(); } catch (Exception ex) when (ex is NAudio.MmException or InvalidOperationException) {
+                Services.Log.Trace.Error(Services.Log.Trace.Playback, "MIDI: stop input: " + ex.Message); }
         }
 
         public void Dispose()
         {
             _input.MessageReceived -= _handler;
-            try { _input.Dispose(); } catch (Exception ex) when (ex is NAudio.MmException or InvalidOperationException) { Services.Log.Trace.Error(Services.Log.Trace.Playback, "MIDI: close input: " + ex.Message); }
+            try { _input.Dispose(); } catch (Exception ex) when (ex is NAudio.MmException or InvalidOperationException) {
+                Services.Log.Trace.Error(Services.Log.Trace.Playback, "MIDI: close input: " + ex.Message); }
         }
     }
 }

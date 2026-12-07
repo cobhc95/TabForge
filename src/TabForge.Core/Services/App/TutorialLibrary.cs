@@ -125,7 +125,8 @@ public sealed class TutorialLibrary
                 if (new FileInfo(file).Length > 2_000_000) { skipped++; continue; }
                 chapters.Add(Parse(file, File.ReadAllText(file, Encoding.UTF8)));
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "tutorial library: chapter skipped: " + ex.Message); skipped++; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui,
+                "tutorial library: chapter skipped: " + ex.Message); skipped++; }
         }
         var ordered = chapters.OrderBy(c => c.Order).ThenBy(c => c.FileName, StringComparer.OrdinalIgnoreCase).ToList();
         return new TutorialLibrary(folder, ordered) { SkippedFiles = skipped };

@@ -49,7 +49,8 @@ public static class Program
             // record it beside settings.json and in errors.log, then rethrow so the Event Log still gets the 1026.
             try { Platform.AvaloniaCrashLog.ForUserFolder().Record(ex); }
             catch (Exception) { } // swallow: the last-resort crash record must not throw
-            try { Services.Log.Trace.Error(Services.Log.Trace.Ui, "startup: " + ex.Message + Environment.NewLine + (ex.InnerException ?? ex).StackTrace); }   // the stack too: the message alone (e.g. an index out of range) does not say where
+            // the stack too: the message alone (e.g. an index out of range) does not say where
+            try { Services.Log.Trace.Error(Services.Log.Trace.Ui, "startup: " + ex.Message + Environment.NewLine + (ex.InnerException ?? ex).StackTrace); }
             catch (Exception) { } // swallow: the trace write must not throw in the last-resort handler
             // Shootout-M H1: surface the fatal startup error on the launching console (WinExe has none of its own).
             try { ReportStartupErrorToConsole(ex); }

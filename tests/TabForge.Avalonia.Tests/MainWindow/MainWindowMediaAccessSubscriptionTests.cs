@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using System.Reflection;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using TabForge.Services.Media;
 using Xunit;
@@ -15,20 +17,27 @@ namespace TabForge.Avalonia.Tests;
 /// </summary>
 public sealed class MainWindowMediaAccessSubscriptionTests
 {
-    private static int Subscribers() =>
-        (typeof(MediaAccess).GetField(nameof(MediaAccess.Changed), BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null) as Delegate)?.GetInvocationList().Length ?? 0;
+    // Counts only the handlers that hold this window (through their closure, two fields deep): the event is process-wide, so other tests'
+    // windows and services come and go on it while this test runs.
+    private static int HandlersOf(Window window) =>
+        ((typeof(MediaAccess).GetField(nameof(MediaAccess.Changed), BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null) as Delegate)?.GetInvocationList() ?? [])
+            .Count(handler => Holds(handler.Target, window, 3));
+
+    private static bool Holds(object? value, Window window, int depth)
+    {
+        if (ReferenceEquals(value, window)) return true;
+        if (value is null || depth == 0 || value is string || value.GetType().IsPrimitive) return false;
+        return value.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            .Any(field => !field.FieldType.IsValueType && Holds(field.GetValue(value), window, depth - 1));
+    }
 
     [AvaloniaFact]
     public void AClosedMainWindowNoLongerListensToMediaApprovals()
     {
-        // The app-wide waveform reader listens for the whole process from its first use (by the first window): made before counting, so a
-        // run where this test opens the first window counts only what the window itself adds.
-        _ = TabForge.Audio.WaveformCache.Default;
-        var before = Subscribers();
         var main = new MainWindow();
         main.Show();
-        Assert.True(Subscribers() > before, "the open window watches media approvals");
+        Assert.True(HandlersOf(main) > 0, "the open window watches media approvals");
         main.Close();
-        Assert.Equal(before, Subscribers());
+        Assert.Equal(0, HandlersOf(main));
     }
 }

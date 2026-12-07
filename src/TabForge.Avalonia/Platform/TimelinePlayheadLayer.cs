@@ -9,7 +9,8 @@ using TabForge.Services.Settings;
 namespace TabForge.Avalonia.Platform;
 
 // Owns: the timeline's playhead as two thin layers over the body: the moving part (white line, amber flag, lane arrow), drawn once around its own
-//     origin and placed with a sub-pixel translate transform, and the bar number, drawn once per played bar. A frame only changes the transform, so the clips, ruler and rows are never redrawn for the playhead.
+//     origin and placed with a sub-pixel translate transform, and the bar number, drawn once per played bar. A frame only changes the transform, so the clips, ruler and rows are never redrawn for the
+//   playhead.
 // Does not own: the position (TimelineView.PlayheadX), the clock, the cue shapes (TimelinePlayheadMarks).
 // Tests: TabForge.Avalonia.Tests.PlayheadClockTests.
 // Threads: UI only. Redraw runs when the played bar, the selected lane, the size or the theme changes; Place runs every frame and allocates nothing.

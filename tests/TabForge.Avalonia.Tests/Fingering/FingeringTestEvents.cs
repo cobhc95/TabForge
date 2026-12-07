@@ -4,6 +4,8 @@ using TabForge.Services.Fingering;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: building fingering-engine events for the Fingering tests.
+// Does not own: any assertion (the Fingering test classes make them).
+// Tests: the Fingering test classes that call it.
 internal static class FingeringTestEvents
 {
     public static Fretboard Standard => new([64, 59, 55, 50, 45, 40], 24);

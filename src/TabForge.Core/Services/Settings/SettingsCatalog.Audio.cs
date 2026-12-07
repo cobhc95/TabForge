@@ -47,7 +47,8 @@ public static partial class SettingsCatalog
                 "The General MIDI sound. Windows GM is the Microsoft GS Wavetable bank of Windows, built in with no download. " +
                 "Banks in the list below are played by TabForge's own synth through the audio engine — download one first, except GeneralUser GS where the Linux package bundles it. " +
                 "Use picks the engine; the badge says Downloaded / Not downloaded / In use. None: the built-in synth stays silent; use it when you load your own instruments for every track. " +
-                "Open your own .sf2… opens a file chooser for any .sf2 on this computer; TabForge plays it in place and never copies or deletes it. You can also pick it later with Choose file… in the list below.",
+                "Open your own .sf2… opens a file chooser for any .sf2 on this computer; TabForge plays it in place and never copies or deletes it. You can also pick it later with Choose file… in " +
+                    "the list below.",
                 "sound engine soundfont none silent sf2 general midi gm windows bank generaluser fluidr3 musescore synth own"),
             Bool(AudioVst, "Audio output", "vst.autopitch", "Match plug-in instrument pitch automatically", v => pl.AutoPitchMatch = v, () => pl.AutoPitchMatch,
                 "Measures a VST instrument's octave when it loads and transposes it to match the notes. Drums are never transposed.",
@@ -131,7 +132,8 @@ public static partial class SettingsCatalog
                 "midi quantize input snap grid record timing triplet"),
             Choice(AudioVst, "MIDI recording", "vst.midimonitor", "Monitor MIDI input", v => pl.MonitorMidiInput = TabForge.Features.LiveInput.MidiMonitorModes.Normalize(v), () => TabForge.Features.LiveInput.MidiMonitorModes.Normalize(pl.MonitorMidiInput),
                 TabForge.Features.LiveInput.MidiMonitorModes.All,
-                "Hear a MIDI keyboard through a track's own sound. Armed tracks + selected track (default): an armed track with a MIDI input plays it, and so does the selected track when no armed track takes that keyboard. " +
+                "Hear a MIDI keyboard through a track's own sound. Armed tracks + selected track (default): an armed track with a MIDI input plays it, and so does the selected track when no armed " +
+                    "track takes that keyboard. " +
                 "Armed tracks only: just the armed ones. Off: silent (the piano roll keys still light, and recording is not affected).",
                 "midi monitor input keyboard hear audition play through instrument armed selected track"),
             Choice(AudioVst, "Audio input", "vst.input", "Recording device", v => { if (v != PendingChoices.CheckingText) pl.InputDevice = v == DefaultAudioDevice ? "" : v; },
@@ -180,7 +182,8 @@ public static partial class SettingsCatalog
             Bool(AudioVst, "Safety", "vst.isolate", "Run each plug-in separately", v => pl.SeparateProcessPerPlugin = v, () => pl.SeparateProcessPerPlugin,
                 "Off (default): all plug-ins run together in a helper program separate from TabForge, so a crash never closes TabForge. " +
                 "On: each plug-in runs on its own, so a crash stops only that plug-in (needs a faster computer and more memory). " +
-                "This protects TabForge from a plug-in crash, not your files from the plug-in: a plug-in runs with your Windows permissions and can read and write your files like any program, so only use plug-ins from sources you trust.",
+                "This protects TabForge from a plug-in crash, not your files from the plug-in: a plug-in runs with your Windows permissions and can read and write your files like any program, so " +
+                    "only use plug-ins from sources you trust.",
                 "isolate sandbox crash process own bridge separate safe plugin"),
         };
     }

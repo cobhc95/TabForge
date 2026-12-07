@@ -78,7 +78,8 @@ internal sealed partial class ScoreRenderer
     /// <summary>The playing-bar band and the lit notation of only <paramref name="measures"/> (the playback highlight): the system frame, lines, barlines and
     /// crossing passages redraw, so ties and markings that cross a highlighted bar stay. Zero measures draws nothing. Returns the drawn measure
     /// count.</summary>
-    internal int DrawLitMeasures(IDrawContext d, TrackModel track, ScoreSystemPosition systemLayout, IReadOnlyCollection<int> measures, UiColor ink, UiColor faint, UiColor line, UiColor accent, UiColor cursorColor, UiColor playColor, UiColor errorColor,
+    internal int DrawLitMeasures(IDrawContext d, TrackModel track, ScoreSystemPosition systemLayout, IReadOnlyCollection<int> measures, UiColor ink, UiColor faint, UiColor line, UiColor accent,
+        UiColor cursorColor, UiColor playColor, UiColor errorColor,
         IReadOnlyList<PalmMutePassage> palmMutePassages, IReadOnlyList<FadePassage> fadePassages)
     {
         if (measures.Count == 0) return 0;

@@ -80,8 +80,22 @@ public static class AudioInputs
         if (list.Count == 0 ? legacy : list.Count > 1 || list.Contains(AllMidi)) track.MidiInputs = new List<string> { AllMidi };
     }
     // Canonical-form checks without building the id string: TryParse runs every frame (HasAudio), so it must not allocate.
-    private static bool IsMono(int channel, string id) { Span<char> buf = stackalloc char[24]; return buf.TryWrite($"Input {channel}", out var n) && id.AsSpan().SequenceEqual(buf[..n]); }
-    private static bool IsPair(int first, string id) { Span<char> buf = stackalloc char[48]; return buf.TryWrite($"Inputs {first}+{first + 1} (stereo)", out var n) && id.AsSpan().SequenceEqual(buf[..n]); }
+    // int.TryFormat, not an interpolated TryWrite: unoptimised (tier-0) code boxes the int of a $"" hole, 24 bytes a call until the JIT tiers it up.
+    private static bool IsMono(int channel, string id)
+    {
+        Span<char> buf = stackalloc char[24];
+        var n = 0;
+        return Put(buf, ref n, "Input ") && Put(buf, ref n, channel) && id.AsSpan().SequenceEqual(buf[..n]);
+    }
+    private static bool IsPair(int first, string id)
+    {
+        Span<char> buf = stackalloc char[48];
+        var n = 0;
+        return Put(buf, ref n, "Inputs ") && Put(buf, ref n, first) && Put(buf, ref n, "+") && Put(buf, ref n, first + 1) && Put(buf, ref n, " (stereo)")
+            && id.AsSpan().SequenceEqual(buf[..n]);
+    }
+    private static bool Put(Span<char> buf, ref int n, ReadOnlySpan<char> text) { if (!text.TryCopyTo(buf[n..])) return false; n += text.Length; return true; }
+    private static bool Put(Span<char> buf, ref int n, int number) { if (!number.TryFormat(buf[n..], out var written)) return false; n += written; return true; }
     public static string Mono(int channel) => $"Input {channel}";
     public static string Pair(int first) => $"Inputs {first}+{first + 1} (stereo)";
 

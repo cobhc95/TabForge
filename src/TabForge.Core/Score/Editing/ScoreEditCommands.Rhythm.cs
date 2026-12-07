@@ -21,7 +21,8 @@ public sealed partial class ScoreEditCommands
         if ((!force || _c.Tools.PreventBarOverflow) && !CanSetDuration(denominator)) return;
         if (force) RememberWritingForUndo();   // as GP5, +/- on an empty spot is an undo step of its own
         _c.Tools.DurationDenominator = denominator;
-        if (ApplyToolSelection(cells => { if (RefillSelectedRests(cells, denominator)) return; Services.Editing.EditCommands.ApplyDuration(cells, denominator); if (!CloseUpSelection(cells)) NormaliseRests(cells, resize: true); })) { RestoreRestSelection(); return; }
+        if (ApplyToolSelection(cells => { if (RefillSelectedRests(cells, denominator)) return; Services.Editing.EditCommands.ApplyDuration(cells, denominator);
+            if (!CloseUpSelection(cells)) NormaliseRests(cells, resize: true); })) { RestoreRestSelection(); return; }
         var cell = CurrentCell();
         if (cell is not null && (cell.Notes.Count > 0 || cell.IsRest) && !Placeholder(cell))   // an empty slot or placeholder rest: the value is the writing duration only
         {
@@ -81,7 +82,8 @@ public sealed partial class ScoreEditCommands
             cell.IsTriplet = _c.Tools.Triplet;
             cell.TupletNumerator = _c.Tools.Triplet ? 3 : 0;
             cell.TupletDenominator = _c.Tools.Triplet ? 2 : 0;
-            if (_c.Track is { } track && _c.SelectedMeasure < track.Measures.Count) Services.Editing.EditCommands.RetimeFrom(_c.CellsFor(track.Measures[_c.SelectedMeasure]), _c.SelectedCell);   // GP5 b05
+            if (_c.Track is { } track
+                && _c.SelectedMeasure < track.Measures.Count) Services.Editing.EditCommands.RetimeFrom(_c.CellsFor(track.Measures[_c.SelectedMeasure]), _c.SelectedCell);   // GP5 b05
             return true;
         });
     }

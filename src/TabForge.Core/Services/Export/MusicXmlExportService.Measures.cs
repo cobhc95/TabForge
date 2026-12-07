@@ -61,16 +61,19 @@ public static partial class MusicXmlExportService
             WriteCellDirections(xml, cell, staff, voice, writeDynamics, ref octaveShift);
 
             foreach (var grace in graces)
-                WriteNote(xml, partId, cell, grace, isChord: false, isGrace: true, duration, staff, voice, isTab, carry, drums, project, false, null, ref tupletRun, pendingHopo, pendingSlide, cells, i, tieStarts);
+                WriteNote(xml, partId, cell, grace, isChord: false, isGrace: true, duration, staff, voice, isTab, carry, drums, project, false, null, ref tupletRun,
+                    pendingHopo, pendingSlide, cells, i, tieStarts);
 
             if (principal.Count == 0)
             {
-                WriteNote(xml, partId, cell, null, isChord: false, isGrace: false, duration, staff, voice, isTab, carry, drums, project, lyricsHere, cell.Lyrics, ref tupletRun, pendingHopo, pendingSlide, cells, i, tieStarts);
+                WriteNote(xml, partId, cell, null, isChord: false, isGrace: false, duration, staff, voice, isTab, carry, drums, project, lyricsHere, cell.Lyrics, ref tupletRun,
+                    pendingHopo, pendingSlide, cells, i, tieStarts);
             }
             else
             {
                 for (var n = 0; n < principal.Count; n++)
-                    WriteNote(xml, partId, cell, principal[n], isChord: n > 0, isGrace: false, duration, staff, voice, isTab, carry, drums, project, lyricsHere && n == 0, cell.Lyrics, ref tupletRun, pendingHopo, pendingSlide, cells, i, tieStarts);
+                    WriteNote(xml, partId, cell, principal[n], isChord: n > 0, isGrace: false, duration, staff, voice, isTab, carry, drums, project, lyricsHere && n == 0, cell.Lyrics, ref tupletRun,
+                        pendingHopo, pendingSlide, cells, i, tieStarts);
             }
             written += duration;
         }

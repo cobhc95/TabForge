@@ -8,6 +8,8 @@ using static TabForge.Avalonia.Tests.FingeringTestEvents;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: single-note lines through the fingering engine: scale runs, licks high on the neck, segments, cancellation and speed.
+// Does not own: chords and ringing notes (FingeringChordTests) or the neck and options (FingeringModelTests).
+// Tests: this class (FingeringEngine.Solve on lines).
 public sealed class FingeringLineTests(ITestOutputHelper output)
 {
     [Fact]

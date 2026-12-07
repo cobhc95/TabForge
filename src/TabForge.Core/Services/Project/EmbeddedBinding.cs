@@ -35,7 +35,8 @@ internal static class EmbeddedBinding
     }
 
     internal static byte[] Serialize(byte[] scoreBytes, byte[] projectBytes) =>
-        JsonSerializer.SerializeToUtf8Bytes(new Record { Version = Version, ScoreSha256 = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(scoreBytes), ProjectSha256 = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(projectBytes) },
+        JsonSerializer.SerializeToUtf8Bytes(new Record { Version = Version, ScoreSha256 = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(scoreBytes),
+            ProjectSha256 = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(projectBytes) },
             SongJsonContext.Default.Record);
 
     /// <summary>Null when the project may be used (record matches, or there is no record); otherwise the reason it must not be.</summary>
@@ -99,6 +100,7 @@ internal static class EmbeddedBinding
             var expected = Math.Max(1, project.Tracks.Count == 0 ? 1 : project.Tracks.Max(t => t.Measures.Count));
             return bars > 0 && bars != expected;
         }
-        catch (Exception ex) when (ex is XmlException or InvalidDataException or IOException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "embedded binding: bar count: " + ex.Message); return false; }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException or IOException) { Services.Log.Trace.Error(Services.Log.Trace.Import,
+            "embedded binding: bar count: " + ex.Message); return false; }
     }
 }

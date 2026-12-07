@@ -8,6 +8,8 @@ using static TabForge.Avalonia.Tests.FingeringTestEvents;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: the chord shapes the fingering engine tries: known chords, the node budget, and the notes dropped when a chord does not fit.
+// Does not own: the search across events that picks one shape per chord (FingeringChordTests) or the cost weights (FingeringOptions).
+// Tests: this class (FingeringShapes).
 public sealed class FingeringShapeTests
 {
     private static List<int[]> Shapes(params int[] pitches)

@@ -208,7 +208,8 @@ public sealed partial class WaveformService : IDisposable
             }
             bool changed;
             try { changed = Process(s); }
-            catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "waveform cache: read: " + ex.Message); Fail(s, "could not be read: " + ex.GetType().Name); changed = true; }   // never takes the worker (or the app) down
+            // never takes the worker (or the app) down
+            catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "waveform cache: read: " + ex.Message); Fail(s, "could not be read: " + ex.GetType().Name); changed = true; }
             lock (Gate) _active--;
             if (changed) RaiseReady(s.Raw);
         }
@@ -440,7 +441,8 @@ public sealed partial class WaveformService : IDisposable
             return seconds > 0 && seconds <= MaxSecondsOverride ? seconds : 0;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException
-            or System.Runtime.InteropServices.COMException or ArgumentException or FormatException or NotSupportedException) { return 0; } // Not logged: device or file probe: the caller uses its fallback value
+            // Not logged: device or file probe: the caller uses its fallback value
+            or System.Runtime.InteropServices.COMException or ArgumentException or FormatException or NotSupportedException) { return 0; }
     }
 
 }

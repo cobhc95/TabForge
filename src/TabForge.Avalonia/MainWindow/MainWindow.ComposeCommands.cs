@@ -207,7 +207,8 @@ public sealed partial class MainWindow
         var layout = compose.Layout;
         var commands = compose.Commands;
         var showStatus = shared.ShowStatus;
-        var recordingHooks = Features.Recording.Presenter.RecordingPresenter.ForWindow(commands, panes, playback, songs, showStatus, () => settings?.Settings.Plugins ?? new TabForge.Services.Settings.PluginSettings(),
+        var recordingHooks = Features.Recording.Presenter.RecordingPresenter.ForWindow(commands, panes, playback, songs, showStatus, () => settings?.Settings.Plugins
+            ?? new TabForge.Services.Settings.PluginSettings(),
             () => panes.Arrangement?.Transport.Snap, live => compose.EditorPane.PianoRoll.ShowLive(live), compose.StatusBar.Activity.Notify);
         compose.RecordingHooks = recordingHooks;
         compose.StatusBar.Activity.TransportRecording = () => recordingHooks.IsRecording;
@@ -300,14 +301,16 @@ public sealed partial class MainWindow
         MainWindowTakeLane.Register(commands, songs, panes, compose.ContextMenus, showStatus, new MainWindowTakeLane.Prompts(
             async (text, caption) => await AvaloniaMessageBox.Show(new AvaloniaDialogHost(), this, text, caption, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxAnswer.No) == MessageBoxAnswer.Yes,
             (title, label, initial) => new TextPromptWindow(title, label, initial).ShowDialog<string?>(this),
-            () => new AvaloniaFileDialogs(settings?.DialogFolders).OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.AudioImport, Title = "Import audio or MIDI file",
+            () => new AvaloniaFileDialogs(settings?.DialogFolders).OpenFileAsync(new TabForge.Platform.FileDialogOptions {
+                Key = TabForge.Services.Settings.DialogKeys.AudioImport, Title = "Import audio or MIDI file",
                 Filter = "Audio and MIDI files|*.wav;*.mp3;*.aif;*.aiff;*.flac;*.ogg;*.m4a;*.wma;*.mid;*.midi|Audio files|*.wav;*.mp3;*.aif;*.aiff;*.flac;*.ogg;*.m4a;*.wma|MIDI files|*.mid;*.midi" }, this)),
             compose.EditorPane, audioDrop.ImportOnTrack);
         // Insert menu: the commands that are new (bars after / several / at the end, Lyrics, audio and MIDI files and an empty MIDI clip at the cursor).
         MainWindowInsertMenu.Register(commands, songs, panes, scorePreview,
             new MainWindowInsertMenu.Prompts(
                 bars => DialogLauncher.Ask<InsertBarsWindow, InsertBarsAnswer?>(this, () => new InsertBarsWindow(bars)),
-                midi => new AvaloniaFileDialogs(settings?.DialogFolders).OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = midi ? TabForge.Services.Settings.DialogKeys.MidiInsert : TabForge.Services.Settings.DialogKeys.AudioInsert, Title = midi ? "Insert MIDI file" : "Insert audio file",
+                midi => new AvaloniaFileDialogs(settings?.DialogFolders).OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = midi ? TabForge.Services.Settings.DialogKeys.MidiInsert
+                    : TabForge.Services.Settings.DialogKeys.AudioInsert, Title = midi ? "Insert MIDI file" : "Insert audio file",
                     Filter = midi ? "MIDI files|*.mid;*.midi" : "Audio files|*.wav;*.mp3;*.aif;*.aiff;*.flac;*.ogg;*.m4a;*.wma" }, this)),
             showStatus, () => MainWindowInsertMenu.ShowLyrics(this, compose.Dock), audioDrop.InsertAtAsync);
         commands.Add("File.ExportMidi", () => { new MidiExportWindow(songs.Active.Project, settings?.Settings.MidiExport ?? new TabForge.Rendering.MidiExportSettings(),
@@ -380,12 +383,14 @@ public sealed partial class MainWindow
         var instrumentPicker = shared.InstrumentPicker;
         var askDeleteBars = shared.AskDeleteBars;
         var recordingHooks = compose.RecordingHooks;
-        MainWindowEdit.Register(commands, scorePreview, this, contextMenus, () => settings?.Settings.Editing.ConfirmDeleteBar ?? false, showStatus, () => dock.SetPanelVisible("sections", true), () => settings?.Settings ?? new TabForge.Services.Settings.AppSettings(), () => settings?.SaveSettings(),
+        MainWindowEdit.Register(commands, scorePreview, this, contextMenus, () => settings?.Settings.Editing.ConfirmDeleteBar ?? false, showStatus, () => dock.SetPanelVisible("sections", true),
+            () => settings?.Settings ?? new TabForge.Services.Settings.AppSettings(), () => settings?.SaveSettings(),
             bar => contextMenus.MovePlayhead?.Invoke(bar),   // the arrangement's seek: playback, playhead, and paging the view to the bar
             afterInsert: () => MainWindowInsertRefresh.Landed(panes, scorePreview, songs.Active));
         var editRouting = new EditRouting();
         var editTargets = new EditTargets(() => songs.Active.Selection, () => songs.Active.Highlight, () => EditTargetRule.FromChoice(settings?.Settings.Editing.EditTarget));
-        var clipFlow = MainWindowClipboard.Register(commands, () => panes.Selection.ActiveScore, this, () => settings?.Settings.Editing ?? new TabForge.Services.Settings.EditingSettings(), showStatus, editRouting, editTargets, Windows, compose.EditorPane.RunEdit);
+        var clipFlow = MainWindowClipboard.Register(commands, () => panes.Selection.ActiveScore, this, () => settings?.Settings.Editing ?? new TabForge.Services.Settings.EditingSettings(), showStatus,
+            editRouting, editTargets, Windows, compose.EditorPane.RunEdit);
         var clipboard = clipFlow.Clipboard;
         MainWindowRangePaste.Register(commands, songs, panes, clipFlow, showStatus,
             request => DialogLauncher.Ask<PasteSpecialWindow, PasteSpecialOptions?>(this, () => new PasteSpecialWindow(request)),
@@ -412,7 +417,8 @@ public sealed partial class MainWindow
         commands.Add("Tab.Previous", () => songs.SwitchPrevious());
         commands.Add(CommandIds.File.Save, () => _ = saving.Save(songs.Active));
         commands.Add(CommandIds.File.SaveAs, () => _ = saving.SaveAs(songs.Active));
-        var keyboard = new MainWindowKeyboard(settings?.Settings.Hotkeys ?? new TabForge.Services.Hotkeys.HotkeySettings(), commands, recordingHooks.StopRecording, () => editTargets.Focus, editRouting);
+        var keyboard = new MainWindowKeyboard(settings?.Settings.Hotkeys ?? new TabForge.Services.Hotkeys.HotkeySettings(), commands,
+            recordingHooks.StopRecording, () => editTargets.Focus, editRouting);
         compose.Keyboard = keyboard;
         if (settings is not null)
         {

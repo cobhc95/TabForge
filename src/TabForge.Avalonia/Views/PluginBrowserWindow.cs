@@ -209,7 +209,8 @@ public sealed class PluginBrowserWindow : Window
             () => { _session.EnableStandardFolders(); _scanStandard.IsVisible = false; _ = Scan(null); });
         AddButton("Add folder…", "Plugins.AddFolder", "Add one or more folders that hold plug-ins; they are kept in Settings > Audio & Plug-ins.", async () =>
         {
-            var chosen = await _files.PickFoldersAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.PluginFolder, Title = "Add plug-in folders", Multiselect = true }, this);
+            var chosen = await _files.PickFoldersAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.PluginFolder,
+                Title = "Add plug-in folders", Multiselect = true }, this);
             if (chosen is null) return;
             _session.AddFolders(chosen);
             _ = Scan(null);
@@ -232,7 +233,8 @@ public sealed class PluginBrowserWindow : Window
 
     private async Task BrowseForFile()
     {
-        var path = await _files.OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.PluginFile, Title = "Choose a plug-in", Filter = PluginBrowserSession.PluginFileFilter }, this);
+        var path = await _files.OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.PluginFile, Title = "Choose a plug-in",
+            Filter = PluginBrowserSession.PluginFileFilter }, this);
         if (path is null) return;
         if (PluginBrowserSession.FromFile(path, out var problem) is not { } info) { _status.Text = problem ?? ""; return; }
         Chosen = info;

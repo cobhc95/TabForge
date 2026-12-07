@@ -172,14 +172,15 @@ internal sealed partial class RecordingPresenter(MainWindowCommands commands, Ma
         public EngineHooks(AudioEngineClient? engine, MainWindowTabs songs, Action<string> showStatus)
         {
             _engine = engine;
-            _onLiveNote = (track, type, pitch, velocity, sec) => AvaloniaUiThread.ForApplication().Post(() =>
+            var ui = AvaloniaUiThread.ForApplication();   // taken on the UI thread: the engine raises both callbacks on its own threads
+            _onLiveNote = (track, type, pitch, velocity, sec) => ui.Post(() =>
             {
                 if (_released || _liveSession is null || !Live.Note(track, type, pitch, velocity, sec)) return;
                 LiveChanged?.Invoke();
             });
             if (engine is null) return;
             Recording = new TransportRecording(engine, engine.MidiInput.CreateClient());
-            _onRecorded = (track, file, start, length) => AvaloniaUiThread.ForApplication().Post(() =>
+            _onRecorded = (track, file, start, length) => ui.Post(() =>
             {
                 if (_released) return;
                 RemoveLiveTake(track);   // the real clip replaces the live box as it lands

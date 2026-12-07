@@ -24,7 +24,8 @@ public sealed partial class PreferencesWindow
     /// <summary>Import settings…: picks a settings file and stages it.</summary>
     private async Task ImportSettingsFromDialog()
     {
-        var chosen = await _dialogs.OpenFileAsync(new FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.SettingsImport, Title = "Import TabForge settings", Filter = SettingsFileFilter, CheckFileExists = true }, this);
+        var chosen = await _dialogs.OpenFileAsync(new FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.SettingsImport, Title = "Import TabForge settings",
+            Filter = SettingsFileFilter, CheckFileExists = true }, this);
         if (chosen is not null) ImportSettingsFrom(chosen);
     }
 
@@ -54,7 +55,8 @@ public sealed partial class PreferencesWindow
     {
         var chosen = await _dialogs.SaveFileAsync(new FileDialogOptions
         {
-            Key = TabForge.Services.Settings.DialogKeys.SettingsExport, Title = "Export TabForge settings", Filter = SettingsFileFilter, DefaultExt = ".json", AddExtension = true, FileName = "TabForge-settings.json",
+            Key = TabForge.Services.Settings.DialogKeys.SettingsExport, Title = "Export TabForge settings", Filter = SettingsFileFilter, DefaultExt = ".json",
+                AddExtension = true, FileName = "TabForge-settings.json",
         }, this);
         if (chosen is not null) ExportSettingsTo(chosen);
     }

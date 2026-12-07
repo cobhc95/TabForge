@@ -63,7 +63,8 @@ public static class AutosaveService
             if (!Directory.Exists(folder)) return Array.Empty<string>();
             return Directory.EnumerateFiles(folder, "autosave-*.tforge").ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "autosave: list folder: " + ex.Message); return Array.Empty<string>(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "autosave: list folder: "
+            + ex.Message); return Array.Empty<string>(); }
     }
 
     private static bool IsTabForgeRunning(int pid)
