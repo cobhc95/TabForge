@@ -85,11 +85,9 @@ internal static class RasterPageReader
         {
             context.Check();
             // A page whose notation staves were taken for letter tab, in a document not read as letters, is read again as the notation it is.
-            if (!letters && sheets[i] is { LettersMade: true } && pictures[i] is { } picture)
-            {
-                var budget = InputLimits.MaxPdfImagePixelsInAll;
-                if (picture.Decode(context.Pictures, ref budget, context) is { } image) sheets[i] = ReadSheet(Measure(image, context), context, i == 0, null);
-            }
+            // Decoded again from what is left of the document's one pixel budget.
+            if (!letters && sheets[i] is { LettersMade: true } && pictures[i] is { } picture
+                && picture.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(Measure(image, context), context, i == 0, null);
             if (sheets[i] is { } sheet) Write(set.Pages[i], sheet, classifier, review, i + 1, letters);
             else if (pictures[i] is not null) review.Add(new PdfReviewItem(0, 0, i + 1, 0, $"the picture of page {i + 1} could not be read"));
         }
@@ -102,7 +100,8 @@ internal static class RasterPageReader
         var darkened = Darkened(prepared);
         var page = Tracked(RasterPage.Analyse(darkened, context), context);
         page.Faint = !ReferenceEquals(darkened, prepared);
-        var factor = RasterPage.EnlargeFactor(image, page.StaffSpacing);
+        // The enlarged-pixel cap also holds for the picture enlarged: a photo squared by RasterCleanup may be up to 16 times the one decoded.
+        var factor = Math.Min(RasterPage.EnlargeFactor(image, page.StaffSpacing), RasterPage.EnlargeFactor(page.Image, page.StaffSpacing));
         if (factor <= 1) return page;
         context.Check();
         var enlarged = RasterPage.Analyse(RasterPage.Enlarged(page.Image, factor, context, page.StaffSpacing >= RasterPage.ReadableSpacing), context, factor);
