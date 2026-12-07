@@ -15,7 +15,7 @@ public interface IAppFolders
     /// <summary>Files that can be rebuilt (Windows: the data folder; macOS: Library/Caches; Linux: XDG cache).</summary>
     string Cache { get; }
 
-    /// <summary>Crash and diagnostic logs.</summary>
+    /// <summary>Crash and diagnostic logs (Windows and Linux: Diagnostics in the data folder; macOS: ~/Library/Logs/TabForge).</summary>
     string Logs { get; }
 
     /// <summary>Scratch files.</summary>
@@ -95,7 +95,8 @@ public sealed class AppFolderLayout : IAppFolders
             ReaperResources = Path.Combine(XdgBase(env, "XDG_CONFIG_HOME", home, ".config"), "REAPER");
             if (env("XDG_RUNTIME_DIR") is { Length: > 0 } run && Path.IsPathRooted(run)) Runtime = run;
         }
-        Logs = Path.Combine(Data, "Diagnostics");
+        // macOS keeps app logs in ~/Library/Logs (Console.app lists them); logs written earlier in Application Support are left where they are.
+        Logs = os == HostOs.MacOS ? Path.Combine(home, "Library", "Logs", AppName) : Path.Combine(Data, "Diagnostics");
         PluginCache = Settings;
         SoundFonts = Path.Combine(Data, "SoundFonts");
     }

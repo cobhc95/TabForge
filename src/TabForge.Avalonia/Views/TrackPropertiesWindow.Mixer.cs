@@ -19,7 +19,7 @@ namespace TabForge.Avalonia.Views;
 public sealed partial class TrackPropertiesWindow
 {
     private const double MixerKnobSize = 34;
-    private const string KnobHelp = "Drag or scroll a knob; double-click to type a value; " + TabForge.Services.Hotkeys.FixedKeys.CtrlClick + " to reset.";
+    private static string KnobHelp => "Drag or scroll a knob; double-click to type a value; " + TabForge.Services.Hotkeys.FixedKeys.CtrlClick + " to reset.";
     private KnobControl? _volumeKnob, _panKnob;
 
     private Border MixerCard()

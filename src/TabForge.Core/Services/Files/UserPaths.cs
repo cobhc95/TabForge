@@ -37,8 +37,11 @@ public static class UserPaths
     public static string SettingsFile => Path.Combine(Roaming, "settings.json");
     public static string Templates => Path.Combine(Roaming, "Templates");
     public static string Recovery => Path.Combine(Local, "Recovery");
-    public static string Diagnostics => ProfileRoot is null && Environment.GetEnvironmentVariable(DiagnosticsVariable) is { Length: > 0 } folder
-        && Path.IsPathFullyQualified(folder) ? folder : Path.Combine(Local, "Diagnostics");
+    /// <summary>Crash, engine and self-test logs: Diagnostics inside a <c>--profile</c> folder, else the folder a test run names in
+    /// <see cref="DiagnosticsVariable"/>, else the system's log folder (AppFolders.Logs).</summary>
+    public static string Diagnostics => ProfileRoot is { } profile ? Path.Combine(profile, "Diagnostics")
+        : Environment.GetEnvironmentVariable(DiagnosticsVariable) is { Length: > 0 } folder && Path.IsPathFullyQualified(folder) ? folder
+        : AppFolders.Current.Logs;
 
     /// <summary>
     /// Test seam: a run without a profile (the unit tests) names its own Diagnostics folder here, so its errors.log, traces and engine logs stay

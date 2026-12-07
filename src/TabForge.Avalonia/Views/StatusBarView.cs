@@ -138,11 +138,13 @@ public sealed class StatusBarView : UserControl
     /// <summary>The Cancel button of a running import was clicked.</summary>
     public event Action? CancelImportRequested;
 
-    /// <summary>Shows the status text and its tooltip.</summary>
-    public void ShowStatus(string text, string tooltip)
+    /// <summary>Shows the status text and its tooltip, in the system's words (Cmd and Finder on macOS).</summary>
+    public void ShowStatus(string text, string tooltip) => ShowStatus(text, tooltip, global::TabForge.Audio.Contracts.Platform.HostSystem.Current);
+
+    internal void ShowStatus(string text, string tooltip, global::TabForge.Audio.Contracts.Platform.HostOs os)
     {
-        _status.Text = text;
-        ToolTip.SetTip(_status, tooltip);
+        _status.Text = global::TabForge.Audio.Contracts.Platform.PlatformWords.For(text, os);
+        ToolTip.SetTip(_status, global::TabForge.Audio.Contracts.Platform.PlatformWords.For(tooltip, os));
     }
 
     /// <summary>Shows the transport state ("Playing", "Recording"…); the recording state takes the danger colour. An import's status text keeps the place while it runs.</summary>

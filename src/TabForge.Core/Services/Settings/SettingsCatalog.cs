@@ -1,3 +1,4 @@
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Models;
 using TabForge.Services.Editing;
 using TabForge.Services.Files;
@@ -101,8 +102,10 @@ public static partial class SettingsCatalog
         ("SYSTEM", new[] { Tabs, Hotkeys, Files, Advanced }),
     };
 
-    /// <summary>The line under a page's title.</summary>
-    public static string Subtitle(string category) => category switch
+    /// <summary>The line under a page's title, on this system (see <see cref="Subtitle(string, HostOs)"/>).</summary>
+    public static string Subtitle(string category) => Subtitle(category, HostSystem.Current);
+
+    private static string SubtitleOf(string category) => category switch
     {
         SettingsCatalog.Home => "The settings people change most, and where to find the rest",
         SettingsCatalog.General => "Updates, window memory and the questions TabForge asks before it acts",
@@ -121,7 +124,10 @@ public static partial class SettingsCatalog
         _ => category
     };
 
-    public const string DefaultAudioDevice = "(Windows default)";
+    public static string DefaultAudioDevice { get; } = DefaultDeviceLabel(HostSystem.Current);
+
+    /// <summary>The device choice that follows the system's own setting: "(Windows default)", or "(System default)" on macOS.</summary>
+    internal static string DefaultDeviceLabel(HostOs os) => os == HostOs.MacOS ? "(System default)" : "(Windows default)";
 
     /// <summary>The ASIO driver's channels as the driver names them: "1: Analogue 1".</summary>
     private static List<string> AsioInputs(PluginSettings pl) => Numbered(AsioNames(pl)?.Inputs, "Input");
@@ -316,7 +322,10 @@ public static partial class SettingsCatalog
         [Score] = "notation", [Timeline] = "sections arrangement", [Tabs] = "windows",
     };
 
-    public static List<SettingDescriptor> Build(AppSettings s)
+    public static List<SettingDescriptor> Build(AppSettings s) => Build(s, HostSystem.Current);
+
+    /// <summary>The rows as <paramref name="os"/> shows them (SettingsCatalog.Mac); Windows and Linux get every row as written.</summary>
+    internal static List<SettingDescriptor> Build(AppSettings s, HostOs os)
     {
         var tabs = s.Tabs ??= new TabSettings();
         var g = s.General ??= new GeneralSettings();
@@ -353,6 +362,7 @@ public static partial class SettingsCatalog
                 "track group colours colour color mixer guitars basses keys drums other instruments colour tracks by group"));
         }
 
+        list = ForOs(list, a, os);
         for (var i = 0; i < list.Count; i++)
         {
             var d = list[i];
@@ -361,14 +371,16 @@ public static partial class SettingsCatalog
             var page = place?.Page ?? d.Category;
             var group = place?.Group ?? d.Group;
             OldNames.TryGetValue(d.Key, out var oldName);
+            var title = Worded(d.Key, d.Title, os);
+            var description = Worded(d.Key, d.Description, os);
             list[i] = new SettingDescriptor
             {
-                Key = d.Key, Category = page, Group = group, Title = d.Title, Description = d.Description,
+                Key = d.Key, Category = page, Group = group, Title = title, Description = description,
                 Kind = d.Kind, Choices = d.Choices, Min = d.Min, Max = d.Max, Step = d.Step, Decimals = d.Decimals,
                 Unit = d.Unit, DependsOn = d.DependsOn, DependsOnValue = d.DependsOnValue, DisabledNote = d.DisabledNote,
                 HotkeyAction = d.HotkeyAction, Keywords = d.Keywords,
                 Get = d.Get, Set = d.Set, More = place?.More ?? false, Order = place?.Order ?? int.MaxValue,
-                SearchText = SearchTextOf(page, d.Title, d.Description, group, d.Key, oldName, KindWords(d.Kind), string.Join(' ', d.Keywords))
+                SearchText = SearchTextOf(page, title, description, group, d.Key, oldName, KindWords(d.Kind), string.Join(' ', d.Keywords))
             };
         }
         return list;

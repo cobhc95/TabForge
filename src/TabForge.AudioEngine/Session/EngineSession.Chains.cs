@@ -231,7 +231,7 @@ internal sealed partial class EngineSession
         if (route is Isolation.Vst32Bridge.PluginRoute.Bridged32 or Isolation.Vst32Bridge.PluginRoute.Bridged64)
             return Remote(Isolation.Vst32Bridge.Launch(spec));
         if (route == Isolation.Vst32Bridge.PluginRoute.Isolated) return Remote();
-        if (Plugins.PluginFactory.IsVst3(spec.Path, spec.Format) && !Vst3Plugin.Available) throw new DllNotFoundException();
+        if (Plugins.PluginFactory.IsVst3(spec.Path, spec.Format) && !Vst3Plugin.Available) throw Vst3Plugin.Unavailable();
         return Plugins.PluginFactory.Create(spec.Path, spec.Format, spec.IsInstrument, SampleRate, maxBlock, Threads);
     }
 

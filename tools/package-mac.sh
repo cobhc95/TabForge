@@ -3,7 +3,7 @@
 # Experimental package. Run from a checkout on Apple Silicon with the SDK from global.json.
 #
 # Run on a Mac (needs the .NET 10 SDK; python3, sips-free: the icon comes from icon-from-ico.py). Usage:
-#   Source/tools/package-mac.sh [--out <folder>] [--tfportable <folder holding libtfportable.dylib>]
+#   Source/tools/package-mac.sh [--out <folder>] [--tfportable <folder holding libtfportable.dylib>] [--tfvst3 <folder holding libtfvst3.dylib>]
 # The bundle is ad-hoc signed (no Apple account needed): macOS reports a downloaded app with no signature as damaged.
 # A Developer ID signature and notarising need YOUR Apple Developer ID: commented placeholders in the last section, fill the variables and uncomment.
 set -euo pipefail
@@ -16,11 +16,13 @@ VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$SRC/Directory.Build.p
 OUT="${TABFORGE_PACKAGE_OUT:-$SRC/dist}/mac"
 SOUNDFONT="${TABFORGE_SOUNDFONT:-}"
 TFPORTABLE_DIR="${TABFORGE_TFPORTABLE:-}"
+TFVST3_DIR="${TABFORGE_TFVST3:-}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) OUT="$2/mac"; shift 2 ;;
     --tfportable) TFPORTABLE_DIR="$2"; shift 2 ;;
+    --tfvst3) TFVST3_DIR="$2"; shift 2 ;;
     --lame) TABFORGE_LAME="$2"; shift 2 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -73,6 +75,27 @@ if [ ! -f "$TFPORTABLE_LIB" ] || ! lipo "$TFPORTABLE_LIB" -verify_arch arm64; th
 fi
 lipo "$PUBLISH/TabForge" -verify_arch arm64
 
+# 2b2. libtfvst3 (VST3 host helper, native/tfvst3/posix, module_mac.mm). It ships in the bundle, but the app keeps VST3 switched off on macOS
+#      until it has been tried on a real Mac (TABFORGE_MAC_VST3=1 switches it on for that trial). Needs git (pinned SDK fetch) unless TABFORGE_VST3SDK is set.
+#      Best effort while VST3 is off on macOS: the helper has never been built on a Mac, so a failed build only warns and the package
+#      ships without it (TABFORGE_REQUIRE_TFVST3=1 makes a failure fatal, for the trial).
+TFVST3_LIB=""
+tfvst3_skip() { if [ "${TABFORGE_REQUIRE_TFVST3:-}" = 1 ]; then echo "ERROR: $1" >&2; exit 1; fi; echo "warning: $1; the package ships without the VST3 helper" >&2; }
+if [ -z "$TFVST3_DIR" ]; then
+  if ! command -v cmake >/dev/null 2>&1; then tfvst3_skip "cmake not found (install it or pass --tfvst3)"
+  elif cmake -S "$SRC/native/tfvst3/posix" -B "$WORK/tfvst3-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0       ${TABFORGE_VST3SDK:+-DVST3SDK_DIR="$TABFORGE_VST3SDK"} && cmake --build "$WORK/tfvst3-build" --config Release; then
+    TFVST3_DIR="$(dirname "$(find "$WORK/tfvst3-build" -name 'libtfvst3.dylib' | head -n1)")"
+  else tfvst3_skip "the VST3 helper did not build"
+  fi
+fi
+if [ -n "$TFVST3_DIR" ]; then
+  TFVST3_LIB="$TFVST3_DIR/libtfvst3.dylib"
+  VST3_SYMS="$(nm -gU "$TFVST3_LIB" 2>/dev/null || true)"   # not piped into grep -q: with pipefail an early grep exit would SIGPIPE nm
+  if [ ! -f "$TFVST3_LIB" ] || ! lipo "$TFVST3_LIB" -verify_arch arm64; then tfvst3_skip "missing arm64 VST3 helper library: $TFVST3_LIB"; TFVST3_LIB=""
+  else case "$VST3_SYMS" in *_tfv3_create*) ;; *) tfvst3_skip "libtfvst3.dylib does not export tfv3_create"; TFVST3_LIB="" ;; esac
+  fi
+fi
+
 # 2c. libmp3lame (LAME, LGPL-2.1+): a separate, replaceable shared library next to the program, never linked in. Give it with --lame <file> or TABFORGE_LAME,
 #     else the system copy is used (brew install lame). Its licence text is in THIRD_PARTY.md; the source is at https://lame.sourceforge.io/.
 LAME="${TABFORGE_LAME:-}"
@@ -89,6 +112,7 @@ mkdir -p "$APP/Contents/MacOS/SoundFonts"
 cp "$SOUNDFONT" "$APP/Contents/MacOS/SoundFonts/GeneralUser-GS.sf2"          # GmBank.DefaultBundledPath = <program folder>/SoundFonts/GeneralUser-GS.sf2
 cp "$SRC/src/TabForge.Avalonia/licenses/GeneralUser-GS_LICENSE.txt" "$APP/Contents/MacOS/SoundFonts/GeneralUser-GS-LICENSE.txt"
 cp "$TFPORTABLE_LIB" "$APP/Contents/MacOS/"
+if [ -n "$TFVST3_LIB" ]; then cp "$TFVST3_LIB" "$APP/Contents/MacOS/"; fi       # Vst3Plugin loads it from the program folder (off on macOS for now)
 if [ -n "$LAME" ]; then cp "$LAME" "$APP/Contents/MacOS/libmp3lame.0.dylib"; else echo "warning: libmp3lame not found (brew install lame or --lame); MP3 export is off" >&2; fi
 chmod +x "$APP/Contents/MacOS/TabForge"
 # Homebrew's libmp3lame is read-only (0444) and cp keeps that: codesign could not rewrite it, and a user's `xattr -cr` failed with Permission denied.
@@ -116,11 +140,32 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>
-      <key>CFBundleTypeName</key><string>TabForge, Guitar Pro or TuxGuitar score</string>
+      <key>CFBundleTypeName</key><string>TabForge project</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Owner</string>
+      <key>LSItemContentTypes</key><array><string>com.tabforge.tforge</string></array>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>tforge</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Guitar Pro or TuxGuitar score</string>
       <key>CFBundleTypeRole</key><string>Editor</string>
       <key>LSHandlerRank</key><string>Alternate</string>
       <key>CFBundleTypeExtensions</key>
-      <array><string>tforge</string><string>gp</string><string>gp3</string><string>gp4</string><string>gp5</string><string>gpx</string><string>tg</string></array>
+      <array><string>gp</string><string>gp3</string><string>gp4</string><string>gp5</string><string>gpx</string><string>tg</string></array>
+    </dict>
+  </array>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.tabforge.tforge</string>
+      <key>UTTypeDescription</key><string>TabForge project</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.content</string></array>
+      <key>UTTypeIconFile</key><string>TabForge</string>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key><array><string>tforge</string></array>
+      </dict>
     </dict>
   </array>
 </dict>
