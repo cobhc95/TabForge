@@ -9,6 +9,9 @@ using TabForge.Models;
 using TabForge.Services.Files;
 using TabForge.Services.Midi;
 using TabForge.Services.Project;
+#if WINDOWS
+using LowIntegrity = TabForge.Platform.Windows.WindowsLowIntegrity;
+#endif
 
 namespace TabForge.Services.Import;
 
@@ -40,6 +43,12 @@ public sealed class ImportWorkerOptions
     /// <summary>Self-test seams: the Job Object cannot be created / the started worker cannot be assigned to it.</summary>
     internal bool TestFailJobCreate { get; init; }
     internal bool TestFailJobAssign { get; init; }
+    /// <summary>Self-test seam (Windows): the worker cannot be started at Low integrity.</summary>
+    internal bool TestFailLowStart { get; init; }
+    /// <summary>Self-test seam: the worker tries to create <c>&lt;score path&gt;.probe</c> beside the score and reports the outcome as a notice.</summary>
+    internal bool TestWriteProbe { get; init; }
+    /// <summary>Where the log lines the worker sends go (area, line, is an error); null: the app's own trace and errors.log.</summary>
+    internal Action<string, string, bool>? WorkerLog { get; init; }
 }
 
 /// <summary>
@@ -51,15 +60,16 @@ public sealed class ImportWorkerUnavailableException : Exception
     public ImportWorkerUnavailableException(string message, Exception? inner = null) : base(message, inner) { }
 }
 
-// Owns: the out-of-process import: launching the worker, its pipe protocol and its limits.
-// Does not own: the conversion rules (GuitarProImporter).
-// Tests: TestGuitarProImportWorker.
+// Owns: the out-of-process import: launching the worker (Windows: at Low integrity), its pipe protocol (with the worker's log lines) and its limits.
+// Does not own: the conversion rules (GuitarProImporter); the Win32 token and label calls (WindowsLowIntegrity).
+// Tests: TestGuitarProImportWorker, ImportWorkerLowIntegrityTests, ImportSecurityReviewTests.
 /// <summary>
 /// Out-of-process score import. <c>TabForge.exe --import-worker &lt;pipe&gt; &lt;parent id&gt;</c> (the same exe, like the
 /// audio engine and plug-in host modes) receives the file bytes over a current-user-only pipe with a random name, parses them with
 /// alphaTab and the importer, and returns the project in the compact transfer form (gzip JSON, ProjectService.TransferBytes). Every message is a bounded frame
 /// (kind byte + 32-bit length, checked before anything is allocated). The worker runs in a Job Object with a memory and a CPU-time
-/// limit and is killed on Cancel or at the time budget, which frees all of its memory even while alphaTab is stuck in one call.
+/// limit and is killed on Cancel or at the time budget, which frees all of its memory even while alphaTab is stuck in one call. On Windows it
+/// also runs at Low integrity, so a decoder exploit cannot write to the user's files; it sends its log lines to the app, which writes them.
 /// The result is validated (<see cref="ProjectValidator"/>) before use. <c>--dump</c>, <c>--exportgp</c> and the self-tests keep the
 /// direct in-process <see cref="GuitarProImporter.Import"/>.
 /// </summary>
@@ -71,12 +81,16 @@ public static class ImportWorker
     // The long name on Windows; the short hashed name (PipeNames.Short) elsewhere.
     internal static bool IsWorkerPipeName(string name) =>
         (name.StartsWith(PipePrefix, StringComparison.Ordinal) && name.Length <= PipePrefix.Length + 32) || (!OperatingSystem.IsWindows() && name.StartsWith("tf.", StringComparison.Ordinal) && name.Length == PipeNames.Short("").Length);
-    private const byte FrameRequest = 1, FrameData = 2, FrameResult = 3, FrameError = 4, FrameNotice = 5;
+    private const byte FrameRequest = 1, FrameData = 2, FrameResult = 3, FrameError = 4, FrameNotice = 5, FrameLog = 6;
     private const int MaxRequestBytes = 64 * 1024;
     private const int MaxErrorBytes = 8 * 1024;
     /// <summary>Notices kept from one import (the worker sends at most six); more come only from a misbehaving worker.</summary>
     internal const int MaxNotices = 16;
-    private const int FlagTestHang = 1, FlagMidiTracks = 2, FlagMidiEngine = 4, FlagMidiDetect = 8;
+    /// <summary>Log lines the worker sends and the app writes for one import (the rest are read and dropped).</summary>
+    internal const int MaxLogLines = 64;
+    private const int FlagTestHang = 1, FlagMidiTracks = 2, FlagMidiEngine = 4, FlagMidiDetect = 8, FlagTestWriteProbe = 16;
+    /// <summary>The notice the write probe sends when Windows refused the file (any other text: it was created, or another error).</summary>
+    internal const string ProbeDenied = "write probe: denied";
 
     /// <summary>
     /// Imports <paramref name="path"/> in a worker process. Runs its waits on the calling thread: call it on a worker
@@ -104,7 +118,13 @@ public static class ImportWorker
         if (!job.IsActive || options.TestFailJobCreate) throw new ImportWorkerUnavailableException("its memory and time limits could not be set up");
         using var pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly | PipeOptions.FirstPipeInstance);   // fail closed: a taken name fails the start
+#if WINDOWS
+        // Low integrity: Windows refuses the worker write access to the user's files; it stays suspended until it is in its job.
+        using var low = StartLowWorker(exe, pipe, pipeName, pipeToken, options);
+        var process = low.Process;
+#else
         var process = StartWorkerProcess(exe, pipeName, pipeToken);
+#endif
 
         var killed = 0;
         var timedOut = false;
@@ -122,6 +142,9 @@ public static class ImportWorker
                 // The worker only parses after it received the file below, so nothing ran unconfined before this check.
                 if (options.TestFailJobAssign || !job.Add(process))
                     throw new ImportWorkerUnavailableException("it could not be placed under its memory and time limits");
+#if WINDOWS
+                if (!low.Resume()) throw new ImportWorkerUnavailableException("it could not be started with low rights");
+#endif
                 options.Started?.Invoke(process);
                 using var onCancel = token.Register(Kill);
 
@@ -164,7 +187,8 @@ public static class ImportWorker
     /// <summary>The worker's CPU-time limit for a time budget: twice the budget, at least 20 seconds (the parent's guard and the worker's own).</summary>
     private static TimeSpan CpuLimit(TimeSpan budget) => TimeSpan.FromTicks(Math.Max(budget.Ticks, TimeSpan.FromSeconds(10).Ticks) * 2);
 
-    /// <summary>Starts the worker process with its pipe name and launch token.</summary>
+#if !WINDOWS
+    /// <summary>Starts the worker process with its pipe name and launch token (macOS / Linux; Windows: StartLowWorker).</summary>
     private static Process StartWorkerProcess(string exe, string pipeName, string pipeToken)
     {
         Process process;
@@ -183,12 +207,13 @@ public static class ImportWorker
         }
         return process;
     }
+#endif
 
     /// <summary>Sends the request and the file, reads the notices and the reply, and restores the project the worker returned.</summary>
     private static SongProject ExchangeWithWorker(NamedPipeServerStream pipe, string path, byte[] raw, ImportWorkerOptions options, TimeSpan budget, List<string>? notices, Action kill, int midiFlags)
     {
         var request = new byte[8 + Encoding.UTF8.GetByteCount(path)];
-        BinaryPrimitives.WriteInt32LittleEndian(request, (options.TestHang ? FlagTestHang : 0) | midiFlags);
+        BinaryPrimitives.WriteInt32LittleEndian(request, (options.TestHang ? FlagTestHang : 0) | (options.TestWriteProbe ? FlagTestWriteProbe : 0) | midiFlags);
         BinaryPrimitives.WriteInt32LittleEndian(request.AsSpan(4), (int)Math.Min(int.MaxValue, budget.TotalMilliseconds));
         Encoding.UTF8.GetBytes(path, request.AsSpan(8));
         if (request.Length > MaxRequestBytes) throw new InvalidDataException("The score file's path is too long.");
@@ -196,7 +221,7 @@ public static class ImportWorker
         WriteFrame(pipe, FrameData, raw);
         pipe.Flush();
 
-        var kind = ReadNotices(pipe, notices, out var length);
+        var kind = ReadNotices(pipe, notices, out var length, options.WorkerLog);
         if (kind == FrameError)
         {
             if (length > MaxErrorBytes) throw new InvalidDataException("The import process sent an invalid reply.");
@@ -213,18 +238,103 @@ public static class ImportWorker
     }
 
     /// <summary>Reads the notice frames the worker sends before its reply (an embedded project it could not use, the import's reports), keeping at
-    /// most <see cref="MaxNotices"/> (the rest are read and dropped); returns the kind and length of the reply frame after them.</summary>
-    internal static byte ReadNotices(Stream pipe, List<string>? notices, out int length)
+    /// most <see cref="MaxNotices"/> (the rest are read and dropped), and its log frames, written through <paramref name="log"/> (none: the app's
+    /// trace and errors.log; at most <see cref="MaxLogLines"/>); returns the kind and length of the reply frame after them.</summary>
+    internal static byte ReadNotices(Stream pipe, List<string>? notices, out int length, Action<string, string, bool>? log = null)
     {
         var kind = ReadHeader(pipe, out length);
-        for (var count = 0; kind == FrameNotice; count++)
+        for (int count = 0, lines = 0; kind is FrameNotice or FrameLog;)
         {
             if (length > MaxErrorBytes) throw new InvalidDataException("The import process sent an invalid reply.");
-            var text = ReadPayload(pipe, length);
-            if (count < MaxNotices) notices?.Add(Encoding.UTF8.GetString(text));
+            var text = Encoding.UTF8.GetString(ReadPayload(pipe, length));
+            if (kind == FrameNotice && count++ < MaxNotices) notices?.Add(text);
+            if (kind == FrameLog && lines++ < MaxLogLines) WriteWorkerLog(text, log);
             kind = ReadHeader(pipe, out length);
         }
         return kind;
+    }
+
+    /// <summary>One log frame of the worker ("E" or "T", the area, a tab, the line) written by the app, marked as the worker's.</summary>
+    private static void WriteWorkerLog(string frame, Action<string, string, bool>? log)
+    {
+        var tab = frame.IndexOf('\t', StringComparison.Ordinal);
+        if (frame.Length < 2 || tab < 1 || frame[0] is not ('E' or 'T')) return;
+        var area = frame[1..tab];
+        if (!Services.Log.Trace.IsKnownArea(area)) area = Services.Log.Trace.Import;
+        var text = frame[(tab + 1)..];
+        var line = text.StartsWith("import worker: ", StringComparison.Ordinal) ? text : "import worker: " + text;
+        if (log is not null) log(area, line, frame[0] == 'E');
+        else if (frame[0] == 'E') Services.Log.Trace.Error(area, line);
+        else Services.Log.Trace.Write(area, line);
+    }
+
+    /// <summary>The worker's side: log lines kept until the reply (it may not write the files itself at Low integrity), then sent as log frames.</summary>
+    private sealed class WorkerLogBuffer
+    {
+        private readonly List<string> _lines = new();
+
+        public void Add(string area, string line, bool error)
+        {
+            if (line.Length > 2_000) line = line[..2_000];
+            lock (_lines) if (_lines.Count < MaxLogLines) _lines.Add((error ? "E" : "T") + area + "\t" + line);
+        }
+
+        public void SendTo(Stream pipe)
+        {
+            string[] lines;
+            lock (_lines) { lines = _lines.ToArray(); _lines.Clear(); }
+            foreach (var line in lines) WriteFrame(pipe, FrameLog, Encoding.UTF8.GetBytes(line));
+        }
+    }
+
+#if WINDOWS
+    /// <summary>
+    /// Starts the worker suspended at Low integrity, after labelling its pipe so a Low process may open it, and checks the level it got. Any
+    /// failure is <see cref="ImportWorkerUnavailableException"/>: the file is refused, never parsed in this (Medium) process without consent.
+    /// </summary>
+    private static LowIntegrity.Started StartLowWorker(string exe, NamedPipeServerStream pipe, string pipeName, string pipeToken,
+        ImportWorkerOptions options)
+    {
+        if (options.TestFailLowStart || !LowIntegrity.LetLowOpen(pipe))
+            throw new ImportWorkerUnavailableException("it could not be started with low rights");
+        LowIntegrity.Started started;
+        try
+        {
+            started = LowIntegrity.Start(exe,
+                new[] { Argument, pipeName, Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture), pipeToken });
+        }
+        catch (Win32Exception ex)
+        {
+            throw new ImportWorkerUnavailableException("it could not be started with low rights: " + ex.Message, ex);
+        }
+        if (LowIntegrity.IntegrityRid(started.Process) is int rid && rid <= LowIntegrity.LowRid) return started;
+        try { started.Process.Kill(); }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException) { } // swallow: Not logged: the suspended worker may be gone already
+        started.Process.Dispose();
+        started.Dispose();
+        throw new ImportWorkerUnavailableException("it could not be started with low rights");
+    }
+#endif
+
+    /// <summary>Windows: the mandatory level of <paramref name="process"/>'s token (0x1000 Low, 0x2000 Medium); null elsewhere or when unknown.</summary>
+    internal static int? IntegrityLevelOf(Process process) =>
+#if WINDOWS
+        LowIntegrity.IntegrityRid(process);
+#else
+        null;
+#endif
+
+    /// <summary>The write probe of the tests: the worker tries to create a file beside the score; Windows refuses it at Low integrity.</summary>
+    private static string WriteProbe(string path)
+    {
+        var probe = path + ".probe";
+        try
+        {
+            using (new FileStream(probe, FileMode.CreateNew, FileAccess.Write)) { }
+            return "write probe: created";
+        }
+        catch (UnauthorizedAccessException) { return ProbeDenied; }
+        catch (IOException ex) { return "write probe: " + ex.Message; }
     }
 
     private static void LowerPriority()
@@ -246,6 +356,9 @@ public static class ImportWorker
         if (args.Length < 4 || !PipeAuth.IsWellFormed(args[3])) return 2;   // no launch token: not started by TabForge
         if (args.Length >= 3 && int.TryParse(args[2], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var parentId))
             WatchParent(parentId);
+        // Windows: the worker runs at Low integrity and may not write into the profile; its log lines go to the app with the reply.
+        var log = OperatingSystem.IsWindows() ? new WorkerLogBuffer() : null;
+        if (log is not null) Services.Log.Trace.ForwardTo(log.Add);
         try
         {
             using var pipe = new NamedPipeClientStream(".", args[1], PipeDirection.InOut, PipeOptions.CurrentUserOnly);
@@ -259,6 +372,7 @@ public static class ImportWorker
             var budgetMs = Math.Max(1, BinaryPrimitives.ReadInt32LittleEndian(request.AsSpan(4)));
             var path = Encoding.UTF8.GetString(request, 8, request.Length - 8);
             if ((flags & FlagTestHang) != 0) Thread.Sleep(Timeout.Infinite);
+            if ((flags & FlagTestWriteProbe) != 0) WriteFrame(pipe, FrameNotice, Encoding.UTF8.GetBytes(WriteProbe(path)));
             if (FileTypes.IsImportOnly(Path.GetExtension(path))) LowerPriority();   // reading page pictures is long work: the app stays responsive
             // macOS / Linux: kernel limits on itself as well, so a burst between the parent's polls is stopped (Windows: the Job Object).
             if (!OperatingSystem.IsWindows()) UnixSelfLimits.Apply(ImportWorkerOptions.Default.JobMemoryLimitBytes, CpuLimit(TimeSpan.FromMilliseconds(budgetMs)));
@@ -299,14 +413,19 @@ public static class ImportWorker
                 reply = Encoding.UTF8.GetBytes(message);
                 kind = FrameError;
             }
+            log?.SendTo(pipe);
             WriteFrame(pipe, kind, reply);
             pipe.Flush();
             return 0;
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or ObjectDisposedException)
         {
-            Services.Log.Trace.Error(Services.Log.Trace.Import, "import worker: pipe: " + ex.Message);
+            Services.Log.Trace.Error(Services.Log.Trace.Import, "import worker: pipe: " + ex.Message);   // the pipe is gone: kept by no one at Low
             return 1;
+        }
+        finally
+        {
+            if (log is not null) Services.Log.Trace.ForwardTo(null);
         }
     }
 
