@@ -15,7 +15,7 @@ internal sealed partial class ScoreRenderer
         var track = _host.Track;
         if (track is null || measureIndex < 0 || measureIndex >= track.Measures.Count) return 0;
         var position = _layout.GetLayout(track).Measure(measureIndex);
-        return position.X + _layout.WarpFor(track, measureIndex).CenterFraction(startSlots) * position.Width;
+        return position.X + _layout.WarpFor(track, measureIndex, position.Width).CenterFraction(startSlots) * position.Width;
     }
 
     private double CellCenterX(int measureIndex, int cellIndex, int voice = 0)
@@ -25,7 +25,7 @@ internal sealed partial class ScoreRenderer
         var measure = track.Measures[measureIndex];
         var voiceCells = VoiceCells(measure, voice);
         var position = _layout.GetLayout(track).Measure(measureIndex);
-        return position.X + _layout.WarpFor(track, measureIndex).CenterFraction(CursorPositions.DrawnStart(voiceCells, cellIndex)) * position.Width;
+        return position.X + _layout.WarpFor(track, measureIndex, position.Width).CenterFraction(CursorPositions.DrawnStart(voiceCells, cellIndex)) * position.Width;
     }
 
     private double CellBoundaryX(int measureIndex, double endSlots)
@@ -33,7 +33,7 @@ internal sealed partial class ScoreRenderer
         var track = _host.Track;
         if (track is null || measureIndex < 0 || measureIndex >= track.Measures.Count) return 0;
         var position = _layout.GetLayout(track).Measure(measureIndex);
-        return position.X + _layout.WarpFor(track, measureIndex).Fraction(endSlots) * position.Width;
+        return position.X + _layout.WarpFor(track, measureIndex, position.Width).Fraction(endSlots) * position.Width;
     }
 
     private void DrawTabHopoSlur(IDrawContext d, TabNote note, int measureIndex, int cellIndex,

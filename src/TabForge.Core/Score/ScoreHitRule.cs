@@ -32,7 +32,7 @@ internal static class ScoreHitRule
             position = x < row.Measures[0].X ? row.Measures[0] : row.Measures[^1]; // the clef / key / time signature area before the first beat belongs to the first bar
         var measure = position.MeasureIndex;
         var localX = Math.Clamp(x - position.X, 0, Math.Max(0, position.Width - 0.001));
-        var slot = layoutEngine.WarpFor(track, measure).SlotAt(localX / Math.Max(1e-6, position.Width));
+        var slot = layoutEngine.WarpFor(track, measure, position.Width).SlotAt(localX / Math.Max(1e-6, position.Width));
         var slots = slotsFor(measure);
         var gridCell = Math.Clamp((int)slot, 0, slots - 1);
         var cells = cellsFor(track.Measures[measure]);

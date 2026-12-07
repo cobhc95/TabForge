@@ -211,7 +211,7 @@ internal sealed partial class ScoreRenderer
         var measureWidth = measurePosition.Width;
         var slots = _host.SlotsFor(measureIndex);
         var slotWidth = measureWidth / Math.Max(1, slots);
-        var warp = _layout.WarpFor(track, measureIndex);
+        var warp = _layout.WarpFor(track, measureIndex, measureWidth);
 
         // Titles, endings and beat text ride above the tallest stem of the bar (drum chords have long stems).
         PrepareMarkSkyline(track, measure, measureIndex, x, staffTop, slotWidth, slots, showStaff, tabTop);

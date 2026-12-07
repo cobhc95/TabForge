@@ -17,10 +17,11 @@ internal sealed partial class ScoreLayoutEngine
         var notationBeats = NotationBeats(track, measure, measureIndex, slots, out var notation);
         var events = EventWidths(track, notation, notationBeats);
         ReservePalmMuteLabels(events, palmMutePassages, measureIndex);
-        var lead = LeadWidth(track, measure, measureIndex);
+        // A bar showing a clef, key or time signature keeps the plain 16 px lead after them, so its music gets a plain bar's room.
+        var lead = Math.Max(LeadWidth(track, measure, measureIndex), HeaderLeadPixels(track, measureIndex) + 16);
         var trail = TrailWidth(measure);
         // Duration-based spacing (standard): gaps are weighted by duration^0.62, see MeasureWarp.
-        var warp = WarpFor(track, measureIndex);
+        var warp = SpacingFor(track, measureIndex);
         var rhythmicSpacing = RhythmicPixelsPerSlot * _host.Appearance.ScoreSpacing;
         // Floor: sparse bars (long notes, rests, empty bars) keep at least 70% of their old width.
         var temporalWidth = (events.Count == 0 ? slots : Math.Max(warp.TotalWeight, slots * 0.7)) * rhythmicSpacing;
