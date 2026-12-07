@@ -61,7 +61,7 @@ internal sealed class ScoreSettingsApplier
         var text = Palette.Get("FollowHighlightText", light);
         var playback = PlaybackHighlightColour.Of(appearance, text);
         // Follow playback highlight: one colour marks what is playing; the played part of the beat is half as strong as the glow ahead of the line.
-        var follows = follow.LookColours != PlaybackLookColourModes.Custom;
+        var follows = follow.LookColours == PlaybackLookColourModes.FollowHighlight;
         var values = new ScoreHighlightValues(follow.HighlightPlayedBeat, playback,
             follows ? ThemeColours.WithOpacity(playback, PlayedBeatShare) : ScoreSettingsBinding.ParseOr(follow.HighlightBackground, Palette.Get("FollowHighlightBackground")),
             follows ? playback : ScoreSettingsBinding.ParseOr(follow.DurationGlowColour, Palette.Get("FollowDurationGlow")),

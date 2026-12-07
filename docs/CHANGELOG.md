@@ -12,7 +12,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 ### Changed
 
 - The fretboard no longer draws a line from each sounding note to where that finger plays next. Turn it back on in Fretboard settings > Look-ahead > "Show the line to the next note".
-- One colour marks what is playing: the playing bar, the playing beat tint, the duration glow and the timeline's playback line now take the Playback highlight colour (Settings > Appearance). Settings > Appearance > Playback look > "Playback look colours" set to Custom gives the bar, the beat and the glow their own colours again.
+- The timeline's playback line takes the Playback highlight colour (Settings > Appearance). The playing bar, the playing beat tint and the duration glow keep their own colours. New: Settings > Appearance > Playback look > "Playback look colours" set to Follow playback highlight draws all three in that one colour instead.
 
 ### Fixed
 

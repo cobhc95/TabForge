@@ -210,11 +210,11 @@ public static class PlaybackHighlightModes
     public static string[] All => new[] { FollowAccent, Custom };
 }
 
-/// <summary>Where the playing bar, the playing beat and the duration glow take their colour: the playback highlight (default) or their own pickers.</summary>
+/// <summary>Where the playing bar, the playing beat and the duration glow take their colour: their own pickers (default) or the playback highlight.</summary>
 public static class PlaybackLookColourModes
 {
-    public const string FollowHighlight = "Follow playback highlight", Custom = "Custom";
-    public static string[] All => new[] { FollowHighlight, Custom };
+    public const string FollowHighlight = "Follow playback highlight", Custom = "Own colours";
+    public static string[] All => new[] { Custom, FollowHighlight };
 }
 
 /// <summary>Reads a bool that older settings files stored as null (auto) as true.</summary>

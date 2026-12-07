@@ -46,12 +46,13 @@ public class ScoreAppearanceSettingsTests
     }
 
     [AvaloniaFact]
-    public void ThePlaybackLookFollowsThePlaybackHighlightColourByDefault()
+    public void ThePlaybackLookFollowsThePlaybackHighlightColourWhenChosen()
     {
         var settings = new AppSettings();
+        settings.Follow.LookColours = PlaybackLookColourModes.FollowHighlight;
         settings.Appearance.PlaybackHighlight = PlaybackHighlightModes.Custom;
         settings.Appearance.PlaybackHighlightColour = "#112233";
-        settings.Follow.HighlightBackground = "#445566";   // the Custom pickers are kept but not used while following
+        settings.Follow.HighlightBackground = "#445566";   // their own pickers are kept but not used while following
         settings.Follow.DurationGlowColour = "#778899";
         settings.Follow.PlayingBarColour = "#AABBCC";
         settings.Follow.DurationTintEnabled = false;
@@ -61,7 +62,7 @@ public class ScoreAppearanceSettingsTests
         new ScoreSettingsApplier(score).Apply(settings);
 
         var look = score.Probe.Appearance;
-        Assert.Equal(PlaybackLookColourModes.FollowHighlight, new AppSettings().Follow.LookColours);
+        Assert.Equal(PlaybackLookColourModes.Custom, new AppSettings().Follow.LookColours);   // own colours unless the person chooses to follow
         Assert.Equal(new UiColor(0x80, 0x11, 0x22, 0x33), look.HighlightBackground);   // the played part, half as strong as the glow
         Assert.Equal(new UiColor(0xFF, 0x11, 0x22, 0x33), look.DurationGlowColor);
         Assert.Equal(new UiColor(0xFF, 0x11, 0x22, 0x33), look.PlayingBarColor);

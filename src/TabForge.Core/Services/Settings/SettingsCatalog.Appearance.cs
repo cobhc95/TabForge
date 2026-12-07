@@ -55,8 +55,8 @@ public static partial class SettingsCatalog
             Bool(Appearance, "Playback look", "follow.playingbar", "Highlight the playing bar", v => fv.PlayingBarEnabled = v, () => fv.PlayingBarEnabled,
                 "Shade the whole bar that is playing, across the staff and tab, behind the notes. Also in View > Highlight playing bar.", "playing bar highlight band wash current measure"),
             Choice(Appearance, "Playback look", "follow.lookcolours", "Playback look colours", v => fv.LookColours = v, () => fv.LookColours,
-                PlaybackLookColourModes.All, "Follow playback highlight (the default) draws the playing bar, the playing beat and the duration glow in the "
-                + "Playback highlight colour, so one colour marks what is playing; Custom gives each its own colour.", "playing bar beat duration glow colour follow highlight sync"),
+                PlaybackLookColourModes.All, "Own colours (the default) gives the playing bar, the playing beat and the duration glow each its own colour below; "
+                + "Follow playback highlight draws all three in the Playback highlight colour, so one colour marks what is playing.", "playing bar beat duration glow colour follow highlight sync"),
             Colour(Appearance, "Playback look", "follow.playingbar.colour", "Playing bar colour", v => fv.PlayingBarColour = v, () => fv.PlayingBarColour,
                 "Colour of the playing-bar band; the opacity below is applied on top of it.", "playing bar band colour", "follow.lookcolours", PlaybackLookColourModes.Custom),
             Number(Appearance, "Playback look", "follow.playingbar.opacity", "Playing bar opacity", v => fv.PlayingBarOpacity = v / 100, () => fv.PlayingBarOpacity * 100, 0, 100,

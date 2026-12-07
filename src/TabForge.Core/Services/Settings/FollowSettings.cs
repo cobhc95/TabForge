@@ -44,9 +44,9 @@ public sealed class FollowSettings
     public bool DurationTintEnabled { get; set; } = true;
     /// <summary>Retired: the colour of the sounding notes and the line is now Appearance playback highlight (accent or Custom). Kept so old files load; a changed value moves there once (SettingsMigration).</summary>
     public string HighlightColour { get; set; } = "#3FB950";
-    /// <summary>"Follow playback highlight" (default): the playing bar, beat tint and duration glow are drawn in the playback highlight colour;
-    /// "Custom": each uses its own colour below.</summary>
-    public string LookColours { get; set; } = PlaybackLookColourModes.FollowHighlight;
+    /// <summary>"Own colours" (default): the playing bar, beat tint and duration glow each use their own colour below;
+    /// "Follow playback highlight": all three are drawn in the playback highlight colour.</summary>
+    public string LookColours { get; set; } = PlaybackLookColourModes.Custom;
     /// <summary>Background tint behind the sounding beat (TuxGuitar tints the played beat too).</summary>
     public string HighlightBackground { get; set; } = "#1E3A2A";
     /// <summary>Independent colour of the vertical playback cursor.</summary>
