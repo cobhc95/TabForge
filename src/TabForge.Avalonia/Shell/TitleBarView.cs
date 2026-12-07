@@ -209,6 +209,10 @@ public sealed class TitleBarView : Border, ICaptionButtonRects
         if (WindowChromeFactory.CurrentOs == ChromeOs.Linux) window.WindowDecorations = WindowDecorations.None;
         // Avalonia 12 draws its own title bar and caption buttons into an extended window (Windows, Linux); this row replaces them, so it draws none.
         if (WindowChromeFactory.CurrentOs != ChromeOs.MacOs) window.WindowDecorationsTheme = NoDrawnDecorations;
+        // A null template alone is not enough on a real Windows window: Avalonia still drew its title ("TabForge") under the tabs and its own
+        // full-screen and caption buttons among ours. The drawn title bar shows none of its parts.
+        if (WindowChromeFactory.CurrentOs != ChromeOs.MacOs)
+            global::Avalonia.Controls.Chrome.WindowDrawnDecorations.SetTitleBarDecorations(window, global::Avalonia.Controls.Chrome.TitleBarDecorations.None);
         window.ExtendClientAreaTitleBarHeightHint = ChromeMetrics.CaptionRowHeight;
         // Maximised, the system draws the window a few pixels past the screen; the content moves in by that margin so nothing is clipped
         // while the title row and its buttons still reach the screen edge.

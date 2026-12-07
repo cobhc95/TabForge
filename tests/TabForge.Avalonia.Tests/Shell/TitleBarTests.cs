@@ -43,6 +43,15 @@ public class TitleBarTests
         return (window, bar, chrome, actions);
     }
 
+    // Avalonia 12 draws its own title text and caption buttons into an extended window; on Windows they showed under and among ours.
+    [AvaloniaFact]
+    public void TheMainWindowAsksAvaloniaToDrawNoTitleOrCaptionButtonsOfItsOwn()
+    {
+        var main = new MainWindow();
+        Assert.Equal(global::Avalonia.Controls.Chrome.TitleBarDecorations.None, global::Avalonia.Controls.Chrome.WindowDrawnDecorations.GetTitleBarDecorations(main));
+        Assert.True(main.ExtendClientAreaToDecorationsHint);
+    }
+
     private static Button Button(TitleBarView bar, string name) => bar.GetVisualDescendantsOf<Button>().Single(b => b.Name == name);
 
     // The tab bar measures: tabs 8 px in from the left, top-aligned, 36 px tall on the active-tab colour; a 36 px transparent (+) button
