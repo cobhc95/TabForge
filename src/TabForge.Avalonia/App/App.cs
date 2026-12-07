@@ -71,7 +71,8 @@ public sealed class App : Application
     private Style? _windowStyle;   // this app's window font style, owned by the instance (no static state)
 
     private Style WindowStyle(FontFamily family) =>
-        _windowStyle = new Style(x => x.OfType<Window>()) { Setters = { new Setter(TemplatedControl.FontSizeProperty, new TabForge.Services.Settings.AppearanceSettings().FontSize), new Setter(TemplatedControl.FontFamilyProperty, family) } };
+        _windowStyle = new Style(x => x.OfType<Window>()) { Setters = { new Setter(TemplatedControl.FontSizeProperty, new TabForge.Services.Settings.AppearanceSettings().FontSize),
+            new Setter(TemplatedControl.FontFamilyProperty, family) } };
 
     /// <summary>Makes <paramref name="family"/> the font of every window without its own (Preferences, dialogs, windows opened later): the style is replaced, because a setter's value is not observed after it applies.</summary>
     internal static void SetWindowFont(FontFamily family)

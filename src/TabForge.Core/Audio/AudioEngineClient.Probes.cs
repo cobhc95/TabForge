@@ -184,7 +184,8 @@ public sealed partial class AudioEngineClient : IDisposable
             if (outcome == PluginStateOutcome.Captured) plugin.State = replies[i].State;
             if (outcome != PluginStateOutcome.Captured && TabForge.Audio.Contracts.Builtin.BuiltinEffects.IsBuiltin(plugin.Path))
                 Services.Log.Trace.Error(Services.Log.Trace.Engine,
-                    $"built-in state not captured: {plugin.Path} outcome {outcome}, reply index {i} of {expected}, ids {(request.PluginIds is null ? "none" : request.PluginIds.Length.ToString())}");   // diagnosis: why a built-in gave no state
+                    // diagnosis: why a built-in gave no state
+                    $"built-in state not captured: {plugin.Path} outcome {outcome}, reply index {i} of {expected}, ids {(request.PluginIds is null ? "none" : request.PluginIds.Length.ToString())}");
             results.Add(new PluginStateResult(track, plugin, outcome));
         }
         return results;

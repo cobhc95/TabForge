@@ -197,7 +197,8 @@ public static class TimelineMenus
         list.Add(Item(TimelineCommand.DuplicateSection, "Duplicate section"));
         list.Add(Item(TimelineCommand.RemoveSectionLabel, "Remove label (keep bars)", toolTip: "Removes only the section name and marker; all bars, notes and clips stay and the previous section extends over them. Undo restores it."));
         list.Add(Item(TimelineCommand.DeleteSection, "Delete section and its bars…",
-            toolTip: "Removes the section marker and its bars and notes from every track. Asks first (Preferences > Timeline and Tracks > Confirm section deletion); Undo restores it. To remove only the marker use Remove in the Sections panel."));
+            toolTip: "Removes the section marker and its bars and notes from every track. Asks first (Preferences > Timeline and Tracks > Confirm section deletion); Undo restores it. To remove " +
+                "only the marker use Remove in the Sections panel."));
         list.Add(MenuSpec.Separator());
         list.Add(Check(TimelineCommand.LoopSection, "Loop section", s.Looped, "transport state (not saved as a preference)", key(CommandIds.Transport.Loop)));
         list.Add(Item(TimelineCommand.RenameSection, "Rename / recolour section…"));
@@ -285,7 +286,8 @@ public static class TimelineMenus
         if (s.EmptyLaneClick is { } shows)
             list.Add(Sub("Clicking an empty lane shows", TabForge.Services.Settings.EmptyLaneChoice.Values.Select((value, i) => new MenuSpec
             {
-                Id = EmptyLaneClickId, Arg = value, Header = TabForge.Services.Settings.EmptyLaneChoice.Labels[i], Checkable = true, Radio = true, Checked = TabForge.Services.Settings.EmptyLaneChoice.Normalize(shows) == value,
+                Id = EmptyLaneClickId, Arg = value, Header = TabForge.Services.Settings.EmptyLaneChoice.Labels[i], Checkable = true, Radio = true,
+                    Checked = TabForge.Services.Settings.EmptyLaneChoice.Normalize(shows) == value,
                 SettingKey = "editing.emptylane", ToolTip = "Chooses what a click on empty space in a take lane of a tab track shows",
             }).ToArray()));
         list.Add(MenuSpec.Separator());

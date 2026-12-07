@@ -6,6 +6,8 @@ using static TabForge.Avalonia.Tests.FingeringTestEvents;
 namespace TabForge.Avalonia.Tests;
 
 // Owns: chords, ringing notes, ties and technique constraints in the fingering engine, and its fallback when a hard rule blocks an event.
+// Does not own: single-note lines (FingeringLineTests), the shapes a chord may take (FingeringShapeTests) or the neck (FingeringModelTests).
+// Tests: this class (FingeringEngine.Solve).
 public sealed class FingeringChordTests
 {
     [Fact]

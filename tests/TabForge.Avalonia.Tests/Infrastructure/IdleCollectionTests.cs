@@ -8,6 +8,7 @@ namespace TabForge.Avalonia.Tests;
 /// <summary>
 /// Owns: the guards of the idle collection's decision on a hand-driven clock: one run 3 s after the last trigger, each trigger restarting the wait,
 /// and none while the busy probe says something plays.
+/// Does not own: the triggers (an open, the last playback stop) or the collection itself (the GC).
 /// Tests: TabForge.Avalonia.Platform.IdleCollection.
 /// </summary>
 public class IdleCollectionTests

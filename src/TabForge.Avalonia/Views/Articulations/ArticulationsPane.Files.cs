@@ -55,7 +55,8 @@ public sealed partial class ArticulationsPane
 
     private async Task ImportAsync()
     {
-        var picked = await _dialogs().Files.OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.ArticulationsImport, Title = "Import articulation preset", Filter = JsonFilter }, _owner);
+        var picked = await _dialogs().Files.OpenFileAsync(new TabForge.Platform.FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.ArticulationsImport,
+            Title = "Import articulation preset", Filter = JsonFilter }, _owner);
         if (picked is null) return;
         var preset = await Task.Run(() => ArticulationPresets.ReadFile(picked));
         if (preset is null || preset.ToMap().IsEmpty && preset.Rules.Count > 0) { await _dialogs().Tell(_owner, "That file is not an articulation preset this version can read.", Caption); return; }

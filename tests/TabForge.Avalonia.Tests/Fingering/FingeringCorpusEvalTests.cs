@@ -17,6 +17,8 @@ namespace TabForge.Avalonia.Tests;
 //   stripped and re-fingered by method 1 (lowest fret, today's MIDI import), 3 (NoteMapper re-fret without source hints) and 4 (the engine,
 //   rules only); exact and same-string matches and time per 10 000 notes go to a text report in the temp folder. Asserts nothing.
 // Env: TABFORGE_SAMPLES_DIR = the folder to scan; without it the test returns at once. The owner runs it.
+// Does not own: the engine's pass/fail checks (the other Fingering test classes) or the sample files.
+// Tests: this class (a report, no assertion).
 public sealed class FingeringCorpusEvalTests(ITestOutputHelper output)
 {
     private static readonly string[] Extensions = [".gp3", ".gp4", ".gp5", ".gpx", ".gp"];

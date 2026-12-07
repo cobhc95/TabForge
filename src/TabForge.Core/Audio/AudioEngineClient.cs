@@ -336,7 +336,8 @@ public sealed partial class AudioEngineClient : IDisposable
         var pipe = _pipe;
         if (pipe is not { IsConnected: true }) return (_fakeLinkUp && pipe is null) || NoteDropped(command, "the engine pipe is not connected");
         try { Frames.Write(pipe, (byte)command, payload); return true; }
-        catch (IOException ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: send command: " + ex.Message); /* the engine is gone; OnEngineEnded handles it */ return NoteDropped(command, ex.Message); }
+        catch (IOException ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: send command: " + ex.Message);
+            /* the engine is gone; OnEngineEnded handles it */ return NoteDropped(command, ex.Message); }
         catch (ObjectDisposedException ex) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "engine: send command: " + ex.Message); return NoteDropped(command, ex.Message); }
     }
 

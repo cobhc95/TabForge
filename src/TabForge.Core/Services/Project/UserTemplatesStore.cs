@@ -31,7 +31,8 @@ public sealed class UserTemplatesStore
                 .Select(n => n!)
                 .ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "user templates: list: " + ex.Message); return Array.Empty<string>(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "user templates: list: "
+            + ex.Message); return Array.Empty<string>(); }
     }
 
     /// <summary>Saves a copy of the project as a template (the open score keeps its own dirty state). Returns the stored name.</summary>

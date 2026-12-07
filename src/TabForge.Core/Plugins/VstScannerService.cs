@@ -159,7 +159,9 @@ public static class VstScannerService
     {
         FileAttributes directoryAttributes;
         try { directoryAttributes = File.GetAttributes(directory); }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { Services.Log.Trace.Write(Services.Log.Trace.Engine, "plug-in scan: folder not present, skipped: " + directory); return; }   // an optional default folder that does not exist is not an error
+        // an optional default folder that does not exist is not an error
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) {
+            Services.Log.Trace.Write(Services.Log.Trace.Engine, "plug-in scan: folder not present, skipped: " + directory); return; }
         catch (Exception ex) when (IsFilesystemFailure(ex)) { scan.Unreadable("folder attributes", directory, ex); return; }
         if ((directoryAttributes & FileAttributes.Directory) == 0 ||
             (directoryAttributes & FileAttributes.ReparsePoint) != 0 ||
@@ -305,7 +307,8 @@ public static class VstScannerService
                 var full = Path.GetFullPath(Environment.ExpandEnvironmentVariables(p.Trim()).TrimEnd('\\', '/'));
                 if (Directory.Exists(full) && seen.Add(full)) list.Add(full);
             }
-            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "VST scan: parse scan roots: " + ex.Message); }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException) {
+                Services.Log.Trace.Error(Services.Log.Trace.Engine, "VST scan: parse scan roots: " + ex.Message); }
         }
         return list;
     }

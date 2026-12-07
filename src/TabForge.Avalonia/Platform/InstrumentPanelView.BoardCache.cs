@@ -18,7 +18,8 @@ namespace TabForge.Avalonia.Platform;
 // Threads: UI thread only.
 public sealed partial class InstrumentPanelView
 {
-    private readonly record struct BoardKey(Size Bounds, double Pixels, double Scale, FretboardGeometryRules.Layout Layout, FretboardStyles.Look Style, double MarkerBrightness, bool Bass, bool Light, int Palette, double FretNumberScale, bool StringNumbers, bool ShowNoteNames, int TuningHash);
+    private readonly record struct BoardKey(Size Bounds, double Pixels, double Scale, FretboardGeometryRules.Layout Layout, FretboardStyles.Look Style, double MarkerBrightness, bool Bass, bool Light,
+        int Palette, double FretNumberScale, bool StringNumbers, bool ShowNoteNames, int TuningHash);
 
     /// <summary>How many times the still board bitmap was built; a vibration frame never rebuilds it (a test/dev counter).</summary>
     internal int BoardBuildCount { get; private set; }

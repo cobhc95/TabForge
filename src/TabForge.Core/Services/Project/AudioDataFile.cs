@@ -180,7 +180,8 @@ public static class AudioDataFile
         {
             string? actual = null;
             try { actual = TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(InputLimits.ReadBoundedBytes(gpPath, InputLimits.MaxGuitarProFileBytes, "score file")); }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "audio data file: hash score file: " + ex.Message); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) {
+                Services.Log.Trace.Error(Services.Log.Trace.Import, "audio data file: hash score file: " + ex.Message); }
             if (!string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
             {
                 // Conflict rule: the score file changed after the pair was saved (another program, or an older copy of the sidecar). The score file is what holds

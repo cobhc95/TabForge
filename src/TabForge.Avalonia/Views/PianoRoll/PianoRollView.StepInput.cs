@@ -18,6 +18,7 @@ public sealed partial class PianoRollView
     private long _lastStepMs = long.MinValue / 2;
 
     private int _keysQueued;   // 1 while a key repaint is posted (set on the driver thread, cleared on the UI thread)
+    private readonly Dispatcher _keysUi = Dispatcher.UIThread;   // taken when the view is made (UI thread): the driver thread must not read it
 
     /// <summary>Opens (the piano roll shows) or closes (it hides) the MIDI client the live keys and step input listen to.</summary>
     private void ListenForKeys(bool on)
@@ -48,8 +49,8 @@ public sealed partial class PianoRollView
     private void OnMidiMessage(int status, int data1, int data2, long timestamp)
     {
         if (Surface.Keys.Message(status, data1, data2) && System.Threading.Interlocked.Exchange(ref _keysQueued, 1) == 0)
-            Dispatcher.UIThread.Post(RepaintKeys, DispatcherPriority.Render);
-        if ((status & 0xF0) == 0x90 && data2 > 0 && _stepOn) Dispatcher.UIThread.Post(() => StepNote(data1, data2));
+            _keysUi.Post(RepaintKeys, DispatcherPriority.Render);
+        if ((status & 0xF0) == 0x90 && data2 > 0 && _stepOn) _keysUi.Post(() => StepNote(data1, data2));
     }
 
     private volatile bool _stepOn;   // step input is on (read on the driver thread)

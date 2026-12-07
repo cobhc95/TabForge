@@ -146,7 +146,8 @@ internal sealed partial class PdfContent
         var scale = 0.001;
         if (subtype == "Type3" && _doc.Resolve(dict.GetValueOrDefault("FontMatrix")) is List<object?> { Count: 6 } fm) scale = _doc.Number(fm[0], 0.001);
         var info = new PdfFontInfo(baseFont.Length > 128 ? baseFont[..128] : baseFont, widths, (int)Math.Clamp(_doc.Number(dict.GetValueOrDefault("FirstChar")), 0, 65_535),
-            subtype == "Type0" ? 1000 : _doc.Number(descriptor?.GetValueOrDefault("MissingWidth"), 500), subtype == "Type0", scale) { Names = Differences(dict), Program = ProgramOf(dict, subtype), Bitmaps = Type3Of(dict, subtype) };
+            subtype == "Type0" ? 1000 : _doc.Number(descriptor?.GetValueOrDefault("MissingWidth"), 500), subtype == "Type0", scale) { Names = Differences(dict),
+                Program = ProgramOf(dict, subtype), Bitmaps = Type3Of(dict, subtype) };
         if (_set.Fonts.Count >= 4096) throw PdfDocument.Bad();
         _set.Fonts.Add(info);
         _fontIndex[dict] = _set.Fonts.Count - 1;

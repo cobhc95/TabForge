@@ -206,10 +206,12 @@ public static partial class HotkeyCatalog
         new(CommandIds.Note.PitchUp, CategoryNote, "Shift pitch up (semitone)", "Shift+Up", "Raise the selected note by a semitone."),
         new(CommandIds.Note.PitchDown, CategoryNote, "Shift pitch down (semitone)", "Shift+Down", "Lower the selected note by a semitone."),
         new(CommandIds.Note.MoveStringUp, CategoryNote, "Move note to higher string", "Alt+Up",
-            "Move the selected note(s) to the next higher string, keeping the pitch (the fret is recalculated). Nothing changes when the pitch cannot be played there or the string is taken in that beat. " +
+            "Move the selected note(s) to the next higher string, keeping the pitch (the fret is recalculated). Nothing changes when the pitch cannot be played there or the string is taken in that " +
+                "beat. " +
             "On an empty spot the cursor moves to the higher string. The plain Up arrow moves only the cursor."),
         new(CommandIds.Note.MoveStringDown, CategoryNote, "Move note to lower string", "Alt+Down",
-            "Move the selected note(s) to the next lower string, keeping the pitch (the fret is recalculated). Nothing changes when the pitch cannot be played there or the string is taken in that beat. " +
+            "Move the selected note(s) to the next lower string, keeping the pitch (the fret is recalculated). Nothing changes when the pitch cannot be played there or the string is taken in that " +
+                "beat. " +
             "On an empty spot the cursor moves to the lower string. The plain Down arrow moves only the cursor."),
         new("Note.Rest", CategoryNote, "Rest", "R", "Turn the beat into a rest (or back)."),
         new(CommandIds.Note.Tie, CategoryNote, "Tie note", "L", "Tie the note to the previous one."),

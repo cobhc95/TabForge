@@ -98,7 +98,8 @@ public sealed class DocumentController
             if (path.EndsWith(".gp", StringComparison.OrdinalIgnoreCase)) return FilePathPolicy.RecoverInterruptedPair(path);
             if (path.EndsWith(FileTypes.Project, StringComparison.OrdinalIgnoreCase)) return FilePathPolicy.RecoverInterruptedPair(Path.ChangeExtension(path, ".gp"));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "document open: recover interrupted save: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
+            Services.Log.Trace.Error(Services.Log.Trace.Import, "document open: recover interrupted save: " + ex.Message); }
         return null;
     }
 

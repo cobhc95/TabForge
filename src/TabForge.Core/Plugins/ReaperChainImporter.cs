@@ -341,7 +341,8 @@ public static class ReaperChainImporter
     {
         string text;
         try { text = Encoding.UTF8.GetString(InputLimits.ReadBoundedBytes(path, 16L * 1024 * 1024, "FX chain file")); }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Import, "FX chain import: read: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) {
+            Services.Log.Trace.Error(Services.Log.Trace.Import, "FX chain import: read: " + ex.Message); return null; }
         return Recognised(Parse(text));
     }
 

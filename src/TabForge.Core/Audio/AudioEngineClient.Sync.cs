@@ -178,7 +178,8 @@ public sealed partial class AudioEngineClient : IDisposable
         // With SoundNone there is no synth at all (not even loaded): every track is silent unless a VST instrument plays it.
         var useSynth = !track.IsBus && !Mixer.SoundNone && (Click.Owns(track) || MixerGroups.MidiInEngine(track, Mixer));
         var key = $"{useSynth}|{track.Name}|{(track.BusSlot == MixerBuses.MonitorSlot ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(track.Bus) : 0)}|"
-            + string.Join("|", specs.Select(s => $"{s.Id}:{s.Path}:{s.Skip}:{s.Wet}:{s.IsInstrument}:{s.Pins}"));   // OutputDb and Enabled are not part of the key: SetPluginGain / SetPluginEnabled change them live
+            // OutputDb and Enabled are not part of the key: SetPluginGain / SetPluginEnabled change them live
+            + string.Join("|", specs.Select(s => $"{s.Id}:{s.Path}:{s.Skip}:{s.Wet}:{s.IsInstrument}:{s.Pins}"));
         if (!(_sentChains.TryGetValue(slot, out var sent) && sent == key))
         {
             _sentChains[slot] = key;
@@ -502,7 +503,8 @@ public sealed partial class AudioEngineClient : IDisposable
         var ownerId = !LiveInput.Owns(track) && !Click.Owns(track) && _slotOwners.TryGetValue(slot, out var slotOwner) ? OwnerIdOf(slotOwner) : 0;   // the live input and click stand-ins are no song's: the same key whichever song syncs
         var gainDb = LiveInput.Owns(track) ? LiveInput.GainDb : 0;   // the live input's gain into its chain (other tracks have none)
         var key = $"{ownerId}|{mix.Volume}|{mix.Pan}|{armed}|{armMode}|{track.MonitorInput}|{gainDb}|"
-            + string.Join("|", clips.Select(c => $"{c.File}@{c.StartSec:0.###}+{c.OffsetSec:0.###}/{c.SourceLengthSec:0.###}/{c.GainDb:0.##}/{c.Pitch:0.##}/{c.Speed:0.###}/{c.FadeInSec:0.###}/{c.FadeOutSec:0.###}"));
+            + string.Join("|", clips.Select(
+                c => $"{c.File}@{c.StartSec:0.###}+{c.OffsetSec:0.###}/{c.SourceLengthSec:0.###}/{c.GainDb:0.##}/{c.Pitch:0.##}/{c.Speed:0.###}/{c.FadeInSec:0.###}/{c.FadeOutSec:0.###}"));
         if (_sentAudio.TryGetValue(slot, out var sent) && sent == key) return;
         _sentAudio[slot] = key;
         _sentTrackMix[slot] = (mix.Volume, mix.Pan);

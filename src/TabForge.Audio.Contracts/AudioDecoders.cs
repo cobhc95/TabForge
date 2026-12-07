@@ -30,7 +30,8 @@ public static class AudioDecoders
         return ext.Equals(".mp3", StringComparison.OrdinalIgnoreCase) || ext.Equals(".ogg", StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Opens <paramref name="file"/> with a managed decoder (on macOS also the system one for FLAC and M4A), or returns null when its format is not one of them or the decoder rejects it (the caller then uses its fallback reader).</summary>
+    /// <summary>Opens <paramref name="file"/> with a managed decoder (on macOS also the system one for FLAC and M4A), or returns null when its format is not one of them or the decoder rejects it (the
+    /// caller then uses its fallback reader).</summary>
     public static IAudioDecoder? TryOpenManaged(string file)
     {
         if (!IsManagedFormat(file)) return TryOpenSystem(file);

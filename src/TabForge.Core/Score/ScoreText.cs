@@ -87,12 +87,14 @@ internal static class ScoreText
     /// <summary>The em size <paramref name="area"/> text of nominal <paramref name="size"/> is laid out at (the user's text size and the area's scale applied).</summary>
     internal static double SizeIn(ScoreTextArea area, double size) { var look = _look; return size * (look.TextSize / 12.0) * look.Areas[(int)area].Scale; }
 
-    /// <summary>The top that puts the digits of one-line <paramref name="text"/> (em <paramref name="em"/>) centred on <paramref name="y"/>: by baseline and digit height, since a font's line box is not centred on its digits.</summary>
+    /// <summary>The top that puts the digits of one-line <paramref name="text"/> (em <paramref name="em"/>) centred on <paramref name="y"/>: by baseline and digit height, since a font's line box is
+    /// not centred on its digits.</summary>
     internal static double DigitTop(in UiText text, double em, double y) => y - text.Baseline + em * 0.35;
 
     /// <param name="weight">OpenType weight; null is normal.</param>
     /// <param name="normalInk">The ink of the page being drawn, for fret text: the area's colour replaces only that ink, so highlight colours (playing, selected) stay. Other areas ignore it.</param>
-    internal static UiText MakeTextIn(IDrawContext d, ScoreTextArea area, string text, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily, UiColor? normalInk = null)
+    internal static UiText MakeTextIn(IDrawContext d, ScoreTextArea area, string text, double size, UiColor colour, int? weight = null,
+        string font = ChromeMetrics.UiFontFamily, UiColor? normalInk = null)
     {
         var look = _look;   // read once: the whole call sees one look
         var style = look.Areas[(int)area];
@@ -106,7 +108,8 @@ internal static class ScoreText
             outline: style.Outline, idealLayout: true);
     }
 
-    internal static void DrawIn(ScoreTextArea area, IDrawContext d, string text, double x, double y, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily, UiColor? normalInk = null)
+    internal static void DrawIn(ScoreTextArea area, IDrawContext d, string text, double x, double y, double size, UiColor colour, int? weight = null,
+        string font = ChromeMetrics.UiFontFamily, UiColor? normalInk = null)
         => d.DrawText(MakeTextIn(d, area, text, size, colour, weight, font, normalInk), x, y);
 
     internal static void DrawCenteredIn(ScoreTextArea area, IDrawContext d, string text, double cx, double y, double size, UiColor colour, int? weight = null, string font = ChromeMetrics.UiFontFamily)

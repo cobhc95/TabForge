@@ -340,4 +340,4 @@ public sealed partial class FocusTrackSettingsWindow : Window
         _ => string.Create(CultureInfo.InvariantCulture, $"up to level {rule.ClampedLowerAmount:0}"),
     };
 
-}
+}

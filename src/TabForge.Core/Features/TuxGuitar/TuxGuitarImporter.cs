@@ -239,7 +239,8 @@ public static class TuxGuitarImporter
         return list;
     }
 
-    private static TrackModel ConvertTrack(XElement trackEl, int index, Dictionary<int, ChannelInfo> channels, List<HeaderInfo> headers, SongProject project, Services.Import.ImportContext context, List<string> warnings, ref long totalNotes)
+    private static TrackModel ConvertTrack(XElement trackEl, int index, Dictionary<int, ChannelInfo> channels, List<HeaderInfo> headers, SongProject project, Services.Import.ImportContext context,
+        List<string> warnings, ref long totalNotes)
     {
         var name = TrackName((string?)trackEl.Element("name")?.Value);
         var channelId = Int(trackEl, "channelId", 0);
@@ -280,7 +281,8 @@ public static class TuxGuitarImporter
             MidiChannel = isDrums ? 9 : channel?.GmChannel is >= 0 and <= 15 ? channel.GmChannel : NextFreeChannel(project),
             MidiProgram = isDrums ? 0 : program,
             MidiBankMsb = channel is not null && !isDrums && channel.Bank is >= 0 and <= 127 ? channel.Bank : -1,
-            InstrumentName = isDrums ? Services.Midi.GeneralMidi.DrumKit : (string.IsNullOrWhiteSpace(channel?.Name) ? Services.Instruments.InstrumentNaming.ForStringCount(Services.Midi.GeneralMidi.NameOf(program), kind, finalTunings.Count) : channel!.Name),
+            InstrumentName = isDrums ? Services.Midi.GeneralMidi.DrumKit : (string.IsNullOrWhiteSpace(channel?.Name)
+                ? Services.Instruments.InstrumentNaming.ForStringCount(Services.Midi.GeneralMidi.NameOf(program), kind, finalTunings.Count) : channel!.Name),
             ColorHex = ReadColor(trackEl),
             Volume = MidiLimits.Clamp(channel?.Volume ?? 100),
             Pan = MidiLimits.Clamp(channel?.Balance ?? 64),
@@ -457,7 +459,8 @@ public static class TuxGuitarImporter
                     var graceFret = IntAttr(child, "fret", fret);
                     var onBeat = (string?)child.Attribute("onBeat") == "true";
                     var dead = (string?)child.Attribute("dead") == "true";
-                    var grace = new TabNote { StringIndex = stringIndex, Fret = Math.Clamp(graceFret, 0, Services.Files.InputLimits.MaxFrets), IsGraceNote = true, GraceBeforeBeat = !onBeat, Dead = dead, Velocity = IntAttr(child, "dynamic", 95) };
+                    var grace = new TabNote { StringIndex = stringIndex, Fret = Math.Clamp(graceFret, 0, Services.Files.InputLimits.MaxFrets), IsGraceNote = true, GraceBeforeBeat = !onBeat,
+                        Dead = dead, Velocity = IntAttr(child, "dynamic", 95) };
                     grace.MidiValue = track.IsDrumTrack ? graceFret : track.PitchOf(stringIndex, grace.Fret);
                     grace.Techniques.Add(onBeat ? "GraceOnBeat" : "GraceBefore");
                     var transition = (string?)child.Attribute("transition") ?? "";

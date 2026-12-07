@@ -59,9 +59,11 @@ public sealed partial class FxChainWindow
         ToolTip.SetTip(_autoGm, "On: GM sound is ticked when no VST instrument plays this track (chain off, instrument bypassed or removed) and unticked when one plays again. A GM sound you untick yourself stays off. Same as the option in Settings > Audio & Plug-ins.");
         ToolTip.SetTip(_autoLoad, "Save this chain (plug-ins, their settings, each plug-in's MIDI processors, wiring and MIDI input) as the default for this instrument type. " +
             "It is then applied automatically to any track of this instrument type without plug-ins, in any song when loaded, and to new tracks of this type. Untick to remove the default.");
-        ToolTip.SetTip(_startup, "Off by default. On: this chain (plug-ins, their settings, wiring and MIDI configuration, volume, audio input and monitor setting) is added as a track, not armed, to every song you open or create. " +
+        ToolTip.SetTip(_startup, "Off by default. On: this chain (plug-ins, their settings, wiring and MIDI configuration, volume, audio input and monitor setting) is added as a track, not armed, " +
+            "to every song you open or create. " +
             "That track is not saved with the song until you untick this. Manage them in Settings > Audio & Plug-ins.");
-        ToolTip.SetTip(_autoPitch, "On (default, see Settings > Audio & Plug-ins): each VST instrument's sounding octave is measured silently when it loads or its preset changes, and it is transposed to match the notes. " +
+        ToolTip.SetTip(_autoPitch,
+            "On (default, see Settings > Audio & Plug-ins): each VST instrument's sounding octave is measured silently when it loads or its preset changes, and it is transposed to match the notes. " +
             "A Transpose MIDI processor still applies on top. Drum tracks are never transposed.");
         ToolTip.SetTip(_useGlobalMonitor, "Ticked (default): this monitoring chain, saved with the app, is used for every project. Unticked: this project uses its own monitoring chain (empty until you add effects), saved with the project. Never rendered or exported either way.");
         _useChain.IsCheckedChanged += (_, _) => { if (!_building && _useChain.IsChecked == (_track.SoundSource != SoundSources.Plugins)) Edit(() => _track.SoundSource = _useChain.IsChecked == true ? SoundSources.Plugins : SoundSources.Midi, show: true); };

@@ -149,8 +149,7 @@ public class EngineAudibilityTests
         var deadline = DateTime.UtcNow.AddSeconds(10);
         while (!engine.IsPlaying && DateTime.UtcNow < deadline)
         {
-            session.PumpFrame();
-            global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            session.PumpFrame();   // FakeUiThread runs posted work inline: no dispatcher to pump (reading Dispatcher.UIThread here, a pool thread, could make it the UI thread)
             Thread.Sleep(10);
         }
         Assert.True(engine.IsPlaying, "the engine never started playing");

@@ -30,7 +30,6 @@ public class LiveVideoParityTests
     private const double Seconds = 2.0;
     private const double MinSnrDb = 30;      // AAC keeps the chord at this or better (the fidelity self test's MP4 bar)
     private const int MaxLagFrames = 4096;   // the encoder's priming is shorter than this
-    private const int FitFrames = Rate / 2;  // half a second compared, from the middle of the run
 
     private readonly ITestOutputHelper _out;
     public LiveVideoParityTests(ITestOutputHelper output) => _out = output;

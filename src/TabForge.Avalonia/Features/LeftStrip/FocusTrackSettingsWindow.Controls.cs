@@ -123,7 +123,8 @@ public sealed partial class FocusTrackSettingsWindow
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     Template = new FuncControlTemplate<RepeatButton>((_, _) =>
                     {
-                        var fill = new Border { Height = ChromeMetrics.FocusSliderTrack, CornerRadius = new CornerRadius(ChromeMetrics.RadiusSmall, 0, 0, ChromeMetrics.RadiusSmall), VerticalAlignment = VerticalAlignment.Center };
+                        var fill = new Border { Height = ChromeMetrics.FocusSliderTrack, CornerRadius = new CornerRadius(ChromeMetrics.RadiusSmall, 0, 0, ChromeMetrics.RadiusSmall),
+                            VerticalAlignment = VerticalAlignment.Center };
                         fill[!Border.BackgroundProperty] = new DynamicResourceExtension("AccentBrush");
                         return fill;
                     }),

@@ -72,7 +72,8 @@ public static partial class SelfTest
             r => SetMidiProcessorsMessage.Read(r, 100, out var valid) is { Slot: 2, Lists: { Count: 1 } l } && valid && l[0].Index == 0 && l[0].Specs[0] == SampleProcs[0], "0200000001000000000000000100000003417270010A7B2272617465223A327D"),
         new("AsioProbed", w => { w.Write(5); w.Write(192); w.Write(2); w.Write(44100); w.Write(48000); w.Write(2); w.Write("In 1"); w.Write("In 2"); w.Write(1); w.Write("Out 1"); },
             w => new AsioProbedMessage(5, 192, new[] { 44100, 48000 }, new[] { "In 1", "In 2" }, new[] { "Out 1" }).Write(w),
-            r => AsioProbedMessage.Read(r) is { RequestId: 5, PreferredBuffer: 192, Rates: { Count: 2 }, Inputs: { Count: 2 }, Outputs: { Count: 1 } } m && m.Inputs[1] == "In 2" && m.Outputs[0] == "Out 1",
+            r => AsioProbedMessage.Read(r) is { RequestId: 5, PreferredBuffer: 192, Rates: { Count: 2 }, Inputs: { Count: 2 }, Outputs: { Count: 1 } } m
+                && m.Inputs[1] == "In 2" && m.Outputs[0] == "Out 1",
                 "05000000C0000000" + "0200000044AC000080BB0000" + "02000000" + "04496E2031" + "04496E2032" + "01000000" + "054F75742031"),
         new("SetGraph", w => { w.Write(1); w.Write(2); w.Write(260); w.Write(1); w.Write(3); w.Write(0); w.Write(1); w.Write(1); w.Write(1); w.Write(4); w.Write(0); },
             w => new SetGraphMessage(new[] { (2, 260) }, new[] { (3, 0, 1) }, new[] { (1, 4, 0) }).Write(w),

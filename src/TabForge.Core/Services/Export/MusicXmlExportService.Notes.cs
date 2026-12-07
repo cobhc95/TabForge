@@ -56,7 +56,8 @@ public static partial class MusicXmlExportService
     }
 
     /// <summary>The start of a note element: grace and chord marks, pitch (or rest / unpitched), duration, ties, instrument, voice, type and dots.</summary>
-    private static void WriteNoteHead(XmlWriter xml, string partId, TabCell cell, TabNote? note, bool isChord, bool isGrace, int duration, int voice, bool drums, SongProject project, ISet<TabNote> tieStarts, out bool tieStop, out bool tieStart)
+    private static void WriteNoteHead(XmlWriter xml, string partId, TabCell cell, TabNote? note, bool isChord, bool isGrace, int duration, int voice, bool drums, SongProject project,
+        ISet<TabNote> tieStarts, out bool tieStop, out bool tieStart)
     {
         if (isGrace)
         {

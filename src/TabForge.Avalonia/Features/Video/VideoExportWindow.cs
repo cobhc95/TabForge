@@ -203,7 +203,8 @@ public sealed class VideoExportWindow : Window
         if (VideoExportPresenter.EmptyRangeProblemFor(start, end) is { } empty) { _status.Text = empty; return; }
         var chosen = await _saveFile(new FileDialogOptions
         {
-            Key = TabForge.Services.Settings.DialogKeys.ExportVideo, Title = VideoExportPresenter.SaveDialogTitle, Filter = VideoExportPresenter.SaveDialogFilter, DefaultExt = VideoExportPresenter.DefaultExtension,
+            Key = TabForge.Services.Settings.DialogKeys.ExportVideo, Title = VideoExportPresenter.SaveDialogTitle, Filter = VideoExportPresenter.SaveDialogFilter,
+                DefaultExt = VideoExportPresenter.DefaultExtension,
             AddExtension = true, OverwritePrompt = true, FileName = VideoExportPresenter.SuggestedFileName(_project.Title),
             InitialDirectory = VideoExportPresenter.InitialDirectory(_settings.Directory, Directory.Exists(_settings.Directory), TabForge.Audio.Contracts.Platform.AppFolders.Current.Videos),
         });

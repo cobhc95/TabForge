@@ -63,7 +63,8 @@ public static class SettingsMigration
                 foreach (var chain in plugins.AutoChains ?? new()) TabForge.Plugins.ChainStateStore.Externalise(chain.Plugins ?? new());
                 foreach (var track in plugins.StartupTracks ?? new()) TabForge.Plugins.ChainStateStore.Externalise(track.Plugins ?? new());
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "settings migration: externalise plug-in state: " + ex.Message); /* keep inline; retried next load */ }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "settings migration: externalise plug-in state: "
+                + ex.Message); /* keep inline; retried next load */ }
         }
     }
 

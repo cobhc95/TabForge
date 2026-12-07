@@ -20,6 +20,7 @@ internal sealed class X11DragPreview
     private bool _clearRequested, _queued, _active;
     private int _updates;
     private volatile bool _accepting = true;
+    private readonly AvaloniaUiThread _ui = AvaloniaUiThread.ForApplication();   // made on the UI thread; Hover and Cancel run on the X thread
 
     public X11DragPreview(Window window, Func<IReadOnlyList<string>, Point, bool> hover, Action clear)
     {
@@ -40,7 +41,7 @@ internal sealed class X11DragPreview
             if (_queued) return;
             _queued = true;
         }
-        AvaloniaUiThread.ForApplication().Post(Run);
+        _ui.Post(Run);
     }
 
     public void Cancel()
@@ -52,7 +53,7 @@ internal sealed class X11DragPreview
             if (_queued) return;
             _queued = true;
         }
-        AvaloniaUiThread.ForApplication().Post(Run);
+        _ui.Post(Run);
     }
 
     private void Run()

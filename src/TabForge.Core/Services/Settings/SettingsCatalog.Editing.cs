@@ -32,7 +32,8 @@ public static partial class SettingsCatalog
                 "On (default): a bar you edit always adds up. Empty space becomes rests, a deleted beat becomes a rest of the same length, and a typed note takes its place inside a rest. Off: bars may stay incomplete and show red.", "rest fill complete bar incomplete red empty gap"),
             Choice(Editing, "Entry", "editing.deleteleaves", "When deleting notes, leave", v => ed.MergeRestsOnDelete = v == "Merged rests", () => ed.MergeRestsOnDelete ? "Merged rests" : "A rest of the same length",
                 new[] { "A rest of the same length", "Merged rests" },
-                "Used with \"Fill incomplete bars with rests\". A rest of the same length keeps the deleted note's value. Merged rests join the deleted notes and the rests beside them into the fewest rests that fill the bar (a cleared bar becomes one whole-bar rest).",
+                "Used with \"Fill incomplete bars with rests\". A rest of the same length keeps the deleted note's value. Merged rests join the deleted notes and the rests beside them into the " +
+                    "fewest rests that fill the bar (a cleared bar becomes one whole-bar rest).",
                 "delete notes rest merge whole bar clear"),
             Bool(Editing, "Safety", "editing.confirmdelete", "Confirm before deleting a bar", v => ed.ConfirmDeleteBar = v, () => ed.ConfirmDeleteBar,
                 "Ask before deleting a bar and shifting later content.", "confirm delete bar prompt", hotkey: CommandIds.Bar.Delete),
@@ -42,18 +43,22 @@ public static partial class SettingsCatalog
                 "Delete and Cut on the grey highlighted cells ask before clearing their notes (the bars stay). \"Don't ask again\" in the question turns this off; turn it on to be asked again.", "confirm clear highlighted bars cells delete cut prompt ask dont ask again grey"),
             Choice(Editing, "Safety", "editing.bardelete", "Timeline cut/delete", v => ed.BarRangeDelete = BarRangePromptText.FromChoice(v), () => BarRangePromptText.ToChoice(ed.BarRangeDelete),
                 BarRangePromptText.Choices,
-                "Delete on bars selected on the timeline opens a prompt: leave the bars empty (clips stay), or remove them and close the gap (clips are split and moved). Pick an answer here to make Delete do it directly; \"Remember my choice\" in the prompt sets this too.",
+                "Delete on bars selected on the timeline opens a prompt: leave the bars empty (clips stay), or remove them and close the gap (clips are split and moved). Pick an answer here to " +
+                    "make Delete do it directly; \"Remember my choice\" in the prompt sets this too.",
                 "timeline cut delete bars prompt ask empty remove gap clips remember"),
             Choice(Editing, "Converting tracks", "editing.convertmidi", "When converting MIDI clips to a tab track", v => ed.ConvertMidiClips = v, () => ed.ConvertMidiClips is "Write as notation" or "Keep as MIDI" ? ed.ConvertMidiClips : "Ask",
                 new[] { "Ask", "Write as notation", "Keep as MIDI" },
-                "Convert to tab track on an audio/MIDI track that has MIDI clips: ask each time, write the notes into the bars, or keep the clips as MIDI on a second lane. \"Remember my choice\" in the prompt sets this too.",
+                "Convert to tab track on an audio/MIDI track that has MIDI clips: ask each time, write the notes into the bars, or keep the clips as MIDI on a second lane. \"Remember my choice\" " +
+                    "in the prompt sets this too.",
                 "convert audio/MIDI track instrument midi clips notation remember"),
             Bool(Editing, "Clips", "editing.trimemptybars", "Remove empty bars at the end when clips shrink", v => ed.TrimEmptyBarsAtEnd = v, () => ed.TrimEmptyBarsAtEnd,
-                "After a clip is deleted, cropped or moved away, the song drops the empty bars at its end, down to the last bar that holds notation, an audio clip or a MIDI clip. Bars with notation, sections or markers, mix-table points or repeats are always kept.",
+                "After a clip is deleted, cropped or moved away, the song drops the empty bars at its end, down to the last bar that holds notation, an audio clip or a MIDI clip. Bars with " +
+                    "notation, sections or markers, mix-table points or repeats are always kept.",
                 "clip delete crop shrink empty bars end song length trim remove"),
             Choice(Editing, "Clips", "editing.sectionaudio", "When a moved section cuts through audio", v => ed.SectionMoveAudio = SectionAudioChoice.FromLabel(v), () => SectionAudioChoice.ToLabel(ed.SectionMoveAudio),
                 SectionAudioChoice.Labels,
-                "Moving a section that audio or MIDI clips start before or end after: ask each time, cut the clips at the section edges and move the inside parts with the section, or move only the notation and leave the clips. " +
+                "Moving a section that audio or MIDI clips start before or end after: ask each time, cut the clips at the section edges and move the inside parts with the section, or move only the " +
+                    "notation and leave the clips. " +
                 "Clips fully inside always move. \"Remember my choice\" in the prompt sets this too.",
                 "section move drag audio clip cross split leave remember prompt ask midi take"),
             Choice(Editing, "Clips", "editing.clipoverlap", "When clips overlap on a lane", v => ed.ClipOverlap = ClipOverlapChoice.FromLabel(v), () => ClipOverlapChoice.ToLabel(ed.ClipOverlap),
@@ -63,21 +68,25 @@ public static partial class SettingsCatalog
                 "clip overlap lane move existing free keep overlapping drag trim paste duplicate midi take remember prompt ask"),
             Choice(Editing, "Clips", "editing.emptylane", "Clicking an empty take lane shows", v => ed.EmptyLaneClick = EmptyLaneChoice.Normalize(v), () => EmptyLaneChoice.Normalize(ed.EmptyLaneClick),
                 EmptyLaneChoice.Labels,
-                "A click on empty space in a take lane under a tab track's bars: the tab (default), or the piano roll on that lane, even when it holds no MIDI take yet; the first note written there creates a one-bar MIDI take. " +
+                "A click on empty space in a take lane under a tab track's bars: the tab (default), or the piano roll on that lane, even when it holds no MIDI take yet; the first note written " +
+                    "there creates a one-bar MIDI take. " +
                 "The lane's right-click menu has the same choice. Audio/MIDI tracks always open the piano roll.",
                 "empty take lane click piano roll tab score show midi take"),
             Choice(Editing, "Composer", "editing.composerdrumdrop", "Composer drum samples drop to", v => ed.ComposerDrumDropLane = DrumSampleDropChoice.FromLabel(v), () => DrumSampleDropChoice.ToLabel(ed.ComposerDrumDropLane),
                 DrumSampleDropChoice.Labels,
-                "Dropping a drum sample from the Composer onto the timeline: ask each time, write drum notation on the tab lane, or add a MIDI clip on the MIDI lane. \"Remember my choice\" in the prompt sets this too.",
+                "Dropping a drum sample from the Composer onto the timeline: ask each time, write drum notation on the tab lane, or add a MIDI clip on the MIDI lane. \"Remember my choice\" in the " +
+                    "prompt sets this too.",
                 "composer drum sample drop tab midi lane prompt remember pattern"),
             Choice(Editing, "Sections", "editing.sectionstretch", "When stretching a section past the next one", v => ed.SectionStretch = SectionStretchChoice.FromLabel(v), () => SectionStretchChoice.ToLabel(ed.SectionStretch),
                 SectionStretchChoice.Labels,
-                "Dragging a section's right edge past the start of the next section: ask each time, add empty bars on every track, repeat the section's last bars to fill the new space, add a repeat sign round its last bars (no new bars), or stop at the next section. " +
+                "Dragging a section's right edge past the start of the next section: ask each time, add empty bars on every track, repeat the section's last bars to fill the new space, add a " +
+                    "repeat sign round its last bars (no new bars), or stop at the next section. " +
                 "Everything after the section moves later by the bars added. \"Remember my choice\" in the prompt sets this too.",
                 "stretch section drag edge extend longer bars empty repeat sign last bars next section remember prompt ask"),
             Choice(Editing, "Sections", "editing.sectionstretchback", "When stretching a section backwards", v => ed.SectionStretchBack = SectionStretchBackChoice.FromLabel(v), () => SectionStretchBackChoice.ToLabel(ed.SectionStretchBack),
                 SectionStretchBackChoice.Labels,
-                "Dragging a section's left edge past the previous section: ask each time, add empty bars at its start on every track, repeat its first bars as a lead-in, take the previous section's last bars (no new bars), or stop at the previous section. " +
+                "Dragging a section's left edge past the previous section: ask each time, add empty bars at its start on every track, repeat its first bars as a lead-in, take the previous " +
+                    "section's last bars (no new bars), or stop at the previous section. " +
                 "The section and everything after move later by the bars added. \"Remember my choice\" in the prompt sets this too.",
                 "stretch section backwards drag left edge start earlier lead-in empty repeat first bars take previous section remember prompt ask"),
             Int(Editing, "Navigation", "editing.scorewheel", "Mouse-wheel scroll distance", v => ed.ScoreWheelScrollPixels = v, () => ed.ScoreWheelScrollPixels, SettingRanges.ScoreWheelScrollPixelsMin, SettingRanges.ScoreWheelScrollPixelsMax,

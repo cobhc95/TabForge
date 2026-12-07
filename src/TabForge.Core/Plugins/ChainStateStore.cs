@@ -70,7 +70,8 @@ public static class ChainStateStore
                 if (!TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(bytes).Equals(hash, StringComparison.OrdinalIgnoreCase)) continue;
                 p.State = Encoding.ASCII.GetString(bytes);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in state: read: " + ex.Message); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) {
+                Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in state: read: " + ex.Message); }
         }
     }
 
@@ -81,7 +82,8 @@ public static class ChainStateStore
             var bytes = InputLimits.ReadBoundedBytes(path, PluginStateLimits.MaxBase64Chars, "plug-in state");
             return TabForge.Audio.Contracts.PluginIdentity.Sha256Hex(bytes).Equals(hash, StringComparison.OrdinalIgnoreCase);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in state: verify: " + ex.Message); return false; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) {
+            Services.Log.Trace.Error(Services.Log.Trace.Engine, "plug-in state: verify: " + ex.Message); return false; }
     }
 
     private static bool IsHashName(string hash) => hash.Length == 64 && hash.All(char.IsAsciiHexDigit);

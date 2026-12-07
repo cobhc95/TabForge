@@ -16,6 +16,7 @@ namespace TabForge.Avalonia.Tests;
 /// <summary>
 /// Owns: the check that the fretboard lets its decoded wood, binding and inlay go once the still board is built, and that a later rebuild
 /// (after the decode cache was collected) gives the same pixels.
+/// Does not own: the board's drawing (FretboardBoardBitmapTests) or which texture a look uses (FretboardStyleTests).
 /// Tests: InstrumentPanelView.BoardCache, FretboardAssets.ReleaseStill.
 /// </summary>
 public class FretboardTextureReleaseTests

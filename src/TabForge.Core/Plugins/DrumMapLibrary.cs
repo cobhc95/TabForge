@@ -92,7 +92,8 @@ public static class DrumMapLibrary
                         (remap ??= new())[note] = sent;
             return new DrumMap(name, verified, user, notes, remap);
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or InvalidDataException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "drum map: read: " + ex.Message); return null; }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or InvalidDataException) {
+            Services.Log.Trace.Error(Services.Log.Trace.Engine, "drum map: read: " + ex.Message); return null; }
     }
 
     /// <summary>The 128-entry note table that converts from one map to another (unnamed or unmatched notes stay as they are), then applies "36>38, 40>37" style overrides.</summary>

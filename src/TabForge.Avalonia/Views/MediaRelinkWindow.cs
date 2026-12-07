@@ -89,7 +89,8 @@ public sealed class MediaRelinkWindow : Window
 
     /// <summary>The file picker options for locating <paramref name="item"/> by hand (the window and the clip menu share them).</summary>
     public static FileDialogOptions LocateOptions(MissingMedia item) =>
-        new() { Key = TabForge.Services.Settings.DialogKeys.MediaLocate, Title = "Locate " + item.Name, FileName = item.Name, CheckFileExists = true, Filter = "Audio files|*.wav;*.mp3;*.flac;*.aif;*.aiff;*.ogg;*.m4a;*.wma|All files|*.*" };
+        new() { Key = TabForge.Services.Settings.DialogKeys.MediaLocate, Title = "Locate " + item.Name, FileName = item.Name, CheckFileExists = true,
+            Filter = "Audio files|*.wav;*.mp3;*.flac;*.aif;*.aiff;*.ogg;*.m4a;*.wma|All files|*.*" };
 
     private Control Row(MissingMedia item)
     {
@@ -115,7 +116,8 @@ public sealed class MediaRelinkWindow : Window
 
     private async Task Browse()
     {
-        var picked = await _dialogs.PickFolderAsync(new FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.MediaSearchFolder, Title = "Search this folder (and below) for the missing audio" }, this);
+        var picked = await _dialogs.PickFolderAsync(new FileDialogOptions { Key = TabForge.Services.Settings.DialogKeys.MediaSearchFolder,
+            Title = "Search this folder (and below) for the missing audio" }, this);
         if (picked is null) return;
         _folder.Text = picked;
         _ = SearchAsync(picked);

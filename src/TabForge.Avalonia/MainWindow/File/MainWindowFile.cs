@@ -261,21 +261,24 @@ public sealed class MainWindowFile
     public Task ExportMidi()
     {
         var project = _tabs.Active.Project;
-        return ExportTo(project, ExportDialog(TabForge.Services.Settings.DialogKeys.ExportMidi, "Export MIDI", "MIDI file (*.mid)|*.mid", ".mid", project.Title), "MIDI export failed", MidiExportService.Export);
+        return ExportTo(project, ExportDialog(TabForge.Services.Settings.DialogKeys.ExportMidi, "Export MIDI", "MIDI file (*.mid)|*.mid", ".mid", project.Title),
+            "MIDI export failed", MidiExportService.Export);
     }
 
     /// <summary>File > Export ASCII tab: asks for a .txt file and writes the shown song's tablature there.</summary>
     public Task ExportAscii()
     {
         var project = _tabs.Active.Project;
-        return ExportTo(project, ExportDialog(TabForge.Services.Settings.DialogKeys.ExportAscii, "Export ASCII tab", "Text (*.txt)|*.txt", ".txt", project.Title), "ASCII export failed", AsciiExportService.Export);
+        return ExportTo(project, ExportDialog(TabForge.Services.Settings.DialogKeys.ExportAscii, "Export ASCII tab", "Text (*.txt)|*.txt", ".txt", project.Title),
+            "ASCII export failed", AsciiExportService.Export);
     }
 
     /// <summary>File > Export MusicXML: asks for a .musicxml file and writes the shown song there.</summary>
     public Task ExportMusicXml()
     {
         var project = _tabs.Active.Project;
-        return ExportTo(project, ExportDialog(TabForge.Services.Settings.DialogKeys.ExportMusicXml, "Export MusicXML", "MusicXML (*.musicxml;*.xml)|*.musicxml;*.xml", ".musicxml", project.Title), "MusicXML export failed", MusicXmlExportService.Export);
+        return ExportTo(project, ExportDialog(TabForge.Services.Settings.DialogKeys.ExportMusicXml, "Export MusicXML", "MusicXML (*.musicxml;*.xml)|*.musicxml;*.xml", ".musicxml", project.Title),
+            "MusicXML export failed", MusicXmlExportService.Export);
     }
 
     private static FileDialogOptions ExportDialog(string key, string title, string filter, string extension, string songTitle) =>

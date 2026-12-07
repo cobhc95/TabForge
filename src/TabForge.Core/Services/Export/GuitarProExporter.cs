@@ -276,7 +276,8 @@ public static partial class GuitarProExporter
     }
 
     /// <summary>What the bars of one track share while it is written.</summary>
-    private sealed record TrackExportState(SongProject Project, AlphaTab.Model.Score Score, TrackModel Source, Staff Staff, Track Track, bool Drums, bool HasVoice2, List<GpifAutomationWriter.MixPoint> MixPoints,
+    private sealed record TrackExportState(SongProject Project, AlphaTab.Model.Score Score, TrackModel Source, Staff Staff, Track Track, bool Drums, bool HasVoice2,
+        List<GpifAutomationWriter.MixPoint> MixPoints,
         Dictionary<int, int> Articulations, Dictionary<string, string> ChordIds, Dictionary<string, bool> CustomByCurve, int Transpose, int Bake);
 
     /// <summary>One bar of a track: clef, simile mark and its voices (a bar past the end of the track is a rest).</summary>

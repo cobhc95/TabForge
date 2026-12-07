@@ -17,7 +17,8 @@ public static partial class SettingsCatalog
             // Appearance
             Choice(Appearance, "Interface", "appearance.thememode", "Theme", v => Features.CatalogComposition.Platform.ApplyThemePreset(a, v), () => a.ThemeMode,
                 new[] { "System", "Dark", "Light", "Custom" },
-                "Dark or Light sets the interface, accent and score colours together, keeping any colour you picked yourself (Reset colours drops those). System follows Windows. Custom keeps all your colours as they are.",
+                "Dark or Light sets the interface, accent and score colours together, keeping any colour you picked yourself (Reset colours drops those). System follows Windows. Custom keeps all " +
+                    "your colours as they are.",
                 "theme system dark light custom"),
             Button(Appearance, "Custom palette", "appearance.resetcolours", "Reset colours to the theme preset",
                 "Drops every colour you set yourself (accent, panels, score page...) and applies the Dark or Light colours again.", "theme reset colours preset default restore"),

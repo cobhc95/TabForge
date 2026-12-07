@@ -18,7 +18,8 @@ public sealed partial class AudioEngineClient
     {
         switch ((EngineEvent)type)
         {
-            case EngineEvent.CommandRejected: { var command = r.ReadByte(); Services.Log.Trace.Error(Services.Log.Trace.Engine, $"engine: command {command} rejected: {r.ReadBoundedString(256)}"); break; }
+            case EngineEvent.CommandRejected: { var command = r.ReadByte(); Services.Log.Trace.Error(Services.Log.Trace.Engine,
+                $"engine: command {command} rejected: {r.ReadBoundedString(256)}"); break; }
             case EngineEvent.Pong: Volatile.Write(ref _lastAlive, Stopwatch.GetTimestamp()); break;
             case EngineEvent.PluginSlow:
             {

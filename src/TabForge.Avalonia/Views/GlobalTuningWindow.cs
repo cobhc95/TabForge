@@ -29,9 +29,6 @@ public sealed class GlobalTuningWindow : Window
 {
     private const int StringCount = 6;
 
-    // Gap between the "Shift all by (semitones)" label and its value box.
-    private const double ShiftLabelGap = 8;
-
     private readonly GlobalTuningPresenter _presenter;
     private readonly ComboBox _presetBox = new() { Name = "PresetBox", HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center, Classes = { AvaloniaFormControlStyles.PrefsFieldClass } };
     private readonly TextBox _shiftBox = new();

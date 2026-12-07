@@ -2,7 +2,8 @@ using System.Text.Json.Serialization;
 
 namespace TabForge.Models;
 
-/// <summary>The bars the song grew by to hold a clip: how many trail the song, the bar count right after they were added (they only count while the song still has that many bars), and the tracks whose Fine the growth moved (null: none; only that Fine goes back).</summary>
+/// <summary>The bars the song grew by to hold a clip: how many trail the song, the bar count right after they were added (they only count while the song still has that many bars), and the tracks
+/// whose Fine the growth moved (null: none; only that Fine goes back).</summary>
 public readonly record struct AutoAddedBars(int Count, int EndBars, Guid[]? FineTracks = null);
 
 // Owns: a SongProject's runtime dirty state, timeline revision, edit batching and extent-measure cache.

@@ -220,7 +220,7 @@
     "Source/src/TabForge.Avalonia/Views/PreferencesSearchBar.cs": 7,
     "Source/src/TabForge.Avalonia/Views/PreferencesSpecialPages.cs": 3,
     "Source/src/TabForge.Avalonia/Views/PreferencesWindow.Chrome.cs": 18,
-    "Source/src/TabForge.Avalonia/Views/PreferencesWindow.cs": 11,
+    "Source/src/TabForge.Avalonia/Views/PreferencesWindow.cs": 9,
     "Source/src/TabForge.Avalonia/Views/Presets/PresetManagerWindow.Rows.cs": 17,
     "Source/src/TabForge.Avalonia/Views/Presets/PresetManagerWindow.cs": 22,
     "Source/src/TabForge.Avalonia/Views/Presets/PresetRowIcons.cs": 1,

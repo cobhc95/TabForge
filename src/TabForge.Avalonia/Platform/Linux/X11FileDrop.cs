@@ -60,11 +60,12 @@ internal sealed class X11FileDrop : IXdndHost, IDisposable
                     return;
                 }
                 var preview = hover is null || clearHover is null ? null : new X11DragPreview(window, hover, clearHover);
+                var ui = AvaloniaUiThread.ForApplication();   // taken here, on the UI thread: the drop callback runs on the X thread
                 target = new X11FileDrop(handle.Handle, (paths, x, y) =>
                 {
                     var scale = window.RenderScaling <= 0 ? 1 : window.RenderScaling;
                     Log($"post to UI thread: {paths.Count} path(s) at window pixel ({x},{y}), scale {scale:0.##}");
-                    AvaloniaUiThread.ForApplication().Post(() =>
+                    ui.Post(() =>
                     {
                         try
                         {

@@ -154,7 +154,8 @@ public static partial class MusicXmlExportService
     }
 
     /// <summary>The voices of a bar on each staff (with the backups between them), or whole-bar rests when the track has no such bar.</summary>
-    private static void WriteBarContent(XmlWriter xml, string partId, SongProject project, TrackModel track, MeasureModel? model, int slots, int staves, bool drums, ref int previousDynamic, ref int tupletRun, ref int octaveShift, ISet<TabNote> tieStarts)
+    private static void WriteBarContent(XmlWriter xml, string partId, SongProject project, TrackModel track, MeasureModel? model, int slots, int staves, bool drums, ref int previousDynamic,
+        ref int tupletRun, ref int octaveShift, ISet<TabNote> tieStarts)
     {
         if (model is not null)
         {

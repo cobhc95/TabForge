@@ -11,8 +11,8 @@ namespace TabForge.Playback;
 // Does not own: the scheduler, the timeline swap and the playhead (PlaybackEngine.Scheduler.cs, PlaybackEngine.Transport.cs), the song (a
 //     SongSnapshot is passed in), the MIDI output.
 // Tests: no dedicated test class.
-// Threads: Queue, Cancel and TryTake are called under the engine's lock; IsPending is a lock-free volatile read (the scheduler checks it every pass). A compile runs on a thread-pool thread and publishes only
-//     under this object's own lock, and only when its request is still the newest one.
+// Threads: Queue, Cancel and TryTake are called under the engine's lock; IsPending is a lock-free volatile read (the scheduler checks it every pass). A compile runs on a thread-pool thread and
+//     publishes only under this object's own lock, and only when its request is still the newest one.
 
 /// <summary>Background rebuild of the playing timeline for a seek, and the compile rules a start and a seek share.</summary>
 internal sealed class PlaybackSeekRebuild
@@ -82,7 +82,8 @@ internal sealed class PlaybackSeekRebuild
         var mix = PlaybackScheduleReuse.MixStamp(project);
         if (_lastSnapshot is { } last && _lastRevision == revision && _lastMix == mix && _lastSong is { } song && song.TryGetTarget(out var same) && ReferenceEquals(same, project))
         {
-            if (stamp != 0) TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Playback, $"snapshot reused (revision {revision}) in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms");
+            if (stamp != 0) TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Playback,
+                $"snapshot reused (revision {revision}) in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms");
             return last;
         }
         var snapshot = SongSnapshot.Take(project, _snapshotEncoder);
@@ -90,7 +91,8 @@ internal sealed class PlaybackSeekRebuild
         _lastRevision = revision;
         _lastMix = mix;
         _lastSnapshot = snapshot;
-        if (stamp != 0) TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Playback, $"snapshot encoded (revision {revision}) in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms");
+        if (stamp != 0) TabForge.Services.Log.Trace.Write(TabForge.Services.Log.Trace.Playback,
+            $"snapshot encoded (revision {revision}) in {(System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:F2} ms");
         return snapshot;
     }
 

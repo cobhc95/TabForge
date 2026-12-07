@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using TabForge.Plugins;
 
 namespace TabForge.Services.Files;
