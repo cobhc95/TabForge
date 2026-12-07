@@ -270,7 +270,9 @@ public class TransportRecordingTests
         Assert.Equal(7.0, clip.StartSec + note.StartSec, 1);   // the note lands where the song was when heard
     }
 
-    [Fact]
+    // Headless: the playback sessions and the main window's tabs make Avalonia objects; as a plain [Fact] it passed only when an earlier test
+    // had already given its pool thread a dispatcher (the test janitor refuses that when it runs first).
+    [global::Avalonia.Headless.XUnit.AvaloniaFact]
     public void AudioTakeStartedAt5sTracksTheLiveSchedulerAsItAdvances()
     {
         using var client = AvaloniaPlaybackComposition.CreateEngineClient(new TabForge.Plugins.PluginTrust());
