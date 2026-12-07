@@ -110,13 +110,14 @@ public sealed class ImportSecurityReviewTests
         if (OperatingSystem.IsWindows()) Assert.False(UnixSelfLimits.Apply(2L << 30, TimeSpan.FromSeconds(120)));
     }
 
+#if WINDOWS
     [Fact]
     public void TheWindowsWorkerJobIsLockedDown()
     {
-        if (!OperatingSystem.IsWindows()) return;
         using var job = new ChildProcessJob(256L << 20, TimeSpan.FromSeconds(30), lockDown: true);
         Assert.True(job.IsActive);
     }
+#endif
 
     [Fact]
     public void TheSharedCopyCarriesOnlyTheMusicAndLeavesTheSongAlone()
