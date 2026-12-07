@@ -2,6 +2,8 @@
 
 TabForge is actively developed; please report anything odd on the Issues page.
 
+## 0.9.15
+
 ## 0.9.14
 
 <table><tr><td width="33%" valign="top"><a href="media/screenshots/0.9.14/import-pdf.png"><img src="media/screenshots/0.9.14/import-pdf.png" alt="The Import PDF window: two PDFs, each track with its name, sound and place" width="215"></a><br><b>Import PDF</b><br>Several PDFs or pictures at once; each track gets a name, a sound and a place.</td><td width="33%" valign="top"><a href="media/screenshots/0.9.14/import-midi.png"><img src="media/screenshots/0.9.14/import-midi.png" alt="The Import MIDI question with the Strings and frets and Tuning choices" width="215"></a><br><b>Import MIDI</b><br>Playable fingering and detected tuning by default.</td><td width="33%" valign="top"><a href="media/screenshots/0.9.14/export-pdf.png"><img src="media/screenshots/0.9.14/export-pdf.png" alt="The Export PDF window with Include the song ticked" width="215"></a><br><b>Export PDF</b><br>Band score or parts, page size, and the song inside the PDF.</td></tr></table>
