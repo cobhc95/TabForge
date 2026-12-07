@@ -21,7 +21,8 @@ using TabForge.Services.Project;
 namespace TabForge.Avalonia;
 
 // Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File > Import > PDF or picture
-//   (several files read one by one in the import worker under the import progress window, then the Import PDF prompt, then a new song or the open song),
+//   (several files read one by one in the import worker under the import progress window, their notation read with the MIDI import's fingering and
+//   tuning settings, then the Import PDF prompt, where a PDF's TabForge song can be swapped for its printed pages, then a new song or the open song),
 //   File > Import > MIDI and a MIDI file opened any way (the Import MIDI question with its fingering and tuning, or the remembered choice, then the worker import),
 //   File > Export MIDI, File > Export ASCII tab and File > Export MusicXML (the save dialog, then the Core exporter of that format), File > New from template (the template picker, then UserTemplates.Create as an
 //   untitled tab) and File > Save as template (the name prompt, then UserTemplates.Save) of the Avalonia window; a failure is reported and opens nothing.
@@ -67,7 +68,8 @@ public sealed class MainWindowFile
         Func<TabSettings?>? tabSettings = null, Action? saveSettings = null, Func<string, MidiImportPreview, Task<MidiImportAnswer?>>? askMidi = null,
         Func<PdfImportPromptPresenter, Func<System.Threading.CancellationToken, Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? askPdf = null)
     {
-        ReadPdf = (path, cancel) => _scores.OpenAsync(path, cancel: cancel);
+        ReadPdf = (path, cancel) => _scores.OpenAsync(path, PdfOptions(), cancel);
+        ReadPdfPages = (path, cancel) => _scores.OpenAsync(path, PdfOptions(), cancel, pdfPages: true);
         _askPdf = askPdf;
         _tabSettings = tabSettings;
         _saveSettings = saveSettings;
@@ -80,6 +82,9 @@ public sealed class MainWindowFile
 
     /// <summary>Reads one PDF or picture (the import worker; tests put a slow or failing reader here).</summary>
     internal Func<string, System.Threading.CancellationToken, Task<OpenedScore>> ReadPdf { get; set; }
+
+    /// <summary>Reads one PDF again from its printed pages, ignoring the TabForge song it carries (Import PDF's "Read the printed pages instead").</summary>
+    internal Func<string, System.Threading.CancellationToken, Task<OpenedScore>> ReadPdfPages { get; set; }
 
     /// <summary>True while anything plays, starts, records or exports (the window sets it); the collection after an open waits for none.</summary>
     internal Func<bool> Busy { get; set; } = static () => false;
@@ -116,7 +121,7 @@ public sealed class MainWindowFile
             if (sources.Count == 0) return;
             var open = HasContent(_tabs.Active) ? _tabs.Active : null;
             var presenter = new PdfImportPromptPresenter(sources, open?.Project.Title, open?.Project.Tracks.Select(t => t.Name).ToList());
-            var plan = await (_askPdf?.Invoke(presenter, PickAndReadPdfs) ?? PdfImportPromptWindow.AskAsync(_owner as Window, presenter, PickAndReadPdfs));
+            var plan = await (_askPdf?.Invoke(presenter, PickAndReadPdfs) ?? PdfImportPromptWindow.AskAsync(_owner as Window, presenter, PickAndReadPdfs, ReadPrintedPages));
             if (plan is null || plan.Picks.Count == 0) return;
             var notes = new List<string>();
             if (plan.IntoOpenSong && open is not null) PdfImportMerge.IntoSong(open, plan, notes);
@@ -154,8 +159,24 @@ public sealed class MainWindowFile
     private async Task<IReadOnlyList<PdfImportSource>> PickAndReadPdfs(System.Threading.CancellationToken stop)
     {
         var chosen = await _dialogs.OpenFilesAsync(PdfDialog(), _owner);
+        return chosen is null || chosen.Length == 0 ? Array.Empty<PdfImportSource>() : await ReadPdfs(chosen, ReadPdf, stop);
+    }
+
+    /// <summary>Reads <paramref name="path"/> again from its printed pages under the import progress window; null when it could not be read
+    /// (reported) or was cancelled.</summary>
+    private async Task<PdfImportSource?> ReadPrintedPages(string path, System.Threading.CancellationToken stop) =>
+        (await ReadPdfs(new[] { path }, ReadPdfPages, stop)).FirstOrDefault();
+
+    /// <summary>The fingering and tuning of a PDF's tracks read from notation: the stored MIDI import settings, as File > Import > MIDI uses them.</summary>
+    private MidiImportOptions PdfOptions() => _tabSettings?.Invoke() is { } tabs
+        ? new MidiImportOptions(MidiImportMode.Tab, MidiImportModes.Fingering(tabs.MidiImportFingering), MidiImportModes.Tuning(tabs.MidiImportTuning))
+        : MidiImportOptions.Default;
+
+    /// <summary>Reads each file with <paramref name="reader"/>, one after another, under the import progress window (see <see cref="PickAndReadPdfs"/>).</summary>
+    private async Task<IReadOnlyList<PdfImportSource>> ReadPdfs(string[] chosen, Func<string, System.Threading.CancellationToken, Task<OpenedScore>> reader,
+        System.Threading.CancellationToken stop)
+    {
         var read = new List<PdfImportSource>();
-        if (chosen is null || chosen.Length == 0) return read;
         using var cancel = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(stop);
         var progress = new ImportProgressWindow(cancel.Cancel);
         progress.ShowOver(ProgressOwner());
@@ -168,7 +189,7 @@ public sealed class MainWindowFile
                 try
                 {
                     if (FilePathBoundary.RefusalReason(chosen[i]) is { } refusal) { _report.Error($"Could not open {name}: {refusal}."); continue; }
-                    var opened = await ReadPdf(chosen[i], cancel.Token);
+                    var opened = await reader(chosen[i], cancel.Token);
                     cancel.Token.ThrowIfCancellationRequested();
                     read.Add(new PdfImportSource(chosen[i], opened.Project, opened.Pdf, opened.Notice));
                 }

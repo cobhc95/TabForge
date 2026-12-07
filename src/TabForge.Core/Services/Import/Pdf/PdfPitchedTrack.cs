@@ -1,4 +1,5 @@
 using TabForge.Models;
+using TabForge.Services.Files;
 using TabForge.Services.Midi;
 using TabForge.Services.Music;
 
@@ -6,15 +7,18 @@ namespace TabForge.Services.Import;
 
 // Owns: a track read from a notation staff with no tab (pitches, not frets): guitar or bass (a bass clef whose notes sit low), the octave the
 //   notes are played in (guitar and bass sound an octave below the written note; a part out of reach moves by octaves, with a review item),
-//   a first string and fret for each note, and then the tuning and fingering chosen by the engine as in a MIDI import.
+//   a first string and fret for each note, then the tuning and fingering of the person's MIDI import settings (detected or standard, the
+//   engine or the lowest fret), and last every note given a string and fret that sound its pitch: past the last fret when it is above the
+//   neck (the neck grows to it), and flagged; a note below the lowest open string cannot be written (no fret is below 0) and stays flagged.
 // Does not own: reading the pitches (RasterPitch), the bars and cells (PdfSongBuilder) or the engine (MidiToSong.FingerNotation).
 // Tests: PdfNotationOnlyImportTests.
 /// <summary>Turns the pitches of a notation-only staff into a fretted guitar or bass track.</summary>
 internal static class PdfPitchedTrack
 {
     public const string OctaveMoved = "notes moved by an octave to fit the instrument", TuningChosen = "tuning chosen to fit the notes",
-        OutOfRange = "a note is out of the instrument's range";
-    private const int LowestGuitar = 35, LowestBass = 23, Frets = 24;
+        OutOfRange = "a note is out of the instrument's range",
+        BelowLowestString = "a note is below the lowest string: no fret sounds it, so its string and fret are a placeholder";
+    private const int LowestGuitar = 35, LowestBass = 23, Frets = 24, TakenString = 1000;
 
     /// <summary>Whether track <paramref name="t"/> was read as pitches.</summary>
     public static bool IsPitched(List<PdfBar> bars, int t) =>
@@ -57,7 +61,8 @@ internal static class PdfPitchedTrack
         return pitch < tuning.Min() ? (tuning.Count - 1, 0) : (0, Frets);
     }
 
-    /// <summary>Chooses the tuning and every note's string and fret with the engine, as a MIDI import with the engine fingering does.</summary>
+    /// <summary>Chooses the tuning and every note's string and fret as a MIDI import with the same settings does (<see cref="ImportContext.MidiTuning"/>,
+    /// <see cref="ImportContext.MidiFingering"/>), then makes every note's string and fret sound its pitch where a fret can (<see cref="Sound"/>).</summary>
     public static void Finger(TrackModel track, int t, List<PdfBar> bars, ImportContext context, List<PdfReviewItem> review)
     {
         var notes = new List<(double, double, int)>();
@@ -73,6 +78,35 @@ internal static class PdfPitchedTrack
         }
         var (tuning, unplaced) = MidiToSong.FingerNotation(track, notes, signatures, context);
         if (tuning is not null) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, $"{TuningChosen}: {tuning}"));
-        if (unplaced > 0) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, OutOfRange));
+        var (pastNeck, below) = Sound(track);
+        if (unplaced + pastNeck + below > 0) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, OutOfRange));
+        if (below > 0) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, BelowLowestString));
+    }
+
+    /// <summary>Gives every note whose string and fret do not sound its pitch (one no string reaches, or one placed before the tuning changed) the
+    /// free string with the lowest fret that does, past the last fret if need be (the neck grows to the highest fret written). A note below the
+    /// lowest open string keeps its placeholder: the track has no fret below 0. Returns the notes written past the neck and those below it.</summary>
+    internal static (int PastNeck, int Below) Sound(TrackModel track)
+    {
+        int pastNeck = 0, below = 0, highest = 0;
+        foreach (var cell in track.Measures.SelectMany(m => m.Cells.Concat(m.Voice2Cells)))
+            foreach (var note in cell.Notes)
+            {
+                if (track.NoteMidi(note.StringIndex, note.Fret) == note.MidiValue) { highest = Math.Max(highest, note.Fret); continue; }
+                var (best, fret, cost) = (-1, 0, int.MaxValue);
+                for (var s = 0; s < track.StringTunings.Count; s++)
+                {
+                    var f = track.FretOf(s, note.MidiValue);
+                    // A string another note of the chord holds is taken only when no free one sounds the pitch.
+                    var c = f + (cell.Notes.Any(n => n != note && n.StringIndex == s) ? TakenString : 0);
+                    if (f is >= 0 and <= InputLimits.MaxFrets && c < cost) (best, fret, cost) = (s, f, c);
+                }
+                if (best < 0) { below++; continue; }
+                if (fret > track.NumberOfFrets) pastNeck++;
+                (note.StringIndex, note.Fret) = (best, fret);
+                highest = Math.Max(highest, fret);
+            }
+        track.NumberOfFrets = Math.Clamp(Math.Max(track.NumberOfFrets, highest), 1, InputLimits.MaxFrets);
+        return (pastNeck, below);
     }
 }

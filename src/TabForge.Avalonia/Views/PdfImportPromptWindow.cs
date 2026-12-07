@@ -8,6 +8,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
@@ -19,10 +20,11 @@ namespace TabForge.Avalonia.Views;
 /// <summary>
 /// File > Import > PDF or picture: one prompt for every file read. The heading and the "n PDFs read · m tracks found" line; "Import into" (a new
 /// song, or the open song when one with content is open); the column captions; one bordered card per file (icon, name, chips for pages, how it was
-/// read and the bars to check) with a row per track found: the import check box, the editable name over its strings · tuning · bars line, the
-/// sound and where it lands. The footer has "+ Add PDFs…" on the left, Cancel and "Import k tracks" on the right. Import closes with the
-/// <see cref="PdfImportPlan"/>; Cancel, Esc and close give null. While Add PDFs… reads,
-/// Import is off and Cancel or Esc stop that read (the window stays); closing the window stops it too.
+/// read and the bars to check; for a PDF whose TabForge song was used, a line saying so and "Read the printed pages instead") with a row per
+/// track found: the import check box, the editable name over its strings · tuning · bars line, the sound and where it lands. The footer has
+/// "+ Add PDFs…" on the left, Cancel and "Import k tracks" on the right. Import closes with the <see cref="PdfImportPlan"/>; Cancel, Esc and
+/// close give null. While Add PDFs… or the printed pages read, Import is off and Cancel or Esc stop that read (the window stays); closing the
+/// window stops it too.
 /// Owns: the window's controls and reading them back. Does not own: the texts and rules (<see cref="PdfImportPromptPresenter"/>), reading the
 /// files (the caller's add function) or building the song (PdfImportMerge).
 /// Tests: TabForge.Avalonia.Tests.PdfImportPromptTests.
@@ -33,6 +35,7 @@ public sealed class PdfImportPromptWindow : Window
 
     private readonly PdfImportPromptPresenter _presenter;
     private readonly Func<CancellationToken, Task<IReadOnlyList<PdfImportSource>>>? _addFiles;
+    private readonly Func<string, CancellationToken, Task<PdfImportSource?>>? _readPages;
     private CancellationTokenSource? _adding;
     private readonly TextBlock _subtitle;
     private readonly StackPanel _cards = new() { Name = "PdfImportCards" };
@@ -47,10 +50,14 @@ public sealed class PdfImportPromptWindow : Window
     public PdfImportPlan? Plan { get; private set; }
 
     /// <param name="addFiles">Asks for more files and reads them (Add PDFs…), stopping when the token is cancelled; null hides the button.</param>
-    public PdfImportPromptWindow(PdfImportPromptPresenter presenter, Func<CancellationToken, Task<IReadOnlyList<PdfImportSource>>>? addFiles = null)
+    /// <param name="readPages">Reads a file again from its printed pages, ignoring the TabForge song it carries (null when it could not be read);
+    /// null hides "Read the printed pages instead".</param>
+    public PdfImportPromptWindow(PdfImportPromptPresenter presenter, Func<CancellationToken, Task<IReadOnlyList<PdfImportSource>>>? addFiles = null,
+        Func<string, CancellationToken, Task<PdfImportSource?>>? readPages = null)
     {
         _presenter = presenter;
         _addFiles = addFiles;
+        _readPages = readPages;
         PromptChrome.Setup(this, PdfImportPromptPresenter.Title, DialogMetrics.PdfImportWidth);
 
         _subtitle = PromptChrome.Muted("PdfImportSubtitle", presenter.Subtitle);
@@ -93,8 +100,9 @@ public sealed class PdfImportPromptWindow : Window
     }
 
     /// <summary>Shows the prompt over <paramref name="owner"/>; null when the person cancelled.</summary>
-    public static Task<PdfImportPlan?> AskAsync(Window? owner, PdfImportPromptPresenter presenter, Func<CancellationToken, Task<IReadOnlyList<PdfImportSource>>>? addFiles) =>
-        DialogLauncher.AskFrom<PdfImportPromptWindow, PdfImportPlan?>(owner, () => new PdfImportPromptWindow(presenter, addFiles), window => window.Plan);
+    public static Task<PdfImportPlan?> AskAsync(Window? owner, PdfImportPromptPresenter presenter, Func<CancellationToken, Task<IReadOnlyList<PdfImportSource>>>? addFiles,
+        Func<string, CancellationToken, Task<PdfImportSource?>>? readPages = null) =>
+        DialogLauncher.AskFrom<PdfImportPromptWindow, PdfImportPlan?>(owner, () => new PdfImportPromptWindow(presenter, addFiles, readPages), window => window.Plan);
 
     /// <summary>The track rows' controls in row order (tests read them).</summary>
     internal IReadOnlyList<(PdfImportRow Row, CheckBox Box, ComboBox Instrument, ComboBox Lands)> RowControls => _rows;
@@ -112,24 +120,40 @@ public sealed class PdfImportPromptWindow : Window
     }
 
     /// <summary>Add PDFs…: reads more files into the prompt. Import is off meanwhile, so no file being read is left out of the plan.</summary>
-    internal async Task AddFiles()
+    internal Task AddFiles() => _addFiles is not { } addFiles ? Task.CompletedTask : Reading(async token =>
     {
-        if (_addFiles is null || _adding is not null) return;
+        var added = await addFiles(token);
+        if (added.Count == 0 || token.IsCancellationRequested) return;
+        _presenter.Add(added);
+        BuildCards();
+    });
+
+    /// <summary>"Read the printed pages instead": reads file <paramref name="file"/> again from its pages and shows it in place of the song it carried
+    /// (a file that cannot be read so keeps that song).</summary>
+    internal Task ReadPages(int file) => _readPages is not { } readPages ? Task.CompletedTask : Reading(async token =>
+    {
+        var read = await readPages(_presenter.Sources[file].Path, token);
+        if (read is null || token.IsCancellationRequested) return;
+        _presenter.Replace(file, read);
+        BuildCards();
+    });
+
+    /// <summary>Runs one read into the prompt (Add PDFs…, the printed pages) with Import and the read buttons off, so no file being read is left out
+    /// of the plan; Cancel and Esc stop it.</summary>
+    private async Task Reading(Func<CancellationToken, Task> read)
+    {
+        if (_adding is not null) return;
         using var adding = _adding = new CancellationTokenSource();
         _add.IsEnabled = false;
         _import.IsEnabled = false;
-        try
-        {
-            var added = await _addFiles(adding.Token);
-            if (added.Count == 0 || adding.IsCancellationRequested) return;
-            _presenter.Add(added);
-            BuildCards();
-        }
+        foreach (var button in _cards.GetLogicalDescendants().OfType<Button>()) button.IsEnabled = false;
+        try { await read(adding.Token); }
         finally
         {
             _adding = null;
             _add.IsEnabled = true;
             _import.IsEnabled = _presenter.ImportCount > 0;
+            foreach (var button in _cards.GetLogicalDescendants().OfType<Button>()) button.IsEnabled = true;
         }
     }
 
@@ -183,7 +207,9 @@ public sealed class PdfImportPromptWindow : Window
         _rows.Clear();
         for (var f = 0; f < _presenter.Sources.Count; f++)
         {
-            var card = new StackPanel { Children = { CardHeader(_presenter.Sources[f]), Divider() } };
+            var card = new StackPanel { Children = { CardHeader(_presenter.Sources[f]) } };
+            if (PdfImportPromptPresenter.UsedAttachedSong(_presenter.Sources[f])) card.Children.Add(AttachedNotice(f));
+            card.Children.Add(Divider());
             foreach (var row in _presenter.Rows.Where(r => r.File == f)) card.Children.Add(TrackRow(row));
             var border = new Border
             {
@@ -210,6 +236,20 @@ public sealed class PdfImportPromptWindow : Window
         var header = new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, name } }.WithMargin(DialogMetrics.PdfImportHeaderGap);
         foreach (var (text, warning) in PdfImportPromptPresenter.Chips(source)) header.Children.Add(Chip(text, warning));
         return header;
+    }
+
+    /// <summary>The line under the header of a PDF whose TabForge song was used: it says so, with "Read the printed pages instead" beside it.</summary>
+    private Grid AttachedNotice(int file)
+    {
+        var text = PromptChrome.Muted("PdfImportAttachedNotice" + file, PdfImportPromptPresenter.AttachedNotice).WithMargin(DialogMetrics.PdfImportCellGap);
+        text.VerticalAlignment = VerticalAlignment.Center;
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { text } }.WithMargin(DialogMetrics.PdfImportHeaderGap);
+        if (_readPages is null) return grid;
+        var read = DialogButtons.Action(PdfImportPromptPresenter.ReadPagesText, name: "PdfImportReadPages" + file);
+        read.Click += async (_, _) => await ReadPages(file);
+        Grid.SetColumn(read, 1);
+        grid.Children.Add(read);
+        return grid;
     }
 
     private static Border Chip(string text, bool warning)

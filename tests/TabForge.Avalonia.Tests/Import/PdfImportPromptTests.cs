@@ -18,7 +18,7 @@ namespace TabForge.Avalonia.Tests;
 // Tests: this file.
 public sealed class PdfImportPromptTests
 {
-    private static TrackModel Track(string name, TrackKind kind, int bars, int[]? tuning = null, int program = 29)
+    internal static TrackModel Track(string name, TrackKind kind, int bars, int[]? tuning = null, int program = 29)
     {
         var track = new TrackModel
         {
@@ -30,12 +30,12 @@ public sealed class PdfImportPromptTests
         return track;
     }
 
-    private static PdfImportSource Source(string path, PdfReadKind kind, int bars, int tempo, params TrackModel[] tracks) =>
+    internal static PdfImportSource Source(string path, PdfReadKind kind, int bars, int tempo, params TrackModel[] tracks) =>
         new(path, new SongProject { Title = System.IO.Path.GetFileNameWithoutExtension(path), Tempo = tempo, Tracks = tracks.ToList() },
             new PdfImportFacts(kind, 3, kind == PdfReadKind.Pictures ? 2 : 0, 0), $"PDF import: {tracks.Length} tracks, {bars} bars; nothing needs review.");
 
     /// <summary>A picture-read band score (guitar in Drop C, bass, drums) and a TabForge PDF with its song inside (one guitar).</summary>
-    private static List<PdfImportSource> TwoFiles() => new()
+    internal static List<PdfImportSource> TwoFiles() => new()
     {
         Source(@"C:\pdfs\band.pdf", PdfReadKind.Pictures, 4, 140,
             Track("Track 1", TrackKind.Guitar, 4, new[] { 62, 57, 53, 48, 43, 36 }), Track("Track 2", TrackKind.Bass, 4), Track("Track 3", TrackKind.Drums, 4)),

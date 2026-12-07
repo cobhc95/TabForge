@@ -69,17 +69,19 @@ internal static partial class MidiToSong
         return events;
     }
 
-    /// <summary>A guitar or bass track written from notation (a notation-only PDF page or picture): the tuning that fits its notes is chosen as
-    /// for a MIDI import, then the engine gives every note its string and fret. <paramref name="notes"/> are in quarter notes from the song's
-    /// start; <paramref name="bars"/> are the time signature of each bar. Returns the tuning's name when it changed, and how many notes no
-    /// string reaches.</summary>
+    /// <summary>A guitar or bass track written from notation (a notation-only PDF page or picture), with the MIDI import's choices in
+    /// <paramref name="context"/>: with Detect the tuning that fits its notes is chosen as for a MIDI import, and with the engine fingering the
+    /// engine gives every note its string and fret (with the lowest fret the caller places the notes). <paramref name="notes"/>
+    /// are in quarter notes from the song's start; <paramref name="bars"/> are the time signature of each bar. Returns the tuning's name when it
+    /// changed, and how many notes the engine could not place.</summary>
     internal static (string? Tuning, int Unplaced) FingerNotation(TrackModel track, IReadOnlyList<(double Start, double End, int Pitch)> notes,
         IReadOnlyList<(int Num, int Den)> bars, ImportContext context)
     {
         const int division = 960;
         var events = notes.Select(n => new SmfNote((long)Math.Round(n.Start * division), (long)Math.Round(n.End * division), 0, n.Pitch, 100, 0))
             .OrderBy(n => n.Start).ThenBy(n => n.Pitch).ToList();
-        var name = events.Count > 0 ? DetectTuning(track, events, division, context) : null;
+        var name = events.Count > 0 && context.MidiTuning == MidiTuning.Detect ? DetectTuning(track, events, division, context) : null;
+        if (context.MidiFingering != MidiFingering.Engine) return (name, 0);
         var kept = track.Measures.Select(m => (m.TimeSigNum, m.TimeSigDenom)).ToList();
         for (var b = 0; b < Math.Min(bars.Count, track.Measures.Count); b++) { track.Measures[b].TimeSigNum = bars[b].Num; track.Measures[b].TimeSigDenom = bars[b].Den; }
         try { return (name, TrackFingering.Apply(track, 0, track.Measures.Count - 1, new FingeringOptions(), check: context.Check).Unplaced); }

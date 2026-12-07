@@ -98,7 +98,7 @@ internal static class PdfScoreImport
     private static PdfImportResult ReadPdf(byte[] raw, string path, ImportContext context)
     {
         var document = PdfDocument.Open(raw, context);
-        if (AttachedSong(document) is { } song)
+        if (!context.PdfPagesOnly && AttachedSong(document) is { } song)
         {
             context.PdfFacts = new PdfImportFacts(PdfReadKind.AttachedSong, PageCount(document), 0, 0);
             return new PdfImportResult(song, new List<PdfReviewItem>());
