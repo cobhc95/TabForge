@@ -96,6 +96,8 @@ public sealed class EditingSettings
     public bool PreviewNotesEnabled { get; set; } = true;
     /// <summary>Show the grey trail of notes just played (the legend's "recent"); off by default, and a settings file without the key loads as off.</summary>
     public bool PreviewPreviousNotesEnabled { get; set; } = false;
+    /// <summary>Draw the line from a sounding note to the position the same finger plays next (look-ahead only); off by default.</summary>
+    public bool FretboardMovementLine { get; set; }
     public string? ScaleHighlight { get; set; }
 
     /// <summary>Raised after <see cref="SetScaleShown"/> or <see cref="ShowScale"/> changed whether the scale is shown, so every control that shows it can read again.</summary>

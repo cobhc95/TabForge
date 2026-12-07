@@ -137,14 +137,14 @@ public sealed partial class InstrumentPanelView
     }
 
     /// <summary>The playing notes on the board: recent faint, the sounding notes (or the released one at a rest) on top;
-    /// the next movement, the upcoming moves, their let-ring tags and the hand's movement line only while previewing.
+    /// the next movement, the upcoming moves, their let-ring tags and (when switched on) the hand's movement line only while previewing.
     /// Each marker sits at the fret its note shows: a slide without a new attack moves a sounding note to the slid-to fret when its glide ends, a
     /// released note stays where it ended, and each slide landing ahead is drawn with the movement it belongs to (Next or Upcoming).
     /// A dead note is drawn as the dead-note X in its role's colour while it sounds, rests or fades.</summary>
     private void DrawPlayingNotes(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout)
     {
         var preview = _look.PreviewHorizon >= 0;
-        if (preview) foreach (var move in _movement) FretboardPlaybackMarkers.DrawMovement(d, ink, layout, move.From, move.To);
+        if (preview && _look.MovementLine) foreach (var move in _movement) FretboardPlaybackMarkers.DrawMovement(d, ink, layout, move.From, move.To);
         if (_look.PreviewPrevious) foreach (var n in _playing.Recent)
         {
             var g = MarkerGeometry(PlaybackMarkerRole.Recent, layout);

@@ -79,7 +79,8 @@ public sealed class FretboardSettingsBinding
         TabForge.Platform.UiColor? UpcomingColour = null,
         bool RingDots = false,
         bool LegendMinimised = false,
-        bool TechniqueTags = true)
+        bool TechniqueTags = true,
+        bool MovementLine = false)
     {
         /// <summary>True when the person picked a colour of their own for any playing role (null colours follow the theme).</summary>
         public bool HasNoteColours => NowColour is not null || NextColour is not null || UpcomingColour is not null;
@@ -129,7 +130,8 @@ public sealed class FretboardSettingsBinding
                 UpcomingColour: CustomColour("Custom", editing.FretUpcomingColour),
                 RingDots: FretNoteColours.NormalizeStyle(editing.FretDotStyle) == FretNoteColours.Ring,
                 LegendMinimised: editing.FretLegendMinimised,
-                TechniqueTags: editing.FretboardTechniqueTags);
+                TechniqueTags: editing.FretboardTechniqueTags,
+                MovementLine: editing.FretboardMovementLine);
         }
     }
 

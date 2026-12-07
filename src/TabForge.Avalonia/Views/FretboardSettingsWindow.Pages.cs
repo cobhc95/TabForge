@@ -69,6 +69,8 @@ public sealed partial class FretboardSettingsWindow
                 var ahead = Card("Look-ahead");
                 Switch(ahead, "FretboardPreviewNext", "Show look-ahead notes", ed.PreviewNotesEnabled, v => ed.PreviewNotesEnabled = v, description: "Preview upcoming notes on the fretboard before they sound.");
                 Slide(ahead, "Next notes shown ahead", "FretboardHorizon", 1, 10, 1, e => e.PreviewHorizon, v => ed.PreviewHorizon = v, description: "How many upcoming notes to preview.");
+                Switch(ahead, "FretboardMovementLine", "Show the line to the next note", ed.FretboardMovementLine, v => ed.FretboardMovementLine = v,
+                    description: "Draw a line from each sounding note to where the same finger plays next.");
                 Switch(ahead, "FretboardPreviewPrevious", "Show previous notes (a faint trail)", ed.PreviewPreviousNotesEnabled, v => ed.PreviewPreviousNotesEnabled = v, description: "Leave a faint trail for notes that just finished.", last: true);
                 var dots = Card("Note dots");
                 Switch(dots, "FretboardTechniqueTags", "Show technique labels", ed.FretboardTechniqueTags, v => ed.FretboardTechniqueTags = v,
@@ -279,7 +281,8 @@ public sealed partial class FretboardSettingsWindow
                 FretboardStyles.Apply(ed, FretboardStyles.LookOf(d));
                 (ed.FretMarkerBrightness, ed.FretboardBrightness) = (d.FretMarkerBrightness, d.FretboardBrightness);
                 break;
-            case 1: (ed.PreviewNotesEnabled, ed.PreviewHorizon, ed.PreviewPreviousNotesEnabled, ed.ShowNoteNames, ed.FretboardNoteBrightness, ed.FretMarkerSizePercent, ed.FretNumberSize) =
+            case 1: ed.FretboardMovementLine = d.FretboardMovementLine;
+                (ed.PreviewNotesEnabled, ed.PreviewHorizon, ed.PreviewPreviousNotesEnabled, ed.ShowNoteNames, ed.FretboardNoteBrightness, ed.FretMarkerSizePercent, ed.FretNumberSize) =
                     (d.PreviewNotesEnabled, d.PreviewHorizon, d.PreviewPreviousNotesEnabled, d.ShowNoteNames, d.FretboardNoteBrightness, d.FretMarkerSizePercent, d.FretNumberSize);
                 (ed.FretNowColour, ed.FretNextColour, ed.FretUpcomingColour, ed.FretDotStyle, ed.FretLegendMinimised, ed.FretboardTechniqueTags) = (d.FretNowColour, d.FretNextColour,
                     d.FretUpcomingColour, d.FretDotStyle, d.FretLegendMinimised, d.FretboardTechniqueTags); break;
