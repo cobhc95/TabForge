@@ -13,6 +13,9 @@
 
 Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify your download](#verify-your-download). Older versions: [Releases](https://github.com/cobhc95/TabForge/releases).
 
+> [!WARNING]
+> **Linux and macOS remain experimental.** Windows is the supported platform. The Linux and macOS packages are built and checked on automated test machines, but have not been tested by hand on real hardware; expect rough edges and please report what you find.
+
 ### Linux packages (experimental)
 
 The main Linux download is the AppImage ([`TabForge-0.9.14-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.14-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
@@ -55,246 +58,7 @@ For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`Tab
 </tr>
 </table>
 
-**Contents:** [Download](#download) · [What's new in 0.9.14](#whats-new-in-0914) · [What sets it apart](#what-sets-it-apart) · [Writing tab and notation](#writing-tab-and-notation) · [Instruments on screen](#instruments-on-screen) · [Arrangement and tracks](#arrangement-and-tracks) · [Recording and live input](#recording-and-live-input) · [Piano roll](#piano-roll) · [Playback and practice](#playback-and-practice) · [Band view, Keyboard mode and compact mode](#band-view-keyboard-mode-and-compact-mode) · [Sound](#sound) · [Plug-ins](#plug-ins) · [Export](#export) · [Customising](#customising) · [Files, safety and updates](#files-safety-and-updates) · [Full feature reference](#full-feature-reference) · [Verify your download](#verify-your-download) · [Building from source](#building-from-source) · [Licence](#licence)
-
-## What's new in 0.9.14
-
-0.9.14 is a stable release. ✨
-
-- **Import printed music:** File > Import > PDF or picture… turns tab and notation into songs: PDFs from Guitar Pro or any other program, scans, photos, PNG, JPEG, GIF and SVG pictures, even handwriting and old letter tablature, with frets, rhythm, tuning and tempo; notation-only sheets are fingered for you and drum tabs become drum tracks. Pick several files at once and choose each track's name, sound and place, in a new song or the open one. Bars it is unsure about are flagged for you to check: printed music reads best (about 77% of notes right on 61 public sample sheets), scans and handwriting less well.
-- **MIDI import options:** File > Import > MIDI… and the Import MIDI question pick playable fingerings over the whole phrase and detect the tuning (drop tunings, 7 and 8 strings, 5-string bass) by default.
-- **Export PDF window:** choose the current track, a band score or separate parts, one file or one per track, and the page size. The song goes inside the PDF, so importing it brings back the notes, tracks, names and sounds (not plug-ins, audio or mixer settings).
-- **Track sliders on every song:** volume and pan sliders now work on songs that change the level along the way (Mix Tables, MIDI volume and pan). A change plays as a share of the track's level, so moving a slider moves the whole track. Prefer Guitar Pro 5's way? Settings > Playback > Mixer > "Mix changes".
-- **FLAC clips play from the right place:** a FLAC clip, or a split piece of one, plays from the playhead instead of from the start of the file. FLAC, M4A and WMA clips land on the exact sample.
-- **Clearer tuning label:** "Tuning D standard [1 step down]" with the strings low to high, instead of a block of "1 = D4" lines.
-- **Slides on the fretboard:** the dot moves to the fret a slide lands on, and whammy, feedback harmonic, pick slide and slide in/out get their own labels. Dead notes show as an X.
-- **Lighter and calmer:** less memory, fewer wake-ups when idle, and two new options: Playhead smoothness and Pause the audio stream when idle.
-- **UI scale everywhere:** TabForge moves to Avalonia 12, and menus, drop-downs, pop-ups and tooltips now follow the UI scale like their windows.
-- **macOS:** Cmd shortcuts with ⌘ labels, songs open from Finder and the Dock, About and Preferences in the app menu, .gpx and .tg in Open With, and an Applications link in the disk image. The package is signed (ad hoc), its files can be unlocked without `sudo`, and FLAC and M4A are read with macOS's own decoder. See [macOS packages](#macos-packages-experimental) for the first-launch steps.
-
-<table><tr><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-pdf.png"><img src="docs/media/screenshots/0.9.14/import-pdf.png" alt="The Import PDF window: two PDFs, each track with its name, sound and place" width="215"></a><br><b>Import PDF</b><br>Several PDFs or pictures at once; each track gets a name, a sound and a place.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-midi.png"><img src="docs/media/screenshots/0.9.14/import-midi.png" alt="The Import MIDI question with the Strings and frets and Tuning choices" width="215"></a><br><b>Import MIDI</b><br>Playable fingering and detected tuning by default.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/export-pdf.png"><img src="docs/media/screenshots/0.9.14/export-pdf.png" alt="The Export PDF window with Include the song ticked" width="215"></a><br><b>Export PDF</b><br>Band score or parts, page size, and the song inside the PDF.</td></tr></table>
-
-Full list: the [changelog](docs/CHANGELOG.md#0914).
-
-<details><summary>Earlier in 0.9.13: experimental macOS packages, Band view keyboard proportions</summary>
-
-0.9.13 is a stable release. ✨
-
-- **macOS ZIP and DMG (experimental):** for Apple Silicon Macs, with the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont. Thanks to @converge.
-- **Band view keyboard and legend:** keys keep a real piano's shape, and the legend has no empty row.
-
-</details>
-
-<details><summary>Earlier in 0.9.12: hide technique labels, Band view crash and tab peel-off fixes</summary>
-
-0.9.12 is a stable release. ✨
-
-- **Hide technique labels:** Fretboard settings > Note dots > Show technique labels.
-- **Fixes:** a Band view crash with small fretboards, tab peel-off into new windows, smoother tab reordering, and a Fretboard settings Cancel crash.
-
-</details>
-
-<details><summary>Earlier in 0.9.11: about half the CPU during playback, Setup for all users</summary>
-
-0.9.11 is a stable release. ✨
-
-- **Lighter playback:** about half the CPU while a song plays, close to your screen's refresh rate, with far fewer stutters and about 25-30 MB less memory.
-- **Setup installs for all users** with one administrator prompt, can also open TuxGuitar (.tg) files, and closes a running TabForge so you can save first.
-- **Saving modern Guitar Pro files:** Save writes a reopened `.gp` file in place.
-
-</details>
-
-<details><summary>Earlier in 0.9.10: first note after a count-in</summary>
-
-0.9.10 is a stable bug-fix release. ✨
-
-- **First note after a count-in:** with count-in on, resuming a paused song or moving the playhead no longer skips the first note.
-
-Full list: the [changelog](docs/CHANGELOG.md#0910).
-
-</details>
-
-<details><summary>Earlier in 0.9.9: Keyboard mode legend, unified Fretboard Settings, smaller Windows download</summary>
-
-0.9.9 is a stable release. ✨
-
-- **Keyboard mode legend:** added the note colour legend to Keyboard mode.
-- **Unified Fretboard Settings & Global Tuning:** Fretboard Settings now shares TabForge Settings' layout chrome, flat square sidebar tab highlights, pull-down menus, and two-column setting rows; Global Tuning now matches Track properties' tuning card with clarified tooltips.
-- **Scale highlight defaults:** scale highlighting remains off by default and defaults to `Cell tint` at `35%` opacity when enabled.
-- **Smaller Windows download & lighter background activity:** stronger `lzma2/ultra64` installer compression, unused runtime and non-Windows backend files excluded from Windows builds, lighter engine liveness polling, and non-blocking post-open GC.
-
-Full list: the [changelog](docs/CHANGELOG.md#099).
-
-</details>
-
-<details><summary>Earlier in 0.9.8: redesigned MIDI processing window, UI scaling and side-panel fixes</summary>
-
-0.9.8 is a stable release. ✨
-
-- **Redesigned MIDI processing window:** processors grouped by what they do, each with an icon, foldable groups and search. Drag to reorder the chain, switch steps on and off, and edit each section in its own card.
-- **Fits at every scale:** no cut-off labels or misplaced buttons at any UI scale, density, font or window size.
-- **Scaled windows fill themselves:** no empty bands around a resized window at a UI scale other than 100%.
-- **Side-panel button:** lit when the panel shows, and toggling is quick again.
-
-Full list: the [changelog](docs/CHANGELOG.md#098).
-
-</details>
-
-<details><summary>Earlier in 0.9.7: GPLv3, Guitar Pro Mix Tables, per-track Mix Table tabs</summary>
-
-0.9.7 is a stable release. ✨
-
-- **Guitar Pro Mix Tables play as in Guitar Pro:** a Mix Table on the first beat now sets each track's starting sound. No More Lies starts on clean guitar, as it should, instead of distortion. Guitar Pro 3 fades and effect values are read too.
-- **Mix Table tabs per track:** one tab for each track that changes at the beat, in the track's own colour, opening on the track you came from. Each track shows its own changes and what it is playing at that point; ‹ › and ▾ reach tabs that don't fit.
-- **GM sound follows your instrument:** GM turns off whenever a VST instrument plays (including one auto-loaded when a song opens) and on when none does. Your own tick or untick always wins.
-- **Keyboard mode, Hear track:** a toggle to hear the practised track's own notes as well as yours.
-- **Faster Guitar Pro import:** about 31% faster, with less memory.
-- **New licence:** TabForge is now GPL-3.0-or-later. 0.9.6 and earlier stay MIT.
-
-</details>
-
-<details><summary>Earlier in 0.9.6: Mix Table changes, red bar marks, Focus track fixes</summary>
-
-0.9.6 is a stable release. ✨
-
-- **Mix Table shows every change:** F10 now shows the tempo in force at the beat, including a gradual tempo change (such as the one at bar 101 of Ashen Meridian, with its length in the Transition box), and any change made from another track at that beat. Before, a gradual tempo was missing from the table.
-- **Red mark under the bar number:** the timeline shows a small red mark under the number of every bar where any track changes sound, effects or tempo, so you can find them at a glance.
-- **Focus track keeps working after a Mix Table volume change:** before, once the song reached a volume point from the Mix Table, the other tracks went back to full level and the selected track lost its boost.
-- **Focus track stays on after a jump:** clicking the timeline, jumping to a bar or section, a loop after an edit, or an edit while playing no longer switches its effect off.
-- **Focus track shortcut:** Ctrl+Alt+F turns it on or off, also while the mixer or a plug-in window is in front (change it in Settings > Shortcuts).
-
-Full list: the [changelog](docs/CHANGELOG.md#096).
-
-</details>
-
-<details><summary>Earlier in 0.9.5: Focus track, accent sliders and switches</summary>
-
-- **Focus track:** a left strip icon (and View > Focus track) that plays the selected track louder so it is easy to hear while you practise. Off until you turn it on, and it stays on until you turn it off. Click it to turn it on or off; right-click it for the settings: how much louder (20% to begin with, or decibels, or a fixed level), and what the other tracks do, group by group: lowered by the same amount, left as they are, or lowered or raised by an amount of their own, with four ready-made templates. The selected track is never lowered, and your faders, song and exports are never touched.
-<p align="center"><a href="docs/media/screenshots/0.9.5/focus-track-settings.png"><img src="docs/media/screenshots/0.9.5/focus-track-settings.png" alt="The Focus track settings window: the selected track goes 20% louder and the other tracks follow a template" width="330"></a><br><sub>Focus track settings: how much louder the selected track goes, and what each group of other tracks does.</sub></p>
-
-- **Accent sliders and switches:** every slider fills with the accent colour up to its thumb, as the mixer faders do, and every On/Off switch uses the accent colour while on.
-- **Plug-ins:** Windows shows a plug-in's own reason when it fails to load instead of mentioning Wine; VST2 plug-ins whose support files are on the system PATH, and older VST2 plug-ins that only use the original process call, now load; small plug-in editors keep their size; preset switching works for 32-bit VST2 plug-ins.
-- **Fixes:** the GM sound stays off after reopening a song with a playing VST instrument, and auditioning a Composer groove always plays the built-in drum kit.
-
-</details>
-
-<details><summary>Earlier in 0.9.4: Composer grooves, Reverb, Ctrl+Tab</summary>
-
-- **Composer drum grooves (101):** in the Composer panel, with audition, drag onto a track at the bar to start from, and a choice of the tab lane (notation on the track) or the MIDI lane (a clip on a take lane). The catalogue spans Rock/Pop, Metal, Punk/Hardcore and Funk/Breakbeat — double-bass, blast-beat, ballad, half-time, intro and fill grooves using kick, snare, closed/open hats, ride, crash and toms — and Grooves may use any General MIDI drum piece. Timing stays on the 16th grid with fixed pattern accents in dynamics (mp/mf/f/ff) — quarters strongest, 16th off-beats as ghosts, the snare backbeats and bar-opening kick on top, and the last bar of a multi-bar groove lifted into the repeat.
-- **Built-in Reverb:** a convolution-based room generated by TabForge — no external IR file required — added like any other effect from the Add plug-in window. Size, Predelay, Mix, High cut, Low cut, Width and Bypass shape the tail.
-- **Drums-only Composer panel:** the instrument cards and “coming soon” placeholders are gone, and the groove catalogue is searchable as a list of grooves, visible as soon as the panel opens.
-- **Left strip view toggles:** Band view, Compact mode and Keyboard mode are now default synced toggle buttons in the left strip (Band view on **Ctrl+Shift+B**). Their top-right toolbar icons have been removed; the View and Band menus remain available.
-- **FX windows:** the drag handle between the plug-in list and the editor lights on hover, shows the resize cursor, and the entire gutter is draggable.
-- **Score headers:** authors and the tuning block are larger and easier to read.
-- **Ctrl+Tab tab switching:** Ctrl+Tab shows the next tab and Ctrl+Shift+Tab the previous one, wrapping at both ends, as in a browser. Both are bindable commands (Next tab / Previous tab).
-- **Fixes:** a groove dropped on the tab lane no longer leaves its bars short (drawn red) — a hit now lasts until the next hit, so every bar adds up to its time signature.
-
-Full list: the [changelog](docs/CHANGELOG.md#094).
-
-</details>
-
-<details><summary>Earlier in 0.9.3: left strip, help, TuxGuitar</summary>
-
-- **Left strip and Composer:** an icon strip beside the score (41 icons) with New, Open, Save, Save as, Render, Undo, Redo and Composer, plus a Composer panel with Drums, Bass, Guitar and Keyboard cards, search and style rows — more patterns coming soon.
-- **F1 Help:** fourteen chapters with a forgiving local search, plus step badges, key-cap chips and Tip / Note / Warning boxes.
-- **TuxGuitar (.tg) open and save:** a further file type (`.tforge` stays the default) — songs carry details, tracks, tunings, bars, repeats, notes, effects and markers.
-- **Scale highlight:** one shared On/Off, an On/Off switch beside the SCALE title, an opacity slider, larger outlined note names and degrees, and a Colour picker with named and custom colours.
-- **Light theme:** outlined with little fill. Selected chips, rows and tabs get a pale tint with accent text, and every shade comes from your accent colour.
-- **Fixes:** Band mode keeps its right panel, speed controls are in sync again, the playhead no longer freezes after clicking bar 1 or a loop wrap, the duplicate Tab.New command and the F12 clash are gone, and panels no longer stay dark in light mode.
-
-Full list: the [changelog](docs/CHANGELOG.md#093).
-
-</details>
-
-<details><summary>Earlier in 0.9.2: fretboard legend tiles, look-ahead in notes</summary>
-
-- **Fretboard legend tiles:** Now, Next and Upcoming are three side-by-side tiles, each in its own colour, with Scales and Modify as two aligned tiles under them. The legend is always exactly as tall as the fretboard, and a chevron minimises it to a round button.
-- **Look-ahead in notes:** "Next notes shown ahead" now counts notes, not movements, shows while paused and stopped, and auditions live as you move the slider.
-- **Section stretch:** dragging a section's start back past the previous section gets a new second option, *Add a new section in those bars*, which turns the added bars into a named, coloured section of their own.
-- **Fretboard settings:** the footer link reads *More settings*, with a *Reset all* button that restores every fretboard setting.
-- **Preferences key:** Preferences now opens with Ctrl+, (F12 keeps working as a second key).
-
-Full list: the [changelog](docs/CHANGELOG.md#092).
-
-</details>
-
-<details><summary>Earlier in 0.9.1: shortcuts, note colours, drag scrolling</summary>
-
-- **More shortcuts:** the piano roll's tools and editing commands, the metronome, count-in and loop windows, loop commands, Clear selection, master track and Fretboard settings can all be given keys in Settings > Shortcuts.
-- **Fretboard note colours:** choose the Now, Next and Upcoming colours and a Fill or Ring dot style, with the same colour picker as Appearance.
-- **Capo pointer:** the fretboard's capo shows the Windows hand on hover and while you drag it.
-- **Drag selection scrolls:** dragging a selection past the edge of the score, timeline or piano roll keeps the view scrolling.
-- **Fixes:** the first sound at start-up now passes through Monitor FX, a start-up crash on the fretboard is fixed, docked plug-in editors scroll when larger than their area, and rewinding repeatedly no longer stalls.
-
-Full list: the [changelog](docs/CHANGELOG.md#091).
-
-</details>
-
-<details><summary>Earlier in 0.9.0: wound strings, lighter playback, ASIO</summary>
-
-[![The redesigned fretboard with drawn wound strings](docs/media/screenshots/0.9.0/fretboard.png)](docs/media/screenshots/0.9.0/fretboard.png)
-
-- **Fretboard:** wound strings have fine coils that stay sharp at any size, with a new Bronze finish. A sounding string shows a soft blur that rings for the note's own length. The Fretboard settings window now matches main Settings, and left-handed mode keeps string 1 on top, matching the tab.
-- **Lighter playback:** a note change repaints only the playing line of the score, and a ringing string only the strings. A song's auto-loaded plug-ins load when first needed, and the audio engine wakes about a third as often while idle.
-- **ASIO:** drivers open again. A driver that really cannot be opened now says so in plain words.
-- **Hotkeys:** play, stop and other navigation keys work while the FX chain, a plug-in window or another tool window has the focus.
-- **Plug-in windows:** a floating plug-in window comes back where you left it when you switch tabs and back.
-- **Safer:** crash recovery keeps track inputs, Band layout and audio clip links, closing a tab during playback no longer crashes, and several shutdown problems are fixed.
-- **Video recording:** the fretboard now shows in full.
-
-Full list: the [changelog](docs/CHANGELOG.md#090).
-
-</details>
-
-<details><summary>Earlier in 0.8.8: fretboard, capos, tuning and plug-ins</summary>
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="docs/media/screenshots/0.8.75/fretboard-settings.jpg"><img src="docs/media/screenshots/0.8.75/fretboard-settings.jpg" alt="Fretboard appearance settings, including Flame maple and brightness" width="340"></a><br><b>Fretboard settings</b><br>Five looks, layered wood, shaded binding, material inlays and a brightness control.</td>
-<td width="50%" valign="top"><a href="docs/media/screenshots/0.8.75/track-properties.jpg"><img src="docs/media/screenshots/0.8.75/track-properties.jpg" alt="Track properties with seven-string tuning controls and capo options" width="340"></a><br><b>Track properties and tuning</b><br>Presets for 3 to 10 strings, saved custom tunings and a capo panel. Changes apply when you choose OK.</td>
-</tr>
-<tr>
-<td valign="top"><a href="docs/media/screenshots/0.8.75/partial-capo.jpg"><img src="docs/media/screenshots/0.8.75/partial-capo.jpg" alt="A partial capo shown on the fretboard" width="340"></a><br><b>Partial capo</b><br>Cover some strings and not others. Up to four partial capos can sit on different strings.</td>
-<td valign="top"></td>
-</tr>
-</table>
-
-- **A more lifelike fretboard:** layered wood, true fret spacing, shaded binding, wound strings and material inlays. Tune brightness and scale highlighting in the fretboard settings.
-- **Full and partial capos:** add and drag capos on the fretboard or in Track properties. Notes, playback and score labels follow the effective capo.
-- **More flexible tuning and track setup:** presets for 3 to 10 strings, saved custom tunings, per-string audition and compact Details, Mixer and MIDI cards.
-- **Plug-in workflow:** 32-bit VST2 plug-ins run in a helper process, and bridged VST3 plug-ins can open their own editor. Approve all or selected plug-ins with visible progress and Stop.
-- **Linux packages (experimental):** the AppImage is primary and the `.tar.gz` is a fallback. Both include pinned Wine and an LGPL FFmpeg build for video export.
-- **Fixes:** File > Open no longer waits in a nested message loop, playheads follow display frames, and projects with plug-in paths from another operating system open with a readable notice.
-
-Full list: the [changelog](docs/CHANGELOG.md#088).
-
-</details>
-
-<details><summary>Earlier in 0.8: Avalonia, selection and loops, piano roll</summary>
-
-TabForge now runs on Avalonia, the step that later made the Linux packages possible.
-
-- **Selection and loops:** drag a box on the timeline, or drag across the score, to select and set the loop; the ruler loop has handles; *Clear loop* and Esc twice remove it.
-- **Section resize by edges:** drag a section's left or right edge to make it shorter or longer; it never stretches the neighbouring section. Dragging the middle still moves it.
-- **Split marker:** clicking an audio or MIDI clip leaves a dashed line (following the magnet / snap); S splits the clip there.
-- **Light mode** redesigned.
-- **Monitor FX** button in the title bar.
-- **Loop recording** keeps each pass as a take.
-- **Playback highlight** is a custom colour (green by default), or follows the accent colour (Preferences > Appearance).
-- **Spacing** setting for the score.
-- **Tuner strip** in the FX windows.
-- **Audio settings per device**, remembered for each output.
-- **Section previous / next** moves the playhead.
-
-**Piano roll (new in 0.8.1).** MIDI tracks and takes open in a piano roll: draw, move, resize, split, glue and quantize notes, with velocity, CC and pitch-bend lanes, a scale highlight, and live recording straight into it. Switch any track between Piano and Tab with the pills in the menu bar. Redesigned in 0.8.6: a Select tool, a two-row toolbar with Snap, Scale and Step input groups, a master scale panel, a lane picker for velocity and controller lanes, and outlined notes.
-
-<a href="docs/media/screenshots/piano-roll.png"><img src="docs/media/screenshots/piano-roll.png" alt="The redesigned MIDI piano roll with the lane picker and outlined notes" width="640"></a>
-
-Each plug-in or container can be set to play only for a chosen driver type (ASIO or WASAPI) and output device, in the Active on popup.
-
-<a href="docs/media/screenshots/active-on.png"><img src="docs/media/screenshots/active-on.png" alt="The Active on popup with Driver type and Output device" width="360"></a>
-
-</details>
+**Contents:** [Download](#download) · [What sets it apart](#what-sets-it-apart) · [Writing tab and notation](#writing-tab-and-notation) · [Instruments on screen](#instruments-on-screen) · [Arrangement and tracks](#arrangement-and-tracks) · [Recording and live input](#recording-and-live-input) · [Piano roll](#piano-roll) · [Playback and practice](#playback-and-practice) · [Band view, Keyboard mode and compact mode](#band-view-keyboard-mode-and-compact-mode) · [Sound](#sound) · [Plug-ins](#plug-ins) · [Export](#export) · [Customising](#customising) · [Files, safety and updates](#files-safety-and-updates) · [Full feature reference](#full-feature-reference) · [Verify your download](#verify-your-download) · [Building from source](#building-from-source) · [Licence](#licence)
 
 ## What sets it apart
 
@@ -336,6 +100,7 @@ Type frets with the keyboard; standard notation and tab update together. Click a
 - **Free rhythm entry**: a note can run past the end of the bar and the bar turns red instead of refusing (a strict mode exists). **Check bars (F4)** lists every bar that does not add up.
 - **Edits during playback** are heard from the next bar.
 - **Tools menu**: Transpose, Chord finder, Song stats, Scale finder and the Tuner.
+- **Tuning label**: the tuning's name ("D standard", "Drop C") with a chip when the whole tuning is shifted ("1 step down"), and the strings low to high.
 - **Screen-reader support**: the tab editor announces track, bar, beat, string, fret and note name as the cursor moves.
 
 <details><summary>More details</summary>
@@ -389,6 +154,7 @@ Strings in the track's own tuning. The sounding note glows, the next notes are o
 - **Board:** brightness for the neck and notes on their own, 12 or 24 frets, Compact, Natural or Wide string spacing, and a Black, Bronze or Steel capo. A tall pane centres the board and a narrow one scales the drawing instead of squeezing the frets.
 - **Scale highlight:** emphasise the root, dim the notes outside the scale, or show it only on the frets in view.
 - **Scale finder:** the **Scales** button, right-click > *Find scale…* or Tools > Scale finder. It offers detected scales, scale families, a searchable list of every scale in all 12 keys, and a pick that sticks to the section and track.
+- **Techniques on the board:** the dot follows a slide to the fret it lands on, slide targets show in Next and Upcoming, whammy, feedback harmonic, pick slide and slide in/out have their own labels, and dead notes show as X.
 - Chords move as one shape, and hovering previews where a click would write. Right-click to show this track as a fretboard, keyboard or drum map; the default is in Settings > Fretboard & Keyboard.
 
 ### Keyboard, drums and instruments
@@ -707,12 +473,14 @@ This is experimental. The audio route has been measured on automated test machin
 | ASCII tab (`.txt`), PDF, MusicXML (`.musicxml`) | | export |
 | Audio (WAV, MP3) and video (MP4) | | export |
 
+<table><tr><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-pdf.png"><img src="docs/media/screenshots/0.9.14/import-pdf.png" alt="The Import PDF window: two PDFs, each track with its name, sound and place" width="215"></a><br><b>Import PDF</b><br>Several PDFs or pictures at once; each track gets a name, a sound and a place.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-midi.png"><img src="docs/media/screenshots/0.9.14/import-midi.png" alt="The Import MIDI question with the Strings and frets and Tuning choices" width="215"></a><br><b>Import MIDI</b><br>Playable fingering and detected tuning by default.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/export-pdf.png"><img src="docs/media/screenshots/0.9.14/export-pdf.png" alt="The Export PDF window with Include the song ticked" width="215"></a><br><b>Export PDF</b><br>Band score or parts, page size, and the song inside the PDF.</td></tr></table>
+
 - **Video layouts**: one track with its fretboard, keyboard or drums; score only; Band view; or score and Band view. Choose the range (whole song, selection, bars or a section), the tracks, and dark or light.
 - **Recording** covers the score, Band view, the whole window, or score with instrument. A red REC time shows in the status bar; stopping saves the file in Videos\TabForge.
 - Score-only export is about twice as fast, and the progress bar shows the phase and time left.
 - **PDF** gives engraved notation and tab on white pages. The Export PDF window picks the current track, a band score of several tracks or each track as its own part, one file or one file per track, and the page size. **Print** and **Print preview** are in the File menu.
 - **PDF and picture import:** File > Import > PDF or picture… reads tab and notation: Guitar Pro tab PDFs (frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes), typeset PDFs from other programs, PDFs made of page pictures, and PNG, JPEG, GIF and SVG pictures (frets or pitches, rhythm, tuning, capo, tempo, time signatures, drum tabs). Scans and photos are cleaned and straightened first, and curved handwritten staves and old letter tablature are read too. On 61 public sample sheets 59 import (the other 2 have no music), about 77% of the notes come out right and about 67% right and in time; printed notation reads best, and every bar it is unsure about is flagged in the import notice. A TabForge PDF with the song inside brings back that song's notes, tracks, names and sounds. Several files can be chosen; a window then sets each track's name, sound and place.
-- **MIDI:** opening a MIDI file asks whether to make tab and notation tracks or MIDI tracks. File > Export > MIDI picks the tracks and range, plays the song through each track's MIDI processors, and can apply articulation maps.
+- **MIDI:** opening a MIDI file (File > Open or File > Import > MIDI…) asks whether to make tab and notation tracks or MIDI tracks. Tab tracks get playable fingerings over the whole phrase and a detected tuning (drop tunings, 7 and 8 strings, 5-string bass) by default, or the lowest fret and standard tuning. File > Export > MIDI picks the tracks and range, plays the song through each track's MIDI processors, and can apply articulation maps.
 
 <details><summary>More details</summary>
 
@@ -897,8 +665,9 @@ TabForge is built to stay light while you write and play:
   a song; undo history is stored compressed (about 1% of the raw size).
 - Playback runs on its own high-precision thread; the interface only observes it, so a busy UI never
   makes the music stutter, and settings changes never restart the engine unless they change the sound.
-- Adjustable in Settings: smooth-scroll frame-rate cap, follow mode (off / jump / smooth), fretboard and
-  highlight effects, panels you do not need can be hidden.
+- Adjustable in Settings: smooth-scroll frame-rate cap, follow mode (off / jump / smooth), playhead smoothness
+  (redraw at half or a third of the display rate), pausing the audio stream when idle in the background,
+  fretboard and highlight effects, and panels you do not need can be hidden.
 - In normal use on a modern CPU it typically uses **~150–250 MB RAM and ~1–2% CPU**.
 
 </details>

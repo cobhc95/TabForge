@@ -26,7 +26,7 @@ These apply to every release. The `release` workflow publishes `docs/releases/<v
 
 **Release notes** (`docs/releases/<version>.md`)
 
-- Start with `# TabForge <version>`, then one sentence on what the release is: stable, beta, or what it supersedes.
+- Start with `# TabForge <version>`, then one sentence on what the release brings and what it supersedes (no "stable release" label), and that the Linux and macOS packages remain experimental.
 - Then `## 🎸 New since <previous major>` with bold-labelled bullets, the screenshots, and `## 🛠️ Fixes and performance`.
 - Screenshots go in a pipe table with an emoji caption in the header row and `<img>` tags at `width="400"` (560 for a very wide image). Use absolute `raw.githubusercontent.com` URLs pinned to the tag, for example `https://raw.githubusercontent.com/cobhc95/TabForge/v<version>/docs/media/screenshots/<version>/name.jpg`. Never use `../` relative links: they break on the GitHub release page.
 - No Downloads table. The release's Assets list shows the files.
