@@ -37,7 +37,7 @@ public sealed class MidiClipFileReadTests : IDisposable
     {
         var error = Assert.Throws<InvalidDataException>(() => MidiClipImport.ReadFile(Big()));
         Assert.True(InputLimits.IsTooLarge(error));
-        Assert.Equal("The MIDI file exceeds the 16 MiB size limit.", error.Message);
+        Assert.Equal(MidiClipImport.TooLargeMessage, error.Message);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class MidiClipFileReadTests : IDisposable
         var plan = AudioDropPlanner.Plan(new[] { big }, AudioDropTarget.NewTrack, 0, _ => 0, midiOf: midiOf);
 
         Assert.False(plan.Accepted);
-        Assert.Equal("Could not add big.mid: The MIDI file exceeds the 16 MiB size limit.", AudioDropPlanner.SkippedNotice(plan));
+        Assert.Equal("Could not add big.mid: " + MidiClipImport.TooLargeMessage, AudioDropPlanner.SkippedNotice(plan));
     }
 
     [Fact]

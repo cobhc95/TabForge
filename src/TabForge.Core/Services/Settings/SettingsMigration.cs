@@ -7,7 +7,7 @@ namespace TabForge.Services.Settings;
 
 // Owns: normalising settings files written by older versions.
 // Does not own: validation of values and file access.
-// Tests: no dedicated test class.
+// Tests: no dedicated test class; the remembered MIDI import rule in TabForge.Avalonia.Tests.MidiImportSettingsMigrationTests.
 /// <summary>Normalizes current and legacy settings documents without discarding unknown supported fields.</summary>
 public static class SettingsMigration
 {
@@ -46,6 +46,7 @@ public static class SettingsMigration
         MigrateHotkeySlots(root, settings);
         MigrateLegacySections(root, settings);
         MigrateVersionedDefaults(root, settings);
+        KeepRememberedMidiImport(root, settings);
         ClampCatalogValues(root, settings);
         // Resets before 0.9.3 marked every preset colour as the user's, so light mode kept the dark colours: repaired once per file.
         if (!Has(Find(root, "Appearance"), nameof(AppearanceSettings.OverrideRepairVersion))) settings.Appearance.DropPresetOverrides();
@@ -238,6 +239,19 @@ public static class SettingsMigration
             plugins.OutputProfiles.TryAdd(PluginSettings.OutputKey(plugins.Driver, plugins.Device), new OutputProfile { BufferSize = plugins.BufferSize, SampleRate = plugins.SampleRate });
             plugins.OutputProfilesVersion = 1;
         }
+    }
+
+    /// <summary>
+    /// A file from before the MIDI fingering and tuning settings (0.9.13) that remembers a MIDI import mode ("Remember my choice") imported tab tracks with
+    /// the lowest fret and standard tuning without asking: a missing key keeps that behaviour instead of the new defaults (playable fingering, detected tuning).
+    /// Runs once: the next save writes both keys. A file that asks each time, or has no remembered mode, keeps the new defaults.
+    /// </summary>
+    private static void KeepRememberedMidiImport(JsonElement root, AppSettings settings)
+    {
+        var tabs = Find(root, "Tabs");
+        if (TabForge.Services.Midi.MidiImportModes.Remembered(settings.Tabs.MidiImportMode) is null || !Has(tabs, nameof(TabSettings.MidiImportMode))) return;
+        if (!Has(tabs, nameof(TabSettings.MidiImportFingering))) settings.Tabs.MidiImportFingering = TabForge.Services.Midi.MidiImportModes.LowestFret;
+        if (!Has(tabs, nameof(TabSettings.MidiImportTuning))) settings.Tabs.MidiImportTuning = TabForge.Services.Midi.MidiImportModes.StandardTuning;
     }
 
     private static void ClampCatalogValues(JsonElement root, AppSettings settings)

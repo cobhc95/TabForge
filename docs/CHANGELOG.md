@@ -35,6 +35,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 - The list of what a .gp save loses no longer names volume and pan (they are kept), and now names a partial capo, bank select, free-time bars, a beat's sound length and the lyrics sheet.
 - Lighter and calmer: about 30 MB less memory when idle, about a quarter of the memory churn while a song plays, and fewer wake-ups when nothing happens (the engine's main loop, the meters and three other polling loops rest while idle; the playback scheduler sleeps to its next note in rests, about 63 instead of 250 times a second). The fretboard repaints only when a string visibly moves, the score's page picture is kept while only the view moves, and each text is shaped once.
 - The fingering engine (string and fret choice over a whole phrase) is about 4-5 times faster and uses far less memory on long songs. MIDI import now uses it and the tuning detection by default (see Import MIDI above).
+- Settings from 0.9.13: if you ticked "Remember my choice" on the Import MIDI question, MIDI files keep opening as before (Lowest fret, Standard tuning) instead of switching to the new defaults without asking. Change them under Settings > Tabs & Windows (next to "MIDI import"). New settings, and settings that ask each time, use Playable fingering and Detect from the notes.
 - The engine log notes each audio clip jump and the song position on play, stop and jumps, to diagnose a clip heard from the wrong place.
 
 ### Security
@@ -54,7 +55,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 - The Mixer keeps its normal size when the UI scale changes while it is maximised.
 - When the system does not say whether it uses a light or dark theme, the fretboard's "follow the system" look is no longer switched to its dark defaults.
 - A closed TabForge window is released from memory; it stayed subscribed to the media folder watcher.
-- Dropped or imported MIDI clips are read with the 16 MiB limit and a clear "too large" message, and the same MIDI file dropped twice lands twice.
+- Dropped or imported MIDI clips are read with the 16 MiB limit and a clear "too large" message that names the limit and says the file can still be opened as a song (up to 128 MiB), and the same MIDI file dropped twice lands twice.
 - During playback the string lines no longer run across the fret numbers of the row being played; the numbers stay on top of the lines, as they are when stopped.
 - Fret numbers sit centred on their string in the TAB. They were centred by the font's line height, which left the digits slightly below the line.
 - With View > Highlight playing bar on, the fret numbers of the playing bar no longer show a dark patch behind them; the patch takes the highlight's colour.
