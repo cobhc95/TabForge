@@ -151,7 +151,9 @@ public sealed class MacPortTests
         Assert.Equal(Path.Combine("/Users/u", "Library", "Application Support", "TabForge"), mac.Settings);   // settings stay in Application Support
         var linux = new AppFolderLayout(HostOs.Linux, "/home/u", "", "", "/tmp", _ => null);
         Assert.Equal(Path.Combine(linux.Data, "Diagnostics"), linux.Logs);
-        Assert.Equal(Path.Combine(TabForge.Services.Files.UserPaths.Local, "Diagnostics"), TabForge.Services.Files.UserPaths.Diagnostics);
+        // This machine (Windows here) keeps its logs in Diagnostics beside the local data, as before. UserPaths.Diagnostics itself points at the
+        // test run's own folder (TABFORGE_DIAGNOSTICS_DIR, TestDiagnosticsFolderTests), so the system folder is checked here.
+        if (!System.OperatingSystem.IsMacOS()) Assert.Equal(Path.Combine(AppFolders.Current.Data, "Diagnostics"), AppFolders.Current.Logs);
         Assert.Equal(TabForge.Services.Files.UserPaths.Roaming, AvaloniaCrashLog.FolderOn(HostOs.Windows));
         Assert.Equal(TabForge.Services.Files.UserPaths.Diagnostics, AvaloniaCrashLog.FolderOn(HostOs.MacOS));
     }
