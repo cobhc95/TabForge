@@ -19,7 +19,12 @@ internal sealed class PdfBar
     public double EndX { get; init; }
     public int? Tempo { get; set; }
     public string? Section { get; set; }
-    public List<PdfBeat>?[] Beats { get; init; } = Array.Empty<List<PdfBeat>?>();
+    /// <summary>A repeat starts at this bar's left line or ends at its right line (a picture's repeat signs).</summary>
+    public bool RepeatStart { get; set; }
+    public bool RepeatEnd { get; set; }
+    public List<PdfBeat>?[] Beats { get; set; } = Array.Empty<List<PdfBeat>?>();
+    /// <summary>The beats of a grand staff's lower staff, by the track of its upper staff (PdfGrandStaff).</summary>
+    public Dictionary<int, List<PdfBeat>?> Lower { get; } = new();
 }
 
 // Owns: the PDF import pipeline (File > Import > PDF, run in the import worker): structure, pages, systems, then each system's bars and
@@ -181,6 +186,7 @@ internal static class PdfScoreImport
         var systems = Systems(set, context);
         if (systems.Count == 0) throw new InvalidDataException(pictured ? NoStaffInPictures : NoTabStaff);
         var bars = ReadBars(set, systems, review, context);
+        PdfGrandStaff.Merge(systems, bars, review);
         if (bars.All(b => b.Beats.All(beats => beats is null || beats.All(beat => beat.IsRest))))
             throw new InvalidDataException(!pictured ? NoFrets : set.Pages.All(p => p.Raster?.Blank != false) ? EmptyStavesInPictures : NoFretsInPictures);
         return PdfSongBuilder.Build(set, systems, bars, review, path, context, kind);
@@ -252,6 +258,13 @@ internal static class PdfScoreImport
             foreach (var (x, bpm) in PdfHeader.Tempos(page, system, 10 * (lead.Notation?.Spacing ?? lead.Tab.Spacing)))
                 if (BarAt(system, x) is var bar and >= 0) bars[first + bar].Tempo ??= bpm;
             foreach (var (bar, name) in PdfHeader.Sections(page, set, system)) bars[first + bar].Section ??= name;
+            var sp = lead.Notation?.Spacing ?? lead.Tab.Spacing;
+            foreach (var (x, start) in page.Raster?.Repeats(lead.Notation ?? lead.Tab) ?? new())
+                if (BarAt(system, start ? x + 2 * sp : x - 2 * sp) is var bar and >= 0)
+                {
+                    if (start) bars[first + bar].RepeatStart = true;
+                    else bars[first + bar].RepeatEnd = true;
+                }
         }
         // A picture may leave the signature out or draw it unreadably (a lone "3", an outlined digit): the length most bars add up to gives
         // it, and only the song is flagged; with no such length the bars stay at 4/4 and the first bar is flagged.

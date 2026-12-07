@@ -14,7 +14,7 @@ internal sealed record RasterPitchReading(List<RasterPitched> Notes, RasterClef 
 //   the key signature after it (sharps or flats, told by their upright strokes), accidentals
 //   left of a head (carried to the bar line), the step of each head from the bottom line, and ties (a thin arc from one head to the same pitch).
 // Does not own: the heads and their rhythm (RasterRhythm), the staves (RasterPage) or the frets (the fingering engine, PdfPitchedTrack).
-// Tests: PdfNotationOnlyImportTests.
+// Tests: PdfNotationOnlyImportTests, RasterPianoRuleTests.
 /// <summary>Reads pitches from one notation staff of a page picture, every distance scaled by its line spacing.</summary>
 internal static class RasterPitch
 {
@@ -26,17 +26,23 @@ internal static class RasterPitch
     private static int BottomLine(RasterClef clef) => clef == RasterClef.Treble ? 4 * 7 + 2 : 2 * 7 + 4;
 
     /// <summary>Whether a head beyond the staff of a flattened page has as many ledger lines from it to the staff as its step needs (a hand's
-    /// spacing outside the staff is not the spacing inside it, so the step counted from the staff may be one off). A ledger line is a row
-    /// dark on both sides just past the head (where a ledger line runs on beyond its head). A head near the staff, or on a page that was not
-    /// flattened, passes.</summary>
-    private static bool LedgersFit(RasterPage page, RasterStaff staff, double x, double y, int step)
+    /// spacing outside the staff is not the spacing inside it, so the step counted from the staff may be one off). A head near the staff, or
+    /// on a page that was not flattened, passes.</summary>
+    private static bool LedgersFit(RasterPage page, RasterStaff staff, double x, double y, int step) =>
+        !page.Tracked || step is > -2 and < 10 || Ledgers(page, staff, x, y) is var (found, needed) && found == needed;
+
+    /// <summary>The ledger lines between the staff and a head centred at (x, y), and how many its step needs (0 and 0 for a head on the staff
+    /// or next to it, or one too near the picture's edge to tell). A ledger line is a row dark on both sides just past the head (where a
+    /// ledger line runs on beyond its head).</summary>
+    internal static (int Found, int Needed) Ledgers(RasterPage page, RasterStaff staff, double x, double y)
     {
-        if (!page.Tracked || step is > -2 and < 10) return true;
         var sp = staff.Spacing;
+        var step = (int)Math.Round((staff.Bottom - y) / (sp / 2));
+        if (step is > -2 and < 10) return (0, 0);
         var needed = step >= 10 ? step / 2 - 4 : -step / 2;
         int from = (int)Math.Round(step >= 10 ? y - 0.3 * sp : staff.Bottom + 0.5 * sp), to = (int)Math.Round(step >= 10 ? staff.Top - 0.5 * sp : y + 0.3 * sp);
         int near = (int)Math.Round(0.68 * sp), far = Math.Max(near, (int)Math.Round(0.8 * sp)), cx = (int)Math.Round(x);
-        if (cx - far < 0 || cx + far >= page.Width) return true;
+        if (cx - far < 0 || cx + far >= page.Width) return (0, 0);
         bool Dark(int from2, int to2, int row) => Enumerable.Range(from2, to2 - from2 + 1).All(px => page.At(px, row) <= page.LineLevel);
         var found = 0;
         var inLine = false;
@@ -46,7 +52,7 @@ internal static class RasterPitch
             if (line && !inLine) found++;
             inLine = line;
         }
-        return found == needed;
+        return (found, needed);
     }
 
     public static RasterPitchReading Read(RasterPage page, RasterStaff staff, RasterNotation notation, List<RasterVertical> verticals)
@@ -115,12 +121,13 @@ internal static class RasterPitch
     }
 
     /// <summary>The x of the bar lines crossing a notation staff: verticals over its whole height and not beside a head (a stem through
-    /// the staff is no bar line).</summary>
+    /// the staff is no bar line) or in a time signature (a digit's upright).</summary>
     public static List<double> BarLines(List<RasterVertical> verticals, RasterStaff staff, RasterNotation notation)
     {
         var sp = staff.Spacing;
         return verticals.Where(v => v.X > staff.Left + sp && v.X < staff.Right - 0.5 * sp && v.Top <= staff.Top + 0.3 * sp && v.Bottom >= staff.Bottom - 0.3 * sp
-            && !notation.Notes.Any(n => Math.Abs(n.X - v.X) <= 0.9 * sp)).Select(v => v.X).Order().ToList();
+            && !notation.Notes.Any(n => Math.Abs(n.X - v.X) <= 0.9 * sp) && !notation.Signatures.Any(s => v.X >= s.X - 0.3 * sp && v.X <= s.X + 2 * sp))
+            .Select(v => v.X).Order().ToList();
     }
 
     /// <summary>The tallest glyph at the staff's start (drawn at any size, on the lines or left of them): a bass clef when two dots stand one

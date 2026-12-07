@@ -8,9 +8,10 @@ namespace TabForge.Services.Import;
 //   learns the document's own clear glyphs), and the results written into the page as staves, bar lines, tempo text and a RasterReading
 //   scaled so a tab spacing is 7 points; the pages it cannot read become review items. Also whether the document is letter tablature
 //   (its staves hold far more sure letters than sure digits; a page with no tab staff has its five-line staves of letters taken as tab):
-//   then the letters are its frets, flagged when unsure, and each staff gets the usual tuning of its period.
+//   then the letters are its frets, flagged when unsure, and each staff gets the usual tuning of its period. Also a piano's brace joining
+//   two notation staves and repeat signs (dots beside a bar line), written into the page for PdfGrandStaff and the bars.
 // Does not own: decoding (PdfImageRef), the picture geometry (RasterPage, RasterGlyphs, RasterRhythm) or the score (PdfScoreImport).
-// Tests: PdfRasterImportTests, RasterPageReaderRuleTests.
+// Tests: PdfRasterImportTests, RasterPageReaderRuleTests, RasterPianoRuleTests.
 /// <summary>Turns page pictures into the page model the vector reader uses, so systems, bars, rhythm fitting and the song are shared.</summary>
 internal static class RasterPageReader
 {
@@ -40,6 +41,10 @@ internal static class RasterPageReader
         public Dictionary<RasterStaff, int[]> StaffTunings { get; } = new(ReferenceEqualityComparer.Instance);
         public bool HeaderUnread { get; set; }
         public Dictionary<RasterStaff, RasterPitchReading> Pitches { get; } = new(ReferenceEqualityComparer.Instance);
+        /// <summary>Each staff's repeat signs: the x of the bar line and whether its dots stand right of it (a start) or left (an end).</summary>
+        public Dictionary<RasterStaff, List<(double X, bool Start)>> Repeats { get; } = new(ReferenceEqualityComparer.Instance);
+        /// <summary>The notation staves a brace joins to the next staff down (a piano's grand staff, on a page with no tab).</summary>
+        public HashSet<RasterStaff> Braced { get; } = new(ReferenceEqualityComparer.Instance);
         /// <summary>Each tab staff's letters, when a letter network is embedded (old tablature; used only when the document reads as letters).</summary>
         public Dictionary<RasterStaff, List<RasterLetter>> Letters { get; } = new(ReferenceEqualityComparer.Instance);
     }
@@ -182,8 +187,60 @@ internal static class RasterPageReader
                 if (tabSpacing <= 0) sheet.Pitches[staff] = RasterPitch.Read(page, staff, sheet.Notations[staff], page.Verticals);
             }
             if (i == 0 || staves[i - 1].IsTab) sheet.Tempos.AddRange(Tempos(page, staff, above));
+            sheet.Repeats[staff] = Repeats(page, staff);
+            if (tabSpacing <= 0 && i + 1 < staves.Count && !staff.IsTab && !staves[i + 1].IsTab && Braced(page, staff, staves[i + 1])) sheet.Braced.Add(staff);
         }
         return sheet;
+    }
+
+    /// <summary>The repeat signs on a staff: a bar line with two dots beside it, one in each of the two middle spaces (a 5-line staff; on a
+    /// tab staff the spaces either side of its middle), level with each other; dots right of it start a repeat, left of it end one (both:
+    /// an end and a start). Each dot is a filled round patch a quarter to three quarters of a spacing across.</summary>
+    internal static List<(double X, bool Start)> Repeats(RasterPage page, RasterStaff staff)
+    {
+        var sp = staff.Spacing;
+        var found = new List<(double X, bool Start)>();
+        var lines = page.Verticals.Where(v => v.X > staff.Left + 2 * sp && v.X < staff.Right + 0.5 * sp && v.Top <= staff.Top + 0.3 * sp && v.Bottom >= staff.Bottom - 0.3 * sp)
+            .Select(v => v.X).Order().ToList();
+        if (lines.Count == 0) return found;
+        var mid = staff.Ys.Length / 2;
+        double upper = (staff.Ys[mid - 1] + staff.Ys[mid]) / 2, lower = (staff.Ys[mid] + staff.Ys[Math.Min(staff.Ys.Length - 1, mid + 1)]) / 2;
+        if (staff.Ys.Length % 2 == 0) (upper, lower) = ((staff.Ys[mid - 2] + staff.Ys[mid - 1]) / 2, (staff.Ys[mid] + staff.Ys[mid + 1]) / 2);
+        var blobs = new RasterBlobs(page, (int)(staff.Left + sp), (int)staff.Top, (int)Math.Min(page.Width, staff.Right + sp), (int)staff.Bottom + 1, staff: staff);
+        var dots = blobs.Blobs.Where(b => b.Width >= 0.25 * sp && b.Width <= 0.75 * sp && b.Height >= 0.25 * sp && b.Height <= 0.75 * sp
+            && b.Pixels >= 0.5 * b.Width * b.Height).ToList();
+        foreach (var side in new[] { 1, -1 })
+        {
+            var pairs = dots.Where(a => Math.Abs(a.CentreY - upper) <= 0.3 * sp).SelectMany(a => dots.Where(b => Math.Abs(b.CentreY - lower) <= 0.3 * sp
+                && Math.Abs(b.CentreX - a.CentreX) <= 0.3 * sp).Select(b => (a.CentreX + b.CentreX) / 2));
+            foreach (var x in pairs)
+            {
+                var line = lines.Where(l => side * (x - l) >= 0.2 * sp && side * (x - l) <= 1.6 * sp).OrderBy(l => Math.Abs(x - l)).Select(l => (double?)l).FirstOrDefault();
+                if (line is { } at && !found.Any(f => f.Start == (side > 0) && Math.Abs(f.X - at) < sp)) found.Add((at, side > 0));
+            }
+        }
+        return found;
+    }
+
+    /// <summary>Whether a brace joins two notation staves: a stroke just left of their start (clear of the system's line) inked on nearly
+    /// every row from the upper staff's top to the lower one's bottom, no wider than a spacing and a half, whose centre swings by a third of
+    /// a spacing or more (a brace's curves; a band score's bracket or line is straight).</summary>
+    internal static bool Braced(RasterPage page, RasterStaff upper, RasterStaff lower)
+    {
+        var sp = upper.Spacing;
+        var left = Math.Min(upper.Left, lower.Left);
+        if (Math.Abs(upper.Left - lower.Left) > sp || lower.Top - upper.Bottom > 12 * sp) return false;
+        int x0 = (int)Math.Max(0, left - 3 * sp), x1 = (int)Math.Min(page.Width - 1, left - 0.25 * sp), y0 = (int)Math.Ceiling(upper.Top), y1 = (int)lower.Bottom;
+        if (x1 - x0 < 2 || y1 <= y0) return false;
+        var centres = new List<double>();
+        for (var y = y0; y <= y1; y++)
+        {
+            var dark = Enumerable.Range(x0, x1 - x0 + 1).Where(x => page.At(x, y) <= page.LineLevel).ToList();
+            if (dark.Count > 0 && dark[^1] - dark[0] <= 1.5 * sp) centres.Add(dark.Average());
+        }
+        if (centres.Count < 0.85 * (y1 - y0 + 1)) return false;
+        var middle = centres.Skip(centres.Count / 10).Take(centres.Count * 8 / 10).ToList();
+        return middle.Max() - middle.Min() >= 0.33 * sp;
     }
 
     /// <summary>A page whose 5-line staves were all taken for notation, but some hold mostly letters (old tablature on five lines, as Spanish
@@ -230,11 +287,13 @@ internal static class RasterPageReader
             if (RasterTuning.FromStaffLetters(page, tab, text) is { } letters) sheet.StaffTunings[tab] = letters;
     }
 
-    /// <summary>"= 120" above a staff: two thin bars stacked like an equals sign, then up to three digits on one baseline right of it.</summary>
+    /// <summary>"= 120" above a staff (up to seven spacings over it: a metronome mark stands above the dynamics and the notes over the staff):
+    /// two thin bars stacked like an equals sign, then up to three digits on one baseline right of it (a piece of a digit, inside another's
+    /// width, is no digit of its own).</summary>
     private static List<(double, double, double, List<DigitFeatures>)> Tempos(RasterPage page, RasterStaff staff, double above)
     {
         var u = staff.IsTab ? 0.55 * staff.Spacing : staff.Spacing;
-        var blobs = new RasterBlobs(page, (int)staff.Left - (int)(2 * u), (int)Math.Max(above, staff.Top - 5 * u), (int)staff.Right, (int)(staff.Top - 0.3 * u));
+        var blobs = new RasterBlobs(page, (int)staff.Left - (int)(2 * u), (int)Math.Max(above, staff.Top - (staff.IsTab ? 5 : 7) * u), (int)staff.Right, (int)(staff.Top - 0.3 * u));
         var found = new List<(double, double, double, List<DigitFeatures>)>();
         var bars = blobs.Blobs.Where(b => b.Height <= 0.35 * u && b.Width >= 0.35 * u && b.Width <= 1.3 * u).OrderBy(b => b.Top).ToList();
         foreach (var a in bars)
@@ -243,7 +302,8 @@ internal static class RasterPageReader
                 continue;
             var digits = new List<RasterBlob>();
             var right = a.Right;
-            foreach (var b in blobs.Blobs.Where(b => b.Left > a.Right && b.Height >= 0.6 * u && b.Height <= 1.6 * u).OrderBy(b => b.Left))
+            var tall = blobs.Blobs.Where(b => b.Left > a.Right && b.Height >= 0.6 * u && b.Height <= (staff.IsTab ? 1.6 : 1.8) * u).ToList();
+            foreach (var b in tall.Where(b => !tall.Any(o => o != b && o.Left <= b.Left && o.Right >= b.Right && o.Height > b.Height)).OrderBy(b => b.Left))
             {
                 if (b.Left - right > (digits.Count == 0 ? 1.2 : 0.5) * u || digits.Count == 3) break;
                 if (digits.Count > 0 && Math.Abs(b.Bottom - digits[0].Bottom) > 0.25 * u) break;
@@ -287,14 +347,17 @@ internal static class RasterPageReader
         foreach (var staff in page.Staves.OrderBy(s => s.Top)) staves[staff] = new PdfStaff(staff.Left * k, staff.Right * k, staff.Ys.Select(Y).ToArray(), staff.IsTab)
             {
                 Pitched = sheet.Pitches.ContainsKey(staff),
+                BracedBelow = sheet.Braced.Contains(staff),
             };
         pdf.Staves = staves.Values.ToList();
         // A painted page's own drawing is in PDF points, not the picture's: its strokes would cross the staves read here as stray bar lines.
         pdf.Lines.Clear();
         pdf.Fills.Clear();
-        // On a page with no tab, stems through a staff are as tall as bar lines: a vertical beside a head is left out.
+        // On a page with no tab, stems through a staff are as tall as bar lines: a vertical beside a head is left out, and so is an upright
+        // stroke of a time signature's digits (the 3 over 8 of a change of signature after a bar line).
         bool Stem(RasterVertical v) => page.TabSpacing <= 0 && sheet.Notations.Any(n => v.Top <= n.Key.Bottom && v.Bottom >= n.Key.Top
-            && n.Value.Notes.Any(note => Math.Abs(note.X - v.X) <= 0.9 * n.Key.Spacing));
+            && (n.Value.Notes.Any(note => Math.Abs(note.X - v.X) <= 0.9 * n.Key.Spacing)
+                || n.Value.Signatures.Any(s => v.X >= s.X - 0.3 * n.Key.Spacing && v.X <= s.X + 2 * n.Key.Spacing)));
         foreach (var v in RasterPage.OneStrokePerBar(page.Verticals.Where(v => !Stem(v)).ToList(), page.TabSpacing))
             pdf.Lines.Add(new PdfLine(v.X * k, Y(v.Bottom), v.X * k, Y(v.Top), v.Width * k));
         var reading = new RasterReading();
@@ -309,6 +372,8 @@ internal static class RasterPageReader
             reading.AddTab(staves[staff], frets, skipped.Concat(unknown.Select(x => x * k)).ToList());
             if (sheet.TabRhythms.TryGetValue(staff, out var over)) AddTabRhythm(reading, staves[staff], over.Rhythm, over.Signature, frets, classifier, k);
         }
+        var bottoms = sheet.Notations.Values.SelectMany(n => n.Signatures).Where(s => s.Bottom.Count == 1).Select(s => s.Bottom[0])
+            .Select(f => (Glyph: f, Value: Number(new List<DigitFeatures> { f }, classifier, sure: false))).Where(b => b.Value is 2 or 4 or 8 or 16).ToList();
         foreach (var (staff, notation) in sheet.Notations)
         {
             var tuplets = notation.Marks.Where(m => classifier.ClassifyMark(m.Features) is { Class: '3' } read && DigitClassifier.IsSure(read)).ToList();
@@ -317,11 +382,17 @@ internal static class RasterPageReader
             foreach (var sig in notation.Signatures)
                 if (Number(sig.Top, classifier) is { } top and >= 1 and <= 32 && Number(sig.Bottom, classifier) is { } bottom && bottom is 1 or 2 or 4 or 8 or 16 or 32 or 64)
                     signatures.Add((sig.X * k, top, bottom));
+                else if (Unsure(sig, classifier, bottoms) is { } guess)
+                {
+                    signatures.Add((sig.X * k, guess.Top, guess.Bottom));
+                    review.Add(new PdfReviewItem(0, 0, number, 0, SignatureUnsure));
+                }
             // A rest well above the middle line belongs to the upper voice, well below to the lower; one near the middle to either.
             var middle = (staff.Top + staff.Bottom) / 2;
             var rests = notation.Rests.Select(r => (r.X * k, r.Denominator, r.Y < middle - 0.9 * staff.Spacing ? true : r.Y > middle + 0.9 * staff.Spacing ? false : (bool?)null)).ToList();
             reading.AddNotation(staves[staff], notes, rests, signatures);
         }
+        foreach (var (staff, repeats) in sheet.Repeats) reading.AddRepeats(staves[staff], repeats.Select(r => (r.X * k, r.Start)).ToList());
         foreach (var (staff, pitches) in sheet.Pitches)
         {
             var notes = pitches.Notes.SelectMany(n => n.Pitches.Select((p, i) => new PdfFret(n.X * k, i, 0, n.Unsure, Pitch: p, TiedIn: n.Tied[i]))).ToList();
@@ -329,7 +400,16 @@ internal static class RasterPageReader
             reading.AddClef(staves[staff], pitches.Clef, pitches.ClefFound);
         }
         foreach (var (x, baseline, height, digits) in sheet.Tempos)
-            if (Number(digits, classifier) is { } bpm) pdf.Texts.Add(new PdfText(-1, "= " + bpm.ToString(System.Globalization.CultureInfo.InvariantCulture), x * k, Y(baseline), height * k));
+        {
+            // A bold metronome digit the classifier is unsure of is the surely read digit of the same number it looks like ("220" in bold).
+            var bpm = Number(digits, classifier);
+            if (bpm is null && Number(digits, classifier, peers: digits) is { } alike and >= 20 and <= 400)
+            {
+                bpm = alike;
+                review.Add(new PdfReviewItem(0, 0, number, 0, TempoUnsure));
+            }
+            if (bpm is { } read) pdf.Texts.Add(new PdfText(-1, "= " + read.ToString(System.Globalization.CultureInfo.InvariantCulture), x * k, Y(baseline), height * k));
+        }
         reading.Tuning = sheet.Tuning;
         foreach (var (staff, tuning) in sheet.StaffTunings) reading.AddStaffTuning(staves[staff], tuning);
         pdf.Raster = reading;
@@ -356,16 +436,34 @@ internal static class RasterPageReader
         if (notes.Count > 0 || signatures.Count > 0) reading.AddNotation(tab, notes.OrderBy(n => n.X).ToList(), rests, signatures);
     }
 
-    private static bool Alike(DigitFeatures a, DigitFeatures b) => a.Vector.Zip(b.Vector, (x, y) => x * y).Sum() >= 0.8f;
+    private static bool Alike(DigitFeatures a, DigitFeatures b, float least = 0.8f) => a.Vector.Zip(b.Vector, (x, y) => x * y).Sum() >= least;
 
-    /// <summary>The number the glyphs spell when every one is a surely read digit, else null.</summary>
-    private static int? Number(List<DigitFeatures> glyphs, DigitClassifier classifier)
+    /// <summary>The page-level review items of a time signature or tempo whose digits were not all read for certain.</summary>
+    public const string SignatureUnsure = "time signature not read with certainty", TempoUnsure = "tempo not read with certainty";
+
+    /// <summary>A notation time signature whose digits were not all read for certain (a bold engraved digit is not a fret digit), taken as
+    /// the digits read when they make a usual signature (2 to 12 over 2, 4, 8 or 16); a denominator read as no such value is the one read
+    /// for the page's signature glyph it looks like (<paramref name="bottoms"/>). Null when it still makes none.</summary>
+    internal static (int Top, int Bottom)? Unsure(RasterSignature sig, DigitClassifier classifier, List<(DigitFeatures Glyph, int? Value)> bottoms)
+    {
+        if (sig.Top.Count == 0 || sig.Bottom.Count != 1 || Number(sig.Top, classifier, sure: false) is not { } top || top is < 2 or > 12) return null;
+        var bottom = Number(sig.Bottom, classifier, sure: false);
+        if (bottom is not (2 or 4 or 8 or 16)) bottom = bottoms.FirstOrDefault(b => !ReferenceEquals(b.Glyph, sig.Bottom[0]) && Alike(b.Glyph, sig.Bottom[0])).Value;
+        return bottom is { } b2 and (2 or 4 or 8 or 16) ? (top, b2) : null;
+    }
+
+    /// <summary>The number the glyphs spell when every one is a (surely, unless <paramref name="sure"/> is false) read digit, else null. A
+    /// glyph not read for certain takes the class of a surely read one of <paramref name="peers"/> it looks like (0.7: the two bold 2s of
+    /// the owner's "= 220" in a JPEG score 0.72).</summary>
+    private static int? Number(List<DigitFeatures> glyphs, DigitClassifier classifier, bool sure = true, List<DigitFeatures>? peers = null)
     {
         var value = 0;
         foreach (var g in glyphs)
         {
             var read = classifier.ClassifyMark(g);
-            if (read.Class is < '0' or > '9' || !DigitClassifier.IsSure(read)) return null;
+            if (sure && !DigitClassifier.IsSure(read) && peers?.Where(p => !ReferenceEquals(p, g) && Alike(p, g, 0.7f)).Select(classifier.ClassifyMark)
+                .FirstOrDefault(DigitClassifier.IsSure) is { Class: >= '0' and <= '9' } peer) read = peer;
+            if (read.Class is < '0' or > '9' || sure && !DigitClassifier.IsSure(read)) return null;
             value = value * 10 + read.Class - '0';
         }
         return glyphs.Count > 0 ? value : null;

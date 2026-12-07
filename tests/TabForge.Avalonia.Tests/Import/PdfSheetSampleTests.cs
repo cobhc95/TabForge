@@ -62,7 +62,7 @@ public sealed class PdfSheetSampleTests
         {
             var song = GuitarProImporter.Import(path, context);
             var tracks = song.Tracks.Where(t => !t.IsAudio).ToList();
-            var notes = tracks.Sum(t => t.Measures.Sum(m => m.Cells.Sum(c => c.Notes.Count)));
+            var notes = tracks.Sum(t => t.Measures.Sum(m => m.Cells.Concat(m.Voice2Cells).Sum(c => c.Notes.Count)));
             var facts = context.PdfFacts;
             var review = context.PdfReview ?? Array.Empty<PdfReviewItem>();
             var reasons = string.Join(", ", review.Where(r => r.Bar > 0).GroupBy(r => r.Reason).OrderByDescending(g => g.Count()).Select(g => $"{g.Key}: {g.Count()}"));
@@ -126,7 +126,7 @@ public sealed class PdfSheetSampleTests
             var row = Import(path, keys, log);
             rows.Add(row);
             _output.WriteLine($"{row.File}: {row.Category}, pages {row.Pages}, tracks {row.Tracks}, bars {row.Bars}, notes {row.Notes}, flagged {row.Flagged}, "
-                + $"{row.Seconds:0.0} s, {row.Result}; key {KeyCell(row.Key)}; flags {row.Reasons}");
+                + $"{row.Seconds:0.0} s, {row.Result}; key {KeyCell(row.Key)}; flags {row.Reasons}{(row.Key?.Facts is { Length: > 0 } facts ? "; key/read " + facts : "")}");
             foreach (var line in log) _output.WriteLine(line);
         }
         var report = new StringBuilder();
@@ -155,6 +155,12 @@ public sealed class PdfSheetSampleTests
         foreach (var r in rows)
             report.AppendLine($"| {Cell(r.File)} | {r.Category} | {r.Pages} | {r.Tracks} | {r.Bars} | {r.Notes} | {r.Flagged} | {r.Seconds:0.0} | {KeyCell(r.Key)} | "
                 + $"{Cell(r.Key?.Choice ?? "")} | {Cell(r.Result)} |");
+        var stated = rows.Where(r => r.Key?.Facts is { Length: > 0 }).ToList();
+        if (stated.Count > 0)
+        {
+            report.AppendLine().AppendLine("Sheet facts the key states, as key/import:").AppendLine();
+            foreach (var r in stated) report.AppendLine($"- {r.File}: {r.Key!.Facts}");
+        }
         var target = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar))!, "report.md");
         File.WriteAllText(target, report.ToString());
         _output.WriteLine("report: " + target);

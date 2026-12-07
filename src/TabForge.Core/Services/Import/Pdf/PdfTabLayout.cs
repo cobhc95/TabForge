@@ -6,13 +6,20 @@ internal sealed record PdfStaff(double Left, double Right, double[] Ys, bool IsT
     /// <summary>A notation staff whose heads were read as pitches (a notation-only page picture): it gives a track of its own.</summary>
     public bool Pitched { get; init; }
 
+    /// <summary>A brace joins this staff to the next one down: the two are one instrument's grand staff (PdfGrandStaff).</summary>
+    public bool BracedBelow { get; init; }
+
     public double Spacing => (Ys[0] - Ys[^1]) / (Ys.Length - 1);
     public double Top => Ys[0];
     public double Bottom => Ys[^1];
 }
 
 /// <summary>A tab staff and the notation staff paired directly above it (null when there is none): one track's part of a system.</summary>
-internal sealed record PdfUnit(PdfStaff Tab, PdfStaff? Notation);
+internal sealed record PdfUnit(PdfStaff Tab, PdfStaff? Notation)
+{
+    /// <summary>The lower staff of a grand staff whose upper staff is <see cref="Tab"/> (a piano's two hands, read into one track), or null.</summary>
+    public PdfStaff? Lower { get; init; }
+}
 
 /// <summary>One system: its page and place on the page (both 1-based), its tracks' staves top to bottom and its bar-line x positions.</summary>
 internal sealed record PdfSystem(int Page, int Number, List<PdfUnit> Units, List<double> BarXs, int NotationOnlyStaves)

@@ -9,10 +9,12 @@ using TabForge.Services.Project;
 
 namespace TabForge.Services.Import;
 
-// Owns: turning the bars a PDF import read into a song: tuning per track (a drum staff of GM numbers becomes a drum track), bars with time signature, tempo and section, beats fitted to
+// Owns: turning the bars a PDF import read into a song: tuning per track (a drum staff of GM numbers becomes a drum track, a grand staff a
+//   piano: its treble staves at the written pitch, its lower staff the second voice of a bar where both sound), bars with time signature,
+//   tempo, section and repeats, beats fitted to
 //   the bar (exact values when they add up, else placed by x and flagged), the budget and validation, and the review notice text.
 // Does not own: reading the PDF (PdfScoreImport and the readers it calls).
-// Tests: PdfImportTests.
+// Tests: PdfImportTests, PdfSheetSampleTests (the owner's Master of Puppets piano sheet).
 /// <summary>Builds the <see cref="SongProject"/> of a PDF import with the same bar and cell rules as the MIDI import.</summary>
 internal static class PdfSongBuilder
 {
@@ -45,6 +47,23 @@ internal static class PdfSongBuilder
             var system = systems.First(s => s.Units.Count > t);
             var tab = system.Units[t].Tab;
             var strings = tab.Ys.Length;
+            if (system.Units[t].Lower is not null)
+            {
+                // A grand staff is a piano: its written pitches on octave "strings", as a pitch-only track from Guitar Pro is (no fingering).
+                // Each staff keeps its own rhythm: the lower staff is the second voice of a bar where both sound, else the bar's one voice.
+                channel = GuitarProTrackConverter.NextMelodicChannel(channel);
+                Written(set, systems, bars, t);
+                var piano = BuildTrack(bars, t, GuitarProTrackConverter.PitchOnlyStrings, trackCount, channel, budget, review, keys: true);
+                var lower = BuildTrack(bars, t, GuitarProTrackConverter.PitchOnlyStrings, trackCount, channel, budget, review, keys: true, lower: true);
+                for (var b = 0; b < bars.Count; b++)
+                {
+                    if (!lower.Measures[b].Cells.Any(c => c.Notes.Count > 0)) continue;
+                    if (piano.Measures[b].Cells.Any(c => c.Notes.Count > 0)) piano.Measures[b].Voice2Cells = lower.Measures[b].Cells;
+                    else piano.Measures[b].Cells = lower.Measures[b].Cells;
+                }
+                project.Tracks.Add(piano);
+                continue;
+            }
             if (PdfPitchedTrack.IsPitched(bars, t))
             {
                 var clef = set.Pages[system.Page - 1].Raster?.ClefOf(tab).Clef ?? RasterClef.Treble;
@@ -128,21 +147,41 @@ internal static class PdfSongBuilder
         return notes.Count >= 8 && notes.Count(f => f.Fret is >= 27 and <= 87) >= 0.9 * notes.Count;
     }
 
-    private static TrackModel BuildTrack(List<PdfBar> bars, int t, int[] tuning, int trackCount, int channel, ImportBudget budget, List<PdfReviewItem> review,
-        bool drums = false)
+    /// <summary>A piano's treble staves at the written pitch: the picture's pitch reader gives a treble staff a guitar's pitch, an octave below
+    /// (a bass staff as written).</summary>
+    private static void Written(PdfPageSet set, List<PdfSystem> systems, List<PdfBar> bars, int t)
     {
-        var bass = !drums && tuning.Length <= 5 && tuning[^1] < 35;
-        var maxFret = bars.Where(b => b.Beats[t] is not null).SelectMany(b => b.Beats[t]!).SelectMany(b => b.Frets).Select(f => f.Fret).DefaultIfEmpty(0).Max();
+        foreach (var bar in bars)
+        {
+            var system = systems.FirstOrDefault(s => s.Page == bar.Page && s.Number == bar.System && s.Units.Count > t);
+            if (system is null) continue;
+            foreach (var (staff, beats) in new[] { (system.Units[t].Tab, bar.Beats[t]), (system.Units[t].Lower, bar.Lower.GetValueOrDefault(t)) })
+            {
+                if (staff is null || beats is null || set.Pages[system.Page - 1].Raster?.ClefOf(staff).Clef is not RasterClef.Treble) continue;
+                foreach (var beat in beats)
+                    for (var i = 0; i < beat.Frets.Count; i++)
+                        if (beat.Frets[i].Pitch > 0) beat.Frets[i] = beat.Frets[i] with { Pitch = beat.Frets[i].Pitch + 12 };
+            }
+        }
+    }
+
+    private static TrackModel BuildTrack(List<PdfBar> bars, int t, IReadOnlyList<int> tuning, int trackCount, int channel, ImportBudget budget, List<PdfReviewItem> review,
+        bool drums = false, bool keys = false, bool lower = false)
+    {
+        List<PdfBeat>? Beats(PdfBar bar) => lower ? bar.Lower.GetValueOrDefault(t) : bar.Beats[t];
+        var bass = !drums && !keys && tuning.Count <= 5 && tuning[^1] < 35;
+        var maxFret = bars.Select(Beats).Where(b => b is not null).SelectMany(b => b!).SelectMany(b => b.Frets).Select(f => f.Fret).DefaultIfEmpty(0).Max();
         var track = new TrackModel
         {
-            Name = trackCount > 1 ? $"Track {t + 1}" : drums ? "Drums" : bass ? "Bass" : "Guitar",
-            Kind = drums ? TrackKind.Drums : bass ? TrackKind.Bass : TrackKind.Guitar,
+            Name = trackCount > 1 ? $"Track {t + 1}" : drums ? "Drums" : bass ? "Bass" : keys ? "Piano" : "Guitar",
+            Kind = drums ? TrackKind.Drums : bass ? TrackKind.Bass : keys ? TrackKind.Keys : TrackKind.Guitar,
             StringTunings = tuning.ToList(),
-            NumberOfFrets = Math.Clamp(Math.Max(24, maxFret), 1, InputLimits.MaxFrets),
+            NumberOfFrets = Math.Clamp(Math.Max(keys ? 36 : 24, maxFret), 1, InputLimits.MaxFrets),
             MidiChannel = channel,
-            Measures = Enumerable.Range(1, bars.Count).Select(i => new MeasureModel { Number = i }).ToList(),
+            Measures = Enumerable.Range(1, bars.Count).Select(i => new MeasureModel { Number = i, Clef = keys ? Clefs.Treble : Clefs.Guitar }).ToList(),
         };
         if (bass) { track.MidiProgram = 33; track.InstrumentName = GeneralMidi.NameOf(33); }
+        if (keys) { track.MidiProgram = 0; track.InstrumentName = GeneralMidi.NameOf(0); }
         if (drums)
         {
             track.MidiProgram = 0;
@@ -152,7 +191,7 @@ internal static class PdfSongBuilder
         budget.AddMeasures(bars.Count);
         for (var b = 0; b < bars.Count; b++)
         {
-            var beats = bars[b].Beats[t];
+            var beats = Beats(bars[b]);
             var slots = MusicTime.BarSlots(bars[b].Numerator, bars[b].Denominator);
             if (beats is null || beats.All(beat => beat.IsRest))
             {
@@ -283,7 +322,7 @@ internal static class PdfSongBuilder
         return cells;
     }
 
-    /// <summary>Time signature changes, tempo changes and sections live on the bars of every track; a section also gets its marker.</summary>
+    /// <summary>Time signature changes, tempo changes, repeats and sections live on the bars of every track; a section also gets its marker.</summary>
     private static void ApplyBars(SongProject project, List<PdfBar> bars)
     {
         var running = project.Tempo;
@@ -302,6 +341,7 @@ internal static class PdfSongBuilder
                     measure.TimeSigDenom = bar.Denominator;
                 }
                 measure.TempoChange = change;
+                (measure.RepeatStart, measure.RepeatEnd) = (bar.RepeatStart, bar.RepeatEnd);
                 if (section is not null) measure.SectionName = section;
             }
             if (section is not null && project.Markers.Count < InputLimits.MaxMarkers)
