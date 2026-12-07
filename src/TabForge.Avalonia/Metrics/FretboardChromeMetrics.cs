@@ -16,8 +16,13 @@ public static class FretboardChromeMetrics
     public static Thickness PillBorder => new(1);
     public static Thickness NoBorder => new(0);
     public const double CloseMarginTop = 2, CloseMarginRight = 2;
-    /// <summary>The technique animation button under the close X: the gap between them, and its icon's opacity while the animation is off.</summary>
-    public const double MotionToggleGap = 4, MotionOffOpacity = 0.55;
+    /// <summary>
+    /// The legend's flat Scales and Modify tiles (icon beside the label) and its technique animation switch row: the icon size, the row's side padding,
+    /// the switch's height as a share of the row (and its largest height, in legend units), and the icon: a plucked string bending.
+    /// </summary>
+    public const double FlatTileIcon = 14, SwitchRowPadX = 6, SwitchShare = 0.62, SwitchMaxHeight = 16;
+    public const string MotionIconPath = "M0,7 L4,7 C6,7 6,2 9,2 C12,2 12,7 14,7 L18,7";
+    public const double MotionIconWidth = 15, MotionIconAspect = 1.4;
     public const double PanelWidth = 380, PanelMaxHeight = 560, PanelTitleSize = 14;
     /// <summary>The Fretboard settings window: the gap between footer buttons and the small-note label size.</summary>
     public const double FooterGap = 8, PreviewLabelSize = 11, PageTitleSize = 20, PageCardGap = 12;

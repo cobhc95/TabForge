@@ -60,6 +60,10 @@ public sealed partial class InstrumentPanelView : Control
     private const double LegendRowHeight = 18;
     /// <summary>The legend card: its title row, the room round its contents and its width.</summary>
     private const double LegendTitleHeight = 28, LegendCardPad = 12, LegendCardWidth = 180;
+    /// <summary>The legend with the technique animation switch: the room over its title, the title row, the flat Scales and Modify tiles and the switch row (board units),
+    /// chosen so the card keeps its height: 6 + 22 + 26 + 6 + 24 equals 12 + 28 + 44.</summary>
+    private const double LegendCompactTopPad = 6, LegendCompactTitleHeight = 22;
+    internal const double LegendFlatTileHeight = 26, LegendSwitchHeight = 24;
     /// <summary>The now, next and upcoming tiles share one row inside the card: each tile's height, the gap between tiles and its corner radius (board units).</summary>
     internal const double LegendTileHeight = 44, LegendTileRadius = 8;
     private const double LegendTileGap = 6;

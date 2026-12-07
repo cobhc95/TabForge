@@ -167,7 +167,7 @@ public sealed class FretboardTechniqueMotionTests
     }
 
     [AvaloniaFact]
-    public void TheButtonUnderTheFretboardsXTurnsTheAnimationOffAndOnAtOnce()
+    public void TheLegendsSwitchRowTurnsTheAnimationOffAndOnAtOnce()
     {
         var settings = new AppSettings();
         var saves = 0;
@@ -179,8 +179,11 @@ public sealed class FretboardTechniqueMotionTests
         window.Show();
         Dispatcher.UIThread.RunJobs();
         strip.Refresh();
-        var button = strip.GetLogicalDescendants().OfType<Button>().Single(b => b.Name == "FretboardTechniqueMotionButton");
+        var button = strip.GetLogicalDescendants().OfType<Button>().Single(b => b.Name == "FretboardTechniqueMotionSwitch");
+        var knob = strip.GetLogicalDescendants().OfType<TabForge.Avalonia.Platform.Controls.LargeSwitch>().Single();
         Assert.True(button.IsVisible);
+        Assert.True(knob.IsChecked);
+        Assert.DoesNotContain(strip.GetLogicalDescendants().OfType<Button>(), b => b.Name == "FretboardTechniqueMotionButton");   // the old button under the X is gone
         Assert.Contains(": on", ToolTip.GetTip(button) as string);
 
         button.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
@@ -189,6 +192,7 @@ public sealed class FretboardTechniqueMotionTests
         strip.Panel.Look = FretboardSettingsBinding.Look.From(settings);   // what the settings binding does on the save
         strip.Refresh();
         Assert.Contains(": off", ToolTip.GetTip(button) as string);
+        Assert.False(knob.IsChecked);
 
         button.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Assert.True(settings.Editing.FretboardTechniqueMotion);

@@ -39,7 +39,8 @@ public sealed class InstrumentPanelStrip : Grid
     private readonly ScorePreviewView _score;
     private readonly Button _scales = ScalesButton();
     private readonly Button _customize = CustomizeButton();
-    private readonly Button _motionToggle = MotionToggle();
+    private readonly LargeSwitch _motionKnob = new() { IsHitTestVisible = false, Focusable = false };
+    private readonly Button _motionSwitch;
 
     /// <summary>What the Customize button does: the window host opens the Fretboard settings window. Null leaves the button doing nothing.</summary>
     internal Action? CustomizeRequested { get; set; }
@@ -57,7 +58,13 @@ public sealed class InstrumentPanelStrip : Grid
     internal (Func<AppSettings?> Settings, Action Save)? NoteColourStore
     {
         get => _legendRows.Store;
-        set { _legendRows.Store = value; _legendRows.Place(); }
+        set
+        {
+            _legendRows.Store = value;
+            Panel.ShowsMotionSwitch = value is not null;   // only a strip that can save the setting lists the animation switch in its legend
+            Panel.InvalidateVisual();
+            _legendRows.Place();
+        }
     }
     private readonly Func<AvaloniaPlaybackSession?> _activePlayback;
     private readonly FretboardContextMenu? _contextMenu;
@@ -94,11 +101,12 @@ public sealed class InstrumentPanelStrip : Grid
         _legendToggle = new FretboardLegendToggle(() => NoteColourStore);
         _scalesLayer.Children.Add(_legendToggle);
         _customize.Click += (_, _) => CustomizeRequested?.Invoke();
-        _motionToggle.Click += (_, _) => FlipTechniqueMotion();
+        _motionSwitch = MotionSwitch(_motionKnob);
+        _motionSwitch.Click += (_, _) => FlipTechniqueMotion();
+        _scalesLayer.Children.Add(_motionSwitch);
         Children.Add(Panel);
         Children.Add(_scalesLayer);
         Children.Add(CloseButton(close));
-        Children.Add(_motionToggle);
         score.CursorChanged += Refresh;
         score.ZoomChanged += ApplyScoreTextScale;
         Panel.NotePicked += OnNotePicked;
@@ -274,6 +282,7 @@ public sealed class InstrumentPanelStrip : Grid
         PlaceCustomizeButton();
         PlaceLegendToggle();
         _legendRows.Place();
+        ShowMotionSwitch();
         return size;
     }
 
@@ -339,23 +348,35 @@ public sealed class InstrumentPanelStrip : Grid
         PlaceCustomizeButton();
         PlaceLegendToggle();
         _legendRows.Place();
-        ShowMotionToggle();
+        ShowMotionSwitch();
     }
 
-    /// <summary>The technique animation button under the X: shown on a fretboard with a track, lit while the strings move with bends, vibrato and the bar.</summary>
-    private void ShowMotionToggle()
+    /// <summary>The technique animation switch row at the bottom of the fretboard's legend: shown with a track, its switch on while the strings move with bends, vibrato and the bar.</summary>
+    private void ShowMotionSwitch()
     {
-        _motionToggle.IsVisible = _track is not null && Panel.Kind == InstrumentPanelKind.Fretboard && NoteColourStore is not null;
+        var bounds = Panel.MotionSwitchBounds();
+        _motionSwitch.IsVisible = bounds is not null && _track is not null;
         var on = Panel.Look.TechniqueMotion;
-        var label = on ? "Animate bends, vibrato and the tremolo bar: on (click to keep the strings still)" : "Animate bends, vibrato and the tremolo bar: off (click to turn on)";
-        ToolTip.SetTip(_motionToggle, label);
-        global::Avalonia.Automation.AutomationProperties.SetName(_motionToggle, "Animate bends, vibrato and the tremolo bar");
-        var glyph = (Path)_motionToggle.Content!;
-        glyph[!Shape.StrokeProperty] = new DynamicResourceExtension(on ? "IconActiveBrush" : "IconDefaultBrush");
-        glyph.Opacity = on ? 1 : FretboardChromeMetrics.MotionOffOpacity;
-        _motionToggle.ClearValue(Button.BackgroundProperty);
-        if (on) _motionToggle[!Button.BackgroundProperty] = new DynamicResourceExtension("Panel2Brush");
-        else _motionToggle.Background = AvaloniaPalette.TransparentBrush;
+        _motionKnob.IsChecked = on;
+        ToolTip.SetTip(_motionSwitch, on ? "Animate bends, vibrato and the tremolo bar: on (click to keep the strings still)" : "Animate bends, vibrato and the tremolo bar: off (click to turn on)");
+        if (bounds is not { } b) return;
+        var row = b.Rect;
+        _motionSwitch.Width = row.Width;
+        _motionSwitch.Height = row.Height;
+        _motionSwitch.CornerRadius = new CornerRadius(InstrumentPanelView.LegendTileRadius * b.Unit);
+        _motionSwitch.FontSize = FretboardChromeMetrics.PillFontSize * b.Unit;
+        _motionSwitch.WithPadding(FretboardChromeMetrics.SwitchRowPadX * b.Unit, 0);
+        var content = (DockPanel)_motionSwitch.Content!;
+        var icon = (Viewbox)content.Children[0];
+        icon.Width = FretboardChromeMetrics.MotionIconWidth * b.Unit;
+        icon.Height = icon.Width / FretboardChromeMetrics.MotionIconAspect;   // the bending string is wider than it is tall
+        icon.WithMargin(0, 0, FretboardChromeMetrics.PillIconGap * b.Unit, 0);
+        ((TextBlock)content.Children[2]).FontSize = FretboardChromeMetrics.PillFontSize * b.Unit;
+        var knob = (Viewbox)content.Children[1];
+        knob.Height = Math.Min(row.Height * FretboardChromeMetrics.SwitchShare, FretboardChromeMetrics.SwitchMaxHeight * b.Unit);
+        knob.Width = knob.Height * LargeSwitch.TrackWidth / LargeSwitch.TrackHeight;
+        Canvas.SetLeft(_motionSwitch, row.X);
+        Canvas.SetTop(_motionSwitch, row.Y);
     }
 
     /// <summary>Turns the technique animation off or on for every fretboard and saves; the settings change comes back through Refresh.</summary>
@@ -383,7 +404,7 @@ public sealed class InstrumentPanelStrip : Grid
         if (Panel.ActionTileBounds() is { } tiles)
         {
             Canvas.SetRight(_scales, double.NaN);
-            Place(_scales, tiles.Scales, tiles.Unit);
+            Place(_scales, tiles.Scales, tiles.Unit, Panel.LegendActionsFlat);
             return;
         }
         FitButton(_scales, null, 1);
@@ -397,7 +418,7 @@ public sealed class InstrumentPanelStrip : Grid
     {
         var tiles = Panel.ActionTileBounds();
         _customize.IsVisible = tiles is not null && _track is not null && !Panel.LegendMinimised;
-        if (tiles is { } both) Place(_customize, both.Customize, both.Unit);
+        if (tiles is { } both) Place(_customize, both.Customize, both.Unit, Panel.LegendActionsFlat);
     }
 
     // The legend's minimise / restore button: beside the title while open, a round button while minimised; hidden on the drum map.
@@ -411,29 +432,34 @@ public sealed class InstrumentPanelStrip : Grid
         Canvas.SetTop(_legendToggle, b.Rect.Y - reach);
     }
 
-    private static void Place(Button button, UiRect tile, double unit)
+    private static void Place(Button button, UiRect tile, double unit, bool flat)
     {
-        FitButton(button, tile, unit);
+        FitButton(button, tile, unit, flat);
         Canvas.SetLeft(button, tile.X);
         Canvas.SetTop(button, tile.Y);
     }
 
-    // A legend tile (icon over label, the colour tiles' height and corners, its icon and text at the legend's unit) or the corner pill (icon beside label).
-    private static void FitButton(Button button, UiRect? tile, double unit)
+    // A legend tile (icon over label, the colour tiles' height and corners, its icon and text at the legend's unit), a flat legend tile (icon beside label, while the
+    // legend lists the animation switch) or the corner pill (icon beside label).
+    private static void FitButton(Button button, UiRect? tile, double unit, bool flat = false)
     {
         var content = (StackPanel)button.Content!;
         var icon = (Viewbox)content.Children[0];
-        content.Orientation = tile is null ? Orientation.Horizontal : Orientation.Vertical;
+        var beside = tile is null || flat;
+        content.Orientation = beside ? Orientation.Horizontal : Orientation.Vertical;
         content.HorizontalAlignment = HorizontalAlignment.Center;
         content.VerticalAlignment = VerticalAlignment.Center;
-        var size = tile is null ? FretboardChromeMetrics.PillIcon : FretboardChromeMetrics.TileIcon * unit;
+        var size = tile is null ? FretboardChromeMetrics.PillIcon : (flat ? FretboardChromeMetrics.FlatTileIcon : FretboardChromeMetrics.TileIcon) * unit;
         icon.Width = icon.Height = size;
         if (tile is null) icon.WithMargin(0, 0, FretboardChromeMetrics.PillIconGap, 0);
+        else if (flat) icon.WithMargin(0, 0, FretboardChromeMetrics.PillIconGap * unit, 0);
         else icon.WithMargin(0, 0, 0, FretboardChromeMetrics.TileIconGap * unit);
         button.FontSize = ((TextBlock)content.Children[1]).FontSize = FretboardChromeMetrics.PillFontSize * (tile is null ? 1 : unit);
         button.Width = tile?.Width ?? FretboardChromeMetrics.PillWidth;
         button.Height = tile?.Height ?? FretboardChromeMetrics.PillHeight;
-        button.CornerRadius = new CornerRadius(tile is { } t ? t.Height * InstrumentPanelView.LegendTileRadius / InstrumentPanelView.LegendTileHeight : FretboardChromeMetrics.PillRadius);
+        button.CornerRadius = new CornerRadius(tile is { } t
+            ? (flat ? InstrumentPanelView.LegendTileRadius * unit : t.Height * InstrumentPanelView.LegendTileRadius / InstrumentPanelView.LegendTileHeight)
+            : FretboardChromeMetrics.PillRadius);
     }
 
     private static Button CustomizeButton()
@@ -479,17 +505,35 @@ public sealed class InstrumentPanelStrip : Grid
         return button;
     }
 
-    // A plucked string bending: the technique animation's button, the close button's size, under it.
-    private static Button MotionToggle()
+    /// <summary>
+    /// The legend's last row: a plucked string bending (the technique animation's icon), "Animate techniques", and an on/off switch at the right that shows the setting.
+    /// The whole row is the button; the switch only shows the state. Sized and placed by <see cref="ShowMotionSwitch"/>.
+    /// </summary>
+    private static Button MotionSwitch(LargeSwitch knob)
     {
-        var glyph = new Path { Data = Geometry.Parse("M0,7 L4,7 C6,7 6,2 9,2 C12,2 12,7 14,7 L18,7"), Width = 14, Height = 9, Stretch = Stretch.Uniform,
-            StrokeThickness = 1.4, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round };
+        var glyph = new Path { Data = Geometry.Parse(FretboardChromeMetrics.MotionIconPath), StrokeThickness = FretboardChromeMetrics.PillStroke,
+            StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round };
+        glyph[!Shape.StrokeProperty] = new DynamicResourceExtension("IconActiveBrush");
+        var icon = new Viewbox { Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center, Child = glyph };
+        var track = new Viewbox { Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center, Child = knob };
+        var label = new TextBlock { Text = "Animate techniques", FontWeight = FontWeight.Normal, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        label[!TextBlock.ForegroundProperty] = new DynamicResourceExtension("TextBrush");
+        DockPanel.SetDock(icon, Dock.Left);
+        DockPanel.SetDock(track, Dock.Right);
         var button = new Button
         {
-            Name = "FretboardTechniqueMotionButton", Content = glyph, Width = 20, Height = 20, MinWidth = 20, MinHeight = 20,
-            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, IsVisible = false,
-            BorderThickness = FretboardChromeMetrics.NoBorder, Focusable = false, CornerRadius = new CornerRadius(4),
-        }.WithPadding(0, 0).WithMargin(0, FretboardChromeMetrics.CloseMarginTop + 20 + FretboardChromeMetrics.MotionToggleGap, FretboardChromeMetrics.CloseMarginRight, 0);
+            Name = "FretboardTechniqueMotionSwitch", IsVisible = false, Focusable = false, BorderThickness = FretboardChromeMetrics.PillBorder,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Center,
+            Content = new DockPanel { LastChildFill = true, Children = { icon, track, label } },
+        };
+        global::Avalonia.Automation.AutomationProperties.SetName(button, "Animate bends, vibrato and the tremolo bar");
+        button[!BackgroundProperty] = new DynamicResourceExtension("Panel2Brush");
+        button[!Border.BorderBrushProperty] = new DynamicResourceExtension("BorderSoftBrush");
+        TabForge.Avalonia.Platform.HoverShade.Attach(button, hovered =>
+        {
+            if (hovered) button.Background = TabForge.Avalonia.Platform.HoverShade.Brush(button);
+            else button[!BackgroundProperty] = new DynamicResourceExtension("Panel2Brush");
+        });
         return button;
     }
 

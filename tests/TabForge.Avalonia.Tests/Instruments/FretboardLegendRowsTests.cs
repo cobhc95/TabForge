@@ -53,18 +53,41 @@ public class FretboardLegendRowsTests
     }
 
     [AvaloniaFact]
-    public void ScalesAndModifyAreTwoTilesUnderTheColourTilesWithTheirHeightAndEdges()
+    public void ScalesAndModifyAreTwoFlatTilesUnderTheColourTilesWithTheirEdgesAndTheSwitchRowUnderThem()
     {
         var (strip, window) = Open(lookAhead: true);
         var colours = FretNoteColours.Roles.Select(r => strip.Panel.LegendRowBounds(r)!.Value).ToArray();
         var (scales, modify, _) = strip.Panel.ActionTileBounds()!.Value;
-        Assert.Equal(colours[0].Height, scales.Height, 6);
+        Assert.True(scales.Height < colours[0].Height * 0.75, "flat tiles make room for the switch row");
+        Assert.True(strip.Panel.LegendActionsFlat);
         Assert.Equal(scales.Height, modify.Height, 6);
+        var row = strip.Panel.MotionSwitchBounds()!.Value.Rect;
+        Assert.True(row.Y >= scales.Bottom - 0.01);
+        Assert.Equal(scales.X, row.X, 6);
+        Assert.Equal(modify.Right, row.Right, 6);
         Assert.Equal(scales.Y, modify.Y, 6);
         Assert.True(scales.Y >= colours[0].Bottom - 0.01 && modify.X >= scales.Right - 0.01);
         Assert.Equal(colours[0].X, scales.X, 6);                       // the row's left edge ...
         Assert.Equal(colours[2].Right, modify.Right, 6);               // ... and right edge are the colour tiles'
         Assert.Equal(scales.Width, strip.ScalesAnchor.Width, 6);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void WithoutASettingsStoreTheLegendKeepsTallTilesAndNoSwitchRow()
+    {
+        var score = new ScorePreviewView();
+        score.Show(new TabForge.Documents.SongDocument(() => null) { Project = DemoSongFactory.Create() });
+        var strip = new InstrumentPanelStrip(score);
+        strip.Panel.Look = FretboardSettingsBinding.Look.From(new AppSettings { Editing = new EditingSettings { PreviewNotesEnabled = true } });
+        var window = new Window { Width = 1300, Height = 260, Content = strip };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        var (scales, _, _) = strip.Panel.ActionTileBounds()!.Value;
+        Assert.Equal(strip.Panel.LegendRowBounds(FretNoteRole.Now)!.Value.Height, scales.Height, 6);
+        Assert.Null(strip.Panel.MotionSwitchBounds());
+        Assert.False(strip.Panel.LegendActionsFlat);
         window.Close();
     }
 
@@ -82,8 +105,8 @@ public class FretboardLegendRowsTests
             Assert.True(scales.Bottom <= strip.Panel.Bounds.Height + 0.5, "the legend stays inside the pane at every height");
             var board = strip.Panel.LegendBoard();   // the whole neck: wood and binding, not just the string span
             var scale = strip.Panel.FretboardScale();
-            var cardTop = strip.Panel.LegendRowBounds(FretNoteRole.Now)!.Value.Y - 40 * unit;   // the card's padding (12) and title (28) above the tiles
-            var cardBottom = scales.Bottom + 12 * unit;                                         // and its padding under the Scales and Modify tiles
+            var cardTop = strip.Panel.LegendRowBounds(FretNoteRole.Now)!.Value.Y - 28 * unit;   // the card's trimmed padding (6) and title (22) above the tiles
+            var cardBottom = strip.Panel.MotionSwitchBounds()!.Value.Rect.Bottom + 12 * unit;  // and its padding under the animation switch row
             Assert.Equal(board.Y * scale, cardTop, 1);
             Assert.Equal(board.Bottom * scale, cardBottom, 1);                                  // the card is exactly as tall as the board
             heights.Add(strip.Panel.LegendRowBounds(FretNoteRole.Now)!.Value.Height / strip.Panel.FretboardScale());

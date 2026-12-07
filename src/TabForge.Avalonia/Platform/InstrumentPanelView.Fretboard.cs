@@ -270,24 +270,57 @@ public sealed partial class InstrumentPanelView
     /// The legend card's frame beside the board. Unit: 1 at the design size, smaller when the board is shorter so the card never grows taller than the board (never below
     /// <see cref="LegendMinUnit"/>); it sizes the text, the width and the gaps. TileH: the height of the colour tiles and of the Scales and Modify tiles, which also takes up any height the board has beyond the
     /// design size, so the card is as tall as the board at every size. Left and Top: the card's edges, bottom-aligned with the board and never above the board's top strip.
+    /// TilesTop: the colour tiles' top edge. ActionH and SwitchH: the Scales and Modify tiles' height and the animation switch row's.
     /// </summary>
-    private readonly record struct LegendBox(double Unit, double Left, double Top, double TileH, double Height)
-    {
-        public double TilesTop(double pad, double title) => Top + (pad + title) * Unit;
-    }
+    private readonly record struct LegendBox(double Unit, double Left, double Top, double TileH, double Height, double TilesTop, double ActionH, double SwitchH);
 
     private LegendBox LegendFrame(UiRect board)
     {
-        var design = LegendTitleHeight + LegendRowsHeight + (ShowsLegendActions ? LegendScalesGap + LegendTileHeight : 0) + 2 * LegendCardPad;
+        var motion = MotionRow;
+        var design = LegendTopPad + LegendTitle + LegendRowsHeight + (ShowsLegendActions ? LegendScalesGap + LegendActionHeight : 0)
+            + (motion ? LegendTileGap + LegendSwitchHeight : 0) + LegendCardPad;
         var unit = Math.Clamp(board.Height / design, LegendMinUnit, 1);
-        var stretch = Math.Max(0, board.Height - design * unit) / 2;   // the board's spare height, shared by the two tile rows
-        var height = design * unit + 2 * stretch;
-        return new LegendBox(unit, board.Right + LegendGap - LegendCardPad, Math.Max(LegendTopMinimum, board.Bottom - height), LegendTileHeight * unit + stretch, height);
+        var rows = motion ? 3 : 2;   // the board's spare height, shared by the tile rows (and the switch row)
+        var stretch = Math.Max(0, board.Height - design * unit) / rows;
+        var height = design * unit + rows * stretch;
+        var top = Math.Max(LegendTopMinimum, board.Bottom - height);
+        var tile = LegendTileHeight * unit + stretch;
+        return new LegendBox(unit, board.Right + LegendGap - LegendCardPad, top, tile, height, top + (LegendTopPad + LegendTitle) * unit,
+            motion ? LegendActionHeight * unit + stretch : tile, LegendSwitchHeight * unit + stretch);
     }
+
+    /// <summary>
+    /// True when the legend ends in the switch that turns the technique animation off and on: a fretboard legend with Scales and Modify, in a panel that can save the
+    /// setting (<see cref="ShowsMotionSwitch"/>). The card then has a smaller gap over its title and flat Scales and Modify tiles, so it keeps its height.
+    /// </summary>
+    private bool MotionRow => ShowsMotionSwitch && ShowsLegendActions && _kind == InstrumentPanelKind.Fretboard;
+
+    /// <summary>Set by the strip when it can save the technique animation setting: the legend then ends in its switch row.</summary>
+    internal bool ShowsMotionSwitch { get; set; }
+
+    // The legend's room over its title, the title row's height and the Scales and Modify tiles' height: smaller while the switch row is listed.
+    private double LegendTopPad => MotionRow ? LegendCompactTopPad : LegendCardPad;
+    private double LegendTitle => MotionRow ? LegendCompactTitleHeight : LegendTitleHeight;
+    private double LegendActionHeight => MotionRow ? LegendFlatTileHeight : LegendTileHeight;
+
+    /// <summary>True while Scales and Modify are flat tiles (icon beside the label) to make room for the switch row.</summary>
+    internal bool LegendActionsFlat => HasLegend && !_look.LegendMinimised && MotionRow;
 
     /// <summary>Where the Scales and Modify tiles start: under the colour tiles and the recent row, when it is listed.</summary>
     private double LegendActionsTop(LegendBox box) =>
-        box.TilesTop(LegendCardPad, LegendTitleHeight) + box.TileH + (_look.PreviewPrevious ? LegendRowHeight * box.Unit : 0) + LegendScalesGap * box.Unit;
+        box.TilesTop + box.TileH + (_look.PreviewPrevious ? LegendRowHeight * box.Unit : 0) + LegendScalesGap * box.Unit;
+
+    /// <summary>The technique animation switch row under Scales and Modify, as wide as they are together, in panel coordinates, and the legend unit in
+    /// real pixels; null when it is not listed.</summary>
+    public (UiRect Rect, double Unit)? MotionSwitchBounds()
+    {
+        if (!HasLegend || _look.LegendMinimised || !MotionRow) return null;
+        var s = LegendScale();
+        var box = LegendFrame(LegendBoard());
+        var y = LegendActionsTop(box) + box.ActionH + LegendTileGap * box.Unit;
+        var (x, w) = LegendTileSpan(box.Left, 0, 1, box.Unit);
+        return (new UiRect(x * s, y * s, w * s, box.SwitchH * s), box.Unit * s);
+    }
 
     // The legend never shrinks below this fraction of its design size, so its names stay readable.
     private const double LegendMinUnit = 0.45;
@@ -301,14 +334,14 @@ public sealed partial class InstrumentPanelView
         var box = LegendFrame(board);
         var (u, left, top) = (box.Unit, box.Left, box.Top);
         var x = left + LegendCardPad * u;        // the content's left edge
-        var y0 = top + LegendCardPad * u;        // the content's top edge
+        var y0 = top + LegendTopPad * u;         // the content's top edge
         // The card: rounded, with its title over a thin rule; the colour tiles and the Scales and Modify tiles sit inside it.
         d.Rect(ink("FretboardCardFill"), new UiStroke(ink("FretboardCardStroke"), 1), left, top, LegendCardWidth * u, box.Height, 8 * u);
         var title = d.Text("Legend", Font, 12.5 * u, ink("FretboardCardTitle"), d.PixelsPerDip, weight: 600);
-        d.DrawText(title, x + 2 * u, y0 + (LegendTitleHeight * u - title.Height) / 2 - 2 * u);
-        d.Line(new UiStroke(ink("FretboardCardStroke"), 1), left + 6 * u, y0 + (LegendTitleHeight - 3) * u, left + (LegendCardWidth - 6) * u, y0 + (LegendTitleHeight - 3) * u);
+        d.DrawText(title, x + 2 * u, y0 + (LegendTitle * u - title.Height) / 2 - 2 * u);
+        d.Line(new UiStroke(ink("FretboardCardStroke"), 1), left + 6 * u, y0 + (LegendTitle - 3) * u, left + (LegendCardWidth - 6) * u, y0 + (LegendTitle - 3) * u);
         var tiles = rows.Length - (_look.PreviewPrevious ? 1 : 0);
-        var ty = y0 + LegendTitleHeight * u;
+        var ty = box.TilesTop;
         var inner = (box.TileH - LegendTileHeight * u) / 2;   // a taller tile keeps its dot and name centred
         for (var i = 0; i < tiles; i++)
         {
@@ -385,7 +418,7 @@ public sealed partial class InstrumentPanelView
         var s = LegendScale();
         var box = LegendFrame(board);
         var (x, w) = LegendTileSpan(box.Left, row, _look.PreviewHorizon < 0 ? 1 : 3, box.Unit);
-        return new UiRect(x * s, box.TilesTop(LegendCardPad, LegendTitleHeight) * s, w * s, box.TileH * s);
+        return new UiRect(x * s, box.TilesTop * s, w * s, box.TileH * s);
     }
 
     /// <summary>Where the Scales and Modify buttons go on a fretboard: two tiles in one row under the colour tiles, the same height and corners, in panel coordinates, and the size of one legend unit
@@ -397,7 +430,7 @@ public sealed partial class InstrumentPanelView
         var s = LegendScale();
         var box = LegendFrame(board);
         var y = LegendActionsTop(box) * s;
-        UiRect Tile(int index) { var (x, w) = LegendTileSpan(box.Left, index, 2, box.Unit); return new UiRect(x * s, y, w * s, box.TileH * s); }
+        UiRect Tile(int index) { var (x, w) = LegendTileSpan(box.Left, index, 2, box.Unit); return new UiRect(x * s, y, w * s, box.ActionH * s); }
         return (Tile(0), Tile(1), box.Unit * s);
     }
 
@@ -424,6 +457,6 @@ public sealed partial class InstrumentPanelView
             return (new UiRect(left * s, (cardBottom - LegendRestoreSize * u) * s, LegendRestoreSize * u * s, LegendRestoreSize * u * s), true, u * s);
         }
         var size = LegendMinimiseSize * u;
-        return (new UiRect((left + LegendCardWidth * u - 6 * u - size) * s, (top + LegendCardPad * u + (LegendTitleHeight * u - size) / 2 - 1.5 * u) * s, size * s, size * s), false, u * s);
+        return (new UiRect((left + LegendCardWidth * u - 6 * u - size) * s, (top + LegendTopPad * u + (LegendTitle * u - size) / 2 - 1.5 * u) * s, size * s, size * s), false, u * s);
     }
 }
