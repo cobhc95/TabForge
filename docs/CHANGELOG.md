@@ -46,6 +46,9 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ### Fixed
 
+- The score no longer leaves a wide empty gap after the clef, key and time signature at the start of a song or line: the room after them is now the signatures' own width plus a normal bar's spacing, and a bar widened to fill its line gives the extra width to the notes. In a typical first bar the first note moved from about 171 to 120 px after the barline.
+- A single click on the score selects one place, never several bars: when the score scrolled under a pointer that did not move (a page turn while playing, near the bottom of the view), the click was taken for a drag. Only moving the mouse with the button held selects a range.
+- Windows: the title bar no longer shows a second title and a second set of minimise, maximise and close buttons over TabForge's own; Avalonia 12 had started drawing its own in the main window.
 - File > Open (or Open in current tab) with several files chosen keeps them all: the first takes the current tab and the others open in new tabs, instead of only one staying open.
 - After an undo, the Track output window changes the track as it is now and closes when the track is gone; before, its change could be lost on a track the undo had replaced.
 - The Mixer keeps its normal size when the UI scale changes while it is maximised.
