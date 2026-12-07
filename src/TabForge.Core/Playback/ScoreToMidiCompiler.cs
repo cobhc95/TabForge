@@ -56,6 +56,8 @@ internal sealed partial class ScoreToMidiCompiler
         public int CurveEndIndex = -1;
         /// <summary>Wheel offset the note holds at its written end (a bend, pre-bend or held slide): a tie continuation starts from it.</summary>
         public double HeldSemitones;
+        /// <summary>The part of <see cref="HeldSemitones"/> the fretting finger holds (a bend, not a slide): the string motion of a tie continuation starts from it.</summary>
+        public double HeldFinger;
         /// <summary>Where the note ends as written, before dead / palm-mute / staccato cuts: a tie that follows from there is still contiguous.</summary>
         public double WrittenEndMs;
         /// <summary>The fretboard's view of the latest slide (-1 = none): the fret it lands on and its glide. It is handed to its owner (the note, or the

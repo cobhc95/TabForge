@@ -35,6 +35,7 @@ internal sealed partial class ScoreToMidiCompiler
         double onset, double length, int device, int channel, int trackIndex, double baseSemitones, int joinIndex, bool tiedContinuation, out double endSemitones)
     {
         endSemitones = baseSemitones;
+        _motionEndFinger = _motionBaseFinger;
         // A technique a map covers (or one the export skips) sends no wheel of its own: the rule is the whole message.
         var effectTechniques = new HashSet<string>(techniques, StringComparer.Ordinal);
         var bendCovered = ArticulationSuppressed(TechniqueNames.Bend);
@@ -71,6 +72,8 @@ internal sealed partial class ScoreToMidiCompiler
         var vibratoRate = note.VibratoSpeed ?? _opt.VibratoSpeedHz;
         var slideInDuration = _slideInLeadMs > 0 ? _slideInLeadMs : Math.Max(1, Math.Min(120, duration * 0.25));
         // The reference slides in from ~3 frets, falls/rises ~5, progressively from 25% of the note
+        _motionScratch.Clear();
+        var moves = false;
 
         foreach (var at in times)
         {
@@ -81,10 +84,11 @@ internal sealed partial class ScoreToMidiCompiler
             // A tie continuation keeps the wheel where the chain was bent: its own bend points are
             // absolute against the fretted pitch and replace the held value from their first point;
             // without points of its own it simply holds the joined value.
-            var semitones = tiedContinuation && bendPoints.Length > 0 && fraction >= bendPoints[0].Fraction
-                ? ownBend
-                : ownBend + baseSemitones;
-            if (whammyPoints.Length > 0) semitones += BendAt(whammyPoints, fraction, eased: false);   // the tremolo bar runs in straight lines
+            var ownCurve = tiedContinuation && bendPoints.Length > 0 && fraction >= bendPoints[0].Fraction;
+            var semitones = ownCurve ? ownBend : ownBend + baseSemitones;
+            var finger = ownCurve ? ownBend : ownBend + _motionBaseFinger;   // the string's own bend, without a held slide's offset
+            var bar = 0.0;
+            if (whammyPoints.Length > 0) bar += BendAt(whammyPoints, fraction, eased: false);   // the tremolo bar runs in straight lines
 
             // A target slide, a fretted bend and a separate slide ornament can coexist; each is
             // expressed as a delta around the note's imported sounding pitch.
@@ -93,10 +97,22 @@ internal sealed partial class ScoreToMidiCompiler
             if (tremBar)
             {
                 if (whammyPoints.Length == 0)
-                    semitones += TremBarAt(techniques, fraction);
+                    bar += TremBarAt(techniques, fraction);
             }
+            semitones += bar;
             semitones += SlideOrnamentSemitones(effectTechniques, at - onset, fraction, slideInDuration);
-            if (vibrato && at < end) semitones += VibratoSemitones(at, end, vibratoStart, vibratoDepth, vibratoRate);
+            if (vibrato && at < end)
+            {
+                var wobble = VibratoSemitones(at, end, vibratoStart, vibratoDepth, vibratoRate);
+                semitones += wobble;
+                finger += wobble;
+            }
+            if (_motionOwner is not null)
+            {
+                _motionScratch.Add(new StringMotionSample(at, (float)finger, (float)bar));
+                moves |= finger != 0 || bar != 0;
+            }
+            if (Math.Abs(at - end) < 0.001) _motionEndFinger = finger;
 
             // All generated curves return to the unbent sounding pitch, even when the imported
             // bend holds its peak through the written note end. A tie continuation starts from
@@ -109,7 +125,37 @@ internal sealed partial class ScoreToMidiCompiler
             var written = WriteCurveWheel(PitchWheelForSemitones(semitones), at, onset, joinIndex, device, channel, trackIndex);
             if (Math.Abs(at - end) < 0.001) resetIndex = written;
         }
+        if (moves && _motionOwner is { } owner)
+        {
+            var motion = owner.Motion ??= new List<StringMotionSample>(_motionScratch.Count);
+            foreach (var sample in _motionScratch)
+                if (motion.Count == 0 || sample.Ms >= motion[^1].Ms) motion.Add(sample);   // a tie's link follows on in song time
+        }
         return resetIndex;
+    }
+
+    // The string motion of the curve being written: the note it belongs to (null writes none), the finger's held bend it starts from, and the
+    // finger's bend at its end (a tie continuation starts there). Set around each EmitPitchExpression call.
+    private NoteEvent? _motionOwner;
+    private double _motionBaseFinger, _motionEndFinger;
+    private readonly List<StringMotionSample> _motionScratch = new();
+
+    /// <summary>Writes the pitch curve of <paramref name="note"/> as <see cref="EmitPitchExpression"/> does, recording the string's motion on <paramref name="owner"/>.</summary>
+    private int EmitPitchExpressionFor(NoteEvent owner, double baseFinger, out double endFinger, TabNote note, TabCell cell, HashSet<string> techniques, int midi, int? slideTarget,
+        double onset, double length, int device, int channel, int trackIndex, double baseSemitones, int joinIndex, bool tiedContinuation, out double endSemitones)
+    {
+        _motionOwner = owner;
+        _motionBaseFinger = baseFinger;
+        try
+        {
+            return EmitPitchExpression(note, cell, techniques, midi, slideTarget, onset, length, device, channel, trackIndex, baseSemitones, joinIndex, tiedContinuation, out endSemitones);
+        }
+        finally
+        {
+            endFinger = _motionEndFinger;
+            _motionOwner = null;
+            _motionBaseFinger = 0;
+        }
     }
 
     // Standard slide: hold the fretted pitch, then move to the target in the last part of the note.

@@ -6,6 +6,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ### Added
 
+- The fretboard's strings move with the techniques you hear: a bend pushes the string aside at the fret as far as its pitch rises (and back on the release), vibrato shakes it at its own speed and depth, and a tremolo bar dive lets every string sway loosely until the bar comes back. The movement follows the same pitch curve the audio plays. On by default; the new button under the fretboard's X turns it off and on at once, and Fretboard settings > Strings > "Animate bends, vibrato and the tremolo bar" holds the same switch.
 - Every colour picker has an Opacity slider: any colour can be made see-through, from 0 to 100%. Colours you have not changed keep exactly the opacity they had. A ready-made swatch keeps the opacity you chose, and the code box takes #AARRGGBB. The playing bar, beat highlight, note glows, transport glows, fretboard note colours and the custom scale colour all honour it.
 
 ### Changed

@@ -62,6 +62,10 @@ public static partial class SettingsCatalog
                 FretboardStyles.VibrationLevels, "How far a sounding string swings. Mild by default; Off keeps every string still.", "fretboard string vibration shake swing off mild medium strong"),
             Choice(Fretboard, "Appearance","fretboard.vibrationspeed", "String vibration speed", v => ed.FretboardVibrationSpeed = v, () => ed.FretboardVibrationSpeed,
                 FretboardStyles.VibrationSpeeds, "How quickly a sounding string swings.", "fretboard string vibration speed slow normal fast"),
+            Bool(Fretboard, "Appearance","fretboard.techniquemotion", "Animate bends, vibrato and the tremolo bar", v => ed.FretboardTechniqueMotion = v, () => ed.FretboardTechniqueMotion,
+                "While a song plays, a bent string is pushed aside at the fret as far as its pitch rises, vibrato shakes it at the speed you hear, "
+                + "and a tremolo bar dive lets every string sway loosely until the bar comes back. On by default; the button under the fretboard's X turns it off and on.",
+                "fretboard animate animation technique bend vibrato whammy tremolo bar dive dip string move physical"),
             Bool(Fretboard, "Appearance","fretboard.stringnumbers", "Show string numbers", v => ed.FretboardStringNumbers = v, () => ed.FretboardStringNumbers,
                 "Number the strings in the gutter left of the nut.", "fretboard string numbers labels gutter"),
             Bool(Fretboard, "Appearance","fretboard.techniquetags", "Show technique labels", v => ed.FretboardTechniqueTags = v, () => ed.FretboardTechniqueTags,

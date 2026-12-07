@@ -53,6 +53,7 @@ public sealed partial class InstrumentPanelView
     private void DrawFretboard(IDrawContext d, Func<string, UiColor> ink)
     {
         var layout = FretboardLayout();
+        (_lastStringGap, _lastStrings) = (layout.StringGap, layout.Strings);   // the technique movement's units, for the frames between paints
         var scene = new FretboardScene(d, ink, layout, _look.Style, FretInput.Bass, _assets, _inlays, _look.MarkerBrightness);
         var cached = DrawCachedBoard(d, ink, layout);
         if (!cached)
@@ -64,7 +65,7 @@ public sealed partial class InstrumentPanelView
         }
         // Sounding strings vibrate for their note's duration (frame-driven phase; labels stay put), as far and as fast as the settings allow.
         RememberDrawnWobble();
-        FretboardArtist.DrawStrings(scene, _wobble ??= StringWobble);
+        FretboardArtist.DrawStrings(scene, _wobble ??= StringWobble, _look.TechniqueMotion ? _motion ??= StringMotion : null);
         DrawBehindCapo(d, ink, layout, FretboardArtist.Wood(layout, scene.Bass));
         DrawCapo(d, ink, layout);
         FretboardArtist.DrawBrightness(scene, _look.BoardBrightness);
@@ -114,13 +115,15 @@ public sealed partial class InstrumentPanelView
     private static void DrawBehindCapo(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, UiRect wood) =>
         Controls.FretboardBoardPainter.DrawBehindCapo(d, ink, layout, wood);
 
-    /// <summary>The cached vibration delegate: a lambda here would allocate on every frame.</summary>
+    /// <summary>The cached vibration and technique delegates: a lambda here would allocate on every frame.</summary>
     private Func<int, (double Offset, int Fret, double Blur)>? _wobble;
+    private Func<int, (double Bend, double Sway)>? _motion;
 
-    /// <summary>One string's very slight sideways offset and its blur: its sounding note's vibration when playback shows and vibration is on, else still.</summary>
+    /// <summary>One string's very slight sideways offset and its blur: its sounding note's vibration when playback shows and vibration is on, else still.
+    /// The fret stays known while only the technique movement is on, so a bend still pushes the string at the fret.</summary>
     internal (double Offset, int Fret, double Blur) StringWobble(int stringIndex)
     {
-        if (_look.VibrationPeak <= 0) return default;
+        if (_look.VibrationPeak <= 0 && !_look.TechniqueMotion) return default;
         if (PreviewVibration(stringIndex) is { } preview) return preview;
         if (_playbackShown)
             for (var i = 0; i < _playing.Now.Count; i++)

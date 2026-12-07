@@ -64,7 +64,7 @@ public sealed partial class InstrumentPanelView
         {
             // Membership is unchanged: only the clock-driven vibration and recent fade move.
             var reuseAnimate = animateStrings && IsEffectivelyVisible && _kind == InstrumentPanelKind.Fretboard
-                && _look.VibrationPeak > 0 && _playing.Now.Count > 0;
+                && StringsAnimate && _playing.Now.Count > 0;
             _vibratePhaseMs = reuseAnimate ? 0 : -1;
             _playbackNowMs = nowMs;
             RepaintPlaybackFrame(nowMs);
@@ -76,7 +76,7 @@ public sealed partial class InstrumentPanelView
             includeRecent: includeRecent);
         _membershipFillCount++;
         var animate = animateStrings && IsEffectivelyVisible && _kind == InstrumentPanelKind.Fretboard
-            && _look.VibrationPeak > 0 && _scratch.Now.Count > 0;
+            && StringsAnimate && _scratch.Now.Count > 0;
         _vibratePhaseMs = animate ? 0 : -1;
         _playbackNowMs = nowMs;
         if (_playbackShown && _scratch.SameNotesAs(_playing))

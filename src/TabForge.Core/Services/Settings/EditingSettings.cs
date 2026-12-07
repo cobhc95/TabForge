@@ -90,6 +90,8 @@ public sealed class EditingSettings
     public string FretboardVibrationSpeed { get; set; } = "Normal";
     /// <summary>Show the string numbers in the gutter left of the nut; off by default, as on a real neck.</summary>
     public bool FretboardStringNumbers { get; set; }
+    /// <summary>Move the strings with the techniques that change their pitch while they sound (bends, vibrato, the tremolo bar); on by default, and a file without the key loads as on.</summary>
+    public bool FretboardTechniqueMotion { get; set; } = true;
     /// <summary>Show technique tags (H, P, PM, …) beside sounding and next notes; on by default, and a file without the key loads as on.</summary>
     public bool FretboardTechniqueTags { get; set; } = true;
     public int PreviewHorizon { get; set; } = 6;

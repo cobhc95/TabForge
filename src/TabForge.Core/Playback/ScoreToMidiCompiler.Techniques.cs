@@ -180,11 +180,12 @@ internal sealed partial class ScoreToMidiCompiler
                 slidOpen.Legato = t.Contains("LegatoSlide");   // a grace slide is quick: it never opens a merge, the principal is still picked
                 RememberSlide(slidOpen, null, note.Fret, slideTo - noteEvent.Midi, onset, length);
             }
-            var curveEnd = EmitPitchExpression(note, cell, t, midi, target, onset, length, device, channel, trackIndex, 0, -1, false, out var held);
+            var curveEnd = EmitPitchExpressionFor(noteEvent, 0, out var heldFinger, note, cell, t, midi, target, onset, length, device, channel, trackIndex, 0, -1, false, out var held);
             if (!note.IsGraceNote)
             {
                 if (curveEnd >= 0) _open[key].CurveEndIndex = curveEnd;
                 _open[key].HeldSemitones = held;
+                _open[key].HeldFinger = heldFinger;
             }
             EmitExpressions(t, midi, onset, length, device, channel, trackIndex,
                 emitLegacyGrace: ShouldEmitLegacyGrace(cell, note));
@@ -265,9 +266,10 @@ internal sealed partial class ScoreToMidiCompiler
             var originReset = open.HoldResetIndex < 0 ? open.CurveEndIndex : -1;   // after a held slide the origin's reset is not the chain's wheel end
             var held = open.HeldSemitones;   // where the string is bent at the join: the continuation carries it on, never resets to centre
             // A legato slide destination is not a tie: its curve still adds the slide's pitch offset to its own bend.
-            var curveEnd = EmitPitchExpression(note, cell, t, landed, ownTarget, onset, length, device, channel, trackIndex, held, originReset,
+            var curveEnd = EmitPitchExpressionFor(open.Note, open.HeldFinger, out var nextFinger, note, cell, t, landed, ownTarget, onset, length, device, channel, trackIndex, held, originReset,
                 cell.IsTied || note.Tied, out var nextHeld);
             open.HeldSemitones = nextHeld;
+            open.HeldFinger = nextFinger;
             if (curveEnd >= 0)
             {
                 open.HoldResetIndex = -1;   // its curve ends the wheel itself; a later link holds again
@@ -331,7 +333,7 @@ internal sealed partial class ScoreToMidiCompiler
         {
             var target = PitchTarget(track, playBar, cellIndex, cell, note, midi, t);
             if (ArticulationSuppressed("Slide") || ArticulationSuppressed(TechniqueNames.LegatoSlide)) target = null;
-            EmitPitchExpression(note, cell, t, midi, target, onset, length, device, channel, trackIndex, 0, -1, false, out _);
+            EmitPitchExpressionFor(noteEvent, 0, out _, note, cell, t, midi, target, onset, length, device, channel, trackIndex, 0, -1, false, out _);
             EmitExpressions(t, midi, onset, length, device, channel, trackIndex,
                 emitLegacyGrace: ShouldEmitLegacyGrace(cell, note));
         }

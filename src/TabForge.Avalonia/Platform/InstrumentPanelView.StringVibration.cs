@@ -7,7 +7,8 @@ using TabForge.Presenters;
 
 namespace TabForge.Avalonia.Platform;
 
-// Owns: the finite frame loop for auditioned notes and the vibration drawn at the current playback time.
+// Owns: the finite frame loop for auditioned notes, the vibration drawn at the current playback time, and the strings' technique movement then
+//   (bends, vibrato and tremolo bar dives, from each sounding note's own pitch curve: FretboardStringMotion).
 // Tests: TabForge.Avalonia.Tests.InstrumentPanelViewTests.
 // Threads: UI thread only.
 public sealed partial class InstrumentPanelView
@@ -77,8 +78,37 @@ public sealed partial class InstrumentPanelView
         return FretboardStringRing.Blur((_playbackNowMs - note.OnsetMs) + _vibratePhaseMs, note.DurationMs, _look.VibrationPeak, _look.VibrationRate, palmMuted);
     }
 
-    // Each string's offset, fret and blur as last drawn, and the device pixels per board unit then: playback frames repaint only when one would visibly move.
+    /// <summary>Whether playback frames move the strings at all: the ring's vibration or the techniques' movement is on.</summary>
+    private bool StringsAnimate => _look.VibrationPeak > 0 || _look.TechniqueMotion;
+
+    /// <summary>
+    /// One string's technique movement in string gaps at the current playback time: the bend or vibrato of the note it sounds, and the sway every
+    /// string takes while a sounding note dives the tremolo bar. Still when the movement is off or nothing plays.
+    /// </summary>
+    internal (double Bend, double Sway) StringMotion(int stringIndex)
+    {
+        if (!_look.TechniqueMotion || !_playbackShown || _kind != InstrumentPanelKind.Fretboard) return default;
+        var now = _playbackNowMs + Math.Max(0, _vibratePhaseMs);
+        double finger = 0, bar = 0;
+        for (var i = 0; i < _playing.Now.Count; i++)
+        {
+            var sounding = _playing.Now[i];
+            if (sounding.Motion is null) continue;
+            var (f, b) = FretboardStringMotion.At(sounding.Motion, now, sounding.EndMs);
+            if (sounding.StringIndex == stringIndex) finger = f;
+            bar = Math.Min(bar, b);   // the bar slackens every string, sounding or not
+        }
+        if (finger == 0 && bar == 0) return default;
+        return (FretboardStringMotion.BendReach(finger), FretboardStringMotion.Sway(bar, now, stringIndex, _lastStrings));
+    }
+
+    // Each string's offset, fret and blur, and its technique movement, as last drawn, and the device pixels per board unit then: playback frames
+    // repaint only when one would visibly move.
     private readonly (double Offset, int Fret, double Blur)[] _drawnWobble = new (double, int, double)[12];
+    private readonly (double Bend, double Sway)[] _drawnMotion = new (double, double)[12];
+    // The string gap (board units) and string count of the last painted board.
+    private double _lastStringGap;
+    private int _lastStrings = 6;
     private double _drawnScale;
 
     // Below a quarter of a device pixel a string's move or blur change cannot be seen.
@@ -86,7 +116,7 @@ public sealed partial class InstrumentPanelView
 
     private void RememberDrawnWobble()
     {
-        for (var i = 0; i < _drawnWobble.Length; i++) _drawnWobble[i] = StringWobble(i);
+        for (var i = 0; i < _drawnWobble.Length; i++) { _drawnWobble[i] = StringWobble(i); _drawnMotion[i] = StringMotion(i); }
         _drawnScale = FretboardScale() * (TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
     }
 
@@ -98,8 +128,13 @@ public sealed partial class InstrumentPanelView
         {
             var now = StringWobble(i);
             var drawn = _drawnWobble[i];
+            var moved = StringMotion(i);
+            var movedDrawn = _drawnMotion[i];
+            var gap = _lastStringGap * _drawnScale;   // a technique moves in string gaps
             if (now.Fret != drawn.Fret || (now.Blur == 0) != (drawn.Blur == 0) || (now.Offset == 0) != (drawn.Offset == 0)
-                || Math.Abs(now.Offset - drawn.Offset) * _drawnScale >= VisibleWobbleStepPx || Math.Abs(now.Blur - drawn.Blur) * _drawnScale >= VisibleWobbleStepPx)
+                || Math.Abs(now.Offset - drawn.Offset) * _drawnScale >= VisibleWobbleStepPx || Math.Abs(now.Blur - drawn.Blur) * _drawnScale >= VisibleWobbleStepPx
+                || (moved.Bend == 0) != (movedDrawn.Bend == 0) || (moved.Sway == 0) != (movedDrawn.Sway == 0)
+                || Math.Abs(moved.Bend - movedDrawn.Bend) * gap >= VisibleWobbleStepPx || Math.Abs(moved.Sway - movedDrawn.Sway) * gap >= VisibleWobbleStepPx)
             {
                 // A hidden pane does not draw: this one repaint request stands for the drawing, so it is not asked again every frame.
                 if (!IsEffectivelyVisible) RememberDrawnWobble();

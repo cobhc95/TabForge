@@ -98,6 +98,8 @@ public sealed partial class FretboardSettingsWindow
                 Chips(strings, "String finish", "FretboardStringLook", FretboardStyles.StringLooks, () => ed.FretboardStringLook, v => ed.FretboardStringLook = v, description: "Visual metal finish of the strings.");
                 Chips(strings, "String vibration", "FretboardVibration", FretboardStyles.VibrationLevels, () => ed.FretboardVibration, v => ed.FretboardVibration = v, description: "Intensity of string vibration during playback.");
                 Chips(strings, "Vibration speed", "FretboardVibrationSpeed", FretboardStyles.VibrationSpeeds, () => ed.FretboardVibrationSpeed, v => ed.FretboardVibrationSpeed = v, description: "Animation speed of vibrating strings.");
+                Switch(strings, "FretboardTechniqueMotion", "Animate bends, vibrato and the tremolo bar", ed.FretboardTechniqueMotion, v => ed.FretboardTechniqueMotion = v,
+                    description: "Strings bend, shake and slacken with the sound during playback.");
                 Switch(strings, "FretboardStringNumbers", "Show string numbers", ed.FretboardStringNumbers, v => ed.FretboardStringNumbers = v, description: "Display string numbers beside the nut.", last: true);
                 Chips(Card("Capo"), "Capo finish", "FretboardCapoLook", FretboardStyles.CapoLooks, () => ed.FretboardCapoLook, v => ed.FretboardCapoLook = v, description: "Appearance of the capo bar when active.", last: true);
                 break;
@@ -288,8 +290,8 @@ public sealed partial class FretboardSettingsWindow
                     d.FretUpcomingColour, d.FretDotStyle, d.FretLegendMinimised, d.FretboardTechniqueTags); break;
             case 2: (ed.FretboardFrets, ed.LeftHanded, ed.FretStringSpacing, ap.FretboardPosition, ap.FretboardAtBottom, ap.LockInstrumentSize) =
                     (d.FretboardFrets, d.LeftHanded, d.FretStringSpacing, da.FretboardPosition, da.FretboardAtBottom, da.LockInstrumentSize); break;
-            case 3: (ed.FretboardStringLook, ed.FretboardCapoLook, ed.FretboardVibration, ed.FretboardVibrationSpeed, ed.FretboardStringNumbers) =
-                    (d.FretboardStringLook, d.FretboardCapoLook, d.FretboardVibration, d.FretboardVibrationSpeed, d.FretboardStringNumbers); break;
+            case 3: (ed.FretboardStringLook, ed.FretboardCapoLook, ed.FretboardVibration, ed.FretboardVibrationSpeed, ed.FretboardStringNumbers, ed.FretboardTechniqueMotion) =
+                    (d.FretboardStringLook, d.FretboardCapoLook, d.FretboardVibration, d.FretboardVibrationSpeed, d.FretboardStringNumbers, d.FretboardTechniqueMotion); break;
             default: (ed.ScaleHighlightStyle, ed.ScaleHighlightColour, ed.ScaleHighlightCustomColour, ed.ScaleHighlightOpacity, ed.ScaleEmphasiseRoot, ed.ScaleDimOutside, ed.ScaleOnlyInView) =
                     (d.ScaleHighlightStyle, d.ScaleHighlightColour, d.ScaleHighlightCustomColour, d.ScaleHighlightOpacity, d.ScaleEmphasiseRoot, d.ScaleDimOutside, d.ScaleOnlyInView); break;
         }

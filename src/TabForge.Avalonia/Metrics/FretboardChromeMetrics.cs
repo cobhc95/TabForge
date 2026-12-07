@@ -16,6 +16,8 @@ public static class FretboardChromeMetrics
     public static Thickness PillBorder => new(1);
     public static Thickness NoBorder => new(0);
     public const double CloseMarginTop = 2, CloseMarginRight = 2;
+    /// <summary>The technique animation button under the close X: the gap between them, and its icon's opacity while the animation is off.</summary>
+    public const double MotionToggleGap = 4, MotionOffOpacity = 0.55;
     public const double PanelWidth = 380, PanelMaxHeight = 560, PanelTitleSize = 14;
     /// <summary>The Fretboard settings window: the gap between footer buttons and the small-note label size.</summary>
     public const double FooterGap = 8, PreviewLabelSize = 11, PageTitleSize = 20, PageCardGap = 12;

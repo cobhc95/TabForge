@@ -39,6 +39,7 @@ public sealed class InstrumentPanelStrip : Grid
     private readonly ScorePreviewView _score;
     private readonly Button _scales = ScalesButton();
     private readonly Button _customize = CustomizeButton();
+    private readonly Button _motionToggle = MotionToggle();
 
     /// <summary>What the Customize button does: the window host opens the Fretboard settings window. Null leaves the button doing nothing.</summary>
     internal Action? CustomizeRequested { get; set; }
@@ -93,9 +94,11 @@ public sealed class InstrumentPanelStrip : Grid
         _legendToggle = new FretboardLegendToggle(() => NoteColourStore);
         _scalesLayer.Children.Add(_legendToggle);
         _customize.Click += (_, _) => CustomizeRequested?.Invoke();
+        _motionToggle.Click += (_, _) => FlipTechniqueMotion();
         Children.Add(Panel);
         Children.Add(_scalesLayer);
         Children.Add(CloseButton(close));
+        Children.Add(_motionToggle);
         score.CursorChanged += Refresh;
         score.ZoomChanged += ApplyScoreTextScale;
         Panel.NotePicked += OnNotePicked;
@@ -336,6 +339,31 @@ public sealed class InstrumentPanelStrip : Grid
         PlaceCustomizeButton();
         PlaceLegendToggle();
         _legendRows.Place();
+        ShowMotionToggle();
+    }
+
+    /// <summary>The technique animation button under the X: shown on a fretboard with a track, lit while the strings move with bends, vibrato and the bar.</summary>
+    private void ShowMotionToggle()
+    {
+        _motionToggle.IsVisible = _track is not null && Panel.Kind == InstrumentPanelKind.Fretboard && NoteColourStore is not null;
+        var on = Panel.Look.TechniqueMotion;
+        var label = on ? "Animate bends, vibrato and the tremolo bar: on (click to keep the strings still)" : "Animate bends, vibrato and the tremolo bar: off (click to turn on)";
+        ToolTip.SetTip(_motionToggle, label);
+        global::Avalonia.Automation.AutomationProperties.SetName(_motionToggle, "Animate bends, vibrato and the tremolo bar");
+        var glyph = (Path)_motionToggle.Content!;
+        glyph[!Shape.StrokeProperty] = new DynamicResourceExtension(on ? "IconActiveBrush" : "IconDefaultBrush");
+        glyph.Opacity = on ? 1 : FretboardChromeMetrics.MotionOffOpacity;
+        _motionToggle.ClearValue(Button.BackgroundProperty);
+        if (on) _motionToggle[!Button.BackgroundProperty] = new DynamicResourceExtension("Panel2Brush");
+        else _motionToggle.Background = AvaloniaPalette.TransparentBrush;
+    }
+
+    /// <summary>Turns the technique animation off or on for every fretboard and saves; the settings change comes back through Refresh.</summary>
+    private void FlipTechniqueMotion()
+    {
+        if (NoteColourStore is not { } store || store.Settings() is not { } settings) return;
+        settings.Editing.FretboardTechniqueMotion = !settings.Editing.FretboardTechniqueMotion;
+        store.Save();
     }
 
     // A window's OK edits through DocumentEdits.Run, which marks the song's timeline but does not raise the
@@ -448,6 +476,20 @@ public sealed class InstrumentPanelStrip : Grid
             if (hovered) button.Background = TabForge.Avalonia.Platform.HoverShade.Brush(button);
             else button[!BackgroundProperty] = new DynamicResourceExtension("Panel2Brush");
         });
+        return button;
+    }
+
+    // A plucked string bending: the technique animation's button, the close button's size, under it.
+    private static Button MotionToggle()
+    {
+        var glyph = new Path { Data = Geometry.Parse("M0,7 L4,7 C6,7 6,2 9,2 C12,2 12,7 14,7 L18,7"), Width = 14, Height = 9, Stretch = Stretch.Uniform,
+            StrokeThickness = 1.4, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round };
+        var button = new Button
+        {
+            Name = "FretboardTechniqueMotionButton", Content = glyph, Width = 20, Height = 20, MinWidth = 20, MinHeight = 20,
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, IsVisible = false,
+            BorderThickness = FretboardChromeMetrics.NoBorder, Focusable = false, CornerRadius = new CornerRadius(4),
+        }.WithPadding(0, 0).WithMargin(0, FretboardChromeMetrics.CloseMarginTop + 20 + FretboardChromeMetrics.MotionToggleGap, FretboardChromeMetrics.CloseMarginRight, 0);
         return button;
     }
 

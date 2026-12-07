@@ -243,7 +243,9 @@ internal static class FretboardArtist
 
     /// <summary>The strings, thickest at the bottom, with a cast shadow on the wood. Everything is drawn, so a string stays sharp at any size: the thick ones are a shaded
     /// wire crossed by coils, the plain ones a wire with a glint. <paramref name="ring"/> gives each string's very slight sideways offset and its blur (zero when it is still).</summary>
-    internal static void DrawStrings(in FretboardScene s, Func<int, (double Offset, int Fret, double Blur)> ring)
+    /// <param name="motion">Each string's technique movement in string gaps, or null for none: the finger's bend or vibrato (pushed toward the middle
+    /// of the neck at the fretted point, the string straight to the nut and to the bridge) and the slack sway of a tremolo bar dive (the whole length bows).</param>
+    internal static void DrawStrings(in FretboardScene s, Func<int, (double Offset, int Fret, double Blur)> ring, Func<int, (double Bend, double Sway)>? motion = null)
     {
         var d = s.D;
         var l = s.Layout;
@@ -256,30 +258,43 @@ internal static class FretboardArtist
         var winding = s.Ink("FretboardStringWinding");
         var glint = s.Ink("FretboardStringGlint");
         var start = l.Board.X - FretboardRealRules.NutWidthPx(l.FretWidth, FretboardSizeRules.FretCellMm(s.Bass)) + 0.5;
+        var middle = (FretboardGeometryRules.StringY(l, 0) + FretboardGeometryRules.StringY(l, l.Strings - 1)) / 2;
         for (var i = 0; i < l.Strings; i++)
         {
             var y = FretboardGeometryRules.StringY(l, i);
             var sounding = ring(i);
+            var moved = motion?.Invoke(i) ?? default;
+            // A bend pushes the string toward the middle of the neck (the thin strings toward the thick, the thick ones back), as a hand does.
+            var shape = new StringShape(moved.Bend * l.StringGap * (y <= middle ? 1 : -1), moved.Sway * l.StringGap, start, wood.Right, l.LeftHanded);
             var fret = sounding.Fret + l.CapoOf(i);
             var anchor = Math.Clamp(fret > 0 ? FretboardGeometryRules.FretX(l, fret) : (l.LeftHanded ? wood.Right : start), start, wood.Right);
             var w = FretboardRealRules.StringWidthPx(i, l.Strings, l.StringGap, s.Bass);
             var wound = FretboardRealRules.IsWound(i, l.Strings, s.Bass);
             var body = wound ? woundBody : plain;
             var drop = w * 0.65 + 0.9;
-            d.Line(new UiStroke(castSoft, w * 2.3, RoundCaps: true), start + 1, y + drop, wood.Right, y + drop);
-            d.Line(new UiStroke(castHard, w * 0.75, RoundCaps: true), start + 0.6, y + drop * 0.8, wood.Right, y + drop * 0.8);
-            if (sounding.Blur > 0) RingBlur(d, body, anchor, l.LeftHanded ? start : wood.Right, y, sounding.Blur);
+            if (shape.Still)
+            {
+                d.Line(new UiStroke(castSoft, w * 2.3, RoundCaps: true), start + 1, y + drop, wood.Right, y + drop);
+                d.Line(new UiStroke(castHard, w * 0.75, RoundCaps: true), start + 0.6, y + drop * 0.8, wood.Right, y + drop * 0.8);
+            }
+            else
+            {
+                // The shadow on the wood follows the string it belongs to.
+                MovedLine(d, new UiStroke(castSoft, w * 2.3, RoundCaps: true), shape, y + drop, anchor, 0);
+                MovedLine(d, new UiStroke(castHard, w * 0.75, RoundCaps: true), shape, y + drop * 0.8, anchor, 0);
+            }
+            if (sounding.Blur > 0) RingBlur(d, body, anchor, l.LeftHanded ? start : wood.Right, y + shape.Bend / 2, sounding.Blur);
             var offset = sounding.Offset;
-            StringLine(d, new UiStroke(body, w), start, wood.Right, y, anchor, offset, l.LeftHanded);
+            StringRun(d, new UiStroke(body, w), shape, start, wood.Right, y, anchor, offset, l.LeftHanded);
             if (wound)
             {
-                StringLine(d, new UiStroke(shade, w * 0.44), start, wood.Right, y + w * 0.28, anchor, offset, l.LeftHanded);
-                StringLine(d, new UiStroke(glint, Math.Max(0.45, w * 0.22)), start, wood.Right, y - w * 0.24, anchor, offset, l.LeftHanded);
+                StringRun(d, new UiStroke(shade, w * 0.44), shape, start, wood.Right, y + w * 0.28, anchor, offset, l.LeftHanded);
+                StringRun(d, new UiStroke(glint, Math.Max(0.45, w * 0.22)), shape, start, wood.Right, y - w * 0.24, anchor, offset, l.LeftHanded);
                 // A pen's dash lengths count in stroke widths; a bowed run breaks at whole coils, so the coils stay in step along it.
                 var pitch = FretboardRealRules.WindingPitchPx(w);
-                StringLine(d, new UiStroke(winding, w, Dash: pitch * WindingLineShare / w, Gap: pitch * (1 - WindingLineShare) / w), start, wood.Right, y, anchor, offset, l.LeftHanded, pitch);
+                StringRun(d, new UiStroke(winding, w, Dash: pitch * WindingLineShare / w, Gap: pitch * (1 - WindingLineShare) / w), shape, start, wood.Right, y, anchor, offset, l.LeftHanded, pitch);
             }
-            else StringLine(d, new UiStroke(glint, Math.Max(0.45, w * 0.22)), start, wood.Right, y - w * 0.26, anchor, offset, l.LeftHanded);
+            else StringRun(d, new UiStroke(glint, Math.Max(0.45, w * 0.22)), shape, start, wood.Right, y - w * 0.26, anchor, offset, l.LeftHanded);
         }
     }
 
@@ -297,6 +312,65 @@ internal static class FretboardArtist
             d.Pop();
         }
         d.Pop();
+    }
+
+    /// <summary>A string's technique movement in DIPs: the push at the fretted point (a bend or vibrato) and the bow of a slack string, and the string's ends.</summary>
+    private readonly record struct StringShape(double Bend, double Sway, double Left, double Right, bool LeftHanded)
+    {
+        public bool Still => Bend == 0 && Sway == 0;
+        public double Nut => LeftHanded ? Right : Left;
+        public double Bridge => LeftHanded ? Left : Right;
+    }
+
+    /// <summary>A still string as before (<see cref="StringLine"/>); a moved one through <see cref="MovedLine"/>.</summary>
+    private static void StringRun(IDrawContext d, UiStroke stroke, in StringShape shape, double left, double right, double y, double anchor, double offset, bool leftHanded, double grid = 0)
+    {
+        if (shape.Still) StringLine(d, stroke, left, right, y, anchor, offset, leftHanded, grid);
+        else MovedLine(d, stroke, shape, y, anchor, offset, grid);
+    }
+
+    /// <summary>
+    /// A string moved by a technique: from the nut it runs straight to the fretted point pushed <see cref="StringShape.Bend"/> aside, then straight
+    /// back to the bridge, with the ring's bow on the bridge side and the slack sway bowing the whole length. An open string (no fretted point) bows
+    /// its bend over its whole length instead.
+    /// </summary>
+    private static void MovedLine(IDrawContext d, UiStroke stroke, StringShape shape, double y, double anchor, double offset, double grid = 0)
+    {
+        var nut = shape.Nut;
+        var bridge = shape.Bridge;
+        var length = bridge - nut;
+        if (length == 0) return;
+        var open = Math.Abs(anchor - nut) < 0.5;
+        double Along(double x) => (x - nut) / length;   // 0 at the nut, 1 at the bridge
+        double Sway(double x) => shape.Sway * Math.Sin(Math.PI * Along(x));
+        var x0 = nut;
+        var y0 = y;
+        // The nut side: straight to the pushed finger, or many short runs when the sway bows it too.
+        if (!open)
+        {
+            var nutRuns = shape.Sway == 0 ? 1 : BowSegments;
+            for (var n = 1; n <= nutRuns; n++)
+            {
+                var t = (double)n / nutRuns;
+                var x = nut + (anchor - nut) * t;
+                var nextY = y + shape.Bend * t + Sway(x);
+                d.Line(stroke, x0, y0, x, nextY);
+                x0 = x;
+                y0 = nextY;
+            }
+        }
+        // The bridge side: back from the finger to the bridge, carrying the ring's bow and the sway.
+        for (var n = 1; n <= BowSegments; n++)
+        {
+            var t = (double)n / BowSegments;
+            var x = anchor + (bridge - anchor) * t;
+            if (grid > 0 && n < BowSegments) x = anchor + Math.Round((x - anchor) / grid) * grid;
+            var push = open ? shape.Bend * Math.Sin(Math.PI * t) : shape.Bend * (1 - t);
+            var nextY = y + push + offset * Math.Sin(Math.PI * t) + Sway(x);
+            d.Line(stroke, x0, y0, x, nextY);
+            x0 = x;
+            y0 = nextY;
+        }
     }
 
     /// <summary>The nut side stays still; the bridge side bows smoothly from the played fret to the board edge.</summary>

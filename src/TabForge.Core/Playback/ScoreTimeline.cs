@@ -115,8 +115,18 @@ public sealed class NoteEvent
     /// <summary>Palm-muted (either spelling of the technique), whatever tag the note shows: the fretboard draws its string's muted ring.</summary>
     public bool PalmMuted;
 
+    /// <summary>
+    /// How the string itself moves the pitch while the note sounds, sampled with the pitch wheel it plays: the fretting finger's bend and vibrato
+    /// (<see cref="StringMotionSample.Finger"/>) and the tremolo bar (<see cref="StringMotionSample.Bar"/>), in song time order; a tie chain's links
+    /// follow on. Slides are not in it (the fretboard moves the dot for those). Null when the note has no such movement.
+    /// </summary>
+    public List<StringMotionSample>? Motion;
+
     public double EndMs => OnsetMs + DurationMs;
 }
+
+/// <summary>One moment of a string's movement: song time, and the semitones the finger (bend, vibrato) and the tremolo bar move the pitch.</summary>
+public readonly record struct StringMotionSample(double Ms, float Finger, float Bar);
 
 /// <summary>A beat sustained by an earlier note instead of attacking again: where it sits in the score and the time it spans.</summary>
 public sealed class NoteContinuation
