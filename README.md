@@ -58,7 +58,7 @@ For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`Tab
 </tr>
 </table>
 
-**Contents:** [Download](#download) · [What sets it apart](#what-sets-it-apart) · [Writing tab and notation](#writing-tab-and-notation) · [Instruments on screen](#instruments-on-screen) · [Arrangement and tracks](#arrangement-and-tracks) · [Recording and live input](#recording-and-live-input) · [Piano roll](#piano-roll) · [Playback and practice](#playback-and-practice) · [Band view, Keyboard mode and compact mode](#band-view-keyboard-mode-and-compact-mode) · [Sound](#sound) · [Plug-ins](#plug-ins) · [Export](#export) · [Customising](#customising) · [Files, safety and updates](#files-safety-and-updates) · [Full feature reference](#full-feature-reference) · [Verify your download](#verify-your-download) · [Building from source](#building-from-source) · [Licence](#licence)
+**Contents:** [Download](#download) · [What sets it apart](#what-sets-it-apart) · [Writing tab and notation](#writing-tab-and-notation) · [Instruments on screen](#instruments-on-screen) · [Arrangement and tracks](#arrangement-and-tracks) · [Recording and live input](#recording-and-live-input) · [Piano roll](#piano-roll) · [Playback and practice](#playback-and-practice) · [Band view, Keyboard mode and compact mode](#band-view-keyboard-mode-and-compact-mode) · [Sound](#sound) · [Plug-ins](#plug-ins) · [Import and export](#import-and-export) · [Customising](#customising) · [Files, safety and updates](#files-safety-and-updates) · [Full feature reference](#full-feature-reference) · [Verify your download](#verify-your-download) · [Building from source](#building-from-source) · [Licence](#licence)
 
 ## What sets it apart
 
@@ -451,7 +451,7 @@ This is experimental. The audio route has been measured on automated test machin
 - A plug-in that needs a copy-protection driver may refuse to load. TabForge says why rather than failing silently, and does the same for a missing Wine or a broken Wine setup.
 
 
-## Export
+## Import and export
 
 <table>
 <tr>
@@ -475,12 +475,18 @@ This is experimental. The audio route has been measured on automated test machin
 
 <table><tr><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-pdf.png"><img src="docs/media/screenshots/0.9.14/import-pdf.png" alt="The Import PDF window: two PDFs, each track with its name, sound and place" width="215"></a><br><b>Import PDF</b><br>Several PDFs or pictures at once; each track gets a name, a sound and a place.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-midi.png"><img src="docs/media/screenshots/0.9.14/import-midi.png" alt="The Import MIDI question with the Strings and frets and Tuning choices" width="215"></a><br><b>Import MIDI</b><br>Playable fingering and detected tuning by default.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/export-pdf.png"><img src="docs/media/screenshots/0.9.14/export-pdf.png" alt="The Export PDF window with Include the song ticked" width="215"></a><br><b>Export PDF</b><br>Band score or parts, page size, and the song inside the PDF.</td></tr></table>
 
+- **PDF and picture import:** File > Import > PDF or picture… reads tab and notation from Guitar Pro tab PDFs (frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes), typeset PDFs from other programs, PDFs made of page pictures, and PNG, JPEG, GIF and SVG pictures (frets or pitches, rhythm, tuning, capo, tempo, time signatures). Notation-only sheets are fingered for you and drum tabs become drum tracks.
+- **Scans, photos and handwriting:** pages are cleaned and straightened before reading; curved handwritten staves and old letter tablature are read too.
+- **How well it reads:** on 61 public sample sheets 59 import (the other 2 have no music), about 78% of the notes come out right and about 67% right and in time. Printed notation reads best, and every bar it is unsure of is flagged in the import notice.
+- **Import PDF window:** choose several files at once; each track found gets a name, a sound and a place (a new track or replacing one), in a new song or the open one. A progress window shows each file as it is read, with Cancel.
+- **Song inside a PDF:** a PDF exported with *Include the song* brings back that song's notes, tracks, names and sounds; you can read the printed pages instead.
+- **MIDI import:** File > Open or File > Import > MIDI… asks whether to make tab and notation tracks or MIDI tracks. Tab tracks get playable fingerings over the whole phrase and a detected tuning (drop tunings, 7 and 8 strings, 5-string bass) by default, or the lowest fret and standard tuning.
+- **Into the current tab:** imports open like File > Open, in the current tab when *Open projects in the current tab* is on; Import sits beside Export in the File menu.
+- **PDF** gives engraved notation and tab on white pages. The Export PDF window picks the current track, a band score of several tracks or each track as its own part, one file or one file per track, and the page size. **Print** and **Print preview** are in the File menu.
+- **MIDI export:** File > Export > MIDI picks the tracks and range, plays the song through each track's MIDI processors, and can apply articulation maps.
 - **Video layouts**: one track with its fretboard, keyboard or drums; score only; Band view; or score and Band view. Choose the range (whole song, selection, bars or a section), the tracks, and dark or light.
 - **Recording** covers the score, Band view, the whole window, or score with instrument. A red REC time shows in the status bar; stopping saves the file in Videos\TabForge.
 - Score-only export is about twice as fast, and the progress bar shows the phase and time left.
-- **PDF** gives engraved notation and tab on white pages. The Export PDF window picks the current track, a band score of several tracks or each track as its own part, one file or one file per track, and the page size. **Print** and **Print preview** are in the File menu.
-- **PDF and picture import:** File > Import > PDF or picture… reads tab and notation: Guitar Pro tab PDFs (frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes), typeset PDFs from other programs, PDFs made of page pictures, and PNG, JPEG, GIF and SVG pictures (frets or pitches, rhythm, tuning, capo, tempo, time signatures, drum tabs). Scans and photos are cleaned and straightened first, and curved handwritten staves and old letter tablature are read too. On 61 public sample sheets 59 import (the other 2 have no music), about 77% of the notes come out right and about 67% right and in time; printed notation reads best, and every bar it is unsure about is flagged in the import notice. A TabForge PDF with the song inside brings back that song's notes, tracks, names and sounds. Several files can be chosen; a window then sets each track's name, sound and place.
-- **MIDI:** opening a MIDI file (File > Open or File > Import > MIDI…) asks whether to make tab and notation tracks or MIDI tracks. Tab tracks get playable fingerings over the whole phrase and a detected tuning (drop tunings, 7 and 8 strings, 5-string bass) by default, or the lowest fret and standard tuning. File > Export > MIDI picks the tracks and range, plays the song through each track's MIDI processors, and can apply articulation maps.
 
 <details><summary>More details</summary>
 
@@ -488,7 +494,7 @@ Drum parts import from every format, including `.gpx` extended articulations and
 
 A `.gp` saved by TabForge follows the `.gp` file format **and** carries the complete TabForge project inside it (an extra entry other readers can ignore), so reopening it in TabForge loses nothing: drum map, section sizes, score styles, mix points. Saved `.gp` files carry correct zip checksums and keep the album, copyright, tab author, music, words and instructions fields.
 
-**File > Render…** exports the master mix, track stems or both, for the full song, a selection or a custom range, with tail length, file-name wildcards and WAV 16/24/32-bit float; MP3 bit rates are offered when Windows has an encoder. Rendering shows progress and can be cancelled. PDF export gives engraved notation and tab as A4 pages.
+**File > Render…** exports the master mix, track stems or both, for the full song, a selection or a custom range, with tail length, file-name wildcards and WAV 16/24/32-bit float; MP3 bit rates are offered when Windows has an encoder. Rendering shows progress and can be cancelled. PDF export gives engraved notation and tab in the page size you choose.
 
 </details>
 
@@ -682,7 +688,8 @@ Every command can be found in the menus, the command palette and the shortcut se
 - **New** (Ctrl+N, a new tab), **Open**, **Open in new tab**, **Save**, **Save as**, **Close tab**, **Duplicate tab**, Exit.
 - **Templates**: File > *New from template* (built-in and your own) and *Save as template* (your templates live in `%APPDATA%\TabForge\Templates`).
 
-- **Export**: Standard MIDI, ASCII tab, **PDF** (engraved notation and tab as A4 pages, no printer needed), **MusicXML** (`.musicxml`, one part per track with a tab staff), clean **`.gp`**, **Render to audio** (File > Export > Audio file…, WAV / MP3, master and stems), **video export** (MP4) and **record video** (Ctrl+Alt+V).
+- **Import**: File > Import > *PDF or picture…* (tab and notation from PDFs, scans, photos and pictures) and *MIDI…* (fingering and tuning chosen for you), into the current tab like Open.
+- **Export**: Standard MIDI, ASCII tab, **PDF** (engraved notation and tab in the page size you choose, no printer needed), **MusicXML** (`.musicxml`, one part per track with a tab staff), clean **`.gp`**, **Render to audio** (File > Export > Audio file…, WAV / MP3, master and stems), **video export** (MP4) and **record video** (Ctrl+Alt+V).
 - **Print** and **Print preview**; **Score information** (F5).
 - **Command palette** (Ctrl+Shift+A): fuzzy-search every command by name, see its key, press Enter to run it.
 
