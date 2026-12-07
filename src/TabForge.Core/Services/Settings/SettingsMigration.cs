@@ -310,8 +310,8 @@ public static class SettingsMigration
     }
 
     /// <summary>
-    /// The Mixer and Help sizes were saved as the window's scaled size and are now inner DIPs (at UI scale 1): divided once by the user's own
-    /// interface size; when the size followed the monitor, the scale they were saved at is not in the file, so they go back to the defaults.
+    /// The Mixer and Help sizes were saved as the window's scaled size and are now inner DIPs (at UI scale 1): divided once by the saved interface
+    /// size, the user's own or the monitor's (MonitorUiScale.Follow saves the scale it follows too); only a file with no scale goes back to the defaults.
     /// </summary>
     private static void MigrateInnerWindowSizes(JsonElement root, AppSettings settings)
     {
@@ -320,7 +320,8 @@ public static class SettingsMigration
         var saved = new[] { nameof(AppSettings.MixerWindowWidth), nameof(AppSettings.MixerWindowHeight), nameof(AppSettings.HelpWindowWidth), nameof(AppSettings.HelpWindowHeight) };
         if (!saved.Any(name => Has(root, name))) return;
         var defaults = new AppSettings();
-        var scale = settings.Appearance.UiScaleUserOverridden ? TabForge.Platform.Theme.UiDensity.ClampScale(settings.Appearance.UiScale) : double.NaN;
+        var scale = Find(root, nameof(AppSettings.Appearance)) is { ValueKind: JsonValueKind.Object } appearance && Has(appearance, nameof(AppearanceSettings.UiScale))
+            ? TabForge.Platform.Theme.UiDensity.ClampScale(settings.Appearance.UiScale) : double.NaN;
         // Only a size the file holds was saved scaled; a missing one is already the (inner) default.
         double Inner(string name, double outer, double fallback) => !Has(root, name) ? outer : double.IsFinite(scale) && scale > 0 ? outer / scale : fallback;
         settings.MixerWindowWidth = Inner(saved[0], settings.MixerWindowWidth, defaults.MixerWindowWidth);

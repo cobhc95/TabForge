@@ -105,5 +105,13 @@ public class ThemeSettingsBindingTests
         return root;
     }
 
+    // An unknown OS theme is no theme: the fretboard follow is skipped rather than switched to the dark defaults.
+    [AvaloniaFact]
+    public void AnUnknownOsThemeIsNotTakenForDark()
+    {
+        Assert.Null(ThemeSettingsBinding.OsLight(null));
+        Assert.NotNull(ThemeSettingsBinding.OsLight(Application.Current!.PlatformSettings));
+    }
+
     private static TrackModel Track() => new() { Name = "Lead", ColorHex = "#C04040" };
 }

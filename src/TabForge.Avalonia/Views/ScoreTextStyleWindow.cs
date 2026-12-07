@@ -31,7 +31,9 @@ public sealed class ScoreTextStyleWindow : Window
     private readonly ScoreTextStylePresenter _presenter;
     private readonly Action? _preview;
     private readonly ListBox _areas = new() { Width = DialogMetrics.TextStyleAreasWidth, Margin = DialogMetrics.TextStyleAreasGap };
-    private readonly ComboBox _font = new() { IsEditable = true, HorizontalAlignment = HorizontalAlignment.Stretch };
+    // At most as wide as the size row under it: an editable box's desired width follows its text, and the window sizes to its content,
+    // so without a cap a long font name widened the window as it was typed.
+    private readonly ComboBox _font = new() { IsEditable = true, HorizontalAlignment = HorizontalAlignment.Stretch, MaxWidth = DialogMetrics.TextStyleSizeWidth + DialogMetrics.TextStyleReadOutWidth };
     private readonly Slider _size = new() { Minimum = 50, Maximum = 250, TickFrequency = 5, IsSnapToTickEnabled = true, Width = DialogMetrics.TextStyleSizeWidth };
     private readonly TextBlock _sizeText = ReadOut();
     private readonly CheckBox _bold = new() { Content = "Bold", IsThreeState = true };

@@ -53,12 +53,21 @@ public sealed class ThemeSettingsBinding : IDisposable
     }
 
     // The fretboard's default look and brightness follow the theme shown (FretboardStyles.FollowTheme keeps a chosen one); a change is saved,
-    // and the save's settings notice redraws the fretboard. Only a theme change does anything.
+    // and the save's settings notice redraws the fretboard. Only a theme change does anything. While the theme is System and the OS theme is not known
+    // (no platform settings), nothing is decided: an unknown OS theme is not a dark one. Opened runs it again with the window's own settings.
     private void FollowFretboardTheme(bool? osLight = null)
     {
-        var os = osLight ?? _window.GetPlatformSettings()?.GetColorValues().ThemeVariant == PlatformThemeVariant.Light;
-        if (FretboardStyles.FollowTheme(_settings.Settings.Editing, AvaloniaPalette.PaintsLight(_appearance, os))) _settings.SaveSettings();
+        var os = osLight ?? OsLight(PlatformSettings());
+        if (os is null && string.Equals(_appearance.ThemeMode, SystemMode, StringComparison.OrdinalIgnoreCase)) return;
+        if (FretboardStyles.FollowTheme(_settings.Settings.Editing, AvaloniaPalette.PaintsLight(_appearance, os ?? false))) _settings.SaveSettings();
     }
+
+    /// <summary>Whether the OS theme is light, from <paramref name="platform"/>; null when no platform settings are known.</summary>
+    internal static bool? OsLight(IPlatformSettings? platform) => platform is null ? null : platform.GetColorValues().ThemeVariant == PlatformThemeVariant.Light;
+
+    // The window's platform settings; Avalonia answers with the application's before the window is shown (checked headless), and the application's
+    // are used directly if a platform ever answers null there.
+    private IPlatformSettings? PlatformSettings() => _window.GetPlatformSettings() ?? Application.Current?.PlatformSettings;
 
     /// <summary>Stops following the settings and the arrangement panes.</summary>
     public void Dispose()
@@ -123,13 +132,17 @@ public sealed class ThemeSettingsBinding : IDisposable
         FollowFretboardTheme();
     }
 
-    private void OnWindowOpened(object? sender, EventArgs e) => UpdateSystemListener();
+    private void OnWindowOpened(object? sender, EventArgs e)
+    {
+        UpdateSystemListener();
+        FollowFretboardTheme();
+    }
 
     // System follows the OS: while the theme is System, listen to the platform colour values (some platforms change the Fluent variant
     // without raising ActualThemeVariantChanged) and republish so the custom drawing repaints. Leaving System drops the listener.
     private void UpdateSystemListener()
     {
-        var platform = _window.GetPlatformSettings();
+        var platform = PlatformSettings();
         var wanted = string.Equals(_appearance.ThemeMode, SystemMode, StringComparison.OrdinalIgnoreCase) && platform is not null;
         if (wanted && _osThemeHooked && ReferenceEquals(platform, _osSettings)) return;
         UnhookSystemTheme();

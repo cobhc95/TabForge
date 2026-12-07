@@ -15,7 +15,7 @@ namespace TabForge.Avalonia.Views;
 // Owns: the layout mode of the mixer (Wide/Medium vs Compact) chosen from the rows viewport width, and the compact row menu
 //     that keeps the controls the rows drop (MIDI, pitch, the full subtitle).
 // Does not own: the columns (MixerColumnLayout), the rows (MixerWindow.cs) or the values (the song and its presenters).
-// Tests: TabForge.Avalonia.Tests.MixerColumnLayoutTests.
+// Tests: TabForge.Avalonia.Tests.MixerColumnLayoutTests, MixerScaleWhileMaximisedTests.
 public sealed partial class MixerWindow
 {
     private bool _compact;
@@ -40,8 +40,9 @@ public sealed partial class MixerWindow
         try
         {
             MinWidth = outer.Width; MinHeight = outer.Height;
-            // A later scale change keeps the window's proportions (its size is remembered in inner DIPs).
-            if (previous > 0 && Math.Abs(previous - scale) > 1e-9 && double.IsFinite(Width) && double.IsFinite(Height))
+            // A later scale change keeps the window's proportions (its size is remembered in inner DIPs). Maximised or minimised, Width and
+            // Height are the size it restores to, which the user chose at the old scale only in proportion: left as it is.
+            if (WindowState == WindowState.Normal && previous > 0 && Math.Abs(previous - scale) > 1e-9 && double.IsFinite(Width) && double.IsFinite(Height))
             {
                 var fit = WindowUiScale.ClampRememberedSize(new Size(Width * scale / previous, Height * scale / previous), outer, this);
                 Width = fit.Width; Height = fit.Height;

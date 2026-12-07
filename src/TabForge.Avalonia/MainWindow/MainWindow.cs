@@ -29,7 +29,7 @@ namespace TabForge.Avalonia;
 /// labelled placeholder for each pane not ported yet), the status bar and the status notice row at the bottom.
 /// Owns: the window shell and where the bars sit. Does not own: the menu (MainWindowMenu, MainWindowCommands), the dock
 /// (Views/Dock), the bars and panes (the Views) or the dialogs' content.
-/// Tests: TabForge.Avalonia.Tests.MainWindowTests, MainWindowMenuTests, PanelBarsTests and the dialog tests.
+/// Tests: TabForge.Avalonia.Tests.MainWindowTests, MainWindowMenuTests, MainWindowMinimumTests, PanelBarsTests and the dialog tests.
 /// </summary>
 public sealed partial class MainWindow : Window
 {
@@ -59,13 +59,17 @@ public sealed partial class MainWindow : Window
             var screens = window.Screens;
             var screen = screens?.ScreenFromWindow(window) ?? screens?.Primary;
             if (screen is null) return minimum;
-            var scaling = screen.Scaling > 0 ? screen.Scaling : 1.0;
-            if (!(scaling > 0)) scaling = 1.0;
-            var area = width ? screen.WorkingArea.Width / scaling : screen.WorkingArea.Height / scaling;
-            if (!(area > 0)) return minimum;
-            return Math.Min(minimum, area);
+            return ClampedMinimum(minimum, width ? screen.WorkingArea.Width : screen.WorkingArea.Height, screen.Scaling);
         }
         catch (Exception) { return minimum; }
+    }
+
+    /// <summary>A scaled minimum (DIPs) no larger than the working area's length (device pixels at <paramref name="screenScaling"/>).</summary>
+    internal static double ClampedMinimum(double minimum, double workingAreaPixels, double screenScaling)
+    {
+        var scaling = screenScaling > 0 ? screenScaling : 1.0;
+        var area = workingAreaPixels / scaling;
+        return area > 0 ? Math.Min(minimum, area) : minimum;
     }
 
     /// <param name="settings">The settings file the window starts from and saves its layout to; null keeps defaults and saves nothing.</param>

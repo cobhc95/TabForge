@@ -120,6 +120,23 @@ public sealed class MainWindowDocumentsTests : IDisposable
         Assert.Empty(reports);   // a clean open says nothing: the tab is the confirmation
     }
 
+    // Open in current tab with several files: the first takes the shown tab and the others open in new tabs; none is dropped.
+    [AvaloniaFact]
+    public async Task OpeningSeveralFilesInTheCurrentTabKeepsThemAll()
+    {
+        var paths = new[] { "One", "Two", "Three" }.Select(name => Path.Combine(_folder, name + ".tforge")).ToArray();
+        foreach (var path in paths)
+        {
+            var song = MainWindowTabs.NewSong();
+            song.Project.Title = Path.GetFileNameWithoutExtension(path);
+            await new DocumentController().SaveToFileAsync(song, path);
+        }
+        var settings = new AppSettings { Tabs = new TabSettings { OpenInCurrentTab = true } };
+        var tabs = new MainWindowTabs(MainWindowTabs.NewSong(), _ => Task.FromResult(PromptButton.Cancel), _ => Task.FromResult(false), settings: settings);
+        await new MainWindowFile(new Dialogs { Open = paths }, null, tabs, _ => { }).Open();
+        Assert.Equal(new[] { "One", "Two", "Three" }, tabs.Songs.Select(s => s.Project.Title));
+    }
+
     [AvaloniaFact]
     public async Task OpenOfAnUnreadableFileReportsAndKeepsTheTabs()
     {

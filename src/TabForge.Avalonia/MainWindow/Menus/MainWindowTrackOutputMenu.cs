@@ -16,7 +16,7 @@ namespace TabForge.Avalonia;
 // system's outputs and applies the chosen one to the track. Both show the status texts the app shows.
 // Does not own: the menu rows (MainMenuTable in Core), the commands table (MainWindowCommands), the MIDI output and engine (AvaloniaPlaybackSessions,
 //   AvaloniaPlaybackComposition), the MIDI output window (Views/TrackOutputWindow), the edit itself (DocumentEdits).
-// Tests: TabForge.Avalonia.Tests.MainWindowMenuTests.
+// Tests: TabForge.Avalonia.Tests.MainWindowMenuTests, TrackOutputAfterUndoTests.
 public static class MainWindowTrackOutputMenu
 {
     /// <summary>The Sound menu command ids this class handles.</summary>
@@ -77,14 +77,20 @@ public static class MainWindowTrackOutputMenu
             return;
         }
         var track = tracks[index];
-        tools.OpenOrActivate("Track output", track.Id.ToString("N"), () => new TrackOutputWindow(track.Name, SystemOutputDevices(), track.MidiOutputDeviceId, track.MidiOutputDeviceName,
-            (deviceId, deviceName) => SetTrackOutput(song, track, deviceId, deviceName),
+        // The window is not modal: an undo meanwhile replaces the song's track objects, so the edit finds the track by its id; a track that is gone closes it.
+        var id = track.Id;
+        TrackOutputWindow? window = null;
+        tools.OpenOrActivate("Track output", id.ToString("N"), () => window = new TrackOutputWindow(track.Name, SystemOutputDevices(), track.MidiOutputDeviceId, track.MidiOutputDeviceName,
+            (deviceId, deviceName) => { if (!SetTrackOutput(song, id, deviceId, deviceName)) window?.Close(); },
             () => StartTest(playback, song, notice)), owner);
         notice(AudioSetupText);
     }
 
-    /// <summary>Sets the track's MIDI output device as one undoable edit that does not change the timeline.</summary>
-    private static void SetTrackOutput(SongDocument song, TrackModel track, int deviceId, string? deviceName) =>
+    /// <summary>Sets the MIDI output device of the song's track <paramref name="trackId"/> (the one in the song now, after any undo) as one undoable
+    /// edit that does not change the timeline; false when the song no longer has that track.</summary>
+    internal static bool SetTrackOutput(SongDocument song, Guid trackId, int deviceId, string? deviceName)
+    {
+        if (song.Project.Tracks.FirstOrDefault(t => t.Id == trackId) is not { } track) return false;
         DocumentEdits.Run(song, _ =>
         {
             if (track.MidiOutputDeviceId == deviceId && string.Equals(track.MidiOutputDeviceName ?? "", deviceName ?? "", StringComparison.Ordinal)) return false;
@@ -92,6 +98,8 @@ public static class MainWindowTrackOutputMenu
             track.MidiOutputDeviceName = deviceName ?? "";
             return true;
         }, invalidatesTimeline: false, label: "Track output");
+        return true;
+    }
 
     /// <summary>The system's MIDI output devices, with the Windows default listed when there are none.</summary>
     private static IReadOnlyList<MidiOutputDeviceInfo> SystemOutputDevices()

@@ -146,6 +146,19 @@ public sealed class HelpWindowTests
         Assert.True(settings.HelpWindowWidth > 0);
     }
 
+    // Opened at a size it was clamped to (here raised to the minimum) and closed without a resize: the remembered size stays as the person left it.
+    [AvaloniaFact]
+    public void ClosingWithoutAResizeKeepsTheRememberedSize()
+    {
+        var settings = new AppSettings { HelpWindowWidth = 10, HelpWindowHeight = 10 };
+        var saved = 0;
+        var window = new HelpFeature(Owner(), settings, () => saved++).Open();
+        Settle();
+        window.Close();
+        Assert.Equal(0, saved);
+        Assert.Equal((10d, 10d), (settings.HelpWindowWidth, settings.HelpWindowHeight));
+    }
+
     [AvaloniaTheory]
     [InlineData("Dark"), InlineData("Light")]
     public void DrawsInBothThemes(string theme)

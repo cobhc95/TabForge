@@ -124,10 +124,18 @@ public sealed class SettingsMigrationTests : IDisposable
     }
 
     [Fact]
-    public void ScaledSizesSavedWhileTheSizeFollowedTheMonitorGoBackToTheDefaults()
+    public void ScaledSizesSavedWhileTheSizeFollowedTheMonitorAreDividedByTheSavedMonitorScale()
     {
-        // The monitor's scale is not in the file, so the inner size cannot be known: the defaults are used instead of a wrong size.
+        // MonitorUiScale.Follow saves the scale it follows, so the file holds the scale the sizes were saved at, chosen or not.
         var loaded = SettingsFileService.Load(Write("old.json", "{\"MixerWindowWidth\":1080,\"HelpWindowHeight\":1200,\"Appearance\":{\"UiScale\":1.25,\"UiScaleUserOverridden\":false}}"));
+        Assert.Equal((864d, 960d), (loaded.MixerWindowWidth, loaded.HelpWindowHeight));
+    }
+
+    [Fact]
+    public void ScaledSizesInAFileWithNoScaleGoBackToTheDefaults()
+    {
+        // No scale in the file: the size the window was saved at cannot be known, so the defaults are used instead of a wrong size.
+        var loaded = SettingsFileService.Load(Write("noscale.json", "{\"MixerWindowWidth\":1080,\"HelpWindowHeight\":1200}"));
         var defaults = new AppSettings();
         Assert.Equal((defaults.MixerWindowWidth, defaults.HelpWindowHeight), (loaded.MixerWindowWidth, loaded.HelpWindowHeight));
     }

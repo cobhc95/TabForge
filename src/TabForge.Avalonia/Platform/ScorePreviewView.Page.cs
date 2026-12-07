@@ -40,8 +40,9 @@ public sealed partial class ScorePreviewView
     private void RenderPage(DrawingContext context)
     {
         var options = RetainedPicture.OptionsOf(this);
-        var key = PageKeyNow(options);
         var rows = RowsToDraw(out var keptRowsCover);
+        if (!RetainedPicture.IsAvailable) { RetainedPicture.DrawDirect(context, new Rect(Bounds.Size), options, page => DrawPageInto(page, rows)); return; }
+        var key = PageKeyNow(options);
         if (_pageStale || _page is null || !keptRowsCover || key != _pageKey)
         {
             _pageStale = false;
@@ -57,11 +58,13 @@ public sealed partial class ScorePreviewView
     }
 
     private RetainedPicture.Handle? RecordPage(RetainedPicture.DrawOptions options, (double Top, double Bottom)? rows) =>
-        RetainedPicture.Record(new Rect(Bounds.Size), options, _retiredTextures, page =>
-        {
-            using (page.PushTransform(Matrix.CreateScale(Zoom, Zoom)))
-                _probe.DrawPage(_draw.Use(page), AllBars, withPlayhead: false, visibleRows: rows, withLitNotes: false);
-        });
+        RetainedPicture.Record(new Rect(Bounds.Size), options, _retiredTextures, page => DrawPageInto(page, rows));
+
+    private void DrawPageInto(DrawingContext page, (double Top, double Bottom)? rows)
+    {
+        using (page.PushTransform(Matrix.CreateScale(Zoom, Zoom)))
+            _probe.DrawPage(_draw.Use(page), AllBars, withPlayhead: false, visibleRows: rows, withLitNotes: false);
+    }
 
     private void DropPage()
     {

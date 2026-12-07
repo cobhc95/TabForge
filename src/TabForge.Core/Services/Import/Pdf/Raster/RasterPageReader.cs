@@ -10,7 +10,7 @@ namespace TabForge.Services.Import;
 //   (its staves hold far more sure letters than sure digits; a page with no tab staff has its five-line staves of letters taken as tab):
 //   then the letters are its frets, flagged when unsure, and each staff gets the usual tuning of its period.
 // Does not own: decoding (PdfImageRef), the picture geometry (RasterPage, RasterGlyphs, RasterRhythm) or the score (PdfScoreImport).
-// Tests: PdfRasterImportTests.
+// Tests: PdfRasterImportTests, RasterPageReaderRuleTests.
 /// <summary>Turns page pictures into the page model the vector reader uses, so systems, bars, rhythm fitting and the song are shared.</summary>
 internal static class RasterPageReader
 {
@@ -22,6 +22,8 @@ internal static class RasterPageReader
     {
         public required int Height { get; init; }
         public required double TabSpacing { get; init; }
+        /// <summary>The factor the picture was enlarged by before it was read (RasterPage.Scale): TabSpacing / Scale is the spacing as decoded.</summary>
+        public int Scale { get; init; } = 1;
         public required double StaffSpacing { get; init; }
         public required bool KindGuessed { get; init; }
         /// <summary>Its 5-line staves were made tab because they hold letters (LetterStaves).</summary>
@@ -72,15 +74,16 @@ internal static class RasterPageReader
         }
         if (sheets.All(s => s is null)) throw new InvalidDataException(pictures.FirstOrDefault(p => p?.Refusal is not null)?.Refusal ?? PdfScoreImport.PicturesOnly);
 
-        var classifier = DigitClassifier.Load();
-        var digits = sheets.Where(s => s is not null).SelectMany(s => s!.Tabs.Values.SelectMany(t => t.Digits)).Select(d => d.Features).ToList();
-        classifier.Learn(digits.Select(f => (f, classifier.Classify(f))));
+        var (classifier, digits) = Learned(sheets, _ => true);
         // Old tablature: a document whose tab staves hold more than twice as many sure letters as sure digits, a fifth of its letters sure,
         // is read as letters (note heads on a staff taken for tab read as letters too, but seldom surely).
         var read = sheets.Where(s => s is not null).SelectMany(s => s!.Letters.Values.SelectMany(l => l)).ToList();
         var sureDigits = digits.Count(f => DigitClassifier.IsSure(classifier.Classify(f)));
         var sure = read.Count(l => l.Sure);
         var letters = sure >= LeastLetters && sure > 2 * sureDigits && sure >= 0.2 * read.Count && Plausible(read);
+        // Not letter tablature: the pages whose notation was cut up as letter-tab digits are read again below as notation, so their glyphs
+        // are no fret digits and must not be the document's templates. Learned again without them (the decision above stays as it was).
+        if (!letters && sheets.Any(s => s is { LettersMade: true })) classifier = Learned(sheets, s => LearnsFrom(s.LettersMade, letters)).Classifier;
         for (var i = 0; i < sheets.Length; i++)
         {
             context.Check();
@@ -154,7 +157,7 @@ internal static class RasterPageReader
         var (all, tabSpacing, byLetters) = LetterStaves(page, letterNet);
         var sheet = new Sheet
         {
-            Height = page.Height, TabSpacing = tabSpacing, StaffSpacing = page.StaffSpacing, KindGuessed = page.KindGuessed, Staves = all,
+            Height = page.Height, TabSpacing = tabSpacing, Scale = page.Scale, StaffSpacing = page.StaffSpacing, KindGuessed = page.KindGuessed, Staves = all,
             Verticals = page.Verticals, LettersMade = byLetters,
         };
         var staves = all.OrderBy(s => s.Top).ToList();
@@ -252,12 +255,29 @@ internal static class RasterPageReader
         return found;
     }
 
+    /// <summary>The digit classifier after learning the clear fret glyphs of the sheets <paramref name="learns"/> takes, and those glyphs.</summary>
+    private static (DigitClassifier Classifier, List<DigitFeatures> Digits) Learned(IEnumerable<Sheet?> sheets, Func<Sheet, bool> learns)
+    {
+        var classifier = DigitClassifier.Load();
+        var digits = sheets.Where(s => s is not null && learns(s)).SelectMany(s => s!.Tabs.Values.SelectMany(t => t.Digits)).Select(d => d.Features).ToList();
+        classifier.Learn(digits.Select(f => (f, classifier.Classify(f))));
+        return (classifier, digits);
+    }
+
+    /// <summary>Whether a sheet's tab glyphs teach the classifier: not when its 5-line staves were taken for letter tab in a document that is
+    /// not letter tablature (those glyphs are note heads and accidentals, and the page is read again as notation).</summary>
+    internal static bool LearnsFrom(bool lettersMade, bool letters) => letters || !lettersMade;
+
+    /// <summary>The "too coarse" warning: a tab spacing under 12 pixels as decoded (<paramref name="tabSpacing"/> is measured on the picture
+    /// enlarged <paramref name="scale"/> times, which reads the glyphs but adds no detail).</summary>
+    internal static bool TooCoarse(double tabSpacing, int scale) => tabSpacing / Math.Max(1, scale) is > 0 and < 12;
+
     /// <summary>Writes one page's reading into its <see cref="PdfPage"/> in points (y up), with its page-level review items.</summary>
     private static void Write(PdfPage pdf, Sheet sheet, DigitClassifier classifier, List<PdfReviewItem> review, int number, bool letters)
     {
         var page = sheet;
         if (page.Staves.Count == 0) { review.Add(new PdfReviewItem(0, 0, number, 0, $"no staff found in the picture of page {number}")); return; }
-        if (page.TabSpacing is > 0 and < 12) review.Add(new PdfReviewItem(0, 0, number, 0, $"the picture of page {number} is too coarse to read reliably"));
+        if (TooCoarse(page.TabSpacing, page.Scale)) review.Add(new PdfReviewItem(0, 0, number, 0, $"the picture of page {number} is too coarse to read reliably"));
         if (sheet.HeaderUnread) review.Add(new PdfReviewItem(0, 0, number, 0, $"the text over the first staff on page {number} could not be read: capo and tuning not checked"));
         if (page.KindGuessed) review.Add(new PdfReviewItem(0, 0, number, 0, $"a 5-line staff on page {number} was taken for tab by its spacing"));
         // Points per pixel: a tab spacing becomes 7 points; on a notation-only page a staff spacing becomes the probe's notation spacing.

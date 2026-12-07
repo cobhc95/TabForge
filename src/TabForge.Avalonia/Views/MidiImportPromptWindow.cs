@@ -79,6 +79,7 @@ public sealed class MidiImportPromptWindow : Window
 
         AddHandler(KeyDownEvent, (_, e) =>
         {
+            if (e.Key == Key.Enter && e.Source is Button focused && !ReferenceEquals(focused, import)) return;   // Enter on Cancel is Cancel: the button takes it
             if (e.Key == Key.Enter) Import();
             else if (e.Key == Key.Escape) Close();
             else return;

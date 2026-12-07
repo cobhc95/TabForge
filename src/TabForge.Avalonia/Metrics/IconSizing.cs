@@ -18,7 +18,7 @@ internal static class IconSizing
     {
         if (Application.Current is not { } app) return;
         var size = UiFonts.ClampedIconSize(appearance);
-        var ui = global::Avalonia.Threading.Dispatcher.UIThread;
+        var ui = app.Dispatcher;   // the application's own UI dispatcher: reading Dispatcher.UIThread off the UI thread could make this thread the UI one
         if (ui.CheckAccess()) { app.Resources[Key] = size; return; }
         try { ui.Post(() => app.Resources[Key] = size); }   // off the UI thread: the write happens there
         catch (Exception ex) when (ex is InvalidOperationException or NullReferenceException)
@@ -29,7 +29,7 @@ internal static class IconSizing
 
     /// <summary>The toolbar icon size in DIP (14 until an Apply).</summary>
     public static double Current =>
-        Application.Current is { } app && global::Avalonia.Threading.Dispatcher.UIThread.CheckAccess() && app.Resources.TryGetValue(Key, out var stored) && stored is double size ? size : UiFonts.DefaultIconSize;
+        Application.Current is { } app && app.Dispatcher.CheckAccess() && app.Resources.TryGetValue(Key, out var stored) && stored is double size ? size : UiFonts.DefaultIconSize;
 
     /// <summary>The icon size against the 14 DIP default, for icons drawn at another base size.</summary>
     public static double Scale => Current / UiFonts.DefaultIconSize;

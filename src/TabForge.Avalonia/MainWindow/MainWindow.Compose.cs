@@ -202,15 +202,29 @@ public sealed partial class MainWindow
             var theme = new ThemeSettingsBinding(this, scaler, state.Settings, state.Panes);
             Closed += (_, _) => theme.Dispose();
         }
-        // The minimum size follows the UI scale now and at every scale change (each main window re-reads its own scale).
+        // The minimum size follows the UI scale now and at every scale change (each main window re-reads its own scale), and is clamped to the
+        // screen again once the window is open (screens may not be known while it is built), on another screen and when the screens change.
         ApplyScaledMinimum();
         ThemeSettingsBinding.UiScaleChanged += ApplyScaledMinimum;
-        Closed += (_, _) => ThemeSettingsBinding.UiScaleChanged -= ApplyScaledMinimum;
+        EventHandler screensChanged = (_, _) => ApplyScaledMinimum();
+        Opened += (_, _) =>
+        {
+            ApplyScaledMinimum();
+            if (Screens is { } screens) screens.Changed += screensChanged;
+        };
+        ScalingChanged += (_, _) => ApplyScaledMinimum();
+        PositionChanged += (_, _) => ApplyScaledMinimum();   // a move can reach another screen (cheap: a screen lookup and two compares)
+        Closed += (_, _) =>
+        {
+            ThemeSettingsBinding.UiScaleChanged -= ApplyScaledMinimum;
+            if (Screens is { } screens) screens.Changed -= screensChanged;
+        };
     }
 
     private void ApplyScaledMinimum()
     {
-        MinWidth = EffectiveMinimumWidth(this);
-        MinHeight = EffectiveMinimumHeight(this);
+        var (width, height) = (EffectiveMinimumWidth(this), EffectiveMinimumHeight(this));
+        if (MinWidth != width) MinWidth = width;
+        if (MinHeight != height) MinHeight = height;
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Platform;
@@ -16,12 +17,15 @@ namespace TabForge.Avalonia.Platform;
 //     On a GPU the raster is also kept as textures (PictureTileCache), so a frame redrawing part of it copies pixels instead of rasterising again.
 // Threads: recorded on the UI thread, replayed on the render thread (a picture is immutable). The picture and its tiles are freed when the last
 //     reference goes: the caller's handle (UI thread) and one per operation the render data holds (dropped on either thread), counted under one gate.
+// Reflection: the Avalonia/Skia members are looked up once, on first use; a missing one is logged and the control draws directly, without a picture.
+// Tests: TabForge.Avalonia.Tests.RetainedPictureBridgeTests and the score render tests.
 internal static class RetainedPicture
 {
     /// <summary>Records <paramref name="draw"/> (control coordinates, clipped to <paramref name="bounds"/>) and adds the picture to <paramref name="context"/>.
     /// Without <paramref name="tiles"/> the picture is always replayed directly (no GPU tiles; <paramref name="retired"/> may be null).</summary>
     public static void Draw(DrawingContext context, Rect bounds, DrawOptions options, RetiredTextures? retired, Action<DrawingContext> draw, bool tiles = true)
     {
+        if (!IsAvailable) { DrawDirect(context, bounds, options, draw); return; }
         using var picture = Record(bounds, options, retired, draw, tiles);
         picture?.AddTo(context);
     }
@@ -29,12 +33,12 @@ internal static class RetainedPicture
     /// <summary>Records <paramref name="draw"/> as <see cref="Draw"/> does into a picture the caller keeps for later frames (null for empty bounds).</summary>
     public static Handle? Record(Rect bounds, DrawOptions options, RetiredTextures? retired, Action<DrawingContext> draw, bool tiles = true)
     {
-        if (bounds.Width <= 0 || bounds.Height <= 0) return null;
+        if (bounds.Width <= 0 || bounds.Height <= 0 || Reflected.Value is not { } bridge) return null;
         using var recorder = new SKPictureRecorder();
         var canvas = recorder.BeginRecording(new SKRect((float)bounds.Left, (float)bounds.Top, (float)bounds.Right, (float)bounds.Bottom));
-        var impl = (IDrawingContextImpl)WrapCanvas.Invoke(null, new object[] { canvas, new Vector(96, 96) })!;
-        SubpixelText?.SetValue(impl, false);   // the wrapper turns sub-pixel text off for a canvas it cannot see; the window's layer draws it on
-        using (var recording = Wrap(impl))
+        var impl = (IDrawingContextImpl)bridge.WrapCanvas.Invoke(null, BindingFlags.DoNotWrapExceptions, null, new object[] { canvas, new Vector(96, 96) }, null)!;
+        bridge.SubpixelText?.SetValue(impl, false);   // the wrapper turns sub-pixel text off for a canvas it cannot see; the window's layer draws it on
+        using (var recording = (DrawingContext)bridge.Context.Invoke(BindingFlags.DoNotWrapExceptions, null, new object[] { impl, true }, null))
         using (recording.PushRenderOptions(options.Render))
         using (recording.PushTextOptions(options.Text))
             draw(recording);
@@ -52,25 +56,42 @@ internal static class RetainedPicture
     /// <summary>The edge and bitmap options and the text options (the text mode) a picture is recorded with; equal options record the same picture.</summary>
     public readonly record struct DrawOptions(RenderOptions Render, TextOptions Text);
 
-    // The public helper that wrapped a Skia canvas in Avalonia's drawing context became internal in Avalonia 12; it is called by name.
+    /// <summary>False when this Avalonia lacks the internal members a picture is recorded through: every drawing is then drawn directly (no retention).</summary>
+    public static bool IsAvailable => Reflected.Value is not null;
+
+    /// <summary>Draws <paramref name="draw"/> straight into <paramref name="context"/> with the options and clip a recording would have (the fallback).</summary>
+    public static void DrawDirect(DrawingContext context, Rect bounds, DrawOptions options, Action<DrawingContext> draw)
+    {
+        using (context.PushClip(bounds))
+        using (context.PushRenderOptions(options.Render))
+        using (context.PushTextOptions(options.Text))
+            draw(context);
+    }
+
+    /// <summary>Avalonia's internal members a recording needs: the Skia canvas wrapper, the DrawingContext over it, and the sub-pixel text switch.</summary>
+    internal sealed record Bridge(MethodInfo WrapCanvas, ConstructorInfo Context, FieldInfo? SubpixelText);
+
+    // Looked up on first use, not in a type initializer: a member missing after an Avalonia update leaves the pictures off (logged once)
+    // instead of a TypeInitializationException on every frame.
+    private static readonly Lazy<Bridge?> Reflected = new(() => Resolve(typeof(global::Avalonia.Skia.Helpers.DrawingContextHelper), typeof(DrawingContext).Assembly));
+
+    // The public helper that wrapped a Skia canvas in Avalonia's drawing context became internal in Avalonia 12; it is called by name, and so is
+    // the internal DrawingContext wrapper over the platform context.
     [DynamicDependency("WrapSkiaCanvas(SkiaSharp.SKCanvas,Avalonia.Vector)", typeof(global::Avalonia.Skia.Helpers.DrawingContextHelper))]
-    private static readonly System.Reflection.MethodInfo WrapCanvas =
-        typeof(global::Avalonia.Skia.Helpers.DrawingContextHelper).GetMethod("WrapSkiaCanvas", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public
-            | System.Reflection.BindingFlags.NonPublic, new[] { typeof(SKCanvas), typeof(Vector) })
-        ?? throw new MissingMethodException("Avalonia.Skia.Helpers.DrawingContextHelper.WrapSkiaCanvas(SKCanvas, Vector)");
-
-    // Avalonia's own drawing context over a Skia canvas: the public helper gives the platform context, and its DrawingContext wrapper is internal.
     [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.NonPublicConstructors, "Avalonia.Media.PlatformDrawingContext", "Avalonia.Base")]
-    private static DrawingContext Wrap(IDrawingContextImpl impl) => (DrawingContext)PlatformContext.Invoke(new object[] { impl, true });
-
-    private static readonly System.Reflection.FieldInfo? SubpixelText =
-        typeof(global::Avalonia.Skia.Helpers.DrawingContextHelper).Assembly.GetType("Avalonia.Skia.DrawingContextImpl")?
-            .GetField("_disableSubpixelTextRendering", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-
-    private static readonly System.Reflection.ConstructorInfo PlatformContext =
-        typeof(DrawingContext).Assembly.GetType("Avalonia.Media.PlatformDrawingContext", throwOnError: true)!
-            .GetConstructor(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic, new[] { typeof(IDrawingContextImpl), typeof(bool) })
-        ?? throw new MissingMethodException("Avalonia.Media.PlatformDrawingContext(IDrawingContextImpl, bool)");
+    internal static Bridge? Resolve(Type helper, Assembly media)
+    {
+        const BindingFlags any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var wrap = helper.GetMethod("WrapSkiaCanvas", any, new[] { typeof(SKCanvas), typeof(Vector) });
+        var context = media.GetType("Avalonia.Media.PlatformDrawingContext")?.GetConstructor(any, new[] { typeof(IDrawingContextImpl), typeof(bool) });
+        if (wrap is null || context is null)
+        {
+            TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, "retained pictures off: Avalonia's WrapSkiaCanvas or PlatformDrawingContext is missing; drawing directly");
+            return null;
+        }
+        var subpixel = helper.Assembly.GetType("Avalonia.Skia.DrawingContextImpl")?.GetField("_disableSubpixelTextRendering", BindingFlags.Instance | BindingFlags.NonPublic);
+        return new Bridge(wrap, context, subpixel);
+    }
 
     /// <summary>The caller's reference to a recorded picture: each <see cref="AddTo"/> draws the same picture and its tiles again; disposing lets it go.</summary>
     internal sealed class Handle : IDisposable

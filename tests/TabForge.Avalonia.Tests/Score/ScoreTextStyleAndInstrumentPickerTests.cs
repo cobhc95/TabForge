@@ -42,6 +42,23 @@ public class ScoreTextStyleAndInstrumentPickerTests
         window.Close();
     }
 
+    // The window sizes to its content and the font box is editable: a long font name typed in must not widen the window or its font box
+    // (headless keeps the shown window's size, so the box is checked too: without its cap it grew to over twice the window's width).
+    [AvaloniaFact]
+    public void TypingALongFontNameKeepsTheWindowsWidth()
+    {
+        var window = new ScoreTextStyleWindow(new Dictionary<string, ScoreTextAreaStyle>(), Fonts);
+        window.Show();
+        window.UpdateLayout();
+        var width = window.Bounds.Width;
+        var font = window.GetLogicalDescendants().OfType<ComboBox>().Single();
+        font.Text = new string('W', 120);
+        window.UpdateLayout();
+        Assert.Equal(width, window.Bounds.Width);
+        Assert.True(font.Bounds.Width <= width, $"font box {font.Bounds.Width} wider than the window {width}");
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void ScoreTextStyleEditsSizeAndColoursThroughTheChooser()
     {

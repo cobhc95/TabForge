@@ -262,9 +262,10 @@ public static class AvaloniaPalette
     // Coalesced: any number of publishes before the next render pass invalidate the windows once.
     internal static void InvalidateOpenWindows()
     {
-        if (State.InvalidatePending) return;
+        // The application's own UI dispatcher: a publish can run off the UI thread, where reading Dispatcher.UIThread could make that thread the UI one.
+        if (State.InvalidatePending || Application.Current?.Dispatcher is not { } ui) return;
         State.InvalidatePending = true;
-        global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        ui.Post(() =>
         {
             State.InvalidatePending = false;
             if (Application.Current?.ApplicationLifetime is global::Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)

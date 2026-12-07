@@ -186,7 +186,8 @@ public sealed class MainWindowFile
         {
             var chosen = await _dialogs.OpenFilesAsync(options, _owner);
             if (chosen is null) return;
-            foreach (var path in chosen) await OpenPath(path, replaceActive());
+            // Open in current tab: the first file takes the shown tab, the rest open in new tabs (each replacing the one before kept only the last).
+            for (var i = 0; i < chosen.Length; i++) await OpenPath(chosen[i], i == 0 && replaceActive());
         }
         catch (Exception ex)
         {

@@ -85,6 +85,7 @@ internal sealed class HelpWindow : Window
         _search.TextChanged += (_, _) => OnSearchChanged();
         Select(HelpChapterCatalog.StartIndex);
         _reader.Show(HelpChapterCatalog.StartIndex, null);
+        PropertyChanged += (_, e) => { if (e.Property == BoundsProperty && _openedSize is null && Bounds.Width > 0) _openedSize = Bounds.Size; };   // its first laid-out size
         Closing += (_, _) => RememberSize();
         // The index builds in the background (once for the feature); a finished one is taken at once, as awaiting a completed task continues in place.
         _ = AwaitIndexAsync();
@@ -221,9 +222,13 @@ internal sealed class HelpWindow : Window
         Height = fit.Height;
     }
 
+    // The size the window opened at (outer DIPs): closing at it is not a resize to remember (it may be the remembered size clamped to this screen).
+    private Size? _openedSize;
+
     private void RememberSize()
     {
         if (_sizing is null || WindowState != WindowState.Normal || Bounds.Width < MinWidth || Bounds.Height < MinHeight) return;
+        if (_openedSize is { } opened && Math.Abs(Bounds.Width - opened.Width) < 1.0 && Math.Abs(Bounds.Height - opened.Height) < 1.0) return;
         // Remembered in inner DIPs (the size at UI scale 1): the window hook scales the size it opens with, so an outer size would grow on every reopen.
         var scale = WindowUiScale.CurrentScale(this);
         var width = Bounds.Width / scale;

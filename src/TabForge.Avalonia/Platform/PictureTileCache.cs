@@ -141,6 +141,8 @@ internal sealed class RetiredTextures
     private readonly ConcurrentQueue<SKImage> _images = new();
     private readonly Action _drop;
     private readonly Action _arm;   // cached, so a signal allocates only the dispatcher's own operation
+    // Taken where the view makes this (UI thread): Touch runs on the render thread, where reading Dispatcher.UIThread could make that thread the UI one.
+    private readonly Dispatcher _ui = Dispatcher.UIThread;
     private long _lastSignal = long.MinValue / 2;   // render thread only
     private int _live;
     private DispatcherTimer? _idle;   // UI thread only; made on the first frame drawn from tiles
@@ -173,7 +175,7 @@ internal sealed class RetiredTextures
     /// <summary>Render thread, each frame drawn from tiles: restarts the idle wait, through the UI thread at most twice a second (never per frame).</summary>
     public void Touch(long now)
     {
-        if (Due(now)) Dispatcher.UIThread.Post(_arm, DispatcherPriority.Background);
+        if (Due(now)) _ui.Post(_arm, DispatcherPriority.Background);
     }
 
     /// <summary>True when <paramref name="now"/> (Stopwatch ticks) is half a second or more after the last signal, which it becomes.</summary>

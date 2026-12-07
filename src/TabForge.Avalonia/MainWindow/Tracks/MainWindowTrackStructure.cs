@@ -20,6 +20,8 @@ internal sealed class MainWindowTrackStructure : IDisposable
     private SongDocument? _song;
     private List<Guid> _trackIds = new();
     private bool _disposed;
+    // Taken when the window builds this (UI thread): Check can run elsewhere, where reading Dispatcher.UIThread could make that thread the UI one.
+    private readonly Dispatcher _ui = Dispatcher.UIThread;
 
     public MainWindowTrackStructure(AvaloniaPlaybackSessions playback, Func<PluginSettings> plugins)
     {
@@ -68,8 +70,8 @@ internal sealed class MainWindowTrackStructure : IDisposable
     // The subscribers touch controls, so the event is always raised on the UI thread (marshalled when Check ran elsewhere).
     private void RaiseStructureChanged()
     {
-        if (Dispatcher.UIThread.CheckAccess()) StructureChanged?.Invoke();
-        else Dispatcher.UIThread.Post(() => { if (!_disposed) StructureChanged?.Invoke(); });
+        if (_ui.CheckAccess()) StructureChanged?.Invoke();
+        else _ui.Post(() => { if (!_disposed) StructureChanged?.Invoke(); });
     }
 
     private static List<Guid> IdsOf(SongDocument song) => song.Project.Tracks.Select(track => track.Id).ToList();

@@ -281,4 +281,16 @@ public sealed class MidiImportChoiceTests : IDisposable
         cancelled.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.Null(cancelled.Answer);
     }
+
+    // Enter is the window's Import, except on Cancel: there it cancels, as a focused button's Enter does.
+    [AvaloniaFact]
+    public void EnterWithCancelFocusedCancels()
+    {
+        var window = new MidiImportPromptWindow("a.mid", new MidiImportPreview(1, false));
+        window.Show();
+        DialogTestKit.Named<Button>(window, "CancelButton").Focus();
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.Null(window.Answer);
+        Assert.False(window.IsVisible);
+    }
 }
