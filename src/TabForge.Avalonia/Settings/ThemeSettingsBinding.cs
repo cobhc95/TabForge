@@ -107,7 +107,7 @@ public sealed class ThemeSettingsBinding : IDisposable
         // The custom-drawn text keys its caches by the real family, so a switch needs only one repaint of every open window.
         if (fontsChanged) AvaloniaPalette.InvalidateOpenWindows();
         window.FontSize = appearance.FontSize;
-        window.Resources["ControlContentThemeFontSize"] = appearance.FontSize;
+        UiDensityResources.Set(window.Resources, "ControlContentThemeFontSize", appearance.FontSize);
         UiDensityResources.Publish(window.Resources, appearance);   // the window's own copy, for windows hosted without the application resources
         if (Application.Current is { } current) UiDensityResources.Publish(current.Resources, appearance);
     }

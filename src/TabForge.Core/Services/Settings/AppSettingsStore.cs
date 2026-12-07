@@ -5,13 +5,14 @@ namespace TabForge.Services.Settings;
 
 // Owns: the one live settings object of the running app: debounced atomic save and the change notification every window uses.
 // Does not own: the file format rules (SettingsFileService, SettingsMigration) and the settings UI.
-// Tests: TestSettingsChangeDuringSaveStaysPending.
+// Tests: TestSettingsChangeDuringSaveStaysPending, TabForge.Avalonia.Tests.AppSettingsStoreBackgroundSaveTests.
 /// <summary>
 /// The one <see cref="AppSettings"/> of the running app. The app owns the shared store (created at startup, flushed on
 /// exit); every window reads and writes <see cref="Settings"/> through it and none keeps or saves its own copy, so a change made in one
 /// window (a plug-in approval, a hotkey, the scan cache) is never overwritten by another window's stale copy.
-/// Saves are debounced (<see cref="SaveDelay"/>) and atomic (<see cref="SettingsFileService.SaveAtomic"/>). UI-framework free: the
-/// debounced save runs on the <see cref="SynchronizationContext"/> the store was created on (the UI thread), or inline without one.
+/// Saves are debounced (<see cref="SaveDelay"/>) and atomic (<see cref="SettingsFileService.SaveAtomic(string, AppSettings)"/>). UI-framework free: the
+/// debounced save is serialised on the <see cref="SynchronizationContext"/> the store was created on (the UI thread) and written on a worker
+/// (<see cref="FlushInBackground"/>), or runs inline without a context. <see cref="Flush"/> and <see cref="Dispose"/> write on the calling thread.
 /// </summary>
 public sealed class AppSettingsStore : IDisposable
 {
@@ -69,10 +70,13 @@ public sealed class AppSettingsStore : IDisposable
     private Timer? _timer;
     private volatile bool _disposed;   // set under _timerGate by Dispose: later changes are dropped, never re-arm the timer
     // A change bumps _changeVersion; a save records the version it wrote. A change made while a save is writing keeps the versions
-    // apart, so it stays pending. _saveGate keeps two saves (timer thread and UI thread) from writing at once.
+    // apart, so it stays pending. _saveGate keeps two saves (a worker and the UI thread) from writing at once, and a background write
+    // whose version is not newer than _savedVersion writes nothing: the file never goes back to older settings.
     private readonly object _saveGate = new();
     private long _changeVersion;
     private long _savedVersion;
+    private long _queuedVersion;   // the newest version handed to a background write (0: none, or that write failed)
+    private int _afterSaveOwed;    // 1: a background write succeeded and AfterSave has not run for it yet
     private long _pendingSince;   // Stopwatch timestamp of the first change not yet saved (0: none), under _timerGate
     // Weak: the store lives as long as the app, and the source of a change is usually a window that may close before the debounced save.
     private WeakReference<object>? _lastSource;
@@ -109,6 +113,8 @@ public sealed class AppSettingsStore : IDisposable
     internal TimeSpan MaxPendingDelay { get; set; } = TimeSpan.FromSeconds(5);
     /// <summary>Tests only: runs inside a save just before the file is written (simulates a slow write).</summary>
     internal Action? BeforeWriteForTest { get; set; }
+    /// <summary>Tests only: runs a background write in place of the thread pool, so a test decides when and in which order the writes happen.</summary>
+    internal Action<Action>? WorkerForTest { get; set; }
 
     private void Load()
     {
@@ -190,18 +196,91 @@ public sealed class AppSettingsStore : IDisposable
 
     private void OnTimer()
     {
-        if (_context is { } context) context.Post(_ => Flush(), null);
+        if (_context is { } context) context.Post(_ => FlushInBackground(), null);
         else Flush();
     }
 
-    /// <summary>Writes a pending change now (window close, app exit, tests). True when nothing is pending afterwards.</summary>
+    /// <summary>
+    /// Writes a pending change without making the caller wait for the disk (the debounce timer, a window losing focus). Call it on the store's
+    /// context: the settings are serialised here and the bytes are written on a worker, under the same gate as <see cref="Flush"/>. Each write
+    /// carries the change version it holds, so two writes in flight end with the newer settings in the file, and a <see cref="Flush"/> or
+    /// <see cref="Dispose"/> meanwhile waits for the write in flight and then writes whatever is newer. <see cref="SaveFailed"/> and
+    /// <see cref="AfterSave"/> still run on the store's context. Without a context, or once closed, this is <see cref="Flush"/>.
+    /// </summary>
+    public void FlushInBackground()
+    {
+        if (_context is null || _disposed) { Flush(); return; }
+        lock (_timerGate) { _timer?.Change(Timeout.Infinite, Timeout.Infinite); _pendingSince = 0; }
+        var version = Interlocked.Read(ref _changeVersion);
+        if (version == Interlocked.Read(ref _savedVersion) || version == Interlocked.Read(ref _queuedVersion)) return;
+        if (LoadFailed) return;   // never overwrite a settings file that could not be read
+        byte[] bytes;
+        try { bytes = SettingsFileService.SerializeToBytes(Settings); }
+        catch (Exception ex) { ReportSaveFailure(ex); return; }
+        Interlocked.Exchange(ref _queuedVersion, version);
+        (WorkerForTest ?? RunOnPool)(() => WriteInBackground(version, bytes));
+    }
+
+    private static void RunOnPool(Action write) => Task.Run(write);
+
+    // A worker thread. The version check and the write are one step under _saveGate.
+    private void WriteInBackground(long version, byte[] bytes)
+    {
+        Exception? failure = null;
+        var wrote = false;
+        lock (_saveGate)
+        {
+            if (version > Interlocked.Read(ref _savedVersion))   // else a later save already wrote these settings or newer ones
+            {
+                try
+                {
+                    BeforeWriteForTest?.Invoke();
+                    SettingsFileService.SaveAtomic(FilePath, bytes);
+                    Interlocked.Exchange(ref _savedVersion, version);
+                    Interlocked.Exchange(ref _afterSaveOwed, 1);
+                    wrote = true;
+                }
+                catch (Exception ex)   // a failed settings save is reported, never fatal
+                {
+                    failure = ex;
+                    Interlocked.CompareExchange(ref _queuedVersion, 0, version);   // the next request writes this version again
+                }
+            }
+        }
+        if (!wrote && failure is null) return;
+        _context!.Post(_ => { if (failure is not null) ReportSaveFailure(failure); else RunOwedAfterSave(); }, null);
+    }
+
+    private void ReportSaveFailure(Exception ex)
+    {
+        Services.Log.Trace.Error(Services.Log.Trace.Ui, "settings: save: " + ex.Message);
+        SaveFailed?.Invoke(_lastSource is { } weak && weak.TryGetTarget(out var source) ? source : null, ex);
+    }
+
+    // AfterSave is given the settings just written: while a newer change waits, the live settings are ahead of the file and the step
+    // stays owed to the save that writes them.
+    private void RunOwedAfterSave()
+    {
+        if (HasPendingSave || Interlocked.Exchange(ref _afterSaveOwed, 0) == 0) return;
+        try { AfterSave?.Invoke(Settings); }
+        catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "settings: after-save step: " + ex.Message); }
+    }
+
+    /// <summary>
+    /// Writes a pending change now, on the calling thread (window close, app exit, tests); a background write in flight is waited for first.
+    /// True when nothing is pending afterwards.
+    /// </summary>
     public bool Flush()
     {
         lock (_timerGate) { _timer?.Change(Timeout.Infinite, Timeout.Infinite); _pendingSince = 0; }
         lock (_saveGate)
         {
             var version = Interlocked.Read(ref _changeVersion);
-            if (version == Interlocked.Read(ref _savedVersion)) return true;
+            if (version == Interlocked.Read(ref _savedVersion))
+            {
+                RunOwedAfterSave();   // a background write finished just before: its after-save step is not left to a post that may never run (exit)
+                return true;
+            }
             if (LoadFailed) return false;   // never overwrite a settings file that could not be read (the pending change stays pending)
             try
             {
@@ -211,10 +290,10 @@ public sealed class AppSettingsStore : IDisposable
             }
             catch (Exception ex)   // a failed settings save is reported, never fatal
             {
-                Services.Log.Trace.Error(Services.Log.Trace.Ui, "settings: save: " + ex.Message);
-                SaveFailed?.Invoke(_lastSource is { } weak && weak.TryGetTarget(out var source) ? source : null, ex);
+                ReportSaveFailure(ex);
                 return false;
             }
+            Interlocked.Exchange(ref _afterSaveOwed, 0);
             try { AfterSave?.Invoke(Settings); }
             catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Ui, "settings: after-save step: " + ex.Message); }
             return !HasPendingSave;

@@ -7,7 +7,7 @@ namespace TabForge.Services.Settings;
 
 // Owns: reading and writing settings.json with bounded, atomic file access.
 // Does not own: the in-memory settings object (AppSettingsStore) and migration.
-// Tests: no dedicated test class.
+// Tests: no dedicated test class (AppSettingsStoreBackgroundSaveTests writes through the bytes overload).
 /// <summary>Bounded settings import and same-directory atomic persistence.</summary>
 public static class SettingsFileService
 {
@@ -55,7 +55,19 @@ public static class SettingsFileService
         path = FilePathPolicy.OutputFile(path, "settings file", ".json");
 
         // Complete serialization and the size check before touching the existing file.
-        var bytes = SerializeToBytes(settings);
+        WriteChecked(path, SerializeToBytes(settings));
+    }
+
+    /// <summary>As <see cref="SaveAtomic(string, AppSettings)"/> for settings already serialised with <see cref="SerializeToBytes"/> (the store
+    /// serialises on its own thread and writes on a worker): the same path and size checks and the same atomic write.</summary>
+    public static void SaveAtomic(string path, byte[] bytes)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        WriteChecked(FilePathPolicy.OutputFile(path, "settings file", ".json"), bytes);
+    }
+
+    private static void WriteChecked(string path, byte[] bytes)
+    {
         if (bytes.LongLength > InputLimits.MaxSettingsJsonBytes)
             throw new InvalidDataException("The settings data exceeds the 2 MiB size limit.");
 

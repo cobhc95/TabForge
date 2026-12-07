@@ -70,7 +70,7 @@ public sealed class MainWindowSettings : IDisposable
         _openWindows++;
         dock.LayoutChanged += SaveLayout;
         window.Closing += (_, _) => { dock.FlushLayoutChanged(); FlushDeferred(); _store.Flush(); };   // a placement saved quietly reaches the disk with the window, not only with the last one
-        window.Deactivated += (_, _) => _store.Flush();
+        window.Deactivated += (_, _) => _store.FlushInBackground();   // off the UI thread: Closing above and Dispose still write before they return
         window.Closed += (_, _) =>
         {
             if (--_openWindows > 0) return;
