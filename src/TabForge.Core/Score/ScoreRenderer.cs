@@ -331,11 +331,11 @@ internal sealed partial class ScoreRenderer
             var playedWidth = Math.Min(beatWidth, Math.Max(0, SlotX(warp, x, measureWidth, playedSlots) - px));
             var tintAlpha = look.HighlightPlayedBeat ? PlaybackGlowIntensity.ScaleAlpha(look.HighlightBackground.A, look.DurationGlowOpacity) : (byte)0;
             if (playedWidth > 0 && tintAlpha > 0)
-                d.Rect(look.HighlightBackground with { A = tintAlpha }, null, px, bandRect.Y, playedWidth, bandRect.Height);
+                d.Rect(ThemeColours.WithAlpha(look.HighlightBackground, tintAlpha), null, px, bandRect.Y, playedWidth, bandRect.Height);
             var glow = look.DurationGlowColor;
             var glowAlpha = look.DurationTint ? PlaybackGlowIntensity.ScaleAlpha(glow.A, look.DurationGlowOpacity) : (byte)0;
             if (beatWidth > playedWidth && glowAlpha > 0)
-                d.Rect(glow with { A = glowAlpha }, null, px + playedWidth, bandRect.Y, beatWidth - playedWidth, bandRect.Height);
+                d.Rect(ThemeColours.WithAlpha(glow, glowAlpha), null, px + playedWidth, bandRect.Y, beatWidth - playedWidth, bandRect.Height);
         }
     }
 

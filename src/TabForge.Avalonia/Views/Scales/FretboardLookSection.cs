@@ -149,7 +149,7 @@ public sealed class FretboardLookSection
             _building = false;
             return;
         }
-        ed.ScaleHighlightCustomColour = $"#{p.R:X2}{p.G:X2}{p.B:X2}";
+        ed.ScaleHighlightCustomColour = ColourHex.FormatAuto(p);
         ed.ScaleHighlightColour = "Custom";
         _building = true;
         foreach (var other in buttons) other.IsChecked = other.Name == "ScaleColourCustom";

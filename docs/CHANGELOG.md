@@ -4,6 +4,10 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ## 0.9.15
 
+### Added
+
+- Every colour picker has an Opacity slider: any colour can be made see-through, from 0 to 100%. Colours you have not changed keep exactly the opacity they had. A ready-made swatch keeps the opacity you chose, and the code box takes #AARRGGBB. The playing bar, beat highlight, note glows, transport glows, fretboard note colours and the custom scale colour all honour it.
+
 ### Changed
 
 - The fretboard no longer draws a line from each sounding note to where that finger plays next. Turn it back on in Fretboard settings > Look-ahead > "Show the line to the next note".

@@ -87,7 +87,7 @@ internal sealed class ScorePlayState
         if (!appearance.PlayingBarEnabled || !Active || Measure != position.MeasureIndex) return null;
         var (top, bottom) = Rows(host, track, position.SystemIndex, 8, 10);
         var opacity = Math.Clamp(appearance.PlayingBarOpacity, 0, 1);
-        return (new UiRect(position.X, top, position.Width, bottom - top), appearance.PlayingBarColor with { A = (byte)Math.Round(255 * opacity) });
+        return (new UiRect(position.X, top, position.Width, bottom - top), appearance.PlayingBarColor with { A = (byte)Math.Round(appearance.PlayingBarColor.A * opacity) });
     }
 
     // Top and bottom of the playing marks: `above` over the first row and `below` under the last row (the line and the band differ by a few DIPs).

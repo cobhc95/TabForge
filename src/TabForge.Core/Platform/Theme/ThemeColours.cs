@@ -374,6 +374,9 @@ public static class ThemeColours
         return c with { R = Lift(c.R), G = Lift(c.G), B = Lift(c.B) };
     }
 
+    /// <summary>The colour with its alpha set to <paramref name="alpha"/> (an alpha already worked out from the colour's own, such as PlaybackGlowIntensity.ScaleAlpha).</summary>
+    public static UiColor WithAlpha(UiColor c, byte alpha) => c with { A = alpha };
+
     /// <summary>The colour with its alpha scaled by <paramref name="opacity"/> (0 to 1).</summary>
     public static UiColor WithOpacity(UiColor c, double opacity) =>
         c with { A = (byte)Math.Clamp(Math.Round(c.A * Math.Clamp(opacity, 0, 1)), 0, 255) };

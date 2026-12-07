@@ -143,7 +143,7 @@ Click(Part<Button>(picker, ColourPickerPopup.CloseName));
         Assert.False(error.IsVisible);
         Part<TextBox>(picker, ColourPickerPopup.CodeName).Text = "zz";
         Assert.True(error.IsVisible);
-        Assert.Equal("Type a code like #RRGGBB.", error.Text);
+        Assert.Equal("Type a code like #RRGGBB, or #AARRGGBB to make it see-through.", error.Text);
 
         Assert.False(pending.IsCompleted);
         Part<TextBox>(picker, ColourPickerPopup.CodeName).Text = "#14B8A6";
@@ -154,17 +154,34 @@ Click(Part<Button>(picker, ColourPickerPopup.CloseName));
     }
 
     [AvaloniaTheory]
-    [InlineData(Blue, White, false)]
-    [InlineData("#804C9AFF", "#FFFFFFFF", true)]
-    [InlineData(Blue, "#FFFFFFFF", true)]
-    public void OpacityIsOnlyOfferedWhereTheColourCanBeSeeThrough(string initial, string defaultValue, bool offered)
+    [InlineData(Blue, White, 100)]
+    [InlineData("#804C9AFF", "#FFFFFFFF", 50)]
+    [InlineData(Blue, "#FFFFFFFF", 100)]
+    public void EveryColourOffersOpacityWithoutOpeningMoreColours(string initial, string defaultValue, double percent)
     {
         var picker = new ColourPickerPopup(initial, defaultValue, new List<string>());
-        var row = Part<Slider>(picker, ColourPickerPopup.OpacityName).Parent as Control;
-        Assert.Equal(offered, row!.IsVisible);
-        Assert.Equal(offered, new ColourPickerPresenter(initial, defaultValue, new List<string>()).SupportsOpacity);
-        var words = picker.Panel.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text ?? "");
+        var slider = Part<Slider>(picker, ColourPickerPopup.OpacityName);
+        Assert.True((slider.Parent as Control)!.IsVisible);
+        Assert.Equal(percent, slider.Value, 0);
+        var words = picker.Panel.GetLogicalDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToList();
+        Assert.Contains($"{percent:0}%", words);
         Assert.DoesNotContain(words, text => text.Contains("alpha", System.StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void AnOpaqueColourKeepsItsCodeAndASwatchKeepsTheChosenOpacity()
+    {
+        var presenter = new ColourPickerPresenter(Blue, White, new List<string>());
+        Assert.Equal(Blue, presenter.UseColourText);                       // an untouched default stays #RRGGBB
+        presenter.Apply(presenter.Hue, presenter.SaturationPercent, presenter.BrightnessPercent, 50);
+        Assert.Equal(128, presenter.Colour.A);
+        Assert.Equal(9, presenter.UseColourText.Length);
+        presenter.ChoosePreset("#FF0000");                                   // a swatch without an opacity keeps the one chosen
+        Assert.Equal("#80FF0000", presenter.UseColourText);
+        presenter.ChoosePreset("#40FF0000");                                 // a see-through recent colour brings its own
+        Assert.Equal(64, presenter.Colour.A);
+        presenter.Apply(presenter.Hue, presenter.SaturationPercent, presenter.BrightnessPercent, 100);
+        Assert.Equal("#FF0000", presenter.UseColourText);
     }
 
     [AvaloniaFact]
@@ -277,8 +294,7 @@ Click((Button)Part<UniformGrid>(picker, ColourPickerPopup.PresetsName).Children[
     {
         var presenter = new ColourPickerPresenter("#FF0000", White, new List<string>());
         Assert.Equal(0, presenter.Hue);
-        Assert.False(presenter.SupportsOpacity);
-        presenter.Apply(120, 100, 100, 40);
+        presenter.Apply(120, 100, 100, 100);
         Assert.Equal("#00FF00", presenter.UseColourText);
         Assert.False(presenter.TypeCode("12"));
         Assert.NotNull(presenter.CodeError);

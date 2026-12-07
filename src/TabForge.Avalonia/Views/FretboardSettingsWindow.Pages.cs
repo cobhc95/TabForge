@@ -185,7 +185,7 @@ public sealed partial class FretboardSettingsWindow
 
     /// <summary>The colour the custom picker shows: the stored custom colour, else the colour the named choice gives now (so Custom never draws grey).</summary>
     private static string ShownScaleCustom(EditingSettings ed, bool light) =>
-        ColourHex.TryParse(ed.ScaleHighlightCustomColour, out var colour) ? ColourHex.Format(colour.R, colour.G, colour.B) : ScaleColourDefault(ed, light);
+        ColourHex.TryParse(ed.ScaleHighlightCustomColour, out var colour) ? ColourHex.FormatAuto(colour) : ScaleColourDefault(ed, light);
 
     private void SetScaleColour(EditingSettings ed, string value)
     {
@@ -200,7 +200,7 @@ public sealed partial class FretboardSettingsWindow
     private static void StoreScaleCustom(EditingSettings ed, string? picked)
     {
         if (!ColourHex.TryParse(picked, out var colour)) return;
-        ed.ScaleHighlightCustomColour = ColourHex.Format(colour.R, colour.G, colour.B);
+        ed.ScaleHighlightCustomColour = ColourHex.FormatAuto(colour);
         ed.ScaleHighlightColour = "Custom";
     }
 

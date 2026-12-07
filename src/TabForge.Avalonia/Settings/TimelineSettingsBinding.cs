@@ -100,7 +100,7 @@ internal sealed class TimelineSettingsBinding
         view.ShowTrackLines = timeline.ShowTrackLines;
         view.ShadeSelectedTrack = timeline.ShadeSelectedTrack;
         view.PlayheadStyle = timeline.PlayheadStyle;
-        view.PlaybackColour = PlaybackHighlightColour.Of(settings.Appearance, TabForge.Platform.Theme.Palette.Get("FollowHighlightText"));
+        view.PlaybackColour = PlaybackHighlightColour.Named(settings.Appearance);
         view.MasterLook = MasterLaneStrip.Look.From(timeline);
         view.MatchSimilarSectionColours = timeline.MatchSimilarSectionColours;
         pane.Header.InvalidateVisual();   // the track list reads the track lines and the selected shade from the timeline

@@ -21,7 +21,8 @@ using TabForge.Text;
 namespace TabForge.Avalonia.Views;
 
 // Owns: the colour picker popup under a colour swatch, the one way every colour row and preview entry picks a colour: the ready-made colours, the
-//   recent colours, the More colours part (square, hue strip, opacity where the colour can be see-through, code box), the X close button and the
+//   recent colours, the opacity slider (every colour can be see-through; an opaque colour keeps its #RRGGBB text), the More colours part (square,
+//   hue strip, code box), the X close button and the
 //   Default and Cancel buttons. Every pick applies at once (<see cref="Applied"/>). A double click on a colour, X, Enter and a click outside close and answer the
 //   colour now shown; Default answers the default text; Cancel and Esc undo back to the opening colour and answer null.
 // Does not own: the colour rules, the recent list and the messages (ColourPickerPresenter), or what the caller does with the answer.
@@ -43,7 +44,8 @@ public sealed class ColourPickerPopup
     private readonly ColourSquare _square = new() { Name = SquareName, Width = DialogMetrics.ColourSquareWidth, Height = DialogMetrics.ColourSquareHeight };
     private readonly HueStrip _hue = new() { Name = HueName, Width = DialogMetrics.HueStripWidth, Height = DialogMetrics.ColourSquareHeight };
     private readonly Slider _opacity = new() { Name = OpacityName, Minimum = 0, Maximum = 100, HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly StackPanel _opacityRow = new();
+    private readonly TextBlock _opacityValue = new() { VerticalAlignment = VerticalAlignment.Center, MinWidth = DialogMetrics.OpacityValueWidth, TextAlignment = TextAlignment.Right };
+    private readonly DockPanel _opacityRow = new();
     private readonly TextBox _code = new() { Name = CodeName, Width = DialogMetrics.CodeBoxWidth, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly TextBlock _error = new() { Name = ErrorName, TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private readonly List<(Button Cell, Rgba Colour)> _cells = new();
@@ -79,8 +81,9 @@ public sealed class ColourPickerPopup
             content.Children.Add(Heading("Recent").WithMargin(DialogMetrics.ColourPartGap));
             content.Children.Add(_recent);
         }
-        content.Children.Add(_moreLink.WithMargin(DialogMetrics.ColourPartGap));
         BuildMore();
+        content.Children.Add(_opacityRow.WithMargin(DialogMetrics.ColourPartGap));
+        content.Children.Add(_moreLink.WithMargin(DialogMetrics.ColourPartGap));
         content.Children.Add(_more);
         content.Children.Add(ButtonRow().WithMargin(DialogMetrics.ColourPartGap));
         _panel.Child = content;
@@ -155,7 +158,7 @@ public sealed class ColourPickerPopup
         return _result.Task;
     }
 
-    /// <summary>Expands the popup with the square, hue strip, opacity (where it applies) and code box.</summary>
+    /// <summary>Expands the popup with the square, hue strip and code box.</summary>
     public void ShowMore()
     {
         _more.IsVisible = true;
@@ -199,13 +202,15 @@ public sealed class ColourPickerPopup
         AutomationProperties.SetName(_hue, "Hue");
         AutomationProperties.SetName(_opacity, "Opacity");
         AutomationProperties.SetName(_code, "Code");
-        _opacityRow.Children.Add(new TextBlock { Text = "Opacity" });
+        var opacityLabel = new TextBlock { Text = "Opacity", VerticalAlignment = VerticalAlignment.Center }.WithMargin(DialogMetrics.ColourButtonGap);
+        DockPanel.SetDock(opacityLabel, Dock.Left);
+        DockPanel.SetDock(_opacityValue, Dock.Right);
+        _opacityRow.Children.Add(opacityLabel);
+        _opacityRow.Children.Add(_opacityValue);
         _opacityRow.Children.Add(_opacity);
-        _opacityRow.IsVisible = _presenter.SupportsOpacity;
         var surfaces = new StackPanel { Orientation = Orientation.Horizontal, Children = { _square.WithMargin(DialogMetrics.ColourSquareGap), _hue } };
         var code = new StackPanel { Orientation = Orientation.Horizontal, Children = { new TextBlock { Text = "Code", VerticalAlignment = VerticalAlignment.Center }.WithMargin(DialogMetrics.ColourButtonGap), _code } };
         _more.Children.Add(surfaces.WithMargin(DialogMetrics.ColourPartGap));
-        _more.Children.Add(_opacityRow.WithMargin(DialogMetrics.ColourPartGap));
         _more.Children.Add(code.WithMargin(DialogMetrics.ColourPartGap));
         _more.Children.Add(_error);
     }
@@ -273,6 +278,7 @@ public sealed class ColourPickerPopup
         _square.Place(_presenter.SaturationPercent / 100, 1 - _presenter.BrightnessPercent / 100);
         _hue.Place(0.5, _presenter.Hue / 359);
         _opacity.Value = _presenter.OpacityPercent;
+        _opacityValue.Text = $"{Math.Round(_presenter.OpacityPercent):0}%";
         if (!keepCode) _code.Text = _presenter.CodeText;
         _error.Text = _presenter.CodeError;
         _error.IsVisible = _presenter.CodeError is not null;

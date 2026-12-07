@@ -16,7 +16,7 @@ internal static class ScorePlayedChip
     public static void Draw(IDrawContext d, UiColor playColor, bool struck, double centerX, double y, double chipWidth, double chipHeight, double? clipTop = null, double? clipBottom = null, bool light = false)
     {
         // One soft tinted pill with a single 1px outline (a just-struck note is tinted a little stronger); no second ring, so the fret number stays readable.
-        var glow = playColor with { A = HaloAlpha(light, struck) };
+        var glow = playColor with { A = (byte)Math.Round(HaloAlpha(light, struck) * playColor.A / 255.0) };   // a see-through colour stays see-through
         var (x, top, width, height) = Clip(centerX - chipWidth / 2 - 2, y - chipHeight / 2 - 2, chipWidth + 4, chipHeight + 4, clipTop, clipBottom);
         d.Rect(glow, new UiStroke(playColor, 1.0), x, top, width, height, 4);
     }

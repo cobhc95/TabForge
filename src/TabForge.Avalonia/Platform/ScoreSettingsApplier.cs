@@ -51,6 +51,9 @@ internal sealed class ScoreSettingsApplier
         if (thicknessChanged || highlightChanged) _score.Refresh();
     }
 
+    // The played part of the beat, when it follows the playback highlight: half the colour's own opacity (128 of 255 for an opaque colour).
+    private const double PlayedBeatShare = 128 / 255.0;
+
     /// <summary>Copies the playing-beat highlight, the duration glow and the playing bar of the Follow page; true when one of them changed.</summary>
     private bool ApplyHighlight(FollowSettings follow, AppearanceSettings appearance)
     {
@@ -60,7 +63,7 @@ internal sealed class ScoreSettingsApplier
         // Follow playback highlight: one colour marks what is playing; the played part of the beat is half as strong as the glow ahead of the line.
         var follows = follow.LookColours != PlaybackLookColourModes.Custom;
         var values = new ScoreHighlightValues(follow.HighlightPlayedBeat, playback,
-            follows ? playback with { A = 128 } : ScoreSettingsBinding.ParseOr(follow.HighlightBackground, Palette.Get("FollowHighlightBackground")),
+            follows ? ThemeColours.WithOpacity(playback, PlayedBeatShare) : ScoreSettingsBinding.ParseOr(follow.HighlightBackground, Palette.Get("FollowHighlightBackground")),
             follows ? playback : ScoreSettingsBinding.ParseOr(follow.DurationGlowColour, Palette.Get("FollowDurationGlow")),
             follow.DurationGlowOpacity, follow.DurationTintEnabled,
             follow.PlayingBarEnabled, follows ? playback : ScoreSettingsBinding.ParseOr(follow.PlayingBarColour, Palette.Get("FollowPlayingBar")),
@@ -85,6 +88,11 @@ internal sealed class ScoreSettingsApplier
 /// <summary>The colour of the lit notes and the playing line: the custom pick, else the accent.</summary>
 internal static class PlaybackHighlightColour
 {
+    /// <summary>The Playback highlight colour the settings name (the accent, or the custom colour); null when that text is not a colour.</summary>
+    public static UiColor? Named(AppearanceSettings appearance) =>
+        TabForge.Models.ColourHex.TryParse(appearance.PlaybackHighlight == PlaybackHighlightModes.Custom ? appearance.PlaybackHighlightColour : appearance.Accent, out var c)
+            ? new UiColor(c.A, c.R, c.G, c.B) : null;
+
     public static UiColor Of(AppearanceSettings appearance, UiColor fallback) => appearance.PlaybackHighlight switch
     {
         PlaybackHighlightModes.Custom => ScoreSettingsBinding.ParseOr(appearance.PlaybackHighlightColour, fallback),

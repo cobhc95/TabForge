@@ -52,12 +52,12 @@ public static class FretNoteColours
 
     /// <summary>
     /// The value to store for a picked colour: empty when it is not a colour or is the role's default in either theme (the theme keeps
-    /// deciding), else the colour as "#RRGGBB".
+    /// deciding), else the colour as "#RRGGBB", or "#AARRGGBB" when it is see-through.
     /// </summary>
     public static string Stored(FretNoteRole role, string? picked)
     {
         if (!ColourHex.TryParse(picked, out var colour)) return "";
-        var hex = ColourHex.Format(colour.R, colour.G, colour.B);
+        var hex = ColourHex.FormatAuto(colour);
         return IsDefaultInEitherTheme(role, hex) ? "" : hex;
     }
 
@@ -71,7 +71,7 @@ public static class FretNoteColours
 
     /// <summary>The colour shown for the role: the stored one, else the theme's default.</summary>
     public static string Shown(FretNoteRole role, string? stored, bool light) =>
-        ColourHex.TryParse(stored, out var colour) ? ColourHex.Format(colour.R, colour.G, colour.B) : DefaultHex(role, light);
+        ColourHex.TryParse(stored, out var colour) ? ColourHex.FormatAuto(colour) : DefaultHex(role, light);
 
     /// <summary>The stored colour of a role in the settings (empty = the theme's default).</summary>
     public static string Get(EditingSettings editing, FretNoteRole role) => role switch

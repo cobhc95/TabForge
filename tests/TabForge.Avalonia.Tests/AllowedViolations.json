@@ -314,7 +314,7 @@
     "Source/src/TabForge.Core/Score/ScoreCursorBox.cs": 1,
     "Source/src/TabForge.Core/Score/ScorePlayState.cs": 1,
     "Source/src/TabForge.Core/Score/ScorePlayedChip.cs": 1,
-    "Source/src/TabForge.Core/Score/ScoreRenderer.cs": 4
+    "Source/src/TabForge.Core/Score/ScoreRenderer.cs": 3
   },
   "themeStrings": {
     "Source/src/TabForge.Avalonia/MainWindow/Menus/PreviewToolsMenu.cs": 3,

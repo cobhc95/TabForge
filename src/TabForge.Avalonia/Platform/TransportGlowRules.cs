@@ -49,16 +49,17 @@ public static class TransportGlowRules
 
     /// <summary>The accent at the halo ring <paramref name="distance"/> DIPs outside the button; the alpha falls off linearly to nothing at the reach.</summary>
     public static UiColor Halo(UiColor accent, double distance) =>
-        accent with { A = Alpha(HaloAlpha * Math.Max(0, 1 - distance / HaloWidth)) };
+        accent with { A = Alpha(accent, HaloAlpha * Math.Max(0, 1 - distance / HaloWidth)) };
 
     /// <summary>The accent for the lit border.</summary>
-    public static UiColor Border(UiColor accent) => accent with { A = Alpha(BorderAlpha) };
+    public static UiColor Border(UiColor accent) => accent with { A = Alpha(accent, BorderAlpha) };
 
     /// <summary>The accent laid over the fill of a lit button.</summary>
-    public static UiColor Tint(UiColor accent, bool light = false) => accent with { A = Alpha(FillAlpha * (light ? LightTintScale : 1)) };
+    public static UiColor Tint(UiColor accent, bool light = false) => accent with { A = Alpha(accent, FillAlpha * (light ? LightTintScale : 1)) };
 
     /// <summary>The accent laid over the fill of a lit button under the pointer.</summary>
-    public static UiColor HoveredTint(UiColor accent, bool light = false) => accent with { A = Alpha(LitHoverFillAlpha * (light ? LightTintScale : 1)) };
+    public static UiColor HoveredTint(UiColor accent, bool light = false) => accent with { A = Alpha(accent, LitHoverFillAlpha * (light ? LightTintScale : 1)) };
 
-    private static byte Alpha(double opacity) => (byte)Math.Round(255 * opacity);
+    // Scaled by the accent's own opacity, so a see-through accent stays see-through.
+    private static byte Alpha(UiColor accent, double opacity) => (byte)Math.Round(accent.A * opacity);
 }

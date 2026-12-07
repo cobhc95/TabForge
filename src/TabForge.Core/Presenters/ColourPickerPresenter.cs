@@ -1,5 +1,5 @@
 // Owns: the colour picker popup's rules without UI types: the ready-made colours, the recent colours (and keeping that list), the colour being
-//       chosen as RGBA, whether it can be see-through, the square, hue and opacity positions, the code text with its message, and the text
+//       chosen as RGBA (every colour can be see-through), the square, hue and opacity positions, the code text with its message, and the text
 //       the Use and Default buttons return.
 // Does not own: the popup, the square, strip, slider and text box, or where the recent list is stored (the caller passes the list).
 // Tests: ColourPickerPopupTests.
@@ -35,7 +35,7 @@ public sealed class ColourPickerPresenter
         DefaultValue = defaultValue;
         _recent = recent;
         Presets = NamedColourSwatches.Presets.Take(PresetLimit).Select(preset => (preset.Name, preset.Hex, ColourHex.TryParseStrict(preset.Hex, out var colour) ? colour : default)).ToList();
-        SupportsOpacity = HasOpacity(initialText) || HasOpacity(defaultValue);
+        _codeShowsOpacity = HasOpacity(initialText) || HasOpacity(defaultValue);
         Choose(ColourHex.TryParseStrict(initialText, out var initial) ? initial : new Rgba(255, 255, 255));
     }
 
@@ -45,8 +45,8 @@ public sealed class ColourPickerPresenter
     /// <summary>The ready-made colours, in grid order.</summary>
     public IReadOnlyList<(string Name, string Hex, Rgba Colour)> Presets { get; }
 
-    /// <summary>Whether the colour can be see-through: its start or default text names an opacity (#AARRGGBB).</summary>
-    public bool SupportsOpacity { get; }
+    // The code box writes #AARRGGBB even for an opaque colour when the start or default text did.
+    private readonly bool _codeShowsOpacity;
 
     /// <summary>The recent colours that read, newest first, each with its text as given (for its tool tip).</summary>
     public IReadOnlyList<(string Text, Rgba Colour)> RecentColours => _recent
@@ -68,7 +68,7 @@ public sealed class ColourPickerPresenter
     /// <summary>The opacity position, 0 to 100.</summary>
     public double OpacityPercent { get; private set; }
 
-    /// <summary>The code box text: "#RRGGBB", or "#AARRGGBB" when the colour can be see-through.</summary>
+    /// <summary>The code box text: "#RRGGBB", or "#AARRGGBB" when the colour is see-through (or the start or default text named an opacity).</summary>
     public string CodeText { get; private set; } = "";
 
     /// <summary>The plain message under the code box after text that is not a colour; null otherwise.</summary>
@@ -77,10 +77,14 @@ public sealed class ColourPickerPresenter
     /// <summary>The text the Use colour button returns: "#RRGGBB", or "#AARRGGBB" when the colour is not opaque.</summary>
     public string UseColourText => ColourHex.FormatAuto(Colour);
 
-    /// <summary>Makes a ready-made or recent colour the colour; the square, hue, opacity and code follow it.</summary>
+    /// <summary>
+    /// Makes a ready-made or recent colour the colour; the square, hue, opacity and code follow it. A colour written without an opacity
+    /// (#RRGGBB) keeps the opacity already chosen, so a see-through colour stays see-through when another swatch is picked.
+    /// </summary>
     public void ChoosePreset(string hex)
     {
-        if (ColourHex.TryParseStrict(hex, out var colour)) Choose(colour);
+        if (!ColourHex.TryParseStrict(hex, out var colour)) return;
+        Choose(HasOpacity(hex) ? colour : new Rgba(colour.R, colour.G, colour.B, Colour.A));
     }
 
     /// <summary>Reads code text typed in the code box. When it reads, the colour is chosen; otherwise nothing changes and <see cref="CodeError"/> says why.</summary>
@@ -91,11 +95,11 @@ public sealed class ColourPickerPresenter
             Choose(colour);
             return true;
         }
-        CodeError = SupportsOpacity ? "Type a code like #RRGGBB or #AARRGGBB." : "Type a code like #RRGGBB.";
+        CodeError = "Type a code like #RRGGBB, or #AARRGGBB to make it see-through.";
         return false;
     }
 
-    /// <summary>Takes the colour from the square, hue and opacity positions. Opacity counts only when the colour can be see-through.</summary>
+    /// <summary>Takes the colour from the square, hue and opacity positions.</summary>
     public void Apply(double hue, double saturationPercent, double brightnessPercent, double opacityPercent)
     {
         Hue = hue;
@@ -103,8 +107,8 @@ public sealed class ColourPickerPresenter
         BrightnessPercent = brightnessPercent;
         OpacityPercent = opacityPercent;
         var opaque = ColourHsv.ColourFromSliders(hue, saturationPercent, brightnessPercent);
-        Colour = SupportsOpacity ? new Rgba(opaque.R, opaque.G, opaque.B, (byte)Math.Round(opacityPercent * 255 / 100)) : opaque;
-        CodeText = ColourHex.Format(Colour, SupportsOpacity);
+        Colour = new Rgba(opaque.R, opaque.G, opaque.B, (byte)Math.Round(Math.Clamp(opacityPercent, 0, 100) * 255 / 100));
+        CodeText = ColourHex.Format(Colour, _codeShowsOpacity || Colour.A != 255);
         CodeError = null;
     }
 
@@ -121,10 +125,10 @@ public sealed class ColourPickerPresenter
 
     private void Choose(Rgba colour)
     {
-        Colour = SupportsOpacity ? colour : new Rgba(colour.R, colour.G, colour.B);
+        Colour = colour;
         OpacityPercent = Colour.A * 100.0 / 255;
         (Hue, SaturationPercent, BrightnessPercent) = ColourHsv.SliderValues(Colour);
-        CodeText = ColourHex.Format(Colour, SupportsOpacity);
+        CodeText = ColourHex.Format(Colour, _codeShowsOpacity || Colour.A != 255);
         CodeError = null;
     }
 }

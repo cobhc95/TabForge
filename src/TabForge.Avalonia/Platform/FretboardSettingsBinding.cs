@@ -143,11 +143,11 @@ public sealed class FretboardSettingsBinding
         _ => FretboardHorizontalPosition.Centre,
     };
 
-    /// <summary>The colour of the "Custom" scale colour setting ("#RRGGBB"); null for any other colour name or an unreadable value.</summary>
+    /// <summary>The colour of the "Custom" scale colour setting ("#RRGGBB" or see-through "#AARRGGBB"); null for any other colour name or an unreadable value.</summary>
     public static TabForge.Platform.UiColor? CustomColour(string? name, string? hex)
     {
-        if (name != "Custom" || hex is not { Length: 7 } || hex[0] != (char)35 || !int.TryParse(hex.AsSpan(1), System.Globalization.NumberStyles.HexNumber, null, out var rgb)) return null;
-        return new TabForge.Platform.UiColor(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+        if (name != "Custom" || hex is not { Length: 7 or 9 } || hex[0] != (char)35 || !ColourHex.TryParseStrict(hex, out var c)) return null;
+        return new TabForge.Platform.UiColor(c.A, c.R, c.G, c.B);
     }
 
     /// <summary>The theme-table key of a Scale highlight colour name; anything else is the lit-note green.</summary>

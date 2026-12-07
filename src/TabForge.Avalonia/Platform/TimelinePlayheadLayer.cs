@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using TabForge.Platform;
-using TabForge.Platform.Theme;
 using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
@@ -74,10 +73,8 @@ internal sealed class TimelinePlayheadLayer : Decorator
         if (double.IsNaN(PlacedX)) return;
         RedrawCount++;
         var light = ActualThemeVariant == ThemeVariant.Light;
-        // The line and the lane arrow take the Playback highlight colour; its default green follows the theme like the score's.
-        UiColor Ink(string key) => key == TimelinePlayheadMarks.ArrowKey && _view.PlaybackColour is { } play
-            ? play == Palette.Get("FollowHighlightText") ? Palette.Get("FollowHighlightText", light) : play
-            : AvaloniaPalette.Get(key, light);
+        // The line and the lane arrow take the Playback highlight colour (the accent by default); the theme's own ink when it does not read.
+        UiColor Ink(string key) => key == TimelinePlayheadMarks.ArrowKey && _view.PlaybackColour is { } play ? play : AvaloniaPalette.Get(key, light);
         var d = _draw.Use(context);
         var height = _view.Bounds.Height;
         if (PlayheadStyles.ShowsLine(_view.PlayheadStyle))

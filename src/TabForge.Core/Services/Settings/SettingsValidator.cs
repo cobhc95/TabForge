@@ -306,7 +306,7 @@ public static class SettingsValidator
         if (!InstrumentViews.KeyboardSizes.Contains(value.KeyboardKeys)) value.KeyboardKeys = 88;
         value.ScaleHighlightStyle = ScaleHighlightStyles.Normalize(value.ScaleHighlightStyle);
         value.ScaleHighlightOpacity = Math.Clamp(value.ScaleHighlightOpacity, ScaleHighlightStyles.MinOpacity, ScaleHighlightStyles.MaxOpacity);
-        value.ScaleHighlightCustomColour = value.ScaleHighlightCustomColour is { Length: 7 } hex && hex[0] == '#' && hex[1..].All(Uri.IsHexDigit) ? hex : "";
+        value.ScaleHighlightCustomColour = value.ScaleHighlightCustomColour is { Length: 7 or 9 } hex && hex[0] == '#' && hex[1..].All(Uri.IsHexDigit) ? hex : "";
         value.ScaleHighlightColour = ScaleHighlightStyles.Colours.FirstOrDefault(v => string.Equals(v, value.ScaleHighlightColour, StringComparison.OrdinalIgnoreCase)) ?? "Accent";
         value.FretMarkerSizePercent = Math.Clamp(value.FretMarkerSizePercent, SettingRanges.FretMarkerSizePercentMin, SettingRanges.FretMarkerSizePercentMax);
         foreach (var role in FretNoteColours.Roles) FretNoteColours.Set(value, role, FretNoteColours.Get(value, role) ?? "");

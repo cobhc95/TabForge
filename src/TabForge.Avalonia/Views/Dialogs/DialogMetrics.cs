@@ -119,6 +119,8 @@ internal static class DialogMetrics
     public static readonly Thickness ColourPopupInset = new(10);
     public static readonly Thickness ColourCellGap = new(2);
     public static readonly Thickness ColourPartGap = new(0, 8, 0, 0);
+    /// <summary>The colour picker's opacity percentage: wide enough for "100%".</summary>
+    public const double OpacityValueWidth = 40;
     public static readonly Thickness ColourButtonGap = new(0, 0, 6, 0);
 
     /// <summary>The width of a colour setting's button (ColourButton) in the settings windows (Settings and Fretboard settings), so the two cannot drift apart.</summary>
