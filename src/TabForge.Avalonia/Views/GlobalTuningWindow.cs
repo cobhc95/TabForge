@@ -44,7 +44,7 @@ public sealed class GlobalTuningWindow : Window
     {
         _presenter = new GlobalTuningPresenter(current, presets);
         Title = "Global tuning (all instruments)";
-        Width = 680;
+        Width = DialogMetrics.GlobalTuningWindowWidth;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
         ShowInTaskbar = false;
@@ -84,7 +84,7 @@ public sealed class GlobalTuningWindow : Window
 
         _shiftBox.Name = "ShiftBox";
         _shiftBox.Text = "0";
-        _shiftBox.Width = 56;
+        _shiftBox.Width = DialogMetrics.GlobalTuningShiftWidth;
         _shiftBox.VerticalAlignment = VerticalAlignment.Center;
         _shiftBox.VerticalContentAlignment = VerticalAlignment.Center;
         _shiftBox.KeyDown += (_, e) => { if (e.Key == Key.Enter) { ApplyManualShift(); e.Handled = true; } };
@@ -111,9 +111,9 @@ public sealed class GlobalTuningWindow : Window
         Grid.SetColumn(strings, 2);
         body.Children.Add(strings);
 
-        var heading = new TextBlock { Text = "GLOBAL TUNING", FontSize = 10.5, FontWeight = FontWeight.Bold, Opacity = 0.7, Margin = new Thickness(0, 0, 0, 8) };
+        var heading = new TextBlock { Text = "GLOBAL TUNING", FontSize = DialogMetrics.GlobalTuningCaptionFontSize, FontWeight = FontWeight.Bold, Opacity = 0.7, Margin = new Thickness(0, 0, 0, 8) };
         var stack = new StackPanel { Children = { heading, body } };
-        var card = new Border { Child = stack, Padding = new Thickness(14, 12), CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1) };
+        var card = new Border { Child = stack, Padding = new Thickness(14, 12), CornerRadius = new CornerRadius(ChromeMetrics.RadiusLarge), BorderThickness = new Thickness(1) };
         card[!Border.BackgroundProperty] = new DynamicResourceExtension("PanelBrush");
         card[!Border.BorderBrushProperty] = new DynamicResourceExtension("BorderSoftBrush");
         return card;
@@ -140,7 +140,8 @@ public sealed class GlobalTuningWindow : Window
             _noteLabels[s] = note;
             var badge = new Border
             {
-                Width = 50, Height = 24, CornerRadius = new CornerRadius(4), Margin = new Thickness(4, 0, 0, 0), BorderThickness = new Thickness(1), Child = note,
+                Width = DialogMetrics.GlobalTuningBadgeWidth, Height = DialogMetrics.GlobalTuningBadgeHeight, CornerRadius = new CornerRadius(ChromeMetrics.RadiusMedium),
+                Margin = new Thickness(4, 0, 0, 0), BorderThickness = new Thickness(1), Child = note,
                 VerticalAlignment = VerticalAlignment.Center,
             };
             badge[!Border.BackgroundProperty] = new DynamicResourceExtension("TuningPillBackground");
@@ -214,8 +215,8 @@ public sealed class GlobalTuningWindow : Window
 
     private Button StepButton(string name, string text, Action step)
     {
-        var button = new Button { Name = name, Content = text, Width = 28, Height = 24, Margin = new Thickness(2), Padding = new Thickness(0),
-            HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
+        var button = new Button { Name = name, Content = text, Width = DialogMetrics.GlobalTuningStepWidth, Height = DialogMetrics.GlobalTuningStepHeight,
+            Margin = new Thickness(2), Padding = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Classes = { TabForge.Avalonia.Platform.AvaloniaFormControlStyles.StepButtonClass } };
         button.Click += (_, _) => { step(); Refresh(); };

@@ -56,7 +56,6 @@
     "Source/src/TabForge.Avalonia/Views/FxBypassOverlay.cs": 1,
     "Source/src/TabForge.Avalonia/Views/FxChainWindow.Bar.cs": 2,
     "Source/src/TabForge.Avalonia/Views/FxChainWindow.cs": 2,
-    "Source/src/TabForge.Avalonia/Views/GlobalTuningWindow.cs": 6,
     "Source/src/TabForge.Avalonia/Views/GroupRulesWindow.cs": 15,
     "Source/src/TabForge.Avalonia/Views/InputsShownWindow.cs": 4,
     "Source/src/TabForge.Avalonia/Views/InstrumentPickerWindow.cs": 6,
@@ -264,12 +263,10 @@
     "Source/src/TabForge.Audio.Contracts/Plugins/PeExports.cs": 4
   },
   "shape": {
-    "Source/src/TabForge.Avalonia/Features/LeftStrip/FocusTrackSettingsWindow.cs": 1,
     "Source/src/TabForge.Avalonia/Platform/Controls/ArmedInputPill.cs": 1,
     "Source/src/TabForge.Avalonia/Views/CurveEffectWindow.cs": 1,
     "Source/src/TabForge.Avalonia/Views/Dock/DockTabSurface.cs": 1,
     "Source/src/TabForge.Avalonia/Views/Fx/FxChainList.cs": 1,
-    "Source/src/TabForge.Avalonia/Views/GlobalTuningWindow.cs": 1,
     "Source/src/TabForge.Avalonia/Views/PasteOptionsWindow.cs": 2,
     "Source/src/TabForge.Avalonia/Views/PluginBrowserWindow.cs": 1,
     "Source/src/TabForge.Avalonia/Views/PluginSaveWindow.cs": 1,

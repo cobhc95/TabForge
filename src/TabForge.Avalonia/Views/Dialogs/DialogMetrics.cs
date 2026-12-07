@@ -52,15 +52,17 @@ internal static class DialogMetrics
 
     /// <summary>The gap between a dialog's content and its footer row of buttons.</summary>
     public static readonly Thickness FooterGap = new(0, 10, 0, 0);
-    /// <summary>Focus track settings: a row's padding, the gap above a section, under a section label, and between footer buttons.</summary>
     /// <summary>The margin of one Composer pattern step: <paramref name="left"/> to its left, then the step gap on its right.</summary>
     public static Thickness ComposerStepMargin(double left) => new(left, 0, TabForge.Platform.Theme.ChromeMetrics.ComposerStepGap, 0);
 
     public static readonly Thickness HairlineAll = new(1), HairlineTop = new(0, 1, 0, 0), HairlineBottom = new(0, 0, 0, 1);
+    /// <summary>Focus track settings: a row's padding, the gap above a section, under a section label, and between footer buttons.</summary>
     public static readonly Thickness FocusRowPad = new(12, 8), FocusSectionTop = new(0, 12, 0, 0), FocusLabelGap = new(0, 0, 0, 6), FocusButtonGap = new(0, 0, 8, 0), FocusValueGap = new(10, 0, 0, 0);
     /// <summary>The Focus track window's insets: segment strip, value badge, a segment, the thumb ring, the amount rule and its inset and margin, the mix track and a mix column.</summary>
     public static readonly Thickness FocusStripPad = new(2), FocusValuePad = new(8, 3), FocusSegmentPad = new(8, 4), FocusThumbRing = new(2),
         FocusAmountRule = new(2, 0, 0, 0), FocusAmountPad = new(10, 4, 0, 6), FocusAmountMargin = new(12, 0, 12, 6), FocusMixTrackPad = new(2), FocusMixColumnGap = new(3, 0);
+    /// <summary>The Focus track slider's unfilled rest: square on the left where the fill meets it, rounded on the right.</summary>
+    public static readonly CornerRadius FocusSliderRestCorner = new(0, ChromeMetrics.RadiusSmall, ChromeMetrics.RadiusSmall, 0);
 
     /// <summary>The top and bottom margin of a dialog row, so rows in a column keep their two-pixel rhythm.</summary>
     public static readonly Thickness RowMargin = new(0, 2, 0, 2);
@@ -132,16 +134,23 @@ internal static class DialogMetrics
     public static readonly Thickness TextStyleAreasGap = new(0, 0, 12, 0), TextStyleItalicGap = new(12, 0, 0, 0), TextStyleOutlineGap = new(8, 0, 0, 0), TextStyleInset = new(14),
         TextStyleInheritGap = new(6, 0, 0, 0), TextStyleResetGap = new(0, 8, 0, 0), TextStyleRowGap = new(0, 3, 0, 3), TextStyleButtonsGap = new(0, 12, 0, 0);
 
-    /// <summary>Preferences window: the rail's right border, the page cards' margin, a row group's gap above and the "More options" toggle's pull to the left.</summary>
     /// <summary>The settings rail: the header's subtitle gap and inset, a rail item with no margin and the inset of a band caption.</summary>
     public static readonly Thickness PrefsHeaderSubtitleGap = new(0, 2, 0, 0), PrefsHeaderInset = new(ChromeMetrics.SettingsRailRowInset, 14, 12, 10),
         PrefsRailItemMargin = default, PrefsRailLabelGap = new(ChromeMetrics.SettingsRailLabelGap, 0, 0, 0),
         PrefsRailCaptionPadding = new(ChromeMetrics.SettingsRailCaptionIndent, ChromeMetrics.SettingsRailCaptionTop, 0, ChromeMetrics.SettingsRailCaptionBottom);
 
+    /// <summary>The settings title block's subtitle size and the minimum width of a settings pull-down.</summary>
+    public const double PrefsSubtitleFontSize = 11.5, PrefsChoiceMinWidth = 200;
+
     /// <summary>The settings rail's padding, with room on the right when the window asks for it.</summary>
     public static Thickness PrefsRailPadding(double right) => new(0, 0, right, 0);
 
+    /// <summary>Preferences window: the rail's right border, the page cards' margin, a row group's gap above and the "More options" toggle's pull to the left.</summary>
     public static readonly Thickness PrefsRailBorder = new(0, 0, 1, 0), PrefsCardsMargin = new(16, 8, 16, 16), PrefsRowsGap = new(0, 4, 0, 0), PrefsMoreToggleMargin = new(-6, 0, 0, 0);
+
+    /// <summary>The Global tuning window: its width, the shift box, the card caption size, a string's note badge and its − / + step buttons.</summary>
+    public const double GlobalTuningWindowWidth = 680, GlobalTuningShiftWidth = 56, GlobalTuningCaptionFontSize = 10.5,
+        GlobalTuningBadgeWidth = 50, GlobalTuningBadgeHeight = 24, GlobalTuningStepWidth = 28, GlobalTuningStepHeight = 24;
 
     /// <summary>The media windows (copy question, copy progress, find missing media): widths, list heights, bar and button height, small text, corner.</summary>
     public const double MediaPromptWidth = 580, MediaTreeIndent = 12, MediaProgressWidth = 420, MediaRelinkWidth = 600, MediaRelinkMinWidth = 420,

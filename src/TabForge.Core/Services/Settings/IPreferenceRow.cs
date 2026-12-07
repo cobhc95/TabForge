@@ -1,5 +1,8 @@
 namespace TabForge.Services.Settings;
 
+// Owns: the read-only view of one settings row that the Preferences page rules need.
+// Does not own: the catalogue rows (the app's Preferences catalogue) or the page rules themselves.
+// Tests: PreferencesDiscardWindowTests.
 /// <summary>What the Preferences page rules read from one settings row; the app's catalogue row provides it.</summary>
 public interface IPreferenceRow
 {

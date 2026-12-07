@@ -2,6 +2,9 @@ using TabForge.Services.Files;
 
 namespace TabForge.Services.Import;
 
+// Owns: PdfContent's path building and painting operators: segments for strokes, points for a fill's box, flattened outlines (capped).
+// Does not own: the page walk and text operators (PdfContent, PdfContent.Text) or what the shapes mean (PdfTabLayout).
+// Tests: PdfImportTests, VectorPainterTests.
 internal sealed partial class PdfContent
 {
     /// <summary>The path being built, in page points: straight segments (for strokes) and every point (for the box of a fill).</summary>

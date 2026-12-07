@@ -37,6 +37,7 @@ TABFORGE_FFMPEG
 libmp3lame.0.dylib
 libmp3lame.so.0
 TABFORGE_WINE
+lzma2/ultra64
 wine-9.21
 wine-9.21-amd64-wow64
 COPYING.LIB

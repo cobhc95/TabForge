@@ -9,6 +9,7 @@ namespace TabForge;
 
 // Owns: a small generated vector tab PDF with the measured geometry of a Guitar Pro 5 export (one system, two bars), for the PDF import tests and fuzz seeds.
 // Does not own: reading it (Core Services/Import/Pdf).
+// Tests: PdfImportTests (its users).
 
 /// <summary>
 /// Writes a one-page PDF laid out like a Guitar Pro 5 export (probe of 2026-12-05): a notation staff 4.406 pt apart over a six-line tab

@@ -19,9 +19,9 @@ using TabForge.Models;
 using TabForge.Platform.Theme;
 using TabForge.Services.Settings;
 namespace TabForge.Avalonia.Features.LeftStrip;
-
-public sealed partial class FocusTrackSettingsWindow
-{
+
+public sealed partial class FocusTrackSettingsWindow
+{
     /// <summary>One amount: three modes as a segmented choice, a slider and the value.</summary>
     private sealed class RuleEditor
     {
@@ -135,7 +135,7 @@ public sealed partial class FocusTrackSettingsWindow
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     Template = new FuncControlTemplate<RepeatButton>((_, _) =>
                     {
-                        var rest = new Border { Height = ChromeMetrics.FocusSliderTrack, CornerRadius = new CornerRadius(0, ChromeMetrics.RadiusSmall, ChromeMetrics.RadiusSmall, 0), VerticalAlignment = VerticalAlignment.Center };
+                        var rest = new Border { Height = ChromeMetrics.FocusSliderTrack, CornerRadius = DialogMetrics.FocusSliderRestCorner, VerticalAlignment = VerticalAlignment.Center };
                         rest[!Border.BackgroundProperty] = new DynamicResourceExtension("BorderSoftBrush");
                         return rest;
                     }),

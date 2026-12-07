@@ -19,6 +19,7 @@ namespace TabForge.Avalonia.Tests;
 //   track's mix base and offset by the track's pan from its base pan (MixPointLevels), in the compiled timeline (render, export), at import (the base,
 //   the level-0 file), in a .gp round trip, and by the "Mix changes" setting (Guitar Pro 5 style: the base follows the slider).
 // Does not own: the live send (VolPanLiveProbeTests).
+// Tests: MixPointLevelsTests (this file).
 public sealed class MixPointLevelsTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"tf-mixrel-{Guid.NewGuid():N}");

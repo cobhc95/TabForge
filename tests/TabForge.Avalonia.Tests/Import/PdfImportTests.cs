@@ -17,6 +17,7 @@ namespace TabForge.Avalonia.Tests;
 //   every structure variant, a tied-over note (a head with no fret), the plain refusals (password, a blank page picture, no tab staff) and the limits (bomb, cycle, truncation);
 //   the owner's sample file when TABFORGE_PDF_SAMPLE points at it.
 // Does not own: the menu row (MainWindowMenuTests) or the worker transport (TestGuitarProImportWorker).
+// Tests: PdfImportTests (this file).
 public sealed class PdfImportTests
 {
     private const string Standard = "This score file is invalid, truncated, or unsupported.";

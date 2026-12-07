@@ -7,6 +7,7 @@ namespace TabForge.Audio.Contracts.Platform;
 // Owns: decoding FLAC and M4A (AAC, ALAC) on macOS through the system's AudioToolbox (ExtAudioFile), as interleaved 32-bit float at the file's own rate.
 // Does not own: which files come here (AudioDecoders), Windows decoding (Media Foundation through NAudio), resampling.
 // Threads: one reader per instance, used by one thread at a time, like the managed decoders.
+// Tests: none in the suite (macOS only; the Windows test host cannot load AudioToolbox). AudioDecoderTests cover the routing.
 
 /// <summary>The macOS system decoder behind <see cref="IAudioDecoder"/>; the constructor throws when macOS cannot open or decode the file.</summary>
 [SupportedOSPlatform("macos")]

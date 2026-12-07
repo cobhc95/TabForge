@@ -1,5 +1,8 @@
 ﻿namespace TabForge.Services.Import;
 
+// Owns: the records of what PDF pages paint (glyphs, stroked lines, fills, text runs, font info) and the page set that holds them.
+// Does not own: reading them from the file (PdfContent) or what they mean (PdfTabLayout, the Raster readers).
+// Tests: VectorPainterTests, PdfHostileStructureTests.
 /// <summary>One painted character: its font (index into <see cref="PdfPageSet.Fonts"/>), character code, origin in page points (y up) and size.</summary>
 internal readonly record struct PdfGlyph(int Font, int Code, double X, double Y, double Size)
 {

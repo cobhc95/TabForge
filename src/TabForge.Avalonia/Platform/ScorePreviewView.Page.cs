@@ -11,6 +11,7 @@ namespace TabForge.Avalonia.Platform;
 //     step moves the view, and Avalonia re-renders a moved visual), so those frames reuse the picture and its GPU tiles instead of recording again.
 // Does not own: the drawing (ScoreGeometryProbe), the picture's lifetime and tiles (RetainedPicture, PictureTileCache).
 // Thread: UI thread.
+// Tests: ScorePageReuseTests.
 public sealed partial class ScorePreviewView
 {
     private RetainedPicture.Handle? _page;   // the last recorded page; released on a new record, on detach and while an audio track shows

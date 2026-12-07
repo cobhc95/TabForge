@@ -25,13 +25,13 @@ internal static class SettingsWindowChrome
         var heading = new TextBlock
         {
             Text = title,
-            FontSize = 15,
+            FontSize = ChromeMetrics.TextHeading,
             FontWeight = FontWeight.SemiBold,
         };
         var sub = new TextBlock
         {
             Text = subtitle,
-            FontSize = 11.5,
+            FontSize = DialogMetrics.PrefsSubtitleFontSize,
         }.WithMargin(DialogMetrics.PrefsHeaderSubtitleGap);
         sub[!TextBlock.ForegroundProperty] = new DynamicResourceExtension("MutedTextBrush");
         var panel = new StackPanel
@@ -128,7 +128,7 @@ internal static class SettingsWindowChrome
         Name = name,
         ItemsSource = items,
         SelectedItem = selected,
-        MinWidth = 200,
+        MinWidth = DialogMetrics.PrefsChoiceMinWidth,
         Classes = { AvaloniaFormControlStyles.PrefsFieldClass },
     };
 

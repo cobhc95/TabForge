@@ -20,6 +20,7 @@ namespace TabForge.Avalonia.Tests;
 /// Owns: the arrangement's layout timing: a height change of the pane puts the armed sub-row layer and the Add track strip in place in the same layout
 /// pass, and an added track raises the pane's cap before the window fits the pane, so one turn of the UI thread settles both.
 /// Does not own: the fit maths (DockSizeRules), the fit controller (MainWindowTrackListFit), the row geometry (TimelineView).
+/// Tests: ArrangementLayoutTimingTests (this file).
 /// </summary>
 public class ArrangementLayoutTimingTests
 {

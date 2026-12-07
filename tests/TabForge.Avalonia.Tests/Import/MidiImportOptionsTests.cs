@@ -24,6 +24,7 @@ namespace TabForge.Avalonia.Tests;
 // Owns: the tab options of a MIDI import: the "Strings and frets" and "Tuning" rows of the Import MIDI question (their words and defaults, the box
 //   disabled while MIDI tracks are chosen), remembering them with the mode, their Settings rows, File > Import > MIDI, and the options reaching the import context.
 // Does not own: the mode question itself (MidiImportChoiceTests) or what the fingering engine and the tuning detection do (MidiFingeringTests and friends).
+// Tests: MidiImportOptionsTests (this file).
 public sealed class MidiImportOptionsTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"tf-midi-options-{Guid.NewGuid():N}");

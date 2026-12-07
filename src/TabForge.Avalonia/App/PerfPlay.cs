@@ -14,6 +14,7 @@ namespace TabForge.Avalonia;
 //     PERF_HIDE=TypeName,... hides those controls first, to attribute a cost to a view. PERF_IDLE=1 measures the stopped app instead.
 // Does not own: CPU sampling of the processes (the caller measures them), the window, the playback.
 // Threads: UI thread.
+// Tests: none (an internal benchmark the owner runs by hand).
 internal static class PerfPlay
 {
     public const string Argument = "--perf-play";

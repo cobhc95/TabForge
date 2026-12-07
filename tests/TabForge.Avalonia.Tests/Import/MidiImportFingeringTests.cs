@@ -14,6 +14,7 @@ namespace TabForge.Avalonia.Tests;
 
 // Owns: the fingering and tuning options of a MIDI tab import: defaults as before, the fingering engine on guitar and bass, the detected tuning.
 // Does not own: the MIDI reader and quantising (MidiImportTests) and the engine itself (Fingering tests).
+// Tests: MidiImportFingeringTests (this file).
 public sealed class MidiImportFingeringTests : IDisposable
 {
     private const int Div = 480;

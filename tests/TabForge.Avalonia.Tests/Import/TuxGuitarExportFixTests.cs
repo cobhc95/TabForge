@@ -13,6 +13,7 @@ namespace TabForge.Avalonia.Tests;
 
 // Owns: the TuxGuitar writer fixes of the export audit: rests for gaps and whole-bar starts (TG-2), the editor's technique tags and the loss list (TG-3).
 // Does not own: the reader (TuxGuitarTests) or the save commands (MainWindowLegacyCopyTests).
+// Tests: TuxGuitarExportFixTests (this file).
 public sealed class TuxGuitarExportFixTests : IDisposable
 {
     private const long TickPerQuarter = 2882880;

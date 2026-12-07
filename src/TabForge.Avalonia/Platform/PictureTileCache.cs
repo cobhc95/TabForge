@@ -13,6 +13,7 @@ namespace TabForge.Avalonia.Platform;
 //     Tiles are made only in a run of frames and dropped about 2 s after it (RetiredTextures), so a still app holds none; both paths draw the same picture.
 // Does not own: the picture (RetainedPicture's shared picture), the canvas, when a frame draws.
 // Threads: render thread only (Draw), except Release, which only queues the textures; they are freed on the render thread, where the GPU context is current.
+// Tests: PictureTileIdleTests, OffThreadDispatcherGuardTests.
 internal sealed class PictureTileCache
 {
     /// <summary>A tile's side in device pixels.</summary>

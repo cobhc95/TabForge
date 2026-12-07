@@ -19,6 +19,7 @@ namespace TabForge.Avalonia.Tests;
 //   lyrics and channels (LG-2, LG-4, LG-5), the .gp and legacy loss lists (GP-3, GP-4), range render (AU-1), MIDI track choice and names (MD-1, MD-2),
 //   ASCII string labels (AS-2) and saved startup tracks (NT-1).
 // Does not own: the exporters themselves, TuxGuitar (TuxGuitarExportFixTests) or the save commands (MainWindowLegacyCopyTests).
+// Tests: ExportAuditFixTests (this file).
 public sealed class ExportAuditFixTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"tf-eaf-{Guid.NewGuid():N}");

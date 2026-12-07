@@ -2,6 +2,9 @@
 
 namespace TabForge.Services.Import;
 
+// Owns: PdfContent's text operators: the text and line matrices, the font and size in use, and the glyphs each show operator paints.
+// Does not own: the page walk and path operators (PdfContent, PdfContent.Draw) or the font tables (PdfDocument).
+// Tests: PdfImportTests, PdfHostileFontTests.
 internal sealed partial class PdfContent
 {
     /// <summary>The text matrix and line matrix of the text object being shown.</summary>

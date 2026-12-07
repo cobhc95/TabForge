@@ -21,6 +21,9 @@ public sealed class MainWindowMediaAccessSubscriptionTests
     [AvaloniaFact]
     public void AClosedMainWindowNoLongerListensToMediaApprovals()
     {
+        // The app-wide waveform reader listens for the whole process from its first use (by the first window): made before counting, so a
+        // run where this test opens the first window counts only what the window itself adds.
+        _ = TabForge.Audio.WaveformCache.Default;
         var before = Subscribers();
         var main = new MainWindow();
         main.Show();
