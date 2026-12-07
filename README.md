@@ -390,6 +390,8 @@ Every track has level, pan, mute, solo, a level meter and an FX chain, with six 
 - **Meters and Panic:** every track row has a stereo meter, the transport bar has a master meter, and Tools > Panic releases every sounding note.
 - **Saving:** `.gp` with the settings inside, a clean `.gp` plus `.tfaudio`, or `.tforge`.
 
+<a href="docs/media/screenshots/active-on.png"><img src="docs/media/screenshots/active-on.png" alt="The Active on popup with Driver type and Output device" width="360"></a>
+
 **Current limits:** sidechain input works with VST2 plug-ins that have four or more inputs; offline rendering does not yet compensate plug-in delay on sidechain and bus routes; a compatible .gp export lists what it cannot keep before you save.
 
 <details><summary>More details: plug-ins, mixer and the MIDI processors</summary>
