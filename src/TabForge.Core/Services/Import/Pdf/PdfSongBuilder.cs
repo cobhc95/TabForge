@@ -158,7 +158,7 @@ internal static class PdfSongBuilder
             {
                 // An empty bar plays as a whole-bar rest; rests read that do not fill the bar (a whole rest does) mean its notes were missed.
                 if (beats is { Count: > 0 } && !beats.Any(r => r.Denominator == 1)
-                    && Math.Abs(beats.Sum(r => r.Denominator > 0 ? 16.0 / r.Denominator * (r.Dots > 0 ? 1.5 : 1) * (r.Tuplet == 3 ? 2.0 / 3 : 1) : 0) - slots) > 1e-6)
+                    && Math.Abs(beats.Sum(r => r.Slots) - slots) > 1e-6)
                     review.Add(new PdfReviewItem(t + 1, b + 1, bars[b].Page, bars[b].System, PdfScoreImport.LengthMismatch));
                 continue;
             }
@@ -177,7 +177,7 @@ internal static class PdfSongBuilder
     private static bool FillOne(List<PdfBeat> beats, int slots)
     {
         if (beats.Count(b => b.Denominator <= 0) != 1) return false;
-        var left = slots - beats.Where(b => b.Denominator > 0).Sum(b => 16.0 / b.Denominator * (b.Dots > 0 ? 1.5 : 1) * (b.Tuplet == 3 ? 2.0 / 3 : 1));
+        var left = slots - beats.Sum(b => b.Slots);
         if (Plain(left) is not { } value) return false;
         var beat = beats.First(b => b.Denominator <= 0);
         (beat.Denominator, beat.Dots) = value;
@@ -188,8 +188,8 @@ internal static class PdfSongBuilder
     private static (int Den, int Dots)? Plain(double slots)
     {
         foreach (var den in new[] { 1, 2, 4, 8, 16, 32 })
-            foreach (var dots in new[] { 0, 1 })
-                if (Math.Abs(16.0 / den * (dots > 0 ? 1.5 : 1) - slots) < 1e-6) return (den, dots);
+            foreach (var dots in new[] { 0, 1, 2 })
+                if (Math.Abs(PdfBeat.Length(den, dots) - slots) < 1e-6) return (den, dots);
         return null;
     }
 
@@ -199,7 +199,7 @@ internal static class PdfSongBuilder
         reason = null;
         var filled = FillOne(beats, slots);
         var known = beats.All(b => b.Denominator > 0);
-        var lengths = beats.Select(b => b.Denominator > 0 ? 16.0 / b.Denominator * (b.Dots > 0 ? 1.5 : 1) * (b.Tuplet == 3 ? 2.0 / 3 : 1) : 0).ToList();
+        var lengths = beats.Select(b => b.Slots).ToList();
         var onsets = new List<double>();
         var voiced = false;
         if (known && Math.Abs(lengths.Sum() - slots) < 1e-6)

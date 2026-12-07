@@ -18,7 +18,8 @@ namespace TabForge.Avalonia.Tests;
 //   report.md beside the folder: per file its category, pages, tracks, bars, notes, flagged bars, time and the result or the refusal; SVG is
 //   listed as not read. When the folder has answer keys (PdfSheetKeys: keys/<file>.json), the report also gives per file and per category
 //   how many of the key's notes the import got right, right in time, and the bars with a miss the import did not flag. The test fails only
-//   on a crash (an exception that is not a plain refusal, a time limit or the memory guard).
+//   on a crash (an exception that is not a plain refusal, a time limit or the memory guard). TABFORGE_SHEET_SAMPLES_ONLY (file-name
+//   prefixes, comma-separated) imports only those files.
 // Does not own: the owner's picture files (PdfPictureSampleTests, PdfRasterImportTests) or the degraded copies (PdfPictureRobustnessTests).
 // Tests: PdfSheetSampleTests (this file).
 public sealed class PdfSheetSampleTests
@@ -116,7 +117,8 @@ public sealed class PdfSheetSampleTests
         var files = Directory.GetFiles(folder).Where(f => !Path.GetFileName(f).StartsWith('.')).Order(StringComparer.OrdinalIgnoreCase).ToList();
         var keys = PdfSheetKeys.Folder(folder);
         var only = Environment.GetEnvironmentVariable(Variable + "_ONLY");
-        if (only is { Length: > 0 }) files = files.Where(f => Path.GetFileName(f).StartsWith(only, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (only is { Length: > 0 })
+            files = files.Where(f => only.Split(',').Any(o => Path.GetFileName(f).StartsWith(o.Trim(), StringComparison.OrdinalIgnoreCase))).ToList();
         var rows = new List<Row>();
         foreach (var path in files)
         {

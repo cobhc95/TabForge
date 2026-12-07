@@ -269,8 +269,16 @@ internal static class RasterStaffTracker
                 gap = (next.At((from + to) / 2.0) - group[0].At((from + to) / 2.0)) / (group.Count - 1);
                 if (group.Count == 6) break;
             }
-            if (group.Count >= 4) Repair(group);
-            if (group.Count < 4 || !Even(group)) continue;
+            if (group.Count < 4) continue;
+            // Each line kept where it steadily lies; when that leaves the staff uneven (a trace that slid off its line), fitted evenly.
+            var traced = group.Select(l => (double[])l.Ys.Clone()).ToList();
+            Repair(group, true);
+            if (!Even(group))
+            {
+                for (var k = 0; k < group.Count; k++) Array.Copy(traced[k], group[k].Ys, traced[k].Length);
+                Repair(group, false);
+            }
+            if (!Even(group)) continue;
             var span = group.Max(l => l.X1) - group.Min(l => l.X0);
             if (group.Any(l => l.X1 - l.X0 < 0.6 * span)) continue;
             foreach (var line in group) used.Add(line);
@@ -289,15 +297,18 @@ internal static class RasterStaffTracker
 
     /// <summary>Puts back where it belongs each point of a staff line that strayed (into a clef's curve or onto its neighbour where the line was
     /// hidden): at each point the staff's lines are fitted as evenly spaced (the median of their pairwise steps, so one stray line does not
-    /// move the fit), and a point more than 0.4 of a step off the fit is moved onto it.</summary>
-    private static void Repair(List<Line> group)
+    /// move the fit), and a point more than 0.4 of a step off the fit is moved onto it; with <paramref name="keepRuled"/>, a point is judged
+    /// instead from where its line steadily lies nearby (a hand-ruled staff's gaps are uneven all along) and moved there.</summary>
+    private static void Repair(List<Line> group, bool keepRuled)
     {
         var at = new double[group.Count];
         var steps = new List<double>();
         var offsets = new double[group.Count];
-        for (var k = 0; k < group.Count; k++)
+        foreach (var line in group)
         {
-            var line = group[k];
+            var k = group.IndexOf(line);
+            // Each point's distance from the fit and the step there, before any point is moved.
+            var off = new (double Off, double Step)[line.Ys.Length];
             for (var i = 0; i < line.Ys.Length; i++)
             {
                 var x = line.X0 + i * line.Step;
@@ -307,12 +318,30 @@ internal static class RasterStaffTracker
                     for (var c = a + 1; c < group.Count; c++) steps.Add((at[c] - at[a]) / (c - a));
                 steps.Sort();
                 var step = steps[steps.Count / 2];
-                if (step <= 0) continue;
+                if (step <= 0) { off[i] = (double.NaN, 0); continue; }
                 for (var j = 0; j < group.Count; j++) offsets[j] = at[j] - j * step;
                 Array.Sort(offsets);
-                var fitted = offsets[group.Count / 2] + k * step;
-                if (Math.Abs(line.Ys[i] - fitted) > 0.4 * step) line.Ys[i] = fitted;
+                off[i] = (line.Ys[i] - (offsets[group.Count / 2] + k * step), step);
             }
+            if (off.All(o => double.IsNaN(o.Off))) continue;
+            var mean = off.Where(o => !double.IsNaN(o.Off)).Average(o => o.Step);
+            // A line ruled off the even spacing lies the same way off it for eight gaps either side (four fifths of the points within 0.15 of
+            // a gap, under half a gap off): there it is judged from where it lies; a line whose distance wanders, from the even fit itself.
+            var reach = Math.Max(4, (int)(8 * mean / line.Step));
+            var near = new List<double>();
+            var moved = (double[])line.Ys.Clone();
+            for (var i = 0; i < line.Ys.Length; i++)
+            {
+                if (double.IsNaN(off[i].Off)) continue;
+                near.Clear();
+                for (var j = Math.Max(0, i - reach); j <= Math.Min(line.Ys.Length - 1, i + reach); j++) if (!double.IsNaN(off[j].Off)) near.Add(off[j].Off);
+                near.Sort();
+                var median = near[near.Count / 2];
+                var steady = Math.Abs(median) < 0.45 * mean && near.Count(o => Math.Abs(o - median) <= 0.15 * mean) >= 0.8 * near.Count;
+                var usual = keepRuled && steady ? median : 0;
+                if (Math.Abs(off[i].Off - usual) > 0.4 * off[i].Step) moved[i] += usual - off[i].Off;
+            }
+            Array.Copy(moved, line.Ys, moved.Length);
         }
     }
 

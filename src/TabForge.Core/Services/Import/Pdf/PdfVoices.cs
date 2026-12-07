@@ -1,4 +1,4 @@
-﻿namespace TabForge.Services.Import;
+namespace TabForge.Services.Import;
 
 // Owns: the rhythm of a picture's bar written in two voices on one staff (stems up and stems down): each voice's values counted on their
 //   own, so every column starts where its voices have got to, and the columns merged into the one line of beats a TabForge bar holds.
@@ -21,7 +21,7 @@ internal static class PdfVoices
             if (beat.IsRest)
             {
                 if (beat.Denominator <= 0) return null;
-                var length = 16.0 / beat.Denominator * (beat.Dots > 0 ? 1.5 : 1);
+                var length = PdfBeat.Length(beat.Denominator, beat.Dots);
                 // A rest near the middle line belongs to the voice that is behind.
                 var upper = beat.RestUp ?? up <= down;
                 onsets.Add(upper ? up : down);
@@ -67,10 +67,10 @@ internal static class PdfVoices
     public static IEnumerable<double> Lengths(List<PdfBeat> beats)
     {
         if (beats.Count == 0 || beats.Any(b => b.Denominator <= 0)) yield break;
-        yield return beats.Sum(b => 16.0 / b.Denominator * (b.Dots > 0 ? 1.5 : 1) * (b.Tuplet == 3 ? 2.0 / 3 : 1));
+        yield return beats.Sum(b => b.Slots);
         if (!beats.Any(b => b.Voiced is { Count: 2 })) yield break;
         foreach (var upper in new[] { true, false })
-            yield return beats.Sum(b => b.IsRest ? b.RestUp == !upper ? 0 : 16.0 / b.Denominator * (b.Dots > 0 ? 1.5 : 1)
+            yield return beats.Sum(b => b.IsRest ? b.RestUp == !upper ? 0 : PdfBeat.Length(b.Denominator, b.Dots)
                 : b.Voiced?.Where(v => v.Up == upper).Sum(v => v.Slots) ?? 0);
     }
 }

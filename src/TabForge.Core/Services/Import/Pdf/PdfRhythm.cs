@@ -20,6 +20,13 @@ internal sealed class PdfBeat
     public List<(bool Up, double Slots)>? Voiced { get; set; }
     /// <summary>A rest's voice when its height tells it (true: upper, false: lower, null: either).</summary>
     public bool? RestUp { get; init; }
+
+    /// <summary>The length in sixteenths of a written value (0 when not read): one dot adds half, two dots three quarters; a triplet is two thirds.</summary>
+    public static double Length(int denominator, int dots, int tuplet = 0) =>
+        denominator > 0 ? 16.0 / denominator * (dots >= 2 ? 1.75 : dots == 1 ? 1.5 : 1) * (tuplet == 3 ? 2.0 / 3 : 1) : 0;
+
+    /// <summary>This beat's written length in sixteenths (0 when not read).</summary>
+    public double Slots => Length(Denominator, Dots, Tuplet);
 }
 
 // Owns: the rhythm of a tab column read from the notation staff paired above it (note-head kind, flags, beams counted on the stem), the

@@ -250,8 +250,13 @@ internal sealed class RasterRhythm
         var stems = columns.Select(c => c.Y1 - c.Y0).Order().ToList();
         double usual = widths.Count >= 4 ? widths[widths.Count / 2] : 0, usualArea = areas.Count >= 4 ? areas[areas.Count / 2] : 0;
         var usualStem = stems.Count >= 4 ? stems[stems.Count / 2] : 0;
-        foreach (var (stemX, y0, y1, _, group) in columns)
+        foreach (var (stemX, y0, y1, _, all) in columns)
         {
+            // A thin patch at the stem's end with the heads far off at the other end is a beam's stub (a sixteenth's hook), not a head.
+            bool Stub(Head h) => h.Bottom - h.Top + 1 < 0.6 * _s && Math.Min(h.Top - y0, y1 - h.Bottom) <= 0.8 * _s
+                && all.Any(o => Math.Abs((o.Top + o.Bottom) - (h.Top + h.Bottom)) >= 3 * _s);
+            var group = all.Where(h => !Stub(h)).ToList();
+            if (group.Count == 0) continue;
             if (_page.Tracked ? group.Max(Area) < 0.55 * usualArea && y1 - y0 < 0.9 * usualStem : group.Max(h => h.Right - h.Left + 1) < 0.75 * usual) continue;
             // The stem points away from all of its heads: one head of a chord alone can see the stem through the others as pointing its way.
             var up = group.Min(h => h.Top) - y0 > y1 - group.Max(h => h.Bottom);
@@ -262,9 +267,32 @@ internal sealed class RasterRhythm
             var far = up ? y0 : y1;
             var beams = Beams(stemX, far, up, up ? top : bottom);
             _result.Notes.Add(new RasterNote(x, 4 << Math.Min(beams, 3), Dots(group.Max(h => h.Right), top, bottom), group.Count, far, up, Spans(group)));
+            if (OtherVoice(group, stemX, up) is { } other) _result.Notes.Add(other);
         }
         ReadHollowNotes();
         _result.Notes.Sort((a, b) => a.X.CompareTo(b.X));
+    }
+
+    /// <summary>The other voice's note on a head its stem shares (two voices a step or a third apart touch in one patch): a stem leaving
+    /// the far head the other way from its other edge, starting at the head and at least 2.5 spacings long. It takes that one head.</summary>
+    private RasterNote? OtherVoice(List<Head> group, int stemX, bool up)
+    {
+        var head = up ? group.MaxBy(h => h.Bottom)! : group.MinBy(h => h.Top)!;
+        var edge = up ? head.Left : head.Right;
+        if (Math.Abs(edge - stemX) < 0.5 * _s) return null;
+        var inside = up ? head.Bottom - (int)(0.2 * _s) : head.Top + (int)(0.2 * _s);
+        for (var x = (int)(edge - 0.2 * _s); x <= edge + 0.2 * _s; x++)
+        {
+            if (!Glyph(x, inside)) continue;
+            int a = Walk(x, inside, -1), b = Walk(x, inside, 1);
+            if (up ? a < head.Top - 0.3 * _s || b - head.Bottom < 2.5 * _s : b > head.Bottom + 0.3 * _s || head.Top - a < 2.5 * _s) continue;
+            if (Across(x, up ? (head.Bottom + b) / 2 : (a + head.Top) / 2) > 0.4 * _s) continue;
+            double from = up ? Math.Max(head.Top, head.Bottom - 1.1 * _s) : head.Top, to = up ? head.Bottom : Math.Min(head.Bottom, head.Top + 1.1 * _s);
+            var far = up ? b : a;
+            return new RasterNote(head.CentreX, 4 << Math.Min(Beams(x, far, !up, up ? head.Bottom : head.Top), 3), Dots(head.Right, (int)from, (int)to), 1, far, !up,
+                new[] { (from, to) });
+        }
+        return null;
     }
 
     private static (double Top, double Bottom)[] Spans(List<Head> heads) => heads.Select(h => ((double)h.Top, (double)h.Bottom)).OrderBy(h => h.Item1).ToArray();
@@ -532,13 +560,16 @@ internal sealed class RasterRhythm
         return most;
     }
 
-    /// <summary>Augmentation dots: small round patches 0.1 to 1.3 spacings right of the heads, level with them (a head on a line has its dot in the space above).</summary>
+    /// <summary>Augmentation dots: small round patches 0.1 to 1.3 spacings right of the heads, level with them (a head on a line has its dot in
+    /// the space above); two when a second dot stands level with one of them, 0.3 to 1 spacing further right (a double dot).</summary>
     private int Dots(int right, int top, int bottom)
     {
-        var dots = _blobs.Blobs.Count(b => b.Width >= 0.2 * _s && b.Width <= 0.6 * _s && b.Height >= 0.2 * _s && b.Height <= 0.6 * _s
-            && b.Pixels >= 0.5 * b.Width * b.Height && b.Left >= right + 0.1 * _s && b.Left <= right + 1.3 * _s
-            && b.CentreY >= top - 0.7 * _s && b.CentreY <= bottom + 0.2 * _s);
-        return Math.Min(dots, 1);
+        bool Small(RasterBlob b) => b.Width >= 0.2 * _s && b.Width <= 0.6 * _s && b.Height >= 0.2 * _s && b.Height <= 0.6 * _s && b.Pixels >= 0.5 * b.Width * b.Height
+            && b.CentreY >= top - 0.7 * _s && b.CentreY <= bottom + 0.2 * _s;
+        var first = _blobs.Blobs.Where(b => Small(b) && b.Left >= right + 0.1 * _s && b.Left <= right + 1.3 * _s).ToList();
+        if (first.Count == 0) return 0;
+        return first.Any(a => _blobs.Blobs.Any(b => Small(b) && b.CentreX - a.CentreX >= 0.3 * _s && b.CentreX - a.CentreX <= 1.0 * _s
+            && Math.Abs(b.CentreY - a.CentreY) <= 0.2 * _s)) ? 2 : 1;
     }
 
     /// <summary>Rests: a solid block hanging from the second line (whole) or sitting on the middle line (half); hole-free patches inside the
@@ -558,6 +589,9 @@ internal sealed class RasterRhythm
             }
             if (w is < 0.6 or > 1.3 || h is < 1.2 or > 3.0 || RasterGlyphs.Features(_page, _blobs, b).Holes > 0) continue;
             if (_result.Notes.Any(n => Math.Abs(n.X - b.CentreX) < 0.8 * _s)) continue;
+            // A fingering digit stands just left of its head and level with it; a rest keeps clear of the heads at its height.
+            if (_result.Notes.Any(n => n.X - b.Right >= 0 && n.X - b.Right <= 1.5 * _s
+                && n.HeadSpans is { } spans && spans.Any(h => h.Bottom >= b.Top && h.Top <= b.Bottom))) continue;
             var spots = ThickSpots(b);
             // A quarter rest zigzags: its rows swing right and left again at least twice (a thin one shows no thick spots).
             var value = h >= 1.9 && h <= 2.9 && (spots >= 3 || Turns(b) >= 2) ? 4 : h <= 2.2 && spots == 1 ? 8 : h >= 2.2 && spots == 2 ? 16 : 0;

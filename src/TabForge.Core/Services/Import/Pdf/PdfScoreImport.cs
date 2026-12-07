@@ -1,4 +1,4 @@
-﻿using TabForge.Models;
+using TabForge.Models;
 using TabForge.Services.Files;
 
 namespace TabForge.Services.Import;
@@ -268,10 +268,16 @@ internal static class PdfScoreImport
         return bars;
     }
 
-    /// <summary>The signature of the length (in sixteenths) that at least two bars and 40% of the bars whose values were all read add up to;
-    /// null when no length is that common or it has no plain signature.</summary>
+    /// <summary>The signature of the length (in sixteenths) that at least two bars and 40% of the bars whose values were all read add up to,
+    /// among the lengths that have a plain signature (a length no signature gives, from a misread value, is no meter); null when none is that common.</summary>
     internal static (int Numerator, int Denominator)? MeterFromBars(List<PdfBar> bars)
     {
+        static (int, int)? Plain(double length) => length switch
+        {
+            4 => (1, 4), 8 => (2, 4), 12 => (3, 4), 16 => (4, 4), 20 => (5, 4), 24 => (6, 4), 28 => (7, 4),
+            6 => (3, 8), 10 => (5, 8), 14 => (7, 8), 18 => (9, 8), 30 => (15, 8), 32 => (4, 2),
+            _ => null,
+        };
         // A bar in two voices may add up as either voice alone: each length it may have counts once for it.
         var lengths = new List<double>();
         var read = 0;
@@ -282,14 +288,8 @@ internal static class PdfScoreImport
             read++;
             lengths.AddRange(PdfVoices.Lengths(beats).Select(l => Math.Round(l, 3)).Distinct());
         }
-        var common = lengths.GroupBy(l => l).MaxBy(g => g.Count());
-        if (common is null || common.Count() < Math.Max(2, 0.4 * read)) return null;
-        return common.Key switch
-        {
-            4 => (1, 4), 8 => (2, 4), 12 => (3, 4), 16 => (4, 4), 20 => (5, 4), 24 => (6, 4), 28 => (7, 4),
-            6 => (3, 8), 10 => (5, 8), 14 => (7, 8), 18 => (9, 8), 30 => (15, 8), 32 => (4, 2),
-            _ => null,
-        };
+        var common = lengths.Where(l => Plain(l) is not null).GroupBy(l => l).MaxBy(g => g.Count());
+        return common is null || common.Count() < Math.Max(2, 0.4 * read) ? null : Plain(common.Key);
     }
 
     /// <summary>Gives each tied-over beat the frets of the beat before it (the previous bar's last for the first); one with nothing before it is

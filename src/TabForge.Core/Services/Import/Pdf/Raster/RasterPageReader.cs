@@ -1,4 +1,4 @@
-﻿using System.Runtime.ExceptionServices;
+using System.Runtime.ExceptionServices;
 using TabForge.Services.Files;
 
 namespace TabForge.Services.Import;
@@ -132,7 +132,7 @@ internal static class RasterPageReader
     }
 
     /// <summary>The page flattened along its traced staff lines (RasterStaffTracker) when that finds more staves, or the same staves with a
-    /// fifth of a staff's line length bent off its row (a hand-ruled or bowed page); else the page as it was. A page with tab staves is kept as it was
+    /// fifth of a staff's line length bent off its row or a tenth longer (a hand-ruled or bowed page); else the page as it was. A page with tab staves is kept as it was
     /// unless flattening finds more staves: fret digits sit on the lines and are bent by the flattening, and RasterCleanup's strip shifts
     /// already straighten a wobbly tab page.</summary>
     private static RasterPage Tracked(RasterPage page, ImportContext context)
@@ -140,7 +140,10 @@ internal static class RasterPageReader
         if (RasterStaffTracker.Flatten(page.Image, context) is not { } flat) return page;
         var other = RasterPage.Analyse(flat.Image, context);
         if (page.Staves.Any(s => s.IsTab) && other.Staves.Count <= page.Staves.Count) return page;
-        if (!(other.Staves.Count > page.Staves.Count || other.Staves.Count == page.Staves.Count && other.Staves.Count > 0 && flat.Warp >= 0.2)) return page;
+        // As many staves but a tenth more of their length found (a bowed staff whose straight-row reading starts or ends early) also says bent.
+        static double Length(RasterPage p) => p.Staves.Sum(s => s.Right - s.Left);
+        var same = other.Staves.Count == page.Staves.Count && other.Staves.Count > 0;
+        if (!(other.Staves.Count > page.Staves.Count || same && (flat.Warp >= 0.2 || Length(other) >= 1.1 * Length(page)))) return page;
         other.Tracked = true;
         return other;
     }
@@ -287,7 +290,7 @@ internal static class RasterPageReader
         }
         foreach (var (staff, notation) in sheet.Notations)
         {
-            var tuplets = notation.Marks.Where(m => classifier.Classify(m.Features) is { Class: '3' } read && DigitClassifier.IsSure(read)).ToList();
+            var tuplets = notation.Marks.Where(m => classifier.ClassifyMark(m.Features) is { Class: '3' } read && DigitClassifier.IsSure(read)).ToList();
             var notes = notation.Notes.Select(n => new RasterValue(n.X * k, n.Denominator, n.Dots, tuplets.Any(m => n.X >= m.From && n.X <= m.To) ? 3 : 0, n.Heads, n.Up)).ToList();
             var signatures = new List<(double, int, int)>();
             foreach (var sig in notation.Signatures)
@@ -340,7 +343,7 @@ internal static class RasterPageReader
         var value = 0;
         foreach (var g in glyphs)
         {
-            var read = classifier.Classify(g);
+            var read = classifier.ClassifyMark(g);
             if (read.Class is < '0' or > '9' || !DigitClassifier.IsSure(read)) return null;
             value = value * 10 + read.Class - '0';
         }
@@ -379,7 +382,8 @@ internal static class RasterPageReader
 
     /// <summary>The frets of one tab staff: digits on one string closer than half their height form one number (never after a 0); an X is a dead note, brackets
     /// either side make a ghost note; an unsure digit keeps its best guess and marks the fret; a digit under 0.8 of the page's usual height
-    /// (a grace note) and a bracket that encloses no fret (a misread glyph: a 1 that lost its flag reads as ")") are skipped and reported.</summary>
+    /// (a grace note) and a bracket pair that encloses no fret are skipped and reported; a bracket with no partner (a 1 that lost its flag,
+    /// or a serif 1, reads as one) is read as an unsure 1.</summary>
     private static (List<PdfFret> Frets, List<double> Skipped) Frets(List<RasterDigit> digits, DigitClassifier classifier, int typical, double k)
     {
         var frets = new List<PdfFret>();
@@ -387,6 +391,20 @@ internal static class RasterPageReader
         foreach (var line in digits.Select(d => (Digit: d, Read: Surer(classifier, d))).GroupBy(r => r.Digit.String))
         {
             var items = line.OrderBy(r => r.Digit.Blob.Left).ToList();
+            // A ghost note's brackets come in pairs round its fret: a bracket with no partner is a 1 misread (a serif 1 looks like one), kept unsure.
+            bool Paired(int at)
+            {
+                var opening = items[at].Read.Class == '(';
+                for (var j = at + (opening ? 1 : -1); j >= 0 && j < items.Count; j += opening ? 1 : -1)
+                {
+                    var c = items[j].Read.Class;
+                    if (c == (opening ? ')' : '(')) return Math.Abs(items[j].Digit.Blob.CentreX - items[at].Digit.Blob.CentreX) <= 3 * items[at].Digit.Blob.Height;
+                    if (c is not (>= '0' and <= '9')) return false;
+                }
+                return false;
+            }
+            var lone = Enumerable.Range(0, items.Count).Where(i => items[i].Read.Class is '(' or ')' && !Paired(i)).ToList();
+            foreach (var i in lone) items[i] = (items[i].Digit, ('1', items[i].Read.Score, 0f));
             var enclosing = new HashSet<RasterDigit>();
             for (var i = 0; i < items.Count; i++)
             {
@@ -400,7 +418,7 @@ internal static class RasterPageReader
                 // No fret number starts with 0, so a 0 right before a digit is a fret of its own (fast notes crowd their frets together).
                 // Digits of one number sit one advance apart (centres under a height apart; a narrow 1 leaves a wide gap, so the gap alone misleads).
                 while (!dead && fret > 0 && i + 1 < items.Count && items[i + 1].Read.Class is >= '0' and <= '9'
-                    && (items[i + 1].Digit.Blob.Left - right < 0.5 * height || items[i + 1].Digit.Blob.CentreX - items[i].Digit.Blob.CentreX <= 0.95 * height)
+                    && (items[i + 1].Digit.Blob.Left - right < 0.6 * height || items[i + 1].Digit.Blob.CentreX - items[i].Digit.Blob.CentreX <= 1.05 * height)
                     && fret * 10 + items[i + 1].Read.Class - '0' <= InputLimits.MaxFrets)
                 {
                     i++;
