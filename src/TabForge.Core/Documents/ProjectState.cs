@@ -6,7 +6,7 @@ namespace TabForge.Documents;
 // Owns: one immutable undo state of a song: the header chunk and one chunk per bar, shared with the previous state when unchanged, and
 //   the content fingerprint and equality. The chunk encoder is ProjectStateEncoder; the bar bytes are BarCodec.
 // Does not own: the undo stack that keeps the states, and the song model (Models).
-// Tests: no dedicated test class.
+// Tests: SongDocumentUnsavedMarkTests (the hash-equal compare).
 /// <summary>
 /// One immutable undo state of a song. The song header and each track header are compact JSON; every bar is a
 /// separate binary chunk. Chunks whose content did not change are shared with the previous state, so an edit stores (and later
@@ -40,6 +40,19 @@ public sealed class ProjectState
         if (!Song.SameContent(other.Song) || Tracks.Length != other.Tracks.Length) return false;
         for (var index = 0; index < Tracks.Length; index++)
             if (!Tracks[index].ContentEquals(other.Tracks[index])) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// True when the unsaved-changes hash of the two songs would be equal, track inputs aside (an undo state leaves those out): as
+    /// <see cref="ContentEquals"/>, except that bars are compared the way the hash sees them (<see cref="TrackState.HashedContentEquals"/>).
+    /// </summary>
+    internal bool HashedContentEquals(ProjectState other)
+    {
+        if (ReferenceEquals(this, other)) return true;
+        if (!Song.SameContent(other.Song) || Tracks.Length != other.Tracks.Length) return false;
+        for (var index = 0; index < Tracks.Length; index++)
+            if (!Tracks[index].HashedContentEquals(other.Tracks[index])) return false;
         return true;
     }
 

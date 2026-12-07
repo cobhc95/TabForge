@@ -68,6 +68,13 @@ public static partial class ProjectService
     internal static byte[] UndoSongHeader(SongProject project) => JsonSerializer.SerializeToUtf8Bytes(project, UndoHeaderOptions);
     internal static byte[] UndoTrackHeader(TrackModel track) => JsonSerializer.SerializeToUtf8Bytes(track, UndoHeaderOptions);
 
+    /// <summary>True when the unsaved-changes hash cannot tell the two bars apart: their compact JSON, the form it hashes, is equal.</summary>
+    internal static bool SameHashedBar(MeasureModel? a, MeasureModel? b) =>
+        JsonSerializer.SerializeToUtf8Bytes(a, HashOptions).AsSpan().SequenceEqual(JsonSerializer.SerializeToUtf8Bytes(b, HashOptions));
+
+    /// <summary>What the unsaved-changes hash writes of a <paramref name="type"/>: its serialised properties (the sweep in SongDocumentUnsavedMarkTests walks them).</summary>
+    internal static JsonTypeInfo HashedTypeInfo(Type type) => HashOptions.GetTypeInfo(type);
+
     internal static SongProject RestoreUndoSongHeader(byte[] json) =>
         JsonSerializer.Deserialize<SongProject>(json, UndoHeaderOptions) ?? throw new InvalidDataException("The undo state is damaged.");
 

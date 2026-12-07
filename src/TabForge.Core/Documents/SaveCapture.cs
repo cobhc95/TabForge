@@ -38,6 +38,10 @@ public sealed class SaveCapture
 
     private static (string, bool, string)[] InputsOf(SongProject project) => project.Tracks.Select(t => (t.AudioInput, t.MonitorInput, string.Join("\n", t.MidiInputs))).ToArray();
 
+    /// <summary>The track inputs <see cref="Rebuild"/> gives its song: what the content hash of the written song covers.</summary>
+    internal TrackInputs[] RebuiltInputs() =>
+        _inputs.Select(i => new TrackInputs(i.AudioInput, i.MonitorInput, i.MidiInputs.Length == 0 ? Array.Empty<string>() : i.MidiInputs.Split('\n'))).ToArray();
+
     /// <summary>Any thread: a private song with everything the capture held (the live song is never read).</summary>
     public SongProject Rebuild()
     {

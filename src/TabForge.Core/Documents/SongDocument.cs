@@ -27,6 +27,15 @@ public class SongDocument : IEditableDocument, IUndoMemory
     private SongProject? _cachedProject;
     private int _cachedVersion = -1;
     private byte[]? _cachedHash;
+    // The clean baseline's track inputs (what the content hash covers beyond _cleanState), and the answer of the chunk compare with that baseline
+    // for instance _matchProject at _matchVersion: the unsaved check after an edit compares state chunks instead of hashing the whole song.
+    private TrackInputs[]? _cleanInputs;
+    private SongProject? _matchProject;
+    private int _matchVersion;
+    private bool _matchesClean;
+
+    /// <summary>How many whole-song hashes this document has computed (the tab's unsaved mark after an edit must not need one).</summary>
+    internal int HashCount { get; private set; }
 
     /// <param name="audioSettings">The app's audio settings, read by the media context (media folders, approval).</param>
     /// <param name="persistMedia">Stores a media-context change in the app settings; null when nothing is stored.</param>
@@ -226,8 +235,34 @@ public class SongDocument : IEditableDocument, IUndoMemory
                 ReferenceEquals(_cachedProject, Project) && _cachedVersion == _cleanVersion &&
                 _cachedHash is not null && CryptographicOperations.FixedTimeEquals(_cleanContentHash, _cachedHash))
                 return false;
+            var project = Project;
+            // A hash already known for this version answers; otherwise the chunk compare does (the same answer, without hashing the whole song).
+            if (_cachedHash is not null && ReferenceEquals(_cachedProject, project) && _cachedVersion == project.EditVersion)
+                return !CryptographicOperations.FixedTimeEquals(_cleanContentHash, _cachedHash);
+            if (MatchesClean(project) is { } matches) return !matches;
             return !CryptographicOperations.FixedTimeEquals(_cleanContentHash, CurrentHash());
         }
+    }
+
+    /// <summary>
+    /// Whether the song's content equals the clean baseline, answered as the content hashes would be: the song's state chunks and track inputs against
+    /// the baseline's, once per edit version (as the hash was). Null when there is no baseline to compare with or the song holds a null track
+    /// list, track or bar list (the chunks do not tell those from empty ones), or the state encoder fails on it: the hash decides then.
+    /// </summary>
+    private bool? MatchesClean(SongProject project)
+    {
+        if (_cleanState is not { } clean || _cleanInputs is not { } inputs) return null;
+        if (ReferenceEquals(_matchProject, project) && _matchVersion == project.EditVersion) return _matchesClean;
+        if (project.Tracks is not { } tracks) return null;
+        foreach (var track in tracks) if (track?.Measures is null) return null;
+        bool matches;
+        // A song the state encoder cannot take (a broken model the hash still writes): the hash decides, as it always did.
+        try { matches = TrackInputs.Same(inputs, tracks) && DocumentEdits.CurrentState(this).HashedContentEquals(clean); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+        _matchProject = project;
+        _matchVersion = project.EditVersion;
+        _matchesClean = matches;
+        return matches;
     }
 
     /// <summary>Marks the current project content as saved/loaded (<paramref name="contentHash"/>, when given, is that content's hash).</summary>
@@ -246,6 +281,8 @@ public class SongDocument : IEditableDocument, IUndoMemory
         _cachedVersion = Project.EditVersion;
         _cachedHash = (byte[])hash.Clone();
         _cleanState = Undo.Snapshot(Project).State;
+        _cleanInputs = TrackInputs.Of(Project);
+        _matchProject = null;
     }
 
     /// <summary>
@@ -262,6 +299,8 @@ public class SongDocument : IEditableDocument, IUndoMemory
         _cachedProject = unchanged ? Project : null;
         _cachedVersion = capture.EditVersion;
         _cachedHash = unchanged ? contentHash.ToArray() : null;
+        _cleanInputs = capture.RebuiltInputs();   // the hash is of the rebuilt song, so its inputs are the baseline's
+        _matchProject = null;
     }
 
     /// <summary>
@@ -273,6 +312,8 @@ public class SongDocument : IEditableDocument, IUndoMemory
         Project.IsDirty = true;
         _cleanContentHash = null;
         _cleanState = null;
+        _cleanInputs = null;
+        _matchProject = null;
         _cleanVersion = Project.EditVersion;
     }
 
@@ -341,6 +382,7 @@ public class SongDocument : IEditableDocument, IUndoMemory
         if (_cachedHash is not null && ReferenceEquals(_cachedProject, project) && _cachedVersion == project.EditVersion)
             return _cachedHash;
         var hash = ProjectService.ContentHash(project);
+        HashCount++;
         _cachedProject = project;
         _cachedVersion = project.EditVersion;
         _cachedHash = hash;
