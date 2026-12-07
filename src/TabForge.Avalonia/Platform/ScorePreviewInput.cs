@@ -34,6 +34,10 @@ internal sealed partial class ScorePreviewInput
     // True once the held press moved the selection (a drag), so the release is not a plain click.
     private bool _dragged;
 
+    // Where the left press was in window coordinates: the click slop is measured there, because the score can scroll under a pointer that
+    // stays still (a page turn while playing) and in view coordinates that looked like a drag that selected several bars.
+    private Point _pressInWindow;
+
     /// <summary>How far (px) a held press may wobble and still be a plain click.</summary>
     private const double ClickSlop = 3;
 
@@ -82,6 +86,7 @@ internal sealed partial class ScorePreviewInput
             return;
         }
         _pressAt = e.GetPosition(_view);
+        _pressInWindow = e.GetPosition(TopLevel.GetTopLevel(_view));
         _dragged = false;
         var extendsSelection = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         _view.Editor.Click(p.X, p.Y, extendsSelection);
@@ -128,14 +133,17 @@ internal sealed partial class ScorePreviewInput
             if (_view.Editor.HoverAt(p.X, p.Y)) _view.InvalidateVisual();
             return;
         }
-        if (_pressAt is { } from)
+        if (_pressAt is not null)
         {
             var at = e.GetPosition(_view);   // a struct: the marquee costs no allocation per move
             _heldAt = at;
+            // Only the hand moving the pointer makes a drag; until then a press is a click and selects nothing more (the score
+            // scrolling under a still pointer is no drag), and no edge scroll starts.
+            var inWindow = e.GetPosition(TopLevel.GetTopLevel(_view));
+            _dragged |= Math.Abs(inWindow.X - _pressInWindow.X) > ClickSlop || Math.Abs(inWindow.Y - _pressInWindow.Y) > ClickSlop;
+            if (!_dragged) return;
             if (Viewer is { } viewer) _edgeScroll.Update(e.GetPosition(viewer).Y, 0, viewer.Viewport.Height);
-            _dragged |= Math.Abs(at.X - from.X) > ClickSlop || Math.Abs(at.Y - from.Y) > ClickSlop;
             // disabled 25 Oct: the score uses the old note-selection drag, no marquee box
-            // _view.Marquee = new Rect(Math.Min(from.X, at.X), Math.Min(from.Y, at.Y), Math.Abs(at.X - from.X), Math.Abs(at.Y - from.Y));
         }
         _view.Editor.DragTo(p.X, p.Y);
         _view.InvalidateVisual();
