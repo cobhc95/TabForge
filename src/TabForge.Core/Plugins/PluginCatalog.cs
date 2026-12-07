@@ -112,6 +112,7 @@ public static class PluginCatalog
         try
         {
             var start = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            TabForge.Audio.Contracts.Platform.ChildEnvironment.Clean(start);
             start.ArgumentList.Add("--plugin-info");
             start.ArgumentList.Add(path);
             start.ArgumentList.Add(sha256);   // the approved hash: the probe refuses to load anything else

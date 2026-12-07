@@ -1,4 +1,4 @@
-using System.IO.Pipes;
+﻿using System.IO.Pipes;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -144,6 +144,7 @@ public sealed partial class RemotePlugin : IPluginInstance
         var start = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true };
         if (_launch.Environment is { } extra) foreach (var (key, value) in extra) start.Environment[key] = value;
         if (tcp) start.Environment[TokenVariable] = token;
+        TabForge.Audio.Contracts.Platform.ChildEnvironment.Clean(start);
         var blockPath = tcp && _blockPath is { } native ? WineRuntime.ToWindowsPath(native) : null;
         // The helper is a Windows process even when the engine is not: it must receive Windows paths for the plug-in and
         // its log too, not only for the block. On Windows ToWindowsPath returns the path unchanged.

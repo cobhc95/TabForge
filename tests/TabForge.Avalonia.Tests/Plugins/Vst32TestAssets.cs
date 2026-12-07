@@ -200,6 +200,7 @@ internal static class Vst32TestAssets
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        TabForge.Audio.Contracts.Platform.ChildEnvironment.Clean(start);   // as the app starts its helpers: no inherited compatibility layer
         using var process = Process.Start(start) ?? throw new InvalidOperationException($"{name} did not start.");
         var output = process.StandardOutput.ReadToEnd();
         var error = process.StandardError.ReadToEnd();

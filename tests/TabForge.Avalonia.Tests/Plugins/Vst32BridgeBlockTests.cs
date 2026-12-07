@@ -76,6 +76,7 @@ public sealed class Vst32BridgeBlockTests
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         };
+        TabForge.Audio.Contracts.Platform.ChildEnvironment.Clean(start);   // as the app starts its helpers: no inherited compatibility layer
         start.ArgumentList.Add(plugin);
         start.ArgumentList.Add(Vst32TestAssets.Sha256(plugin));
         using var process = Process.Start(start)!;

@@ -205,6 +205,7 @@ public static class Vst32Bridge
             start.ArgumentList.Add(helperPath);
             foreach (var (key, value) in wine.EnvironmentFor()) start.Environment[key] = value;
         }
+        TabForge.Audio.Contracts.Platform.ChildEnvironment.Clean(start);
         start.ArgumentList.Add(ProbeMode);
         // Wine's helper is a Windows process: the plug-in path must be the Z: view, never the host's /home/... path.
         start.ArgumentList.Add(wine is null ? path : WineRuntime.ToWindowsPath(path));
