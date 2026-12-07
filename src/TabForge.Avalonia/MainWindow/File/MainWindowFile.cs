@@ -95,14 +95,16 @@ public sealed class MainWindowFile
         Multiselect = true,
     }, () => !inNewTab && _tabs.OpenReplacesActive);
 
-    /// <summary>File > Import > MIDI: asks for MIDI files and opens each in a new tab through the Import MIDI question, as File > Open does for a .mid file.</summary>
+    /// <summary>File > Import > MIDI: asks for MIDI files and opens each through the Import MIDI question, as File > Open does for a .mid file: the first
+    /// takes the shown tab when the open-in-current-tab setting is on (the unsaved-changes question first), the rest open in new tabs.</summary>
     public Task ImportMidi() => PickAndOpen(new FileDialogOptions
     {
         Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = MidiImportPromptPresenter.PickerTitle, Filter = MidiImportPromptPresenter.FileFilter, Multiselect = true,
-    }, () => false);
+    }, () => _tabs.OpenReplacesActive);
 
     /// <summary>File > Import > PDF or picture: asks for tab PDFs or pictures (PNG, JPEG), reads each in the import worker, then shows them all in
-    /// the Import PDF prompt; the chosen tracks become a new song or go into the open song (one undo step). Every file's review list arrives as the
+    /// the Import PDF prompt; the chosen tracks go into the open song (one undo step) or become a new song, shown in the current tab when the open-in-current-tab
+    /// setting is on (as File > Open), else in a new tab. Every file's review list arrives as the
     /// import notice under its file name.</summary>
     public async Task ImportPdf()
     {
@@ -127,7 +129,8 @@ public sealed class MainWindowFile
                 song.IsNew = true;
                 song.Media.SetSourceDirectory(Path.GetDirectoryName(plan.Picks[0].Source.Path));
                 song.MarkClean();
-                _tabs.Open(song);
+                if (!_tabs.OpenReplacesActive) _tabs.Open(song);
+                else if (!await _tabs.ReplaceActive(song)) return;   // the person kept the shown song: nothing is imported
             }
             if (PdfImportMerge.Notice(plan, notes) is { } notice) _report("Imported: " + notice);
             IdleCollection.After(Busy);

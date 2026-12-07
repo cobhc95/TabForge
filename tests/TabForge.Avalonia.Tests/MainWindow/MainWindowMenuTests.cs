@@ -154,14 +154,17 @@ public class MainWindowMenuTests
         Assert.Equal(SettingsCatalog.Appearance, MainWindowOptionsMenu.ResolvePage(SettingsCatalog.Appearance));
     }
 
-    // File > Import sits right after Open and holds only PDF for now; its command has a catalogue entry without a default key.
+    // File > Import sits right before Export, in the same group (the owner: import and export belong next to each other), and Open in new tab
+    // follows Open; Import's commands have catalogue entries without a default key.
     [Fact]
-    public void FileImportFollowsOpenAndHoldsOnlyPdf()
+    public void FileImportSitsBesideExportAndOpenInNewTabFollowsOpen()
     {
-        var rows = MainMenuTable.Groups.First(g => g.Menu == "_File").Rows.Where(r => !r.IsSeparator).ToList();
-        var import = rows[rows.FindIndex(r => r.CommandId == TabForge.Menus.CommandIds.File.Open) + 1];
+        var rows = MainMenuTable.Groups.First(g => g.Menu == "_File").Rows.ToList();
+        var exportAt = rows.FindIndex(r => r.Header == "_Export");
+        var import = rows[exportAt - 1];
         Assert.True(import.IsSubmenu);
         Assert.Equal("Import", import.Header);
+        Assert.Equal("File.OpenInNewTab", rows[rows.FindIndex(r => r.CommandId == TabForge.Menus.CommandIds.File.Open) + 1].CommandId);
         Assert.Equal(new[] { "File.ImportPdf", "File.ImportMidi" }, import.Children!.Select(r => r.CommandId));   // PDF or picture, then MIDI
         var action = TabForge.Services.Hotkeys.HotkeyCatalog.ById("File.ImportPdf");
         Assert.NotNull(action);

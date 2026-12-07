@@ -47,7 +47,7 @@ public static partial class SettingsCatalog
             Choice(Tabs, "Tabs", "tabs.newposition", "New tab position", v => tabs.NewTabPosition = v, () => tabs.NewTabPosition,
                 new[] { NewTabPositions.AfterCurrent, NewTabPositions.AtEnd }, "Open next to the active tab or at the end.", "new tab order"),
             Bool(Tabs, "Opening", "tabs.openincurrent", "Open projects in the current tab", v => tabs.OpenInCurrentTab = v, () => tabs.OpenInCurrentTab,
-                "Replace the active tab when opening a project.", "open project replace ctrl o"),
+                "Replace the active tab when opening or importing a project.", "open import project replace ctrl o"),
             Bool(Tabs, "Opening", "tabs.dropnewtab", "Open dropped files in a new tab", v => tabs.DropOpensInNewTab = v, () => tabs.DropOpensInNewTab,
                 "Off (default): a file dragged onto the window opens in the selected tab. On: it opens in a new tab.", "drag drop file tab new"),
             Choice(Tabs, "Opening", "tabs.midiimport", "MIDI import", v => tabs.MidiImportMode = MidiImportModes.Labels.Contains(v) ? v : MidiImportModes.Ask, () => tabs.MidiImportMode,
