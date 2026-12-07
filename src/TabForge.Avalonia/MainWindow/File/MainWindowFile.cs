@@ -21,14 +21,15 @@ using TabForge.Services.Project;
 namespace TabForge.Avalonia;
 
 // Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File > Import > PDF or picture
-//   (several files read one by one in the import worker with progress and Cancel on the top bar, then the Import PDF prompt, then a new song or the open song),
+//   (several files read one by one in the import worker under the import progress window, then the Import PDF prompt, then a new song or the open song),
 //   File > Import > MIDI and a MIDI file opened any way (the Import MIDI question with its fingering and tuning, or the remembered choice, then the worker import),
 //   File > Export MIDI, File > Export ASCII tab and File > Export MusicXML (the save dialog, then the Core exporter of that format), File > New from template (the template picker, then UserTemplates.Create as an
 //   untitled tab) and File > Save as template (the name prompt, then UserTemplates.Save) of the Avalonia window; a failure is reported and opens nothing.
 // Does not own: reading the files (DocumentController, GuitarProImporter, ProjectService), writing MIDI (MidiExportService), the template list and
-//   files (UserTemplates), the dialogs (IFileDialogs, TemplatePickerWindow, TextPromptWindow), the tabs (MainWindowTabs), saving (MainWindowSaving).
+//   files (UserTemplates), the dialogs (IFileDialogs, TemplatePickerWindow, TextPromptWindow, ImportProgressWindow), the tabs (MainWindowTabs), saving (MainWindowSaving).
 //   There is no recent-files list in the settings to open from.
-// Tests: TabForge.Avalonia.Tests.MainWindowDocumentsTests, TabForge.Avalonia.Tests.MainWindowMenuTests.EveryMenuTableCommandIsHandledOrDisabled, TabForge.Avalonia.Tests.MidiImportOptionsTests.
+// Tests: TabForge.Avalonia.Tests.MainWindowDocumentsTests, TabForge.Avalonia.Tests.MainWindowMenuTests.EveryMenuTableCommandIsHandledOrDisabled,
+//   TabForge.Avalonia.Tests.MidiImportOptionsTests, TabForge.Avalonia.Tests.ImportProgressWindowTests.
 /// <summary>The window's open, export and template commands. UI thread only.</summary>
 public sealed class MainWindowFile
 {
@@ -52,7 +53,6 @@ public sealed class MainWindowFile
     private readonly Func<TabSettings?>? _tabSettings;
     private readonly Action? _saveSettings;
     private readonly Func<string, MidiImportPreview, Task<MidiImportAnswer?>>? _askMidi;
-    private readonly Action<string?, Action?>? _importProgress;
     private readonly Func<PdfImportPromptPresenter, Func<System.Threading.CancellationToken, Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? _askPdf;
     private bool _opening;
 
@@ -62,14 +62,12 @@ public sealed class MainWindowFile
     /// <param name="tabSettings">The Tabs settings (the remembered MIDI import mode); null: always ask.</param>
     /// <param name="saveSettings">Stores the settings after "Remember my choice".</param>
     /// <param name="askMidi">Shows the Import MIDI question; null = the app's window over the owner.</param>
-    /// <param name="importProgress">Shows a reading line with a Cancel action (text, cancel), or hides it (null, null).</param>
     /// <param name="askPdf">Shows the Import PDF prompt (the presenter and the Add PDFs… reader); null = the app's window over the owner.</param>
     public MainWindowFile(IFileDialogs dialogs, object? owner, MainWindowTabs tabs, Action<string> report,
         Func<TabSettings?>? tabSettings = null, Action? saveSettings = null, Func<string, MidiImportPreview, Task<MidiImportAnswer?>>? askMidi = null,
-        Action<string?, Action?>? importProgress = null,
         Func<PdfImportPromptPresenter, Func<System.Threading.CancellationToken, Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? askPdf = null)
     {
-        _importProgress = importProgress;
+        ReadPdf = (path, cancel) => _scores.OpenAsync(path, cancel: cancel);
         _askPdf = askPdf;
         _tabSettings = tabSettings;
         _saveSettings = saveSettings;
@@ -79,6 +77,9 @@ public sealed class MainWindowFile
         _tabs = tabs;
         _report = report;
     }
+
+    /// <summary>Reads one PDF or picture (the import worker; tests put a slow or failing reader here).</summary>
+    internal Func<string, System.Threading.CancellationToken, Task<OpenedScore>> ReadPdf { get; set; }
 
     /// <summary>True while anything plays, starts, records or exports (the window sets it); the collection after an open waits for none.</summary>
     internal Func<bool> Busy { get; set; } = static () => false;
@@ -144,33 +145,43 @@ public sealed class MainWindowFile
         Key = TabForge.Services.Settings.DialogKeys.ProjectOpen, Title = "Import PDF or picture", Filter = PdfImportPromptPresenter.FileFilter, Multiselect = true,
     };
 
-    /// <summary>Asks for PDFs or pictures and reads each in the import worker, one after another, with a progress line and Cancel on the top bar;
-    /// a file that cannot be read is reported and left out. Empty when nothing was chosen, read, or Cancel was pressed (or <paramref name="stop"/>:
-    /// the prompt's own Cancel while Add PDFs… reads, since the top bar is behind the modal prompt).</summary>
+    /// <summary>Asks for PDFs or pictures and reads each in the import worker, one after another, under the import progress window (file n of m,
+    /// elapsed time, Cancel); a file that cannot be read is reported and left out. Empty when nothing was chosen, read, or Cancel was pressed
+    /// (or <paramref name="stop"/>: the Import PDF prompt closing while its Add PDFs… reads).</summary>
     private async Task<IReadOnlyList<PdfImportSource>> PickAndReadPdfs(System.Threading.CancellationToken stop)
     {
         var chosen = await _dialogs.OpenFilesAsync(PdfDialog(), _owner);
         var read = new List<PdfImportSource>();
-        if (chosen is null) return read;
+        if (chosen is null || chosen.Length == 0) return read;
         using var cancel = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(stop);
+        var progress = new ImportProgressWindow(cancel.Cancel);
+        progress.ShowOver(ProgressOwner());
         try
         {
             for (var i = 0; i < chosen.Length; i++)
             {
                 var name = Path.GetFileName(chosen[i]);
-                _importProgress?.Invoke($"Reading {name} ({i + 1} of {chosen.Length})…", cancel.Cancel);
+                progress.Reading(name, i + 1, chosen.Length);
                 try
                 {
                     if (FilePathBoundary.RefusalReason(chosen[i]) is { } refusal) { _report.Error($"Could not open {name}: {refusal}."); continue; }
-                    var opened = await _scores.OpenAsync(chosen[i], cancel: cancel.Token);
+                    var opened = await ReadPdf(chosen[i], cancel.Token);
+                    cancel.Token.ThrowIfCancellationRequested();
                     read.Add(new PdfImportSource(chosen[i], opened.Project, opened.Pdf, opened.Notice));
                 }
                 catch (OperationCanceledException) { _report("Import cancelled"); return Array.Empty<PdfImportSource>(); }
                 catch (Exception ex) { _report.Error($"Could not open {name}: {ex.Message}"); }
             }
         }
-        finally { _importProgress?.Invoke(null, null); }
+        finally { await progress.Finish(); }
         return read;
+    }
+
+    /// <summary>The progress window's owner: the Import PDF prompt while its Add PDFs… reads (it is modal over the main window), else the main window.</summary>
+    private Window? ProgressOwner()
+    {
+        var main = _owner as Window;
+        return main?.OwnedWindows.OfType<PdfImportPromptWindow>().LastOrDefault(w => w.IsVisible) ?? main;
     }
 
     /// <summary>Whether a song is worth importing into: it has a note on any track, or it was saved.</summary>

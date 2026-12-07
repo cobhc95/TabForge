@@ -88,6 +88,7 @@ public class UiScaleMatrixTests
         ["Quarantine"] = _ => new QuarantineWindow(new[] { @"C:\VST\bad.dll" }),
         ["TrackOutput"] = _ => new TrackOutputWindow(),
         ["MediaCopyProgress"] = _ => new MediaCopyProgressWindow(),
+        ["ImportProgress"] = _ => new ImportProgressWindow(() => { }),
     };
 
     public static TheoryData<string> WindowNames()
