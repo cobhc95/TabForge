@@ -10,7 +10,7 @@ namespace TabForge.Playback;
 
 // Owns: the MIDI output side of playback: the device list, channel setup and its re-arm, panic, the output operation queue, the live note preview and raw live sends.
 // Does not own: the scheduled event stream (PlaybackEngine.Scheduler.cs) or the port driver (MidiOutputPort.cs).
-// Tests: no dedicated test class.
+// Tests: MetronomeClickVolumeTests (the click velocity).
 
 /// <summary>Everything the engine sends to the MIDI output: serialised output operations, channel setup, panic, live and preview notes, volume scaling.</summary>
 public sealed partial class PlaybackEngine : IDisposable
@@ -133,10 +133,11 @@ public sealed partial class PlaybackEngine : IDisposable
     /// Metronome velocity. The click shares the drum channel, so it is lifted by that channel's current
     /// CC7 (the drum track's fader must not quieten the click), then scaled by master like everything else.
     /// </summary>
-    private int MetronomeVelocity(int velocity, int channel)
+    internal int MetronomeVelocity(int velocity, int channel)
     {
         var master = Volatile.Read(ref _masterVolume) / 100.0;
-        var channelLevel = Math.Max(8, Volatile.Read(ref _channelVolume[channel & 0x0F])) / MidiLimits.Max;
+        // A real division: int / int made every level below 127 zero, so each click hit full velocity whatever its volume.
+        var channelLevel = Math.Max(8, Volatile.Read(ref _channelVolume[channel & 0x0F])) / (double)MidiLimits.Max;
         return MidiLimits.ClampVelocity((int)Math.Round(velocity * master / channelLevel));
     }
 
