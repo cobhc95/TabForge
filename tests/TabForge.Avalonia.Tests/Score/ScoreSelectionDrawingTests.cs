@@ -66,7 +66,7 @@ public class ScoreSelectionDrawingTests
         probe.DrawPage(draw, int.MaxValue, withPlayhead: false);
 
         var bar = probe.Layout.GetLayout(track).Systems[0].Measures[0];
-        var warp = probe.Layout.WarpFor(track, 0);
+        var warp = probe.Layout.WarpFor(track, 0, bar.Width);
         var cells = track.Measures[0].Cells;
         var (startSlots, endSlots) = ScoreSelectionGeometry.SpanSlots(cells, 2, 4);
         var left = bar.X + warp.Fraction(startSlots) * bar.Width;

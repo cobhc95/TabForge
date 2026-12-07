@@ -209,7 +209,7 @@ public class ScorePreviewEditorTests
         var x = bar.X + bar.Width * 0.6;
         var y = probe.TabTop(0) + 2 * probe.StringGap;
         editor.Click(x, y);
-        var slot = probe.Layout.WarpFor(track, bar.MeasureIndex).SlotAt((x - bar.X) / bar.Width);
+        var slot = probe.Layout.WarpFor(track, bar.MeasureIndex, bar.Width).SlotAt((x - bar.X) / bar.Width);
         var expected = CursorPositions.Resolve(track.Measures[bar.MeasureIndex].CellsForVoice(0), slot, probe.SlotsFor(bar.MeasureIndex));
         Assert.Equal((bar.MeasureIndex, expected, 2), editor.Cursor);
     }

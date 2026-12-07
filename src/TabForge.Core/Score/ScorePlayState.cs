@@ -65,7 +65,7 @@ internal sealed class ScorePlayState
         var track = host.Track;
         if (!Active || track is null || track.IsAudio || Measure < 0 || Measure >= track.Measures.Count) return null;
         var position = host.Layout.GetLayout(track).Measure(Measure);
-        var warp = host.Layout.WarpFor(track, Measure);
+        var warp = host.Layout.WarpFor(track, Measure, position.Width);
         var slots = Math.Min(warp.Slots, host.SlotsFor(Measure));
         var x = position.X + warp.PlayheadFraction(Math.Clamp(Fraction, 0, 1) * slots) * position.Width;
         var (top, bottom) = Rows(host, track, position.SystemIndex, 12, 14, host.Appearance.PlayheadFullRow);

@@ -1,8 +1,9 @@
 namespace TabForge.Score;
 
-// Owns: the duration-weighted horizontal spacing of one bar: rhythm slots to bar fractions and back, and the width a set of gaps needs.
+// Owns: the duration-weighted horizontal spacing of one bar: rhythm slots to bar fractions and back, and the width a set of gaps needs;
+//   a fixed lead in pixels (clef, key and time signature) that stays the same size however wide the bar is laid out.
 // Does not own: the natural bar width or the packing of bars into systems (ScorePageLayout).
-// Tests: no dedicated test class.
+// Tests: ScoreHeaderLeadTests (the fixed lead).
 
 /// <summary>
 /// Horizontal spacing of one bar, standard: each onset-to-onset gap gets room proportional to
@@ -15,27 +16,35 @@ internal sealed class MeasureWarp
     public const double Exponent = 0.62;
 
     private readonly double[] _slots;     // breakpoints in slots, ascending, first 0, last = bar length
-    private readonly double[] _fractions; // matching 0..1 positions
+    private readonly double[] _fractions; // matching 0..1 positions (of the bar after the fixed lead, until bound to a width)
+    private readonly double _leadPixels;
+    private MeasureWarp? _bound;          // the last width this warp was laid out at: one bar is drawn at one width
 
     public double Slots { get; }
-    /// <summary>Sum of gap weights: the bar's width in "sixteenth-equivalents" (16 for 16 sixteenths).</summary>
+    /// <summary>Sum of gap weights: the bar's width in "sixteenth-equivalents" (16 for 16 sixteenths), without the fixed lead.</summary>
     public double TotalWeight { get; }
+    /// <summary>The laid-out bar width this warp maps to (NaN for the width-free spacing).</summary>
+    public double Width { get; }
 
-    private MeasureWarp(double slots, double[] points, double[] fractions, double totalWeight)
+    private MeasureWarp(double slots, double[] points, double[] fractions, double totalWeight, double leadPixels, double width)
     {
         Slots = slots;
         _slots = points;
         _fractions = fractions;
         TotalWeight = totalWeight;
+        _leadPixels = leadPixels;
+        Width = width;
     }
 
     public static double Weight(double gapSlots) => gapSlots <= 0 ? 0 : Math.Pow(gapSlots, Exponent);
 
     /// <summary>
     /// <paramref name="leadWeight"/>/<paramref name="trailWeight"/> reserve room (in sixteenth-equivalents)
-    /// before the first and after the last note, e.g. for repeat signs, so notes never crowd them.
+    /// before the first and after the last note, e.g. for repeat signs, so notes never crowd them; they widen with the bar like the music.
+    /// <paramref name="leadPixels"/> is fixed room before all of it (an engraved clef, key or time signature): a justified bar's
+    /// extra width goes to the music, not to the gap after the signature. Map positions through <see cref="At"/>.
     /// </summary>
-    public static MeasureWarp Build(IEnumerable<double> onsets, double slots, double leadWeight = 0, double trailWeight = 0)
+    public static MeasureWarp Build(IEnumerable<double> onsets, double slots, double leadWeight = 0, double trailWeight = 0, double leadPixels = 0)
     {
         slots = Math.Max(1, slots);
         var points = onsets.Where(o => double.IsFinite(o) && o > 0.0001 && o < slots - 0.0001)
@@ -50,7 +59,20 @@ internal sealed class MeasureWarp
         }
         var full = total + leadWeight + trailWeight;
         var fractions = weights.Select(w => full <= 0 ? 0 : (leadWeight + w) / full).ToArray();
-        return new MeasureWarp(slots, points, fractions, full);
+        return new MeasureWarp(slots, points, fractions, full, Math.Max(0, leadPixels), double.NaN);
+    }
+
+    /// <summary>This spacing laid out in a bar <paramref name="width"/> pixels wide: the fixed lead first, the weighted spacing in the rest.</summary>
+    public MeasureWarp At(double width)
+    {
+        if (!double.IsNaN(Width)) throw new InvalidOperationException("Bind the width-free spacing, not a bound warp.");
+        if (_leadPixels <= 0) return this;
+        // The renderer passes the bar width and the staff layout slotWidth * slots: equal but for rounding, and an exact match would swap
+        // the bound warp on each call and miss the staff layout cache (keyed on the warp) on every frame.
+        if (_bound is { } hit && Math.Abs(hit.Width - width) <= 1e-6 * Math.Max(1, Math.Abs(width))) return hit;
+        var lead = Math.Clamp(_leadPixels / Math.Max(1e-6, width), 0, 0.9);   // a bar squeezed below its lead keeps a sliver for the notes
+        var fractions = _fractions.Select(f => lead + f * (1 - lead)).ToArray();
+        return _bound = new MeasureWarp(Slots, _slots, fractions, TotalWeight, 0, width);
     }
 
     /// <summary>Position of a rhythmic point (slots from the bar start) as a 0..1 fraction of the bar.</summary>
@@ -99,7 +121,7 @@ internal sealed class MeasureWarp
         return from + (to - from) * Math.Clamp((slot - a) / (b - a), 0, 1);
     }
 
-    /// <summary>Minimum bar width so that every pair of neighbouring onsets gets its clearance.</summary>
+    /// <summary>Minimum bar width so that every pair of neighbouring onsets gets its clearance (the fixed lead included).</summary>
     public double WidthFor(IReadOnlyList<(double Start, double Clearance)> gaps)
     {
         var width = 0.0;
@@ -110,6 +132,6 @@ internal sealed class MeasureWarp
             var span = _fractions[i + 1] - _fractions[i];
             if (span > 1e-9) width = Math.Max(width, clearance / span);
         }
-        return width;
+        return width <= 0 ? 0 : width + _leadPixels;
     }
 }

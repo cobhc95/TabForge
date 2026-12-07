@@ -186,7 +186,7 @@ internal sealed partial class ScoreRenderer
         if (measure.MidBarTempos is { Count: > 0 } midTempos)
         {
             // Tempo changes inside the bar sit over the beat where they start (a change at the bar start follows the bar's own tempo mark).
-            var warp = _layout.WarpFor(track, measureIndex);
+            var warp = _layout.WarpFor(track, measureIndex, measureWidth);
             foreach (var point in midTempos)
             {
                 var midFt = ScoreText.MakeTextIn(d, ScoreTextArea.BarInfo, $"♩ = {point.Tempo}", ScoreMarkText.TempoSize, accent, 700);

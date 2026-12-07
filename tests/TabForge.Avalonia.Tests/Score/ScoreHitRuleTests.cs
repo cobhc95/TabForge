@@ -82,7 +82,7 @@ public class ScoreHitRuleTests
         var x = bar.X + bar.Width * 0.6;
         var y = probe.TabTop(0) + 2 * probe.StringGap; // ScoreGeometryProbe.cs:222
         editor.Click(x, y); // ScorePreviewEditor.cs:50 -> ScoreHitRule.cs:11
-        var slot = probe.Layout.WarpFor(track, bar.MeasureIndex).SlotAt((x - bar.X) / bar.Width);
+        var slot = probe.Layout.WarpFor(track, bar.MeasureIndex, bar.Width).SlotAt((x - bar.X) / bar.Width);
         var expected = CursorPositions.Resolve(track.Measures[bar.MeasureIndex].CellsForVoice(0), slot, probe.SlotsFor(bar.MeasureIndex)); // ScoreGeometryProbe.cs:223
         Assert.Equal((bar.MeasureIndex, expected, 2), editor.Cursor);
     }

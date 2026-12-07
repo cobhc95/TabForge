@@ -11,18 +11,21 @@ namespace TabForge.Score;
 // Tests: no dedicated test class.
 internal sealed partial class ScoreLayoutEngine
 {
-    /// <summary>Room (sixteenth-equivalents) for an engraved key/time signature so the first note clears it.</summary>
-    private double HeaderLeadWeight(TrackModel track, int measureIndex)
+    /// <summary>Fixed room (pixels) for an engraved clef/key/time signature so the first note clears it: it does not widen with the bar.</summary>
+    internal double HeaderLeadPixels(TrackModel track, int measureIndex)
     {
         var pixels = 0.0;
         if (ScoreClefKey.ClefChanges(track, measureIndex)) pixels += ScoreClefKey.ClefChangeWidth;
         if (KeySignatureChanges(track, measureIndex)) pixels += KeySignatureWidth(track, measureIndex);
         if (TimeSignatureShown(track, measureIndex)) pixels += TimeSignatureWidth(track.Measures[measureIndex]) + 6;
-        if (pixels > 0) pixels += 12;   // the signatures start 28 px in (NaturalMeasureWidth's lead), 12 px beyond the plain 16 px lead the first-note spacing already has
-        return pixels <= 0 ? 0 : pixels / Math.Max(1, RhythmicPixelsPerSlot * _host.Appearance.ScoreSpacing);
+        return pixels <= 0 ? 0 : 28 + pixels;   // the signatures start 28 px in (DrawBarStaffAnnotations); the plain bar's own lead follows them
     }
 
-    internal MeasureWarp WarpFor(TrackModel track, int measureIndex)
+    /// <summary>The bar's spacing laid out at <paramref name="width"/> (its laid-out width): drawing, cursor, playhead and hit tests all map through this.</summary>
+    internal MeasureWarp WarpFor(TrackModel track, int measureIndex, double width) => SpacingFor(track, measureIndex).At(width);
+
+    /// <summary>The width-free spacing: its weights and the width its gaps need (NaturalMeasureWidth).</summary>
+    private MeasureWarp SpacingFor(TrackModel track, int measureIndex)
     {
         var measure = track.Measures[measureIndex];
         var slots = SlotsFor(measureIndex);
@@ -30,9 +33,9 @@ internal sealed partial class ScoreLayoutEngine
         static IEnumerable<double> Onsets(List<TabCell> cells) => MusicTime.BeatOnsets(cells).Select(b => b.Start);
         // Repeat signs get their own room so the first/last notes never touch the dots.
         // The first note always clears the barline (the reference spacing); grace notes before the first beat need extra room.
-        var lead = (measure.RepeatStart ? 1.8 : 0) + HeaderLeadWeight(track, measureIndex);
+        // A clef, key or time signature adds fixed pixels before this lead (HeaderLeadPixels), so a widened bar does not widen the gap after it.
+        var lead = Math.Max(measure.RepeatStart ? 1.8 : 0, 1.6);
         var firstContent = measure.Cells.FirstOrDefault(MusicTime.IsBeat);
-        lead = Math.Max(lead, 1.6);
         // The grace room adds to the plain lead once: after a clef, key or time signature it does not stack a second lead.
         if (firstContent is not null && firstContent.Notes.Any(n => n.IsGraceNote) && firstContent.Notes.Any(n => !n.IsGraceNote)) lead += 1.4;
         // An overfull bar (more music than its time signature) squeezes everything inside the bar,
@@ -42,7 +45,7 @@ internal sealed partial class ScoreLayoutEngine
         var contentEnd = Math.Max(ContentEnd(measure.Cells), Voice2HasContent(measure) ? ContentEnd(measure.Voice2Cells) : 0);
         var warp = MeasureWarp.Build(Onsets(measure.Cells).Concat(Voice2HasContent(measure) ? Onsets(measure.Voice2Cells) : Enumerable.Empty<double>()),
             contentEnd > slots + 0.05 ? contentEnd : slots,
-            leadWeight: lead, trailWeight: measure.RepeatEnd ? 1.4 : 0);
+            leadWeight: lead, trailWeight: measure.RepeatEnd ? 1.4 : 0, leadPixels: HeaderLeadPixels(track, measureIndex));
         _warps[measure] = (_scoreGeneration, slots, warp);
         return warp;
     }
@@ -126,7 +129,7 @@ internal sealed partial class ScoreLayoutEngine
             _staffLayoutKeys = new StaffLayoutCacheKey[track.Measures.Count, 2];
         }
 
-        var warp = WarpFor(track, measureIndex);
+        var warp = WarpFor(track, measureIndex, slotWidth * Math.Max(1, slots));
         var key = new StaffLayoutCacheKey(track, measure, cells, measureIndex, slots, numerator,
             denominator, keySignature, x, staffTop, slotWidth, _host.Appearance.ScoreSpacing, warp);
         if (_staffLayoutCache[measureIndex, voice] is { } cached && _staffLayoutKeys![measureIndex, voice] == key)
