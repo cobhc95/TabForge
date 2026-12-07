@@ -59,12 +59,7 @@ public sealed class MainWindowKeyboard
     public static string? GestureOf(Key key, KeyModifiers modifiers)
     {
         if (!CatalogNameOfKey.TryGetValue(key, out var name)) return null;
-        var mods = HotkeyModifiers.None;
-        if (modifiers.HasPrimary()) mods |= HotkeyModifiers.Control;
-        if (modifiers.HasFlag(KeyModifiers.Alt)) mods |= HotkeyModifiers.Alt;
-        if (modifiers.HasFlag(KeyModifiers.Shift)) mods |= HotkeyModifiers.Shift;
-        if (modifiers.HasFlag(KeyModifiers.Meta)) mods |= HotkeyModifiers.Windows;
-        return HotkeyCatalog.Format(name, mods);
+        return HotkeyCatalog.Format(name, PrimaryModifier.ToCatalog(modifiers));
     }
 
     /// <summary>Replaces every key table with the gestures of <paramref name="bindings"/> (called when Preferences applies shortcuts).</summary>
@@ -145,10 +140,7 @@ public sealed class MainWindowKeyboard
         key = Key.None;
         modifiers = KeyModifiers.None;
         if (!HotkeyCatalog.TryParse(gesture, out var name, out var mods) || !System.Enum.TryParse(name, out key)) return false;
-        if (mods.HasFlag(HotkeyModifiers.Control)) modifiers |= KeyModifiers.Control;
-        if (mods.HasFlag(HotkeyModifiers.Alt)) modifiers |= KeyModifiers.Alt;
-        if (mods.HasFlag(HotkeyModifiers.Shift)) modifiers |= KeyModifiers.Shift;
-        if (mods.HasFlag(HotkeyModifiers.Windows)) modifiers |= KeyModifiers.Meta;
+        modifiers = PrimaryModifier.FromCatalog(mods);
         return true;
     }
 

@@ -110,6 +110,8 @@ public sealed class App : Application
                     first.Opened += async (_, _) => { await first.OpenStartupFile(perfSong); await PerfPlay.RunAsync(desktop, first, playback.Sessions, perfSeconds); };
                 }
                 else first.Opened += (_, _) => OpenStartupFile(first, startup);
+                // macOS sends a song opened from Finder as an Apple event, not on the command line; it also gets the app menu there.
+                Shell.MacAppEvents.Install(this, desktop, first);
                 // The start-up recovery offer runs once the first window is on screen; it is made only by the app, never by a window a test opens.
                 first.Opened += (_, _) => _ = first.Autosave.OfferRecoveryAsync();
                 // The icon sets load after the first frame (one idle post), so startup paints first; paints before that draw nothing.
@@ -150,7 +152,7 @@ public sealed class App : Application
     }
 
     /// <summary>Opens a start-up song and records the outcome: the former fire-and-forget open left a failure with only a status notice.</summary>
-    private static async Task OpenStartupFileAndTrace(MainWindow window, string path)
+    internal static async Task OpenStartupFileAndTrace(MainWindow window, string path)
     {
         try
         {
@@ -197,7 +199,7 @@ public sealed class App : Application
     }
 
     /// <summary>Opens a path received on the hand-over pipe in the target window and records the outcome (the former fire-and-forget hid a refusal).</summary>
-    private static void OpenHandOver(IClassicDesktopStyleApplicationLifetime desktop, MainWindow fallback, string path)
+    internal static void OpenHandOver(IClassicDesktopStyleApplicationLifetime desktop, MainWindow fallback, string path)
     {
         var target = HandOverTarget(desktop, fallback);
         Services.Log.Trace.Write(Services.Log.Trace.Ui, "handover receive: " + path + (target is null ? " (no window)" : ""));
@@ -223,7 +225,7 @@ public sealed class App : Application
     }
 
     /// <summary>The shown main window that receives a song from a second launch: the active one, else the one shown last, else the window this app started with.</summary>
-    private static MainWindow? HandOverTarget(IClassicDesktopStyleApplicationLifetime desktop, MainWindow fallback)
+    internal static MainWindow? HandOverTarget(IClassicDesktopStyleApplicationLifetime desktop, MainWindow fallback)
     {
         MainWindow? found = null;
         foreach (var window in desktop.Windows)

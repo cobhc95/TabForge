@@ -203,11 +203,7 @@ internal sealed class ShortcutsPage
         if (_edit.RecordingActionId != actionId) return;
         e.Handled = true;
         var slot = _edit.RecordingSlot;
-        var modifiers = HotkeyModifiers.None;
-        if (e.KeyModifiers.HasPrimary()) modifiers |= HotkeyModifiers.Control;
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) modifiers |= HotkeyModifiers.Shift;
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Alt)) modifiers |= HotkeyModifiers.Alt;
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Meta)) modifiers |= HotkeyModifiers.Windows;
+        var modifiers = PrimaryModifier.ToCatalog(e.KeyModifiers);
         switch (_edit.KeyPressed(e.Key.ToString(), modifiers))
         {
             case HotkeyKeyOutcome.Cancelled:

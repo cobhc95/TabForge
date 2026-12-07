@@ -1,3 +1,4 @@
+using TabForge.Audio.Contracts.Platform;
 using TabForge.Menus;
 
 namespace TabForge.Services.Hotkeys;
@@ -184,8 +185,11 @@ public static partial class HotkeyCatalog
         return key.Length > 0;
     }
 
-    /// <summary>Human-readable form, e.g. "Ctrl+Shift+T" or "Ctrl++" for the plus key.</summary>
-    public static string Display(string gesture)
+    /// <summary>Human-readable form, e.g. "Ctrl+Shift+T" or "Ctrl++" for the plus key; on macOS "⇧⌘T" (<see cref="Display(string, HostOs)"/>).</summary>
+    public static string Display(string gesture) => Display(gesture, HostSystem.Current);
+
+    /// <summary>The display form on <paramref name="os"/>: macOS writes the modifiers as the symbols its menus use (⌃⌥⇧⌘), with no "+".</summary>
+    public static string Display(string gesture, HostOs os)
     {
         if (string.IsNullOrWhiteSpace(gesture)) return "";
         if (!TryParse(gesture, out var key, out var mods)) return gesture;
@@ -211,8 +215,13 @@ public static partial class HotkeyCatalog
             "d0" or "d1" or "d2" or "d3" or "d4" or "d5" or "d6" or "d7" or "d8" or "d9" => key[1..],
             _ => key
         };
-        return Format(text, mods);
+        return os == HostOs.MacOS ? MacFormat(text, mods) : Format(text, mods);
     }
+
+    // Apple's order is Control, Option, Shift, Command; the catalogue's "Ctrl" is the Command key there and its "Win" the Control key.
+    private static string MacFormat(string key, HotkeyModifiers mods) =>
+        (mods.HasFlag(HotkeyModifiers.Windows) ? "⌃" : "") + (mods.HasFlag(HotkeyModifiers.Alt) ? "⌥" : "")
+        + (mods.HasFlag(HotkeyModifiers.Shift) ? "⇧" : "") + (mods.HasFlag(HotkeyModifiers.Control) ? "⌘" : "") + key.Trim();
 
     /// <summary>The live keys of a command for menus and tooltips: Hotkey 1, then Hotkey 2 when it is set ("Ctrl+T, Ctrl+Shift+Insert"); "" when unbound.</summary>
     public static string DisplayAll(HotkeySettings settings, string id)

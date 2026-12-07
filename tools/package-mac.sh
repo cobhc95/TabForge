@@ -100,6 +100,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleName</key><string>TabForge</string>
   <key>CFBundleDisplayName</key><string>TabForge</string>
   <key>CFBundleIdentifier</key><string>com.tabforge.app</string>
@@ -115,11 +116,11 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>
-      <key>CFBundleTypeName</key><string>TabForge or Guitar Pro score</string>
+      <key>CFBundleTypeName</key><string>TabForge, Guitar Pro or TuxGuitar score</string>
       <key>CFBundleTypeRole</key><string>Editor</string>
       <key>LSHandlerRank</key><string>Alternate</string>
       <key>CFBundleTypeExtensions</key>
-      <array><string>tforge</string><string>gp</string><string>gp3</string><string>gp4</string><string>gp5</string></array>
+      <array><string>tforge</string><string>gp</string><string>gp3</string><string>gp4</string><string>gp5</string><string>gpx</string><string>tg</string></array>
     </dict>
   </array>
 </dict>
@@ -167,7 +168,10 @@ if ! adhoc_sign; then SIGNED="NOT SIGNED: macOS will call a downloaded copy dama
 
 ditto -c -k --keepParent "$APP" "$OUT/TabForge-$VERSION-$RID.zip"
 if command -v hdiutil >/dev/null 2>&1; then
-  hdiutil create -volname "TabForge $VERSION" -srcfolder "$APP" -ov -format UDZO "$OUT/TabForge-$VERSION-$RID.dmg" >/dev/null
+  # The disk image shows the app beside an Applications link, so "drag TabForge into Applications" works in the window that opens.
+  DMGROOT="$WORK/dmg"
+  mkdir -p "$DMGROOT" && ditto "$APP" "$DMGROOT/TabForge.app" && ln -s /Applications "$DMGROOT/Applications"
+  hdiutil create -volname "TabForge $VERSION" -srcfolder "$DMGROOT" -ov -format UDZO "$OUT/TabForge-$VERSION-$RID.dmg" >/dev/null
   #   codesign --force --sign "$DEVELOPER_ID" "$OUT/TabForge-$VERSION-$RID.dmg" && xcrun notarytool submit "$OUT/TabForge-$VERSION-$RID.dmg" --keychain-profile "$NOTARY_PROFILE" --wait && xcrun stapler staple "$OUT/TabForge-$VERSION-$RID.dmg"
 fi
 echo "done: $OUT ($SIGNED)"

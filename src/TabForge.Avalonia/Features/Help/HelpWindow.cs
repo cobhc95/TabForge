@@ -208,7 +208,7 @@ internal sealed class HelpWindow : Window
         base.OnKeyDown(e);
         if (e.Handled) return;
         if (e.Key == Key.Escape) { e.Handled = true; Close(); }
-        else if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control) { e.Handled = true; _search.Focus(); _search.SelectAll(); }
+        else if (e.Key == Key.F && e.KeyModifiers == PrimaryModifier.Key) { e.Handled = true; _search.Focus(); _search.SelectAll(); }
         else if (e.Key == Key.Enter && _search.IsFocused) { e.Handled = true; _debounce?.Cancel(); RunSearch(); }
     }
 

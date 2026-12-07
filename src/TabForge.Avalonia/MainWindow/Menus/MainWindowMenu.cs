@@ -92,6 +92,8 @@ public static class MainWindowMenu
         // they are skipped here so the start-up menu build does not throw and catch for them.
         var last = text[(text.LastIndexOf('+') + 1)..];
         if (text.Contains(", ", StringComparison.Ordinal) || (last.Length == 1 && char.IsPunctuation(last[0]))) return null;
+        // macOS display text ("⇧⌘S") is not parser text either; the menu shows it through its gesture text.
+        if (text.AsSpan().IndexOfAny("⌃⌥⇧⌘") >= 0) return null;
         // A digit key reads as a number, and the key parser maps "1" to the enum value 1 (Cancel): the parser's name for it is "D1".
         var key = text[(text.LastIndexOf('+') + 1)..];
         if (key.Length == 1 && char.IsDigit(key[0])) text = text[..^1] + "D" + key;
