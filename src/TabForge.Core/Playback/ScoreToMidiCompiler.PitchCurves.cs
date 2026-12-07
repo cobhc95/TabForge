@@ -87,6 +87,7 @@ internal sealed partial class ScoreToMidiCompiler
             var ownCurve = tiedContinuation && bendPoints.Length > 0 && fraction >= bendPoints[0].Fraction;
             var semitones = ownCurve ? ownBend : ownBend + baseSemitones;
             var finger = ownCurve ? ownBend : ownBend + _motionBaseFinger;   // the string's own bend, without a held slide's offset
+            var shake = 0.0;
             var bar = 0.0;
             if (whammyPoints.Length > 0) bar += BendAt(whammyPoints, fraction, eased: false);   // the tremolo bar runs in straight lines
 
@@ -103,14 +104,13 @@ internal sealed partial class ScoreToMidiCompiler
             semitones += SlideOrnamentSemitones(effectTechniques, at - onset, fraction, slideInDuration);
             if (vibrato && at < end)
             {
-                var wobble = VibratoSemitones(at, end, vibratoStart, vibratoDepth, vibratoRate);
-                semitones += wobble;
-                finger += wobble;
+                shake = VibratoSemitones(at, end, vibratoStart, vibratoDepth, vibratoRate);
+                semitones += shake;
             }
             if (_motionOwner is not null)
             {
-                _motionScratch.Add(new StringMotionSample(at, (float)finger, (float)bar));
-                moves |= finger != 0 || bar != 0;
+                _motionScratch.Add(new StringMotionSample(at, (float)finger, (float)bar, (float)shake));
+                moves |= finger != 0 || bar != 0 || shake != 0;
             }
             if (Math.Abs(at - end) < 0.001) _motionEndFinger = finger;
 

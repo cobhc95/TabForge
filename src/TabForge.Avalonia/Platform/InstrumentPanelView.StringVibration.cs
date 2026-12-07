@@ -89,17 +89,17 @@ public sealed partial class InstrumentPanelView
     {
         if (!_look.TechniqueMotion || !_playbackShown || _kind != InstrumentPanelKind.Fretboard) return default;
         var now = _playbackNowMs + Math.Max(0, _vibratePhaseMs);
-        double finger = 0, bar = 0;
+        double finger = 0, bar = 0, vibrato = 0;
         for (var i = 0; i < _playing.Now.Count; i++)
         {
             var sounding = _playing.Now[i];
             if (sounding.Motion is null) continue;
-            var (f, b) = FretboardStringMotion.At(sounding.Motion, now, sounding.EndMs);
-            if (sounding.StringIndex == stringIndex) finger = f;
+            var (f, b, v) = FretboardStringMotion.Eased(sounding.Motion, now, sounding.EndMs);
+            if (sounding.StringIndex == stringIndex) (finger, vibrato) = (f, v);
             bar = Math.Min(bar, b);   // the bar slackens every string, sounding or not
         }
-        if (finger == 0 && bar == 0) return default;
-        return (FretboardStringMotion.BendReach(finger), FretboardStringMotion.Sway(bar, now, stringIndex, _lastStrings));
+        if (finger == 0 && bar == 0 && vibrato == 0) return default;
+        return (FretboardStringMotion.BendReach(finger) + FretboardStringMotion.VibratoReach(vibrato), FretboardStringMotion.Sway(bar, now, stringIndex, _lastStrings));
     }
 
     // Each string's offset, fret and blur, and its technique movement, as last drawn, and the device pixels per board unit then: playback frames

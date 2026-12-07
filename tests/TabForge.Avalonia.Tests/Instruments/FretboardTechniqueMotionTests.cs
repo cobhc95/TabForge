@@ -51,8 +51,8 @@ public sealed class FretboardTechniqueMotionTests
     {
         var note = Assert.Single(Build(BendUp).Notes);
         Assert.NotNull(note.Motion);
-        var (start, _) = FretboardStringMotion.At(note.Motion, note.OnsetMs, note.EndMs);
-        var (held, bar) = FretboardStringMotion.At(note.Motion, note.OnsetMs + note.DurationMs * 0.75, note.EndMs);
+        var (start, _, _) = FretboardStringMotion.At(note.Motion, note.OnsetMs, note.EndMs);
+        var (held, bar, _) = FretboardStringMotion.At(note.Motion, note.OnsetMs + note.DurationMs * 0.75, note.EndMs);
         Assert.Equal(0, start, 2);
         Assert.Equal(2, held, 2);                                   // the plain bend reaches its tone by the middle of the note and holds it
         Assert.Equal(0, bar);
@@ -64,12 +64,15 @@ public sealed class FretboardTechniqueMotionTests
     {
         var note = Assert.Single(Build((n, _) => n.Techniques.Add("Vibrato")).Notes);
         Assert.NotNull(note.Motion);
-        var finger = note.Motion!.Select(s => (double)s.Finger).ToList();
+        var finger = note.Motion!.Select(s => (double)s.Vibrato).ToList();
         Assert.Contains(finger, f => f > 0.05);
         Assert.Contains(finger, f => f < -0.05);
         var crossings = finger.Zip(finger.Skip(1)).Count(p => p.First < 0 && p.Second >= 0);
         Assert.InRange(crossings, 4, 40);                           // several shakes a second over two seconds
         Assert.All(note.Motion, s => Assert.Equal(0, s.Bar));
+        Assert.All(note.Motion, s => Assert.Equal(0, s.Finger));     // a shake, not a bend
+        // and a subtle one: a normal vibrato moves the string a small share of a string gap
+        Assert.All(note.Motion, s => Assert.True(Math.Abs(FretboardStringMotion.VibratoReach(s.Vibrato)) <= 0.15));
     }
 
     [Fact]
@@ -120,7 +123,8 @@ public sealed class FretboardTechniqueMotionTests
         Assert.Equal(default, FretboardStringMotion.At(motion, 50, 1000));
         Assert.Equal(1, FretboardStringMotion.At(motion, 150, 1000).Finger, 6);
         Assert.Equal(-0.5, FretboardStringMotion.At(motion, 250, 1000).Bar, 6);
-        Assert.Equal((2.0, -1.0), FretboardStringMotion.At(motion, 900, 1000));
+        Assert.Equal((2.0, -1.0, 0.0), FretboardStringMotion.At(motion, 900, 1000));
+        Assert.Equal(0.5, FretboardStringMotion.Eased(new List<StringMotionSample> { new(0, 0, 0), new(100, 1, 0) }, 100, 1000).Finger, 6);   // eased over the window
         Assert.Equal(default, FretboardStringMotion.At(null, 150, 1000));
     }
 
