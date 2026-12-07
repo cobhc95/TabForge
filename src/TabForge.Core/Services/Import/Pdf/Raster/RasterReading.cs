@@ -23,7 +23,14 @@ internal sealed class RasterReading
     private readonly Dictionary<PdfStaff, int[]> _tunings = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PdfStaff, (RasterClef Clef, bool Found)> _clefs = new(ReferenceEqualityComparer.Instance);
 
+    private readonly Dictionary<PdfStaff, List<(double X, bool Start)>> _repeats = new(ReferenceEqualityComparer.Instance);
+
     public void AddClef(PdfStaff staff, RasterClef clef, bool found) => _clefs[staff] = (clef, found);
+
+    public void AddRepeats(PdfStaff staff, List<(double X, bool Start)> repeats) => _repeats[staff] = repeats;
+
+    /// <summary>The repeat signs on <paramref name="staff"/>: each bar line's x and whether it starts (dots right of it) or ends a repeat.</summary>
+    public List<(double X, bool Start)> Repeats(PdfStaff staff) => _repeats.GetValueOrDefault(staff) ?? new();
 
     /// <summary>The clef read at the start of a notation-only staff (treble, not found, when it was not read).</summary>
     public (RasterClef Clef, bool Found) ClefOf(PdfStaff staff) => _clefs.GetValueOrDefault(staff, (RasterClef.Treble, false));

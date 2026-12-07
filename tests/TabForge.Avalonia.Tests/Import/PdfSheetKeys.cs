@@ -18,7 +18,8 @@ namespace TabForge.Avalonia.Tests;
 //   the song's bars from the start bar on, as many as hold the key's number of notes. A note is right when the bar holds it: the fret on its
 //   string for tab and letter tab (string 1 = the highest, or the printed top line where the key says so; letters a = 0 with no j), the
 //   pitch the import gave for notation, compared with the written note moved as the import moves it (a treble staff an octave down, a bass
-//   staff as written or an octave down; other octaves only when the import says it moved the part). It is right in time when it also starts
+//   staff as written or an octave down; a piano track as written, a key of one of its staves against that staff's voice where both sound;
+//   other octaves only when the import says it moved the part). It is right in time when it also starts
 //   where the key's durations put it (per voice; tuplets and dots exact). A tied continuation (key "tie": "stop", an imported tied note)
 //   is not a new note and is left out on both sides. A bar with a wrong, missing or extra note that the import did not flag is an
 //   unflagged miss; the log lists every bar with a miss or a note out of time. Bars the key marks unreadable are left out; a key with no readable bar scores nothing (shown as such, never 100%);
@@ -29,6 +30,9 @@ internal sealed record SheetKeyScore(int Expected, int Right, int Timed, int Tim
 {
     /// <summary>The key says the sheet holds no music (kind "none"): right when nothing is read.</summary>
     public bool NoMusic { get; init; }
+
+    /// <summary>The sheet facts the key states (tempo, repeats, track count, time changes) beside what the import made of them, or "".</summary>
+    public string Facts { get; init; } = "";
 
     /// <summary>The track, start bar and octave the key was matched at, when not the key's own track from the page's first bar.</summary>
     public string Choice { get; init; } = "";
@@ -96,7 +100,12 @@ internal static class PdfSheetKeys
         // The staff of the system the key holds (1 = the top one): the import gives each staff its own track.
         var keyTrack = Math.Max(0, (Number(root, "track") ?? 1) - 1);
         // Per track and start bar, the octave the import's notes fit best (the reader's own, or one the import says it moved the part by).
-        var nominalShift = Shifts(pitched, clef, false)[0];
+        // A piano track (a grand staff read as one instrument) holds its notes as written; a key of one of its staves is compared with that
+        // staff's voice (the upper staff the first) in bars where both staves sound.
+        bool Piano(int t) => t < tracks.Count && tracks[t].Kind == TrackKind.Keys && !clef.StartsWith("grand", StringComparison.OrdinalIgnoreCase);
+        var lowerStaff = (Text(root, "staff") ?? "").Contains("lower staff", StringComparison.OrdinalIgnoreCase);
+        (bool, bool, int?) Form(int t) => (oneVoice, unbarred, Piano(t) ? (lowerStaff ? 1 : 0) : null);
+        int Nominal(int t) => Shifts(pitched, clef, false, Piano(t))[0];
         var timedKey = KeyHasDurations(bars);
         int Metric(SheetKeyScore s) => timedKey ? s.Timed : s.Right;
         var candidates = new List<Match>();
@@ -107,9 +116,9 @@ internal static class PdfSheetKeys
             var moved = review?.Any(r => r.Bar == 0 && r.Track == t + 1 && r.Reason == PdfPitchedTrack.OctaveMoved) == true;
             var last = track is null ? first : Math.Max(first, Math.Min(first + StartWindow, track.Measures.Count));
             for (var start = first; start <= last; start++)
-                candidates.Add(Shifts(pitched, clef, moved).Select(shift => new Match(Score(bars, track, start, pitched, shift, (oneVoice, unbarred), flagged, null), t, start, shift))
+                candidates.Add(Shifts(pitched, clef, moved, Piano(t)).Select(shift => new Match(Score(bars, track, start, pitched, shift, Form(t), flagged, null), t, start, shift))
                     .OrderByDescending(c => Metric(c.Score)).ThenByDescending(c => c.Score.Right).ThenBy(c => c.Score.Extra)
-                    .ThenBy(c => c.Shift == nominalShift ? 0 : 1).First());
+                    .ThenBy(c => c.Shift == Nominal(t) ? 0 : 1).First());
         }
         // Another track or start bar is taken only when it gets clearly more of the key (in time when the key has durations) than the key's
         // track from the page's first bar: a chance match of a note or two in a crowded import does not move the key.
@@ -120,24 +129,56 @@ internal static class PdfSheetKeys
         var choice = new List<string>();
         if (best.Track != nominal.Track) choice.Add($"track {best.Track + 1} of {tracks.Count}");
         if (best.Start != first) choice.Add($"key bars from song bar {best.Start} (page {page}{(system > 1 ? $" system {system}" : "")} starts at {first})");
-        if (best.Shift != nominalShift) choice.Add($"notes {best.Shift - nominalShift:+0;-0} semitones from the reader's octave (the import moved the part)");
+        if (best.Shift != Nominal(best.Track)) choice.Add($"notes {best.Shift - Nominal(best.Track):+0;-0} semitones from the reader's octave (the import moved the part)");
         var text = string.Join(", ", choice);
         if (log is not null)
         {
             if (text.Length > 0) log.Add("  matched at " + text);
             var flaggedBest = review is null ? null : review.Where(r => r.Bar > 0 && (r.Track == 0 || r.Track == best.Track + 1)).Select(r => r.Bar).ToHashSet();
-            Score(bars, best.Track < tracks.Count ? tracks[best.Track] : null, best.Start, pitched, best.Shift, (oneVoice, unbarred), flaggedBest, log);
+            Score(bars, best.Track < tracks.Count ? tracks[best.Track] : null, best.Start, pitched, best.Shift, Form(best.Track), flaggedBest, log);
         }
-        return best.Score with { Choice = text };
+        return best.Score with { Choice = text, Facts = Facts(root, song, tracks, best.Start) };
+    }
+
+    /// <summary>The key's facts (tempo, repeats, tracks, time changes) each as key/import, e.g. "tempo 220/120, tracks 1/2"; "" when it states none.</summary>
+    private static string Facts(JsonElement root, SongProject? song, List<TrackModel> tracks, int start)
+    {
+        var facts = new List<string>();
+        var bars = tracks.Count == 0 ? new List<MeasureModel>() : tracks[0].Measures;
+        if (Number(root, "tempo") is { } tempo) facts.Add($"tempo {tempo}/{(song is null ? "-" : song.Tempo.ToString(CultureInfo.InvariantCulture))}");
+        if (root.TryGetProperty("repeats", out var repeats) && repeats.ValueKind == JsonValueKind.Array)
+        {
+            var read = new List<string>();
+            int? open = null;
+            for (var i = 0; i < bars.Count; i++)
+            {
+                if (bars[i].RepeatStart) open = i + 1;
+                if (bars[i].RepeatEnd) { read.Add($"{open ?? 1}-{i + 1}"); open = null; }
+            }
+            var keyed = string.Join(" ", repeats.EnumerateArray().Select(r => $"{Number(r, "start")}-{Number(r, "end")}"));
+            facts.Add($"repeats {keyed}/{(read.Count == 0 ? "none" : string.Join(" ", read))}");
+        }
+        if (Number(root, "tracks") is { } count) facts.Add($"tracks {count}/{tracks.Count}");
+        if (song is not null && root.TryGetProperty("time_changes", out var changes) && changes.ValueKind == JsonValueKind.Array)
+        {
+            // The key's bar n is song bar start + n - 1; a bar with no signature of its own has the song's.
+            string Sig(int i) => i + start - 1 is var at && at >= 0 && at < bars.Count
+                ? $"{bars[at].TimeSigNum ?? song.TimeSignatureNumerator}/{bars[at].TimeSigDenom ?? song.TimeSignatureDenominator}" : "-";
+            var keyed = string.Join(" ", changes.EnumerateArray().Select(c => $"bar {Number(c, "bar")} {Text(c, "time")}"));
+            var read = string.Join(" ", changes.EnumerateArray().Select(c => $"bar {Number(c, "bar")} {Sig((Number(c, "bar") ?? 1) - 1)}"));
+            facts.Add($"time {Text(root, "time")} {keyed}/{Sig(0)} {read}");
+        }
+        return string.Join(", ", facts);
     }
 
     /// <summary>The octave moves to try for a notation key: the reader's own (treble an octave down; bass as written, or an octave down for a
-    /// bass part), and further octaves only when the import says it moved the part.</summary>
-    private static int[] Shifts(bool pitched, string clef, bool moved)
+    /// bass part; a piano's grand staff, or a staff of it read into a piano track, as written), and further octaves only when the import says
+    /// it moved the part.</summary>
+    private static int[] Shifts(bool pitched, string clef, bool moved, bool piano = false)
     {
         if (!pitched) return new[] { 0 };
         var bass = clef.StartsWith("bass", StringComparison.OrdinalIgnoreCase);
-        var own = bass ? new[] { 0, -12 } : new[] { -12 };
+        var own = piano || clef.StartsWith("grand", StringComparison.OrdinalIgnoreCase) ? new[] { 0 } : bass ? new[] { 0, -12 } : new[] { -12 };
         return moved ? own.Concat(own.SelectMany(s => new[] { s + 12, s - 12, s + 24, s - 24 })).Distinct().ToArray() : own;
     }
 
@@ -156,7 +197,7 @@ internal static class PdfSheetKeys
         return before + 1;
     }
 
-    private static SheetKeyScore Score(JsonElement bars, TrackModel? track, int start, bool pitched, int shift, (bool OneVoice, bool Unbarred) form,
+    private static SheetKeyScore Score(JsonElement bars, TrackModel? track, int start, bool pitched, int shift, (bool OneVoice, bool Unbarred, int? Staff) form,
         IReadOnlySet<int>? flagged, List<string>? log)
     {
         var oneVoice = form.OneVoice;
@@ -170,7 +211,7 @@ internal static class PdfSheetKeys
             scored++;
             var want = Wanted(bar, pitched, shift);
             // An unbarred key's one bar is read on through the song's bars from the start bar until they hold as many notes as the key.
-            var (got, through) = Read(track, number, form.Unbarred ? want.Count : 0, pitched);
+            var (got, through) = Read(track, number, form.Unbarred ? want.Count : 0, pitched, form.Staff);
             var pool = got.Select(g => g.Value).ToList();
             var barRight = 0;
             foreach (var w in want)
@@ -273,7 +314,7 @@ internal static class PdfSheetKeys
 
     /// <summary>The imported notes of song bar <paramref name="number"/>, joined with the bars after it (each one's start moved on by the bar
     /// before it, from its time signature) until they hold <paramref name="need"/> notes; returns the last song bar read.</summary>
-    private static (List<(double? At, int Value)> Notes, int Through) Read(TrackModel? track, int number, int need, bool pitched)
+    private static (List<(double? At, int Value)> Notes, int Through) Read(TrackModel? track, int number, int need, bool pitched, int? staff = null)
     {
         var list = new List<(double? At, int Value)>();
         if (track is null) return (list, number);
@@ -286,7 +327,7 @@ internal static class PdfSheetKeys
         {
             var measure = track.Measures[n - 1];
             (num, den) = (measure.TimeSigNum ?? num, measure.TimeSigDenom ?? den);
-            list.AddRange(Got(track, measure, pitched).Select(g => (g.At + offset, g.Value)));
+            list.AddRange(Got(track, measure, pitched, staff).Select(g => (g.At + offset, g.Value)));
             through = n;
             if (list.Count >= need) break;
             offset += 4.0 * num / den;
@@ -295,11 +336,13 @@ internal static class PdfSheetKeys
     }
 
     /// <summary>The imported notes of one bar (both voices) with their start in quarters (a cell's index is its sixteenth unless it carries an
-    /// exact position); grace notes and tied continuations left out. A notation key compares the pitch the import stored for the note.</summary>
-    private static List<(double? At, int Value)> Got(TrackModel track, MeasureModel measure, bool pitched)
+    /// exact position); grace notes and tied continuations left out. A notation key compares the pitch the import stored for the note. With
+    /// <paramref name="staff"/> (a piano track) a bar whose two voices both hold notes gives that staff's voice only.</summary>
+    private static List<(double? At, int Value)> Got(TrackModel track, MeasureModel measure, bool pitched, int? staff = null)
     {
         var list = new List<(double? At, int Value)>();
-        foreach (var cells in new[] { measure.Cells, measure.Voice2Cells })
+        var both = measure.Cells.Any(c => c.Notes.Count > 0) && measure.Voice2Cells.Any(c => c.Notes.Count > 0);
+        foreach (var cells in staff is { } s && both ? new[] { s == 0 ? measure.Cells : measure.Voice2Cells } : new[] { measure.Cells, measure.Voice2Cells })
             for (var i = 0; i < cells.Count; i++)
             {
                 var cell = cells[i];

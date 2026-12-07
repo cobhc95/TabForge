@@ -30,7 +30,7 @@ internal sealed class RasterNotation
 //   tuplet-number candidates with their brackets, time-signature digits (or a common-time C), the header a note or rest is not read in,
 //   the glyph level of a staff printed in grey, chord heads a third apart as one column, and notes nearer another notation staff left to it.
 // Does not own: the staves (RasterPage), the lines' dark stretches (RasterLines) or reading the digits (DigitClassifier).
-// Tests: PdfRasterImportTests.
+// Tests: PdfRasterImportTests, RasterPianoRuleTests.
 /// <summary>Notation-staff geometry of TabForge's own score pages, every distance scaled by the staff's line spacing.</summary>
 internal sealed class RasterRhythm
 {
@@ -91,7 +91,7 @@ internal sealed class RasterRhythm
     }
 
     /// <summary>Reads <paramref name="staff"/>; the band searched stops at <paramref name="minY"/> and <paramref name="maxY"/> (the neighbouring staves).
-    /// A note whose heads all lie nearer another notation staff of <paramref name="staves"/> is that staff's (the bands overlap).</summary>
+    /// A note whose heads all belong to another notation staff of <paramref name="staves"/> is that staff's (the bands overlap): see <see cref="Theirs"/>.</summary>
     public static RasterNotation Read(RasterPage page, RasterStaff staff, double minY, double maxY, ImportContext context,
         IReadOnlyList<RasterStaff>? staves = null)
     {
@@ -102,13 +102,24 @@ internal sealed class RasterRhythm
         reader.ReadSignatures();
         reader.ReadNotes();
         var others = staves?.Where(s => !s.IsTab && s != staff).ToList() ?? new List<RasterStaff>();
-        static double Gap(RasterStaff s, double y) => y < s.Top ? s.Top - y : y > s.Bottom ? y - s.Bottom : 0;
-        reader._result.Notes.RemoveAll(n => n.HeadSpans is { Length: > 0 } spans && spans.All(h => others.Any(o =>
-            Gap(o, (h.Top + h.Bottom) / 2) < Gap(staff, (h.Top + h.Bottom) / 2))));
+        reader._result.Notes.RemoveAll(n => n.HeadSpans is { Length: > 0 } spans && spans.All(h => others.Any(o => Theirs(page, o, staff, n.X, (h.Top + h.Bottom) / 2))));
         context.Check();
         reader.ReadRests();
         reader.ReadMarks(page.Verticals);
         return reader._result;
+    }
+
+    /// <summary>Whether a head at (x, y) read for <paramref name="mine"/> belongs to <paramref name="other"/>: never when it sits on or next to
+    /// mine; else when only the other staff has the ledger lines its height needs (a piano's chord below the treble staff hangs on the
+    /// treble's ledger lines however near the bass staff it comes); else when it lies nearer the other staff.</summary>
+    internal static bool Theirs(RasterPage page, RasterStaff other, RasterStaff mine, double x, double y)
+    {
+        static double Gap(RasterStaff s, double y) => y < s.Top ? s.Top - y : y > s.Bottom ? y - s.Bottom : 0;
+        var own = RasterPitch.Ledgers(page, mine, x, y);
+        if (own.Needed == 0) return false;
+        var their = RasterPitch.Ledgers(page, other, x, y);
+        bool fitsMine = own.Found == own.Needed, fitsTheirs = their.Found == their.Needed;
+        return fitsMine != fitsTheirs ? fitsTheirs : Gap(other, y) < Gap(mine, y);
     }
 
     private void Runs(int start, int step, int count, ushort[] into)
@@ -147,13 +158,21 @@ internal sealed class RasterRhythm
         Pair(plain, plain.Blobs.Where(Digit).OrderBy(b => b.Left).ToList());
         if (_result.Signatures.Count > 0) return;
         // A numerator printed touching its denominator at the middle line is one patch the staff's height: it is cut along that line. A note
-        // as tall (a head on a stem) holds a head's solid ink, or one of its halves is only a stem; a thick bar line is narrower.
+        // as tall (a head on a stem) holds a head's solid ink, or one of its halves is only a stem; a thick bar line is narrower. At the staff's
+        // start (after the clef and key) the patch may begin lower: a bold numerator's stem alone touching the denominator (LilyPond's 4/4).
         var half = _page.LineThickness / 2.0 + 0.5;
-        var patches = _blobs.Blobs.SelectMany(b => b.Height >= 3.4 * _s && b.Height <= 4.6 * _s && b.Width >= 0.9 * _s && b.Width <= 1.8 * _s
-            && b.Left >= _staff.Left + 2.5 * _s && Math.Abs(b.Top - _staff.Top) <= 0.4 * _s && Math.Abs(b.Bottom - _staff.Bottom) <= 0.4 * _s && !Solid(b)
+        var middle0 = middle;
+        bool Joined(RasterBlob b) => Math.Abs(b.Top - _staff.Top) <= 0.4 * _s
+            || b.Left <= HeaderEnd + 8 * _s && b.Height >= 2.4 * _s && b.Top <= middle0 - 0.5 * _s;
+        bool Cut(RasterBlob b) => b.Height >= 2.4 * _s && b.Height <= 4.6 * _s && b.Width >= 0.9 * _s && b.Width <= 1.8 * _s
+            && b.Left >= _staff.Left + 2.5 * _s && Joined(b) && Math.Abs(b.Bottom - _staff.Bottom) <= 0.4 * _s && !Solid(b);
+        var patches = _blobs.Blobs.SelectMany(b => Cut(b)
             ? new[] { b with { Bottom = (int)Math.Floor(middle - half) }, b with { Top = (int)Math.Ceiling(middle + half) } } : new[] { b })
-            .Where(b => InkWidth(b) >= 0.6 * _s);
-        Pair(_blobs, patches.Where(Digit).OrderBy(b => b.Left).ToList());
+            .Where(b => InkWidth(b) >= 0.6 * _s).ToList();
+        // The upper half of a cut patch too short for a digit is part of a numerator in pieces: that numerator is not read (its pieces read as
+        // another digit). Only cut halves count: a numerator's own bit split off by a staff line is not one.
+        var pieces = _blobs.Blobs.Where(Cut).Select(b => b with { Bottom = (int)Math.Floor(middle - half) }).Where(b => !Digit(b)).ToList();
+        Pair(_blobs, patches.Where(Digit).OrderBy(b => b.Left).ToList(), pieces);
         if (_result.Signatures.Count == 0 && CommonTime() is { } c) _result.Signatures.Add(new RasterSignature(c.Left, new(), new()));
     }
 
@@ -161,7 +180,7 @@ internal sealed class RasterRhythm
         && b.Top >= _staff.Top - 0.4 * _s && b.Bottom <= _staff.Bottom + 0.4 * _s;
 
     /// <summary>Numerators (above the middle line) paired with the denominators under them, read from <paramref name="blobs"/>.</summary>
-    private void Pair(RasterBlobs blobs, List<RasterBlob> digits)
+    private void Pair(RasterBlobs blobs, List<RasterBlob> digits, List<RasterBlob>? pieces = null)
     {
         var middle = (_staff.Top + _staff.Bottom) / 2;
         DigitFeatures Features(RasterBlob b) => RasterGlyphs.Features(_page, blobs, b);
@@ -173,7 +192,8 @@ internal sealed class RasterRhythm
             var row = digits.Where(b => b.CentreY < middle && b.Left >= top.Left && b.Left - top.Left < 2.5 * _s).ToList();
             var bottom = digits.Where(b => b.CentreY >= middle && b.Right >= top.Left - 0.5 * _s && b.Left <= row[^1].Right + 0.5 * _s).ToList();
             if (bottom.Count == 0) continue;
-            _result.Signatures.Add(new RasterSignature(top.Left, row.Select(Features).ToList(), bottom.Select(Features).ToList()));
+            var broken = pieces?.Any(p => row.Any(r => p.Left <= r.Right && p.Right >= r.Left)) == true;
+            _result.Signatures.Add(new RasterSignature(top.Left, broken ? new() : row.Select(Features).ToList(), bottom.Select(Features).ToList()));
         }
     }
 
