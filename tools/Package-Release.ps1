@@ -37,6 +37,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# A local build under a temp folder in the user profile records that folder (with the user name) in TabForge.dll: Avalonia's XAML
+# step writes its own obj\ path, which the privacy check below refuses. Use a neutral temp folder instead (CI is not affected).
+if ($env:CI -ne 'true' -and $env:PUBLIC -and ([IO.Path]::GetTempPath() -match [regex]::Escape($env:USERNAME))) {
+    $neutralTemp = Join-Path $env:PUBLIC 'tf-rel-temp'
+    [IO.Directory]::CreateDirectory($neutralTemp) | Out-Null
+    $env:TEMP = $neutralTemp; $env:TMP = $neutralTemp
+}
 # Private workspace: <root>\Source\tools\. Public repository: <root>\tools\ (sources at the root).
 $top = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 if (Test-Path -LiteralPath (Join-Path $top 'TabForge.sln')) { $root = $top; $srcRoot = $top }
