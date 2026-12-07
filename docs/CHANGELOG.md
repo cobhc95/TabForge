@@ -45,6 +45,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 - Every imported document has one pixel budget, which enlarged, squared and re-read pages draw from (an enlarged picture stays under 30 megapixels), and caps on fonts, drawn paths, text, JPEG 2000 and fax pictures and the vector drawing, each of which can be cancelled. Deeply nested or chained PDF structures are not followed.
 - A song attached to a PDF is checked and stripped of plug-ins, audio, mixer settings and file paths again when it is imported. Importing into the open song stops at 256 tracks and gives clashing track ids fresh ones.
 - Plug-in helpers (the plug-in host, the 32-bit bridge and the plug-in probes) and the audio engine start without a Windows compatibility setting inherited from TabForge. When Windows had marked TabForge (for example as HIGHDPIAWARE), a plug-in's editor inherited it and was scaled against its own manifest.
+- On Windows the import helper that reads PDFs, pictures, MIDI and Guitar Pro files also runs at Low integrity, so even a fault in a picture decoder cannot change or create the user's files. It reads only what TabForge sends it; its log lines go to TabForge, which writes them to the usual diagnostics folder. When Windows does not allow the low-rights start, the file is refused as when the helper cannot start.
 
 ### Fixed
 

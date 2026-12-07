@@ -15,7 +15,7 @@ using static TabForge.Avalonia.Tests.HostilePdf;
 
 namespace TabForge.Avalonia.Tests;
 
-// Owns: the security review's worker and song findings: the notice frames a worker may send (16 kept), the Unix worker's own limits and the
+// Owns: the security review's worker and song findings: the notice frames a worker may send (16 kept), its log frames (64 written by the app), the Unix worker's own limits and the
 //   Windows job's lock-down, the song a PDF carries (only the music, both when TabForge attaches it and when an import opens one), and the
 //   open song refusing tracks it cannot hold.
 // Does not own: PDF structure, fonts and decoders (PdfHostileStructureTests, PdfHostileFontTests).
@@ -73,6 +73,33 @@ public sealed class ImportSecurityReviewTests
         Assert.Equal(0, length);
         Assert.Equal(ImportWorker.MaxNotices, notices.Count);
         Assert.Equal("notice 15", notices[^1]);
+    }
+
+    [Fact]
+    public void TheWorkersLogFramesAreWrittenByTheAppAndBounded()
+    {
+        var pipe = new MemoryStream();
+        void Frame(byte kind, string text)
+        {
+            var payload = System.Text.Encoding.UTF8.GetBytes(text);
+            pipe.WriteByte(kind);
+            pipe.Write(BitConverter.GetBytes(payload.Length));
+            pipe.Write(payload);
+        }
+        Frame(6, "Eimport\tdamage notice: x");
+        Frame(6, "Tnosuch\timport worker: a line");
+        Frame(6, "no area");
+        Frame(5, "a notice");
+        for (var i = 0; i < 80; i++) Frame(6, $"Eimport\tline {i}");
+        Frame(3, "");
+        pipe.Position = 0;
+        var notices = new List<string>();
+        var lines = new List<(string Area, string Line, bool Error)>();
+        Assert.Equal(3, ImportWorker.ReadNotices(pipe, notices, out _, (area, line, error) => lines.Add((area, line, error))));
+        Assert.Equal(new[] { "a notice" }, notices);
+        Assert.Equal(("import", "import worker: damage notice: x", true), lines[0]);
+        Assert.Equal(("import", "import worker: a line", false), lines[1]);   // an unknown area is the import's; the prefix is not doubled
+        Assert.Equal(ImportWorker.MaxLogLines - 1, lines.Count);              // the malformed frame counts, is not written
     }
 
     [Fact]

@@ -21,7 +21,7 @@ public sealed class PdfTextTabPictureTests
 
     public PdfTextTabPictureTests(ITestOutputHelper output) => _output = output;
 
-    private static readonly string[] Tab =
+    internal static readonly string[] Tab =
     {
         "e|---0-------3-------5---|---0-------------------|",
         "B|---1-------0-------5---|-------3-------1-------|",
@@ -32,7 +32,7 @@ public sealed class PdfTextTabPictureTests
     };
 
     /// <summary>The lines drawn black on white in JetBrains Mono at <paramref name="size"/> pixels, as PNG bytes.</summary>
-    private static byte[] Picture(string[] lines, float size)
+    internal static byte[] Picture(string[] lines, float size)
     {
         var path = Path.Combine(TestRepo.CheckoutRoot(), "Source", "src", "TabForge.Avalonia", "Assets", "Fonts", "JetBrainsMono-Regular.ttf");
         using var face = SKTypeface.FromFile(path);
