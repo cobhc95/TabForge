@@ -6,7 +6,7 @@ namespace TabForge.Services.Files;
 
 // Owns: the one place that resolves every per-user folder.
 // Does not own: what is stored in them, or where each operating system keeps the defaults (IAppFolders).
-// Tests: no dedicated test class.
+// Tests: TabForge.Avalonia.Tests.TestDiagnosticsFolderTests (the Diagnostics folder of a test run), SelfTestProfileOwnerIdTests.
 /// <summary>
 /// The one place that resolves every per-user folder (settings, plug-in approvals and scan cache, chain states, presets, drum maps,
 /// templates, recent files (inside settings), recovery, autosave, crash logs and diagnostics). By default these are
@@ -37,7 +37,14 @@ public static class UserPaths
     public static string SettingsFile => Path.Combine(Roaming, "settings.json");
     public static string Templates => Path.Combine(Roaming, "Templates");
     public static string Recovery => Path.Combine(Local, "Recovery");
-    public static string Diagnostics => Path.Combine(Local, "Diagnostics");
+    public static string Diagnostics => ProfileRoot is null && Environment.GetEnvironmentVariable(DiagnosticsVariable) is { Length: > 0 } folder
+        && Path.IsPathFullyQualified(folder) ? folder : Path.Combine(Local, "Diagnostics");
+
+    /// <summary>
+    /// Test seam: a run without a profile (the unit tests) names its own Diagnostics folder here, so its errors.log, traces and engine logs stay
+    /// out of the user's; the processes it starts inherit it. A profile wins, and without the variable nothing changes.
+    /// </summary>
+    public const string DiagnosticsVariable = "TABFORGE_DIAGNOSTICS_DIR";
 
     /// <summary>Test seam: sets or clears the profile folder.</summary>
     internal static void SetProfile(string? folder) =>

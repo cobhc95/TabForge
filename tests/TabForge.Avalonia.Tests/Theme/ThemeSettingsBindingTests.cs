@@ -91,6 +91,61 @@ public class ThemeSettingsBindingTests
         finally { Directory.Delete(folder, true); }
     }
 
+    // Each resource assignment makes Avalonia notify the whole element tree, so an appearance that changed nothing must assign nothing,
+    // and one that changed must leave exactly what a full rewrite leaves, in the window's own resources and the application's.
+    [AvaloniaFact]
+    public void AnEqualAppearanceAssignsNoResourceAndAChangedOneEqualsAFullRewrite()
+    {
+        var window = new Window();
+        var root = new LayoutTransformControl();
+        var app = Application.Current!;
+        AppearanceSettings Owner() => new() { Density = "Compact", UiScale = 0.7, FontSize = 13 };
+        ThemeSettingsBinding.ApplyWindow(window, root, Owner());
+        AssertFullRewrite(window, app, Owner());   // the first publish
+        var notices = 0;
+        EventHandler<ResourcesChangedEventArgs> count = (_, _) => notices++;
+        window.ResourcesChanged += count;
+        app.ResourcesChanged += count;
+        try
+        {
+            ThemeSettingsBinding.ApplyWindow(window, root, Owner());
+            Assert.Equal(0, notices);
+            AssertFullRewrite(window, app, Owner());
+            Action<AppearanceSettings>[] changes =
+            {
+                a => a.Density = "Spacious", a => a.FontSize = 15, a => a.UiScale = 1.2, a => a.ThemeMode = "Light",
+                a => { a.Density = "ExtraCompact"; a.FontSize = 11; }, a => { },
+            };
+            foreach (var change in changes)
+            {
+                var changed = Owner();
+                change(changed);
+                notices = 0;
+                ThemeSettingsBinding.ApplyWindow(window, root, changed);
+                AssertFullRewrite(window, app, changed);
+            }
+            Assert.True(notices > 0, "going back from another density assigned nothing");
+        }
+        finally
+        {
+            window.ResourcesChanged -= count;
+            app.ResourcesChanged -= count;
+        }
+    }
+
+    private static void AssertFullRewrite(Window window, Application app, AppearanceSettings appearance)
+    {
+        var full = new ResourceDictionary();   // an empty dictionary takes every key
+        TabForge.Avalonia.Metrics.UiDensityResources.Publish(full, appearance);
+        Assert.Equal(18, full.Count);
+        foreach (var (key, value) in full)
+        {
+            Assert.Equal(value, window.Resources[key]);
+            Assert.Equal(value, app.Resources[key]);
+        }
+        Assert.Equal(appearance.FontSize, window.Resources["ControlContentThemeFontSize"]);
+    }
+
     private static Window ShownWindow(AppearanceSettings appearance)
     {
         var window = new Window();
