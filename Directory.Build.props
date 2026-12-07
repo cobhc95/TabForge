@@ -30,7 +30,8 @@
          the same source build byte-identical binaries. -->
     <EnableSourceLink>false</EnableSourceLink>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
-    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)'))=/_/</PathMap>
+    <!-- The build folder (ArtifactsPath) sits beside the sources, so the PDB path each binary records (obj\...) is mapped too. -->
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)'))=/_/,$(ArtifactsPath)=/_build/</PathMap>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="PreRelease" Value="$(PreRelease)" />
