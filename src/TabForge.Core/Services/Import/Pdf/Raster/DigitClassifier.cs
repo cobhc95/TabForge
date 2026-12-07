@@ -150,11 +150,12 @@ internal sealed class DigitClassifier
     {
         var classifier = Load(ResourceName, Classes);
         classifier._net = DigitNet.Load();
+        classifier._markNet = DigitNet.LoadMarks();
         return classifier;
     }
 
     /// <summary>The trained network read with the templates (null: the templates read alone).</summary>
-    private DigitNet? _net;
+    private DigitNet? _net, _markNet;
 
     /// <summary>This classifier with another trained network, or none (null: the templates alone), for comparing the two.</summary>
     public DigitClassifier With(DigitNet? net)
@@ -169,11 +170,17 @@ internal sealed class DigitClassifier
     /// <summary>The trained network first, the templates as a check: the network's class when it is fairly sure (and it is a fret glyph), else the
     /// templates'; sure only when both name the same class and either is sure. A glyph the network calls no fret glyph, or one the two disagree
     /// on, is kept as the best guess and flagged. A class whose templates never have the glyph's hole count is not sure either.</summary>
-    public (char Class, float Score, float Margin) Classify(DigitFeatures f)
+    public (char Class, float Score, float Margin) Classify(DigitFeatures f) => Classify(f, _net);
+
+    /// <summary>A digit of notation (a time signature's, a tuplet's, a tempo's), read with the network for those (the fret network was trained on
+    /// tab staves only).</summary>
+    public (char Class, float Score, float Margin) ClassifyMark(DigitFeatures f) => Classify(f, _markNet);
+
+    private (char Class, float Score, float Margin) Classify(DigitFeatures f, DigitNet? net)
     {
         var read = ClassifyByTemplates(f);
-        if (_net is null) return read;
-        var p = _net.Probabilities(f);
+        if (net is null) return read;
+        var p = net.Probabilities(f);
         int top = 0, second = -1;
         for (var k = 1; k < p.Length; k++)
         {

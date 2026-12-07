@@ -21,7 +21,7 @@ namespace TabForge.Avalonia.Tests;
 //   staff as written or an octave down; other octaves only when the import says it moved the part). It is right in time when it also starts
 //   where the key's durations put it (per voice; tuplets and dots exact). A tied continuation (key "tie": "stop", an imported tied note)
 //   is not a new note and is left out on both sides. A bar with a wrong, missing or extra note that the import did not flag is an
-//   unflagged miss. Bars the key marks unreadable are left out; a key with no readable bar scores nothing (shown as such, never 100%);
+//   unflagged miss; the log lists every bar with a miss or a note out of time. Bars the key marks unreadable are left out; a key with no readable bar scores nothing (shown as such, never 100%);
 //   a refused import scores 0 of the key's notes; a key of kind "none" (no music) is right when the import reads no notes.
 // Does not own: importing the sheet or the report table (PdfSheetSampleTests) or writing the keys (keys/README.md, written by hand).
 // Tests: PdfSheetSampleTests (this is its helper).
@@ -177,11 +177,12 @@ internal static class PdfSheetKeys
                 if (pool.Remove(w.Value)) barRight++;
             if (oneVoice) pool.Clear();
             var timedPool = got.ToList();
+            var barLate = false;
             foreach (var w in want.Where(w => w.At is not null))
             {
                 timedOf++;
                 var hit = timedPool.FindIndex(g => g.Value == w.Value && g.At is { } at && Math.Abs(at - w.At!.Value) < Slack);
-                if (hit < 0) continue;
+                if (hit < 0) { barLate = true; continue; }
                 timed++;
                 timedPool.RemoveAt(hit);
             }
@@ -190,7 +191,7 @@ internal static class PdfSheetKeys
             extra += pool.Count;
             var told = flagged is null || flagged.Contains(number);
             if ((barRight < want.Count || pool.Count > 0) && !told) misses++;
-            if (log is not null && (barRight < want.Count || pool.Count > 0))
+            if (log is not null && (barRight < want.Count || pool.Count > 0 || barLate))
                 log.Add($"  bar {number - start + 1} (song bar {number}{(through > number ? $"-{through}" : "")}{(told ? ", flagged" : "")}): key {Show(want, pitched)}; "
                     + $"read {Show(got, pitched)}");
         }

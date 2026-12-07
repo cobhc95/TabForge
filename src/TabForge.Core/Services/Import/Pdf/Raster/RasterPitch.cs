@@ -63,7 +63,7 @@ internal static class RasterPitch
         // TabForge's own sharp is barely a spacing tall, a little less when its ink is faint: a mark under a spacing counts only as a sharp.
         var marks = blobs.Blobs.Where(b => b.Height >= 0.85 * sp && b.Height <= 3.8 * sp && b.Width >= 0.12 * sp && b.Width <= 1.5 * sp
             && b.Left > clefRight && !HoldsHead(b) && !InSignature(b)).Select(b => (Blob: b, Shape: Shape(blobs, b, sp)))
-            .Where(m => m.Blob.Height >= 1.0 * sp || m.Shape == '#').ToList();
+            .Where(m => (m.Blob.Height >= 1.0 * sp || m.Shape == '#') && m.Shape != 'o').ToList();
         var accidentals = marks.Where(a => a.Shape != '?').ToList();
         // An accidental-sized mark that is no sharp, flat or natural (faint ink, a hand-drawn sign): the notes it may belong to are unsure.
         var unread = marks.Where(a => a.Shape == '?').Select(a => a.Blob).ToList();
@@ -164,7 +164,7 @@ internal static class RasterPitch
         key > 0 ? (Array.IndexOf(SharpOrder(), letter) < key ? 1 : 0) : key < 0 ? (Array.IndexOf(FlatOrder(), letter) < -key ? -1 : 0) : 0;
 
     /// <summary>'#', 'b' or 'n' by the upright strokes of a patch (one: a flat, with its bowl at the lower right; two: a sharp, or a natural
-    /// whose left stroke stands higher than its right one at both ends), else '?'.</summary>
+    /// whose left stroke stands higher than its right one at both ends; 'o' when they close into a ring), else '?'.</summary>
     private static char Shape(RasterBlobs blobs, RasterBlob b, double sp)
     {
         var strokes = new List<(int Left, int Right, int Top, int Bottom)>();
@@ -197,6 +197,10 @@ internal static class RasterPitch
         }
         if (strokes.Count != 2) return '?';
         var (left, right) = (strokes[0], strokes[1]);
+        // A ring closed across its top and its foot (a fingering's 0 on the staff) is no sign: a sharp's and a natural's uprights stand clear there.
+        bool Closed(int y) => Enumerable.Range(left.Right + 1, right.Left - left.Right - 1).All(x => blobs.LabelAt(x, y) == b.Label);
+        var band = Math.Max(1, (int)(0.15 * b.Height));
+        if (Enumerable.Range(b.Top, band + 1).Any(Closed) && Enumerable.Range(b.Bottom - band, band + 1).Any(Closed)) return 'o';
         return right.Top - left.Top >= 0.12 * b.Height && right.Bottom - left.Bottom >= 0.12 * b.Height ? 'n' : '#';
     }
 

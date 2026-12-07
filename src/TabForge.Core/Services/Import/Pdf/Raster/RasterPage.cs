@@ -405,7 +405,13 @@ internal sealed class RasterPage
         {
             var bar = last.Where(p => v.X - p.Value.X <= 1.5 * tabSpacing && Math.Min(v.Bottom, p.Value.Bottom) - Math.Max(v.Top, p.Value.Top) > tabSpacing)
                 .Select(p => p.Key).DefaultIfEmpty(-1).Max();
-            if (bar >= 0) { last[bar] = v; continue; }
+            if (bar >= 0)
+            {
+                // A short stroke just before a bar line (a digit's upright, a stem in a coarse picture) gives way to the bar line itself.
+                if (kept[bar].Bottom - kept[bar].Top < 0.8 * (v.Bottom - v.Top)) kept[bar] = v;
+                last[bar] = v;
+                continue;
+            }
             kept.Add(v);
             last[kept.Count - 1] = v;
         }

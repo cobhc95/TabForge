@@ -4,7 +4,7 @@ namespace TabForge.Services.Import;
 internal readonly record struct RasterValue(double X, int Denominator, int Dots, int Tuplet, int Heads, bool Up = true)
 {
     /// <summary>The value's length in sixteenths (0 when it was not read).</summary>
-    public double Slots => Denominator > 0 ? 16.0 / Denominator * (Dots > 0 ? 1.5 : 1) * (Tuplet == 3 ? 2.0 / 3 : 1) : 0;
+    public double Slots => PdfBeat.Length(Denominator, Dots, Tuplet);
 }
 
 // Owns: what the picture reader found on one page, in the page points the PDF pipeline works in: each tab staff's frets and unknown

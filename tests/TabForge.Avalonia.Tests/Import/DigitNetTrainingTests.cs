@@ -13,10 +13,11 @@ namespace TabForge.Avalonia.Tests;
 
 // Owns: the trained digit network's trainer and its checks. Synthetic tab sheets are drawn from TabForge's own open fonts (Inter, JetBrains
 //   Mono): 0-9, X, ghost brackets and non-fret shapes (letters, signs, halves of digits) on six-line staves, each glyph turned up to 5 degrees,
-//   sheared, thickened or thinned and (for handwriting) elastically warped, the sheet shrunk so digits are 4 to 32 pixels tall, then blurred,
-//   speckled and saved as JPEG; the real page reader (RasterPageReader.Measure, RasterGlyphs) finds the glyphs, so the network learns the
-//   features it will be given. TABFORGE_TRAIN_DIGIT_NET (an output file) trains with the fixed seed and writes the weights as text lines for
-//   DigitNetWeights; without it the held-out handwriting-warp check runs.
+//   sheared, thickened or thinned and (for handwriting) elastically warped, the sheet shrunk so digits are 4 to 32 pixels tall (some small
+//   sheets made pure ink and paper, like a pixel font with its staff line through the digits), then blurred, speckled and saved as JPEG; the
+//   real page reader (RasterPageReader.Measure, RasterGlyphs) finds the glyphs, so the network learns the features it will be given.
+//   TABFORGE_TRAIN_DIGIT_NET (an output file) trains the 256-unit fret network with the fixed seed (about 6 minutes gathering glyphs and 16
+//   training) and writes the weights as text lines for DigitNetWeights.Text; without it the held-out handwriting-warp check runs.
 // Does not own: the network (DigitNet), the templates (PdfRasterTemplateTests) or whole pages (PdfPictureRobustnessTests).
 // Tests: DigitNetTrainingTests (this file).
 public sealed class DigitNetTrainingTests
@@ -191,6 +192,9 @@ public sealed class DigitNetTrainingTests
                     for (var dx = 0; dx < k; dx++) sum += big[(y * k + dy) * w + x * k + dx];
                 small[y * sw + x] = (byte)(sum / (k * k));
             }
+        // A small picture drawn without smoothing (a pixel font, its staff line struck straight through the digits): ink or paper, nothing between.
+        if (height <= 12 && r.NextDouble() < 0.3)
+            for (var i = 0; i < small.Length; i++) small[i] = small[i] < (ink + 255) / 2 ? ink : (byte)255;
         return (Degrade(new GreyImage(sw, sh, small), r), placed);
     }
 
@@ -280,9 +284,9 @@ public sealed class DigitNetTrainingTests
     }
 
     internal static (float[] W1, float[] B1, float[] W2, float[] B2) Train(List<(float[] X, int Y)> data, Random r, int epochs, Action<string> log,
-        string names = DigitNet.Classes)
+        string names = DigitNet.Classes, int hidden = DigitNet.Hidden)
     {
-        const int inputs = DigitNet.Inputs, hidden = DigitNet.Hidden;
+        const int inputs = DigitNet.Inputs;
         var outputs = names.Length;
         float[] Init(int n, int fanIn) => Enumerable.Range(0, n).Select(_ => (float)(Gauss(r) * Math.Sqrt(2.0 / fanIn))).ToArray();
         var parameters = new[] { Init(hidden * inputs, inputs), new float[hidden], Init(outputs * hidden, hidden), new float[outputs] };
@@ -344,10 +348,13 @@ public sealed class DigitNetTrainingTests
     {
         var path = Environment.GetEnvironmentVariable("TABFORGE_TRAIN_DIGIT_NET");
         if (string.IsNullOrEmpty(path)) return;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         var glyphs = Glyphs(Seed, 1300, 0.3);
+        _output.WriteLine($"glyphs gathered in {watch.Elapsed.TotalSeconds:0} s");
         _output.WriteLine($"{glyphs.Count} glyphs: {string.Join(" ", glyphs.GroupBy(g => g.Class).OrderBy(g => g.Key).Select(g => $"{g.Key}:{g.Count()}"))}");
         var data = glyphs.Select(g => (DigitNet.Input(g.Features), DigitNet.Classes.IndexOf(g.Class))).ToList();
-        var (w1, b1, w2, b2) = Train(data, new Random(Seed), 30, _output.WriteLine);
+        var (w1, b1, w2, b2) = Train(data, new Random(Seed), 30, _output.WriteLine, hidden: DigitNet.DigitHidden);
+        _output.WriteLine($"trained in {watch.Elapsed.TotalSeconds:0} s");
         var lines = DigitNet.Encode(w1, b1, w2, b2).ToList();
         File.WriteAllLines(path, lines.Select((l, i) => $"        \"{l}\"{(i == lines.Count - 1 ? ");" : ",")}"));
         var net = DigitNet.Decode(string.Concat(lines))!;
