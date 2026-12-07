@@ -18,7 +18,7 @@ namespace TabForge.Avalonia.Tests;
 
 /// <summary>
 /// Owns: the checks the dialog test classes share: switching the theme, saving a window's frame as a PNG under the temp folder, reading a
-/// resolved brush as a colour and the contrast of text over a surface.
+/// resolved brush as a colour and the contrast of text over a surface; running queued UI work to the end, or until a condition holds.
 /// Does not own: each dialog's expected structure and texts (its test class), the palette and the presenters.
 /// Tests: the dialog test classes that call it.
 /// </summary>
@@ -82,6 +82,22 @@ internal static class DialogTestKit
     public static void RunQueuedUiWork()
     {
         for (var pass = 0; pass < QueuedUiPasses; pass++) Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>
+    /// Runs queued UI work until <paramref name="done"/> holds or <paramref name="timeoutMs"/> passes: for UI work that resumes after a pool task
+    /// (an await on Task.Run), whose continuation is posted only when that task ends. True when <paramref name="done"/> held in time.
+    /// </summary>
+    public static bool RunQueuedUiWorkUntil(Func<bool> done, int timeoutMs)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            RunQueuedUiWork();
+            if (done()) return true;
+            if (watch.ElapsedMilliseconds >= timeoutMs) return false;
+            System.Threading.Thread.Sleep(5);
+        }
     }
 
     /// <summary>The colour a resolved brush paints; fails when the brush is missing or not solid.</summary>

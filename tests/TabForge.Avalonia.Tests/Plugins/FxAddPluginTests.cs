@@ -28,6 +28,9 @@ namespace TabForge.Avalonia.Tests;
 [Collection("PluginProbeSeam")]
 public class FxAddPluginTests
 {
+    /// <summary>How long an Add waits for its off-thread identify probe (the probe is faked, so this only bounds a loaded test machine).</summary>
+    private const int AddProbeCeilingMs = 10000;
+
     private static string TempPlugin(string extension = ".dll")
     {
         var folder = Path.Combine(Path.GetTempPath(), "tf-fx-addplugin", Guid.NewGuid().ToString("N"));
@@ -111,7 +114,9 @@ public class FxAddPluginTests
         {
             var (window, track, settings, _) = Open(new VstPluginInfo("Mystery", file, "VST2", "", ""));
             FxTestKit.PressButton(window, "AddButton");
-            DialogTestKit.RunQueuedUiWork();
+            // The identify probe runs on a pool thread (FxAddPlugin.SlotFor): the slot lands only when it is back, so wait for it rather than for one
+            // round of queued UI work. Under xunit v3 the other classes' tests share the thread pool, so the probe can still be running here.
+            DialogTestKit.RunQueuedUiWorkUntil(() => track.Rig.Plugins.Count > 0, AddProbeCeilingMs);
             var added = Assert.Single(track.Rig.Plugins);
             Assert.Equal((PluginSlotType.Instrument, "Probed Vendor"), (added.Type, added.Vendor));
             Assert.Contains(settings.Probed, k => string.Equals(k.Path, file, StringComparison.OrdinalIgnoreCase) && k.Role == "Instrument");
