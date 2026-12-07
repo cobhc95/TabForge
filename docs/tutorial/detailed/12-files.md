@@ -133,7 +133,7 @@ To print a song, export it as a PDF, open the PDF in a PDF viewer and print it f
 
 Exports write a copy of the song in another form. They never change the open song, and they never change whether it counts as saved. Each one is written safely, so a failed export does not leave half a file.
 
-**File > Export PDF…** writes the score of the selected track only. Click the track you want first. The pages use light paper and A4 size. Each page is a picture, so you cannot select or search the text in the PDF. Export again with another track selected to get that track's part.
+**File > Export PDF…** writes the score of the selected track only. Click the track you want first. The pages use light paper and A4 size. Each page is a picture, so you cannot select or search the text in the PDF. Export again with another track selected to get that track's part. With **Include the song** ticked, the PDF also carries a copy of the song: File > Import > PDF brings back its notes, tracks, names and sounds, but not plug-ins, audio clips, mixer settings or file paths.
 
 **File > Export MusicXML…** writes a `.musicxml` file for other notation programs. Each track becomes a part with a notation staff, plus a tab staff for fretted tracks. TabForge exports MusicXML but does not open it.
 

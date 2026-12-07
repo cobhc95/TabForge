@@ -1,6 +1,6 @@
 # TabForge 0.9.14
 
-**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, imports MIDI files, tab PDFs and pictures of tab, and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
+**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, imports MIDI files and printed music (tab and notation PDFs, scans, photos and pictures), and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
 
 [![TabForge with a drum plug-in](docs/media/screenshots/github-main.jpg)](docs/media/screenshots/github-main.jpg)
 
@@ -42,7 +42,8 @@ For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`Tab
 - **"Permission denied" in step 2** (TabForge 0.9.13 and older): run `sudo xattr -cr /Applications/TabForge.app` and type your Mac password when asked. Nothing appears while you type; press **Enter** at the end.
 - **If the `.dmg` itself won't open:** use the `.zip` instead, or run `xattr -cr ~/Downloads/TabForge-*-osx-arm64.dmg` first.
 - You need to do this once per version: an update downloaded later asks again.
-- **How far it has been tested:** each release is built and checked by opening and saving a Guitar Pro file on automated Apple Silicon machines. It has not been tested by hand on a real Mac, plug-in support is not confirmed and Intel Macs are not supported. Please report what you find.
+- **On a Mac:** Cmd takes the place of Ctrl in every shortcut (Cmd+S saves) and menus show ⌘. Songs open from Finder or by dropping them on the Dock icon, and Preferences is ⌘, in the TabForge menu.
+- **How far it has been tested:** each release is built and checked by opening and saving a Guitar Pro file on automated Apple Silicon machines. It has not been tested by hand on a real Mac, VST3 plug-ins cannot load there yet, other plug-in support is not confirmed and Intel Macs are not supported. Please report what you find.
 
 ### See it in action
 
@@ -60,15 +61,16 @@ For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`Tab
 
 0.9.14 is a stable release. ✨
 
-- **Import tab PDFs and pictures:** File > Import > PDF or picture… turns Guitar Pro tab PDFs, picture PDFs (scans, TabForge exports) and PNG or JPEG pictures into songs, with frets, rhythm, tuning and tempo; drum tabs become drum tracks. Pick several files at once and choose each track's name, sound and place, in a new song or the open one. Bars it is unsure about are listed for you to check.
+- **Import printed music:** File > Import > PDF or picture… turns tab and notation into songs: PDFs from Guitar Pro or any other program, scans, photos, PNG, JPEG, GIF and SVG pictures, even handwriting and old letter tablature, with frets, rhythm, tuning and tempo; notation-only sheets are fingered for you and drum tabs become drum tracks. Pick several files at once and choose each track's name, sound and place, in a new song or the open one. Bars it is unsure about are flagged for you to check: printed music reads best (about 77% of notes right on 61 public sample sheets), scans and handwriting less well.
 - **MIDI import options:** File > Import > MIDI… and the Import MIDI question pick playable fingerings over the whole phrase and detect the tuning (drop tunings, 7 and 8 strings, 5-string bass) by default.
-- **Export PDF window:** choose the current track, a band score or separate parts, one file or one per track, and the page size. The song goes inside the PDF, so TabForge can open it back exactly.
+- **Export PDF window:** choose the current track, a band score or separate parts, one file or one per track, and the page size. The song goes inside the PDF, so importing it brings back the notes, tracks, names and sounds (not plug-ins, audio or mixer settings).
 - **Track sliders on every song:** volume and pan sliders now work on songs that change the level along the way (Mix Tables, MIDI volume and pan). A change plays as a share of the track's level, so moving a slider moves the whole track. Prefer Guitar Pro 5's way? Settings > Playback > Mixer > "Mix changes".
 - **FLAC clips play from the right place:** a FLAC clip, or a split piece of one, plays from the playhead instead of from the start of the file. FLAC, M4A and WMA clips land on the exact sample.
 - **Clearer tuning label:** "Tuning D standard [1 step down]" with the strings low to high, instead of a block of "1 = D4" lines.
 - **Slides on the fretboard:** the dot moves to the fret a slide lands on, and whammy, feedback harmonic, pick slide and slide in/out get their own labels. Dead notes show as an X.
 - **Lighter and calmer:** less memory, fewer wake-ups when idle, and two new options: Playhead smoothness and Pause the audio stream when idle.
-- **macOS:** the package is signed (ad hoc), its files can be unlocked without `sudo`, and FLAC and M4A are read with macOS's own decoder. See [macOS packages](#macos-packages-experimental) for the first-launch steps.
+- **UI scale everywhere:** TabForge moves to Avalonia 12, and menus, drop-downs, pop-ups and tooltips now follow the UI scale like their windows.
+- **macOS:** Cmd shortcuts with ⌘ labels, songs open from Finder and the Dock, About and Preferences in the app menu, .gpx and .tg in Open With, and an Applications link in the disk image. The package is signed (ad hoc), its files can be unlocked without `sudo`, and FLAC and M4A are read with macOS's own decoder. See [macOS packages](#macos-packages-experimental) for the first-launch steps.
 
 <table><tr><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-pdf.png"><img src="docs/media/screenshots/0.9.14/import-pdf.png" alt="The Import PDF window: two PDFs, each track with its name, sound and place" width="215"></a><br><b>Import PDF</b><br>Several PDFs or pictures at once; each track gets a name, a sound and a place.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-midi.png"><img src="docs/media/screenshots/0.9.14/import-midi.png" alt="The Import MIDI question with the Strings and frets and Tuning choices" width="215"></a><br><b>Import MIDI</b><br>Playable fingering and detected tuning by default.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/export-pdf.png"><img src="docs/media/screenshots/0.9.14/export-pdf.png" alt="The Export PDF window with Include the song ticked" width="215"></a><br><b>Export PDF</b><br>Band score or parts, page size, and the song inside the PDF.</td></tr></table>
 
@@ -300,6 +302,7 @@ Each plug-in or container can be set to play only for a chosen driver type (ASIO
 - **A real-looking fretboard:** layered wood, true fret spacing, drawn wound strings, material inlays, full and partial capos, scale highlights and a left-handed mode.
 - **Band view and Keyboard mode:** every track on its own instrument following playback, or falling notes with play-along scoring and *Wait for me*.
 - **Live input:** one button plays a guitar or MIDI keyboard through an FX chain, with no track and no recording.
+- **Import from paper:** tab and notation PDFs, scans, photos and pictures become songs you can edit and play, with the unsure bars flagged.
 - **Video from the score:** export a self-playing MP4, or record the score with the sound you hear.
 - **Effects included, plug-ins welcome:** six built-in effects, plus VST2, VST3 and CLAP. 32-bit VST2 and VST3 plug-ins work too, through a helper process.
 - **MIDI processing before every plug-in:** arpeggiator, step sequencer, humaniser, drum trigger and more, with articulation maps for sample libraries.
@@ -662,7 +665,7 @@ Add instruments and effects from the Add plug-in window. Plug-in folders are add
 
 Turn CLAP on with *Also list CLAP plug-ins (new)* in Settings > Audio & Plug-ins.
 
-On macOS (experimental) the built-in effects are included; third-party plug-ins have not been confirmed there yet.
+On macOS (experimental) the built-in effects are included; VST3 plug-ins cannot load there yet, and other third-party plug-ins have not been confirmed.
 
 - **32-bit plug-ins:** they load through a small helper process beside `TabForge.exe`, with audio, MIDI input, parameters, state and their own editor. If one crashes, TabForge writes a short report and switches it off. The rest of your session carries on.
 - **Crash protection:** plug-ins run in an audio engine process that starts only when a track uses them. *Run each plug-in separately* in Settings isolates each one, at a little more CPU and memory. The exception is a faulty native 64-bit VST2 plug-in, which can still end the audio engine.
@@ -700,7 +703,7 @@ This is experimental. The audio route has been measured on automated test machin
 | TabForge project (`.tforge`) | ✔ | ✔ |
 | TuxGuitar file (`.tg`) | ✔ | ✔ |
 | Standard MIDI (`.mid`) | ✔ | export |
-| Tab PDF, PNG or JPEG picture | File > Import > PDF or picture… | |
+| Tab or notation as PDF, PNG, JPEG, GIF or SVG | File > Import > PDF or picture… | |
 | ASCII tab (`.txt`), PDF, MusicXML (`.musicxml`) | | export |
 | Audio (WAV, MP3) and video (MP4) | | export |
 
@@ -708,7 +711,7 @@ This is experimental. The audio route has been measured on automated test machin
 - **Recording** covers the score, Band view, the whole window, or score with instrument. A red REC time shows in the status bar; stopping saves the file in Videos\TabForge.
 - Score-only export is about twice as fast, and the progress bar shows the phase and time left.
 - **PDF** gives engraved notation and tab on white pages. The Export PDF window picks the current track, a band score of several tracks or each track as its own part, one file or one file per track, and the page size. **Print** and **Print preview** are in the File menu.
-- **PDF and picture import:** File > Import > PDF or picture… reads tab PDFs made by Guitar Pro (frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes), PDFs made of page pictures and PNG or JPEG pictures (frets, rhythm, tuning, tempo, time signatures, drum tabs), and TabForge's own PDFs exactly. Several files can be chosen; a window then sets each track's name, sound and place. Bars it is unsure about are listed in the import notice.
+- **PDF and picture import:** File > Import > PDF or picture… reads tab and notation: Guitar Pro tab PDFs (frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes), typeset PDFs from other programs, PDFs made of page pictures, and PNG, JPEG, GIF and SVG pictures (frets or pitches, rhythm, tuning, capo, tempo, time signatures, drum tabs). Scans and photos are cleaned and straightened first, and curved handwritten staves and old letter tablature are read too. On 61 public sample sheets 59 import (the other 2 have no music), about 77% of the notes come out right and about 67% right and in time; printed notation reads best, and every bar it is unsure about is flagged in the import notice. A TabForge PDF with the song inside brings back that song's notes, tracks, names and sounds. Several files can be chosen; a window then sets each track's name, sound and place.
 - **MIDI:** opening a MIDI file asks whether to make tab and notation tracks or MIDI tracks. File > Export > MIDI picks the tracks and range, plays the song through each track's MIDI processors, and can apply articulation maps.
 
 <details><summary>More details</summary>

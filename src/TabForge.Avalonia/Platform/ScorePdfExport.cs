@@ -163,8 +163,8 @@ public static partial class ScorePdfExport
 
     /// <summary>
     /// The song's music to attach as a .tforge file (a stripped copy, <see cref="SharedSong"/>: no plug-ins, audio or file paths; the open song is
-    /// not changed), so File > Import > PDF opens it exactly (the pages are pictures). A song over the project size limit is left out: the PDF
-    /// itself still matters more than the attachment (null).
+    /// not changed), so File > Import > PDF brings back its notes, tracks, names and sounds (the pages are pictures; plug-ins, audio clips, mixer
+    /// and paths stay out). A song over the project size limit is left out: the PDF itself still matters more than the attachment (null).
     /// </summary>
     private static (byte[] Bytes, string Name)? SongAttachment(SongProject song)
     {
