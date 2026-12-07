@@ -76,14 +76,17 @@ public sealed class TrackSelectionFollowUpTests
         var dir = Directory.CreateTempSubdirectory("store-ceiling");
         try
         {
-            using var store = AppSettingsStore.Open(Path.Combine(dir.FullName, "settings.json"), TimeSpan.FromMilliseconds(300));
+            var path = Path.Combine(dir.FullName, "settings.json");
+            using var store = AppSettingsStore.Open(path, TimeSpan.FromMilliseconds(300));
             store.MaxPendingDelay = TimeSpan.FromMilliseconds(500);
+            var before = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : DateTime.MinValue;
+            // The file itself is watched: "nothing pending" between two changes 50 ms apart is missed when a busy machine writes slowly.
             var written = false;
             for (var i = 0; i < 40 && !written; i++)
             {
                 store.MarkChanged(null, notifyObservers: false);   // a resize step: the 300 ms debounce restarts every 50 ms and would never fire
                 Thread.Sleep(50);
-                written = !store.HasPendingSave;
+                written = File.Exists(path) && File.GetLastWriteTimeUtc(path) > before;
             }
             Assert.True(written);
         }
