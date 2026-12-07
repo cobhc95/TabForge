@@ -12,6 +12,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Presenters;
@@ -58,7 +59,7 @@ public sealed class BandCardFitTests
     private static void Shot(MainWindow main, string name)
     {
         using var frame = main.CaptureRenderedFrame();
-        frame!.Save(Path.Combine(DialogTestKit.RenderDirectory(nameof(BandCardFitTests)), name + ".png"));
+        frame!.Save(Path.Combine(DialogTestKit.RenderDirectory(nameof(BandCardFitTests)), name + ".png"), PngBitmapEncoderOptions.Default);
     }
 
     /// <summary>The cards end inside the view and leave under the last card at most <see cref="MaxLeftover"/>, never a block.</summary>

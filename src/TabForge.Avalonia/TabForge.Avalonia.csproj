@@ -29,9 +29,9 @@
     <ProjectReference Include="..\TabForge.AudioEngine\TabForge.AudioEngine.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="11.3.20" />
-    <PackageReference Include="Avalonia.Desktop" Version="11.3.20" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.20" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <ProjectReference Include="..\TabForge.Core\TabForge.Core.csproj" />
     <!-- Inter and JetBrains Mono (SIL OFL): the optional bundled interface fonts, loaded from the app resources. -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
@@ -67,8 +67,10 @@
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)' == 'Microsoft.DiaSymReader.Native.amd64'" />
       <!-- Unused runtime debug/dump, standalone GC, and HTTP/3 binaries (~5.67 MB): not needed by the shipped app. -->
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.Filename)').StartsWith('mscordaccore')) Or '%(ResolvedFileToPublish.Filename)' == 'mscordbi' Or '%(ResolvedFileToPublish.Filename)' == 'createdump' Or '%(ResolvedFileToPublish.Filename)' == 'clrgc' Or '%(ResolvedFileToPublish.Filename)' == 'clrgcexp' Or '%(ResolvedFileToPublish.Filename)' == 'msquic'" />
-      <!-- Non-Windows Avalonia backends (~2.52 MB) pulled by Avalonia.Desktop are never loaded on net10.0-windows. -->
-      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'$(TargetFramework)' == 'net10.0-windows' And ('%(ResolvedFileToPublish.Filename)' == 'Avalonia.X11' Or '%(ResolvedFileToPublish.Filename)' == 'Avalonia.Native' Or '%(ResolvedFileToPublish.Filename)' == 'Avalonia.FreeDesktop' Or '%(ResolvedFileToPublish.Filename)' == 'Tmds.DBus.Protocol')" />
+      <!-- Non-Windows Avalonia backends (~4.2 MB, with Avalonia 12's Linux accessibility AtSpi) pulled by Avalonia.Desktop are never loaded on net10.0-windows. -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'$(TargetFramework)' == 'net10.0-windows' And ('%(ResolvedFileToPublish.Filename)' == 'Avalonia.X11'
+          Or '%(ResolvedFileToPublish.Filename)' == 'Avalonia.Native' Or '%(ResolvedFileToPublish.Filename)' == 'Avalonia.FreeDesktop'
+          Or '%(ResolvedFileToPublish.Filename)' == 'Avalonia.FreeDesktop.AtSpi' Or '%(ResolvedFileToPublish.Filename)' == 'Tmds.DBus.Protocol')" />
     </ItemGroup>
   </Target>
   <ItemGroup>

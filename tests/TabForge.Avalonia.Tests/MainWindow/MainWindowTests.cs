@@ -12,7 +12,7 @@ namespace TabForge.Avalonia.Tests;
 public static class TestAppBuilder
 {
     // Spacing is Comfortable (factor 1.0) for the tests: the layout numbers are written for it; Compact is the product default and a test that needs it sets it explicitly.
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSkia().UseHarfBuzz().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
         .AfterSetup(_ => TabForge.Avalonia.Metrics.UiDensityResources.Publish(global::Avalonia.Application.Current!.Resources, new TabForge.Services.Settings.AppearanceSettings { Density = "Comfortable" }))
         .AfterSetup(_ => { TestRunProbe.CountSetup(); TestRunProbe.Watch(); TestWindowJanitorAttribute.Watch(); });
 }

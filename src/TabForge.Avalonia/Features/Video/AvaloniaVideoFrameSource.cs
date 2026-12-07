@@ -86,7 +86,7 @@ internal sealed class AvaloniaVideoFrameSource : IVideoFrameSource
         }
         using (var locked = _readback.Lock())
         {
-            _target.CopyPixels(locked, AlphaFormat.Premul);
+            _target.CopyPixels(locked);
             var row = _spec.Width * BytesPerPixel;
             for (var y = 0; y < _spec.Height; y++) Marshal.Copy(locked.Address + y * locked.RowBytes, _pixels, y * row, row);
         }

@@ -101,6 +101,9 @@ public static partial class AvaloniaFormControlStyles
         foreach (var state in PresenterFillStates) styles.Add(PresenterWithoutFill(state));
         // A list row paints its fill on the template's border too: Fluent's own state fill on the presenter would darken the label box a second time.
         foreach (var state in new[] { ":pointerover", ":pressed", ":disabled", ":selected" }) styles.Add(PresenterWithoutFill(state, listRow: true));
+        // Every popup (tooltips, flyouts, plain context menus and popups) opens in its own top-level outside the window's UI-scale root:
+        // it takes the placement target's transform, so it is drawn at the window's UI scale like the menus and combo dropdowns.
+        styles.Add(new Style(x => x.OfType<Popup>()) { Setters = { new Setter(Popup.InheritsTransformProperty, true) } });
         return styles;
     }
 

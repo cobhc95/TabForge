@@ -158,7 +158,7 @@ internal static class FxTestKit
     {
         global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         // A box inside the Options popup is not in the window while the popup is closed: its click is the tick it makes.
-        if (control is CheckBox inPopup && control.GetVisualRoot() is null)
+        if (control is CheckBox inPopup && control.GetPresentationSource() is null)
         {
             inPopup.IsChecked = !inPopup.IsChecked;
             global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();

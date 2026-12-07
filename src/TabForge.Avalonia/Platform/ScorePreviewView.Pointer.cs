@@ -46,7 +46,7 @@ public sealed partial class ScorePreviewView
         _input.Exited();
     }
 
-    protected override void OnGotFocus(GotFocusEventArgs e)
+    protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
         Focused?.Invoke();

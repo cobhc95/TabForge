@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Styling;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
@@ -94,7 +95,7 @@ public class TrackRowControlsTests
         Assert.Equal(598, TrackRowCells.TotalWidth);   // 532 before the per-track meter
         var dir = DialogTestKit.RenderDirectory(nameof(TrackRowControlsTests));
         using var frame = w.CaptureRenderedFrame();
-        frame!.Save(Path.Combine(dir, light ? "track-rows-light.png" : "track-rows-dark.png"));
+        frame!.Save(Path.Combine(dir, light ? "track-rows-light.png" : "track-rows-dark.png"), PngBitmapEncoderOptions.Default);
         w.Close();
     }
 }

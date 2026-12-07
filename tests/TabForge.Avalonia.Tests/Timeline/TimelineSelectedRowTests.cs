@@ -1,4 +1,5 @@
 using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Presets;
 using Xunit;
@@ -61,7 +62,7 @@ public class TimelineSelectedRowTests
         using var bitmap = new global::Avalonia.Media.Imaging.RenderTargetBitmap(new global::Avalonia.PixelSize(600, 300), new global::Avalonia.Vector(96, 96));
         bitmap.Render(view);
         using var stream = new System.IO.MemoryStream();
-        bitmap.Save(stream);
+        bitmap.Save(stream, PngBitmapEncoderOptions.Default);
         return stream.ToArray();
     }
 }

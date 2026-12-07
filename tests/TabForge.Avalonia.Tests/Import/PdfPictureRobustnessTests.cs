@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
 using SkiaSharp;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
@@ -12,7 +13,6 @@ using TabForge.Presenters;
 using TabForge.Services.Import;
 using TabForge.Services.Settings;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -60,7 +60,7 @@ public sealed class PdfPictureRobustnessTests
             PixelsPerPoint);
         using var page = preview.FirstPage ?? throw new InvalidOperationException(preview.Problem ?? "no preview");
         using var stream = new MemoryStream();
-        page.Save(stream);
+        page.Save(stream, PngBitmapEncoderOptions.Default);
         return SKBitmap.Decode(stream.ToArray());
     }
 
@@ -73,11 +73,15 @@ public sealed class PdfPictureRobustnessTests
         return bitmap;
     }
 
+    // SkiaSharp 3 moved sampling off the paint: high quality is the cubic (Mitchell) sampling the old High filter quality maps to.
+    private static readonly SKSamplingOptions HighQuality = new(SKCubicResampler.Mitchell);
+
     private static SKBitmap Rotated(SKBitmap page, float degrees) => Drawn(page.Width, page.Height, c =>
     {
-        using var paint = new SKPaint { FilterQuality = SKFilterQuality.High, IsAntialias = true };
+        using var paint = new SKPaint { IsAntialias = true };
+        using var image = SKImage.FromBitmap(page);
         c.RotateDegrees(degrees, page.Width / 2f, page.Height / 2f);
-        c.DrawBitmap(page, 0, 0, paint);
+        c.DrawImage(image, 0, 0, HighQuality, paint);
     });
 
     private static SKBitmap Blurred(SKBitmap page, float sigma) => Drawn(page.Width, page.Height, c =>
@@ -87,7 +91,7 @@ public sealed class PdfPictureRobustnessTests
     });
 
     private static SKBitmap Resized(SKBitmap page, double factor) =>
-        page.Resize(new SKImageInfo((int)(page.Width * factor), (int)(page.Height * factor), SKColorType.Rgba8888, SKAlphaType.Premul), SKFilterQuality.High);
+        page.Resize(new SKImageInfo((int)(page.Width * factor), (int)(page.Height * factor), SKColorType.Rgba8888, SKAlphaType.Premul), HighQuality);
 
     /// <summary>Every pixel's grey passed through <paramref name="change"/> (x, y, grey) and written back as grey.</summary>
     private static SKBitmap Regreyed(SKBitmap page, Func<int, int, double, double> change)
@@ -158,12 +162,13 @@ public sealed class PdfPictureRobustnessTests
         var photo = Drawn(w, h, c =>
         {
             c.Clear(new SKColor(40, 48, 90));
-            using var paint = new SKPaint { FilterQuality = SKFilterQuality.High, IsAntialias = true };
+            using var paint = new SKPaint { IsAntialias = true };
+            using var image = SKImage.FromBitmap(lit);
             c.Translate(w / 6f, h / 10f);
             c.RotateDegrees(2);
             var perspective = new SKMatrix { ScaleX = 1, ScaleY = 1, Persp1 = 0.00004f, Persp2 = 1 };
-            c.Concat(ref perspective);
-            c.DrawBitmap(lit, 0, 0, paint);
+            c.Concat(in perspective);
+            c.DrawImage(image, 0, 0, HighQuality, paint);
         });
         lit.Dispose();
         return photo;

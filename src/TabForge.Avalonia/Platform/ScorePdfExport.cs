@@ -198,7 +198,7 @@ public static partial class ScorePdfExport
         });
         using var readback = new WriteableBitmap(canvas.PixelSize, canvas.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
         using var locked = readback.Lock();
-        canvas.CopyPixels(locked, AlphaFormat.Premul);
+        canvas.CopyPixels(locked);
         return BgraToRgb(locked, widthPixels, heightPixels);
     }
 

@@ -52,7 +52,7 @@ public sealed partial class ScalePanel
     {
         _search ??= new ScaleSearch();
         _histogram = _host.Histogram;
-        var box = new TextBox { Name = "ScaleSearchBox", Watermark = SearchHint, Text = _query }.WithMargin(ScalePopupLayout.LinkRowMargin);
+        var box = new TextBox { Name = "ScaleSearchBox", PlaceholderText = SearchHint, Text = _query }.WithMargin(ScalePopupLayout.LinkRowMargin);
         AutomationProperties.SetName(box, SearchHint);
         _searchBox = box;
         _count = TransportPopupFrame.Helper("");

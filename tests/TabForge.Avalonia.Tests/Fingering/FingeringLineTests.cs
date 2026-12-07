@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Linq;
 using TabForge.Services.Fingering;
 using Xunit;
-using Xunit.Abstractions;
 using static TabForge.Avalonia.Tests.FingeringTestEvents;
 
 namespace TabForge.Avalonia.Tests;

@@ -33,7 +33,7 @@ public class AvaloniaDrawContextTests
             draw.DrawText(draw.Text("Ab", "Arial", 12, Red, 1), 5, 80);
         }
         var path = Path.Combine(Path.GetTempPath(), $"tf-avalonia-draw-{Guid.NewGuid():N}.png");
-        bitmap.Save(path);
+        bitmap.Save(path, PngBitmapEncoderOptions.Default);
 
         Assert.Equal(Red, Pixel(bitmap, 50, 10));
         Assert.Equal(Blue, Pixel(bitmap, 30, 50));
@@ -87,7 +87,7 @@ public class AvaloniaDrawContextTests
         using (var dc = bitmap.CreateDrawingContext()) render(dc);
         using var wb = new WriteableBitmap(bitmap.PixelSize, bitmap.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
         using var fb = wb.Lock();
-        bitmap.CopyPixels(fb, AlphaFormat.Premul);
+        bitmap.CopyPixels(fb);
         var bytes = new byte[fb.RowBytes * fb.Size.Height];
         System.Runtime.InteropServices.Marshal.Copy(fb.Address, bytes, 0, bytes.Length);
         return bytes;
@@ -97,7 +97,7 @@ public class AvaloniaDrawContextTests
     {
         using var wb = new WriteableBitmap(bitmap.PixelSize, bitmap.Dpi, PixelFormat.Bgra8888, AlphaFormat.Premul);
         using var fb = wb.Lock();
-        bitmap.CopyPixels(fb, AlphaFormat.Premul);
+        bitmap.CopyPixels(fb);
         var bytes = new byte[4];
         System.Runtime.InteropServices.Marshal.Copy(fb.Address + y * fb.RowBytes + x * 4, bytes, 0, 4);
         return new UiColor(bytes[3], bytes[2], bytes[1], bytes[0]);

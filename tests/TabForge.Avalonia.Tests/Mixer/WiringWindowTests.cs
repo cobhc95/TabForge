@@ -10,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Models;
@@ -108,7 +109,7 @@ public sealed class WiringWindowTests
         var (window, _, _, _) = Open(light);
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.");
         var path = DialogTestKit.RenderPath(nameof(WiringWindowTests), fileName);
-        frame.Save(path);
+        frame.Save(path, PngBitmapEncoderOptions.Default);
         Assert.True(new FileInfo(path).Length > 0);
         Assert.Equal(fileName, Path.GetFileName(path));
 

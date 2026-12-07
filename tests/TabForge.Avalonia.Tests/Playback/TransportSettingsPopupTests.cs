@@ -93,7 +93,7 @@ public class TransportSettingsPopupTests
     }
 
     // Real pointer events in the real main window (the menus no longer hold Metronome and Count-in: the button is the toggle): a left click toggles the setting (and the lit state follows), a right click opens the button's own
-    // popup above it (a Popup in the overlay layer, never a Window), a press outside closes it, and its switch matches the button.
+    // popup above it (a Popup under the window's root, never a Window), a press outside closes it, and its switch matches the button.
     [AvaloniaTheory]
     [InlineData(MainWindowTransportToggles.MetronomeButtonName, MainWindowTransportToggles.MetronomeId)]
     [InlineData(MainWindowTransportToggles.CountInButtonName, MainWindowTransportToggles.CountInId)]
@@ -105,8 +105,8 @@ public class TransportSettingsPopupTests
         main.UpdateLayout();
         var button = main.GetLogicalDescendants().OfType<TransportBarView.TransportButton>().First(b => b.Item.Name == buttonName);
         Assert.True(button.IsEnabled, buttonName + " is not enabled.");
-        var windowsBefore = ((IClassicDesktopStyleApplicationLifetime?)Application.Current?.ApplicationLifetime)?.Windows.Count;
-        var overlay = OverlayLayer.GetOverlayLayer(main)!;
+        var windowsBefore = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.Count;
+        var overlay = main.GetPresentationSource()!.RootVisual!;   // Avalonia 12 hosts a headless popup in its own layer under the window's root
         bool? before = menuId is null ? null : Toggled(main, menuId);
         ClickButton(main, button, MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
@@ -123,7 +123,7 @@ public class TransportSettingsPopupTests
         var closeButton = overlay.GetVisualDescendants().OfType<Button>().First(close => Equals(close.Content, "×"));
         Assert.True(closeButton.PointToScreen(new Point(0, closeButton.Bounds.Height)).Y <= button.PointToScreen(new Point(0, 0)).Y, "The popup is not above its button.");
         if (menuId is not null) Assert.Equal(Toggled(main, menuId), power.IsChecked);
-        Assert.Equal(windowsBefore, ((IClassicDesktopStyleApplicationLifetime?)Application.Current?.ApplicationLifetime)?.Windows.Count);
+        Assert.Equal(windowsBefore, (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.Count);
         main.MouseDown(new Point(main.Bounds.Width / 2, main.Bounds.Height / 2), MouseButton.Left);
         main.MouseUp(new Point(main.Bounds.Width / 2, main.Bounds.Height / 2), MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
@@ -302,6 +302,6 @@ public class TransportSettingsPopupTests
         var size = new PixelSize((int)Math.Ceiling(panel.Bounds.Width), (int)Math.Ceiling(panel.Bounds.Height));
         using var bitmap = new RenderTargetBitmap(size);
         bitmap.Render(panel);
-        bitmap.Save(Path.Combine(CaptureFolder, name));
+        bitmap.Save(Path.Combine(CaptureFolder, name), PngBitmapEncoderOptions.Default);
     }
 }

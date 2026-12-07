@@ -26,7 +26,7 @@ public sealed class FxParameterPanel : DockPanel
 {
     private readonly FxParameterModel _model;
     private readonly Action<uint, double> _apply;
-    private readonly TextBox _search = new() { Watermark = "Search parameters", Width = ChromeMetrics.ParamSearchWidth, Name = "ParameterSearch" };
+    private readonly TextBox _search = new() { PlaceholderText = "Search parameters", Width = ChromeMetrics.ParamSearchWidth, Name = "ParameterSearch" };
     private readonly Button _undo = Look(new Button { Content = "Undo", Name = "ParameterUndo", IsEnabled = false });
     private readonly Button _redo = Look(new Button { Content = "Redo", Name = "ParameterRedo", IsEnabled = false });
     private readonly TextBlock _count = new() { VerticalAlignment = VerticalAlignment.Center, Name = "ParameterCount", [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("TextMuted") };

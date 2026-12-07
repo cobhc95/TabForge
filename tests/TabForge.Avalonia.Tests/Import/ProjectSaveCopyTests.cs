@@ -5,7 +5,6 @@ using TabForge.Presets;
 using TabForge.Presets.FullDemoSong;
 using TabForge.Services.Project;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

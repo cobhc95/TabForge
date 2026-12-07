@@ -6,7 +6,6 @@ using System.Threading;
 using TabForge.Playback;
 using TabForge.Presets.FullDemoSong;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

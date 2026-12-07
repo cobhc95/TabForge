@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -9,7 +10,6 @@ using TabForge.Services.Files;
 using TabForge.Services.Import;
 using TabForge.Services.Music;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -130,7 +130,7 @@ public sealed class PdfImportTests
 
     private sealed class PdfSampleFactAttribute : FactAttribute
     {
-        public PdfSampleFactAttribute()
+        public PdfSampleFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
         {
             if (Environment.GetEnvironmentVariable("TABFORGE_PDF_SAMPLE") is not { Length: > 0 } path || !File.Exists(path))
                 Skip = "TABFORGE_PDF_SAMPLE is not set (the owner's Guitar Pro PDF is not in the repo)";

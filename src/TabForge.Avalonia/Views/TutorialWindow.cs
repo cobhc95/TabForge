@@ -42,7 +42,7 @@ public sealed class TutorialWindow : Window
     private readonly Button _next = new() { Name = "Next", Content = "Next chapter ›" };
     private readonly Button _exportPdf = new() { Name = "ExportPdf", Content = "Export PDF…" };
     private readonly Button _clearSearch = new() { Name = "ClearSearch", Content = "✕" };
-    private readonly TextBox _search = new() { Name = "Search", Watermark = $"Search the guide ({FixedKeys.Find})", MinWidth = 220 };
+    private readonly TextBox _search = new() { Name = "Search", PlaceholderText = $"Search the guide ({FixedKeys.Find})", MinWidth = 220 };
     private readonly ListBox _contents = new() { Name = "Contents", MinHeight = 200 };
     private readonly ListBox _results = new() { Name = "Results", MinHeight = 200, IsVisible = false };
     private readonly TextBlock _noResults = ToolWindowParts.Small("Nothing matches that search.");

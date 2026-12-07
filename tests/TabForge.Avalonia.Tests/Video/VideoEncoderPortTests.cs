@@ -5,7 +5,6 @@ using System.Linq;
 using TabForge.Features.Video;
 using TabForge.Audio.Contracts.Platform;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

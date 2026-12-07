@@ -50,7 +50,7 @@ public class PopupItemHoverTests
             Dispatcher.UIThread.RunJobs();
             var popup = combo.GetVisualDescendants().OfType<global::Avalonia.Controls.Primitives.Popup>().Single();
             var item = popup.Child!.GetVisualDescendants().OfType<ComboBoxItem>().ElementAt(1);
-            var top = (TopLevel)item.GetVisualRoot()!;
+            var top = TopLevel.GetTopLevel(item)!;
             top.MouseMove(item.TranslatePoint(new Point(item.Bounds.Width / 2, item.Bounds.Height / 2), top)!.Value);
             Dispatcher.UIThread.RunJobs();
             var body = item.GetVisualDescendants().OfType<Border>().First(b => b.Name == "bd");
@@ -76,7 +76,7 @@ public class PopupItemHoverTests
             Dispatcher.UIThread.RunJobs();
             var popup = sub.GetVisualDescendants().OfType<global::Avalonia.Controls.Primitives.Popup>().Single();
             var item = popup.Child!.GetVisualDescendants().OfType<MenuItem>().Single(m => m.Header as string == "Leaf");
-            var top = (TopLevel)item.GetVisualRoot()!;
+            var top = TopLevel.GetTopLevel(item)!;
             top.MouseMove(item.TranslatePoint(new Point(item.Bounds.Width / 2, item.Bounds.Height / 2), top)!.Value);
             Dispatcher.UIThread.RunJobs();
             var body = item.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_LayoutRoot");
@@ -99,7 +99,7 @@ public class PopupItemHoverTests
             var row = list.GetVisualDescendants().OfType<ListBoxItem>().First();
             var body = row.GetVisualDescendants().OfType<Border>().First(b => b.Name == "bd");
             var selected = Assert.IsAssignableFrom<ISolidColorBrush>(body.Background).Color;
-            var top = (TopLevel)row.GetVisualRoot()!;
+            var top = TopLevel.GetTopLevel(row)!;
             top.MouseMove(row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), top)!.Value);
             Dispatcher.UIThread.RunJobs();
             var hovered = Assert.IsAssignableFrom<ISolidColorBrush>(body.Background).Color;
@@ -126,7 +126,7 @@ public class PopupItemHoverTests
             global::Avalonia.Controls.Presenters.ContentPresenter Presenter() => item.GetVisualDescendants().OfType<global::Avalonia.Controls.Presenters.ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");
             Assert.True(item.IsSelected);
             Assert.True(Presenter().Background is null || Presenter().Background is ISolidColorBrush { Color.A: 0 });
-            var top = (TopLevel)item.GetVisualRoot()!;
+            var top = TopLevel.GetTopLevel(item)!;
             top.MouseMove(item.TranslatePoint(new Point(item.Bounds.Width / 2, item.Bounds.Height / 2), top)!.Value);
             Dispatcher.UIThread.RunJobs();
             Assert.True(Presenter().Background is null || Presenter().Background is ISolidColorBrush { Color.A: 0 });

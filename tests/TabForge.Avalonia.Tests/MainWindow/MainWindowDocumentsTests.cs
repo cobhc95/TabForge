@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
@@ -272,7 +273,7 @@ public sealed class MainWindowDocumentsTests : IDisposable
         using var frame = main.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.");
         var directory = DialogTestKit.RenderDirectory(nameof(MainWindowDocumentsTests));
         var path = Path.Combine(directory, $"main-two-tabs-{(light ? "light" : "dark")}.png");
-        frame.Save(path);
+        frame.Save(path, PngBitmapEncoderOptions.Default);
         Assert.True(new FileInfo(path).Length > 0);
         main.Close();
     }

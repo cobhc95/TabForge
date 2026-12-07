@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.Media.Imaging;
 using TabForge.Audio.Contracts.Builtin;
 using TabForge.Audio.Contracts.Plugins;
 using TabForge.Avalonia.Views.Builtin;
@@ -57,7 +58,7 @@ public sealed class BuiltinEditorResponsiveTests
             if (Environment.GetEnvironmentVariable("TABFORGE_SHOTS_DIR") is { Length: > 0 } dir && width != 800)
             {
                 using var frame = window.CaptureRenderedFrame();
-                frame!.Save(Path.Combine(Directory.CreateDirectory(dir).FullName, $"{id.Replace('/', '-').Replace(':', '-')}-{width}.png"));
+                frame!.Save(Path.Combine(Directory.CreateDirectory(dir).FullName, $"{id.Replace('/', '-').Replace(':', '-')}-{width}.png"), PngBitmapEncoderOptions.Default);
             }
             window.Close();
         }

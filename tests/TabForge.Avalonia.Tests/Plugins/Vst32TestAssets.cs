@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -282,7 +283,7 @@ internal static class Vst32TestAssets
 /// <summary>A test that needs the built native helper (no test plug-in).</summary>
 internal sealed class Vst32HelperFactAttribute : FactAttribute
 {
-    public Vst32HelperFactAttribute()
+    public Vst32HelperFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 32-bit VST2 bridge is Windows-only";
         else if (Vst32TestAssets.HelperPath is null) Skip = "tfvst32.exe is not built (run Source/native/build-tfvst32.ps1)";
@@ -292,7 +293,7 @@ internal sealed class Vst32HelperFactAttribute : FactAttribute
 /// <summary>A test that needs a loadable 32-bit VST2 path: Windows, or Linux with the Wine bridge present.</summary>
 internal sealed class Vst32BridgeAvailableFactAttribute : FactAttribute
 {
-    public Vst32BridgeAvailableFactAttribute()
+    public Vst32BridgeAvailableFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows() && !TabForge.Audio.Contracts.Plugins.WineBridgeSupport.Available)
             Skip = "The 32-bit VST2 bridge needs Windows or the Linux Wine bundle";
@@ -302,7 +303,7 @@ internal sealed class Vst32BridgeAvailableFactAttribute : FactAttribute
 /// <summary>A test that needs the Windows named-pipe launch (the Linux path uses Wine and is covered by the TCP tests).</summary>
 internal sealed class Vst32WindowsFactAttribute : FactAttribute
 {
-    public Vst32WindowsFactAttribute()
+    public Vst32WindowsFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The Windows 32-bit named-pipe bridge is Windows-only";
     }
@@ -311,7 +312,7 @@ internal sealed class Vst32WindowsFactAttribute : FactAttribute
 /// <summary>A test that needs a real 32-bit fixture folder (the helper itself is not required).</summary>
 internal sealed class Vst32FixtureFactAttribute : FactAttribute
 {
-    public Vst32FixtureFactAttribute()
+    public Vst32FixtureFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 32-bit VST2 bridge is Windows-only";
         else if (!Directory.Exists(Vst32TestAssets.FixturesFolder)) Skip = $@"No real 32-bit VST2 plug-ins in {Vst32TestAssets.FixturesFolder} (the fixture folder is not in the repo)";
@@ -321,7 +322,7 @@ internal sealed class Vst32FixtureFactAttribute : FactAttribute
 /// <summary>A test that needs the helper and the deterministic 32-bit test plug-in.</summary>
 internal sealed class Vst32FactAttribute : FactAttribute
 {
-    public Vst32FactAttribute()
+    public Vst32FactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 32-bit VST2 bridge is Windows-only";
         else if (Vst32TestAssets.HelperPath is null) Skip = "tfvst32.exe is not built (run Source/native/build-tfvst32.ps1)";
@@ -332,7 +333,7 @@ internal sealed class Vst32FactAttribute : FactAttribute
 /// <summary>A test that needs the helper and a real fixture folder (test-only, never in the repo).</summary>
 internal sealed class Vst32RealFactAttribute : FactAttribute
 {
-    public Vst32RealFactAttribute()
+    public Vst32RealFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 32-bit VST2 bridge is Windows-only";
         else if (Vst32TestAssets.HelperPath is null) Skip = "tfvst32.exe is not built (run Source/native/build-tfvst32.ps1)";
@@ -343,7 +344,7 @@ internal sealed class Vst32RealFactAttribute : FactAttribute
 /// <summary>A stall test that needs the TFVST32_TEST_HOOKS copy (never the shipped helper) and the test plug-in.</summary>
 internal sealed class Vst32HookedFactAttribute : FactAttribute
 {
-    public Vst32HookedFactAttribute()
+    public Vst32HookedFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 32-bit VST2 bridge is Windows-only";
         else if (Vst32TestAssets.HookedHelperPath is null) Skip = "tfvst32-testhooks.exe is not built (run Source/native/build-tfvst32.ps1)";
@@ -354,7 +355,7 @@ internal sealed class Vst32HookedFactAttribute : FactAttribute
 /// <summary>A stall test with a real fixture, needing the TFVST32_TEST_HOOKS copy (never the shipped helper).</summary>
 internal sealed class Vst32HookedRealTheoryAttribute : TheoryAttribute
 {
-    public Vst32HookedRealTheoryAttribute()
+    public Vst32HookedRealTheoryAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 32-bit VST2 bridge is Windows-only";
         else if (Vst32TestAssets.HookedHelperPath is null) Skip = "tfvst32-testhooks.exe is not built (run Source/native/build-tfvst32.ps1)";
@@ -364,7 +365,7 @@ internal sealed class Vst32HookedRealTheoryAttribute : TheoryAttribute
 
 internal sealed class Vst32RealTheoryAttribute : TheoryAttribute
 {
-    public Vst32RealTheoryAttribute()
+    public Vst32RealTheoryAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 32-bit VST2 bridge is Windows-only";
         else if (Vst32TestAssets.HelperPath is null) Skip = "tfvst32.exe is not built (run Source/native/build-tfvst32.ps1)";
@@ -375,7 +376,7 @@ internal sealed class Vst32RealTheoryAttribute : TheoryAttribute
 /// <summary>A test that runs the real engine + shipped helper under Wine on the Linux CI runner.</summary>
 internal sealed class Vst32WineFactAttribute : FactAttribute
 {
-    public Vst32WineFactAttribute()
+    public Vst32WineFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsLinux()) Skip = "The Wine engine test runs on the Linux CI runner";
         else if (WineEnvironmentProblem() is { } problem) Skip = problem;
@@ -392,7 +393,7 @@ internal sealed class Vst32WineFactAttribute : FactAttribute
 
 internal sealed class Vst32WineTheoryAttribute : TheoryAttribute
 {
-    public Vst32WineTheoryAttribute()
+    public Vst32WineTheoryAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsLinux()) Skip = "The Wine engine test runs on the Linux CI runner";
         else if (Vst32WineFactAttribute.WineEnvironmentProblem() is { } problem) Skip = problem;
@@ -402,7 +403,7 @@ internal sealed class Vst32WineTheoryAttribute : TheoryAttribute
 /// <summary>A Wine test that also needs the workflow-downloaded real 32-bit VST2 (never committed).</summary>
 internal sealed class Vst32WineRealFactAttribute : FactAttribute
 {
-    public Vst32WineRealFactAttribute()
+    public Vst32WineRealFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsLinux()) Skip = "The Wine engine test runs on the Linux CI runner";
         else if (Vst32WineFactAttribute.WineEnvironmentProblem() is { } problem) Skip = problem;
@@ -413,7 +414,7 @@ internal sealed class Vst32WineRealFactAttribute : FactAttribute
 /// <summary>A Windows test that needs the built 64-bit helper and the deterministic 64-bit test DLL.</summary>
 internal sealed class Vst64FactAttribute : FactAttribute
 {
-    public Vst64FactAttribute()
+    public Vst64FactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 64-bit helper process test runs on Windows";
         else if (Vst32TestAssets.HelperPath64 is null) Skip = "tfvst64.exe is not built (run Source/native/build-tfvst32.ps1)";
@@ -424,7 +425,7 @@ internal sealed class Vst64FactAttribute : FactAttribute
 /// <summary>A native-only 64-bit fact (the helper self-test does not need the test DLL).</summary>
 internal sealed class Vst64HelperFactAttribute : FactAttribute
 {
-    public Vst64HelperFactAttribute()
+    public Vst64HelperFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 64-bit helper self-test runs on Windows";
         else if (Vst32TestAssets.HelperPath64 is null) Skip = "tfvst64.exe is not built (run Source/native/build-tfvst32.ps1)";
@@ -434,7 +435,7 @@ internal sealed class Vst64HelperFactAttribute : FactAttribute
 /// <summary>A Wine test that needs the 64-bit helper and the deterministic 64-bit test DLL.</summary>
 internal sealed class Vst64WineFactAttribute : FactAttribute
 {
-    public Vst64WineFactAttribute()
+    public Vst64WineFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsLinux()) Skip = "The Wine 64-bit helper test runs on the Linux CI runner";
         else if (Vst32TestAssets.WineLoader is null) Skip = "TABFORGE_WINE does not point at a Wine loader";
@@ -445,7 +446,7 @@ internal sealed class Vst64WineFactAttribute : FactAttribute
 
 internal sealed class Vst64WineTheoryAttribute : TheoryAttribute
 {
-    public Vst64WineTheoryAttribute()
+    public Vst64WineTheoryAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsLinux()) Skip = "The Wine 64-bit helper test runs on the Linux CI runner";
         else if (Vst32TestAssets.WineLoader is null) Skip = "TABFORGE_WINE does not point at a Wine loader";
@@ -457,7 +458,7 @@ internal sealed class Vst64WineTheoryAttribute : TheoryAttribute
 /// <summary>A Wine 64-bit test that also needs the workflow-downloaded real 64-bit VST2 (never committed).</summary>
 internal sealed class Vst64WineRealFactAttribute : FactAttribute
 {
-    public Vst64WineRealFactAttribute()
+    public Vst64WineRealFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsLinux()) Skip = "The Wine 64-bit helper test runs on the Linux CI runner";
         else if (Vst32TestAssets.WineLoader is null) Skip = "TABFORGE_WINE does not point at a Wine loader";

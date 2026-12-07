@@ -34,8 +34,19 @@ public sealed partial class MixerWindow
     private void ApplyUiScale(double scale)
     {
         var outer = WindowUiScale.ToOuter(new Size(MixerColumnLayout.MinCompactWidth, MinInnerHeight), scale);
+        var previous = _uiScale;
+        _uiScale = scale;
         _updatingSizeLimits = true;
-        try { MinWidth = outer.Width; MinHeight = outer.Height; }
+        try
+        {
+            MinWidth = outer.Width; MinHeight = outer.Height;
+            // A later scale change keeps the window's proportions (its size is remembered in inner DIPs).
+            if (previous > 0 && Math.Abs(previous - scale) > 1e-9 && double.IsFinite(Width) && double.IsFinite(Height))
+            {
+                var fit = WindowUiScale.ClampRememberedSize(new Size(Width * scale / previous, Height * scale / previous), outer, this);
+                Width = fit.Width; Height = fit.Height;
+            }
+        }
         finally { _updatingSizeLimits = false; }
     }
 
@@ -45,8 +56,9 @@ public sealed partial class MixerWindow
         if (sizing is not null && double.IsFinite(sizing.MixerWindowWidth) && double.IsFinite(sizing.MixerWindowHeight)
             && sizing.MixerWindowWidth > 0 && sizing.MixerWindowHeight > 0)
         {
-            var remembered = WindowUiScale.ClampRememberedSize(
-                new Size(sizing.MixerWindowWidth, sizing.MixerWindowHeight), new Size(MinWidth, MinHeight), this);
+            // Remembered in inner DIPs (the size at UI scale 1), as the Settings window does.
+            var scaled = WindowUiScale.ToOuter(new Size(sizing.MixerWindowWidth, sizing.MixerWindowHeight), WindowUiScale.CurrentScale(this));
+            var remembered = WindowUiScale.ClampRememberedSize(scaled, new Size(MinWidth, MinHeight), this);
             _openingSize = remembered;
             Width = remembered.Width;
             Height = remembered.Height;

@@ -14,7 +14,6 @@ using TabForge.AudioEngine.Mixing;
 using TabForge.Platform;
 using TabForge.Features.Video;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

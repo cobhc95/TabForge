@@ -1,10 +1,12 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using TabForge.Models;
@@ -16,7 +18,6 @@ using TabForge.Services.Import;
 using TabForge.Services.Music;
 using TabForge.Services.Settings;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -200,7 +201,7 @@ public sealed class PdfRasterImportTests
         var path = Temp(".png");
         try
         {
-            page.Save(path);
+            page.Save(path, PngBitmapEncoderOptions.Default);
             var result = PdfScoreImport.ReadPicture(File.ReadAllBytes(path), path, Context(path));
             var track = Assert.Single(result.Project.Tracks);
             Assert.Equal(song.Tracks[0].Measures.Count, track.Measures.Count);
@@ -258,7 +259,7 @@ public sealed class PdfRasterImportTests
 
     private sealed class PictureSamplesFactAttribute : FactAttribute
     {
-        public PictureSamplesFactAttribute()
+        public PictureSamplesFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
         {
             if (Environment.GetEnvironmentVariable("TABFORGE_PDF_PICTURE_SAMPLES") is not { Length: > 0 })
                 Skip = "TABFORGE_PDF_PICTURE_SAMPLES is not set (the owner's picture PDFs are not in the repo)";

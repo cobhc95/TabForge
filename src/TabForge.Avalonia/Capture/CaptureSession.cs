@@ -161,6 +161,18 @@ internal sealed class CaptureSession
         ThemeSettingsBinding.ApplyWindow(Window, new LayoutTransformControl(), appearance);
         Theme = light ? "light" : "dark";
     }
+
+    /// <summary>
+    /// Puts the main window and every tool window this run opens next at the Appearance UI scale <paramref name="scale"/> (clamped as the
+    /// setting is), through the app's own scale path; capture-only, the scale is never saved.
+    /// </summary>
+    public void ApplyUiScale(double scale)
+    {
+        WindowUiScale.CurrentAppearance.UiScale = scale;
+        var appearance = JsonSerializer.Deserialize<AppearanceSettings>(JsonSerializer.Serialize(WindowUiScale.CurrentAppearance))!;
+        TabForge.Platform.Theme.ThemeColours.SwitchTheme(appearance, Theme == "light" ? "Light" : "Dark");
+        if (Window.Content is LayoutTransformControl root) ThemeSettingsBinding.ApplyWindow(Window, root, appearance);
+    }
 }
 
 /// <summary>One shot written to disk, as the report lists it.</summary>

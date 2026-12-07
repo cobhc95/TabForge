@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Documents;
 using Xunit;
@@ -60,7 +61,7 @@ public class ScorePreviewFirstSystemTests
             window.Show();
             score.Show(song);
             using var frame = window.CaptureRenderedFrame() ?? throw new System.InvalidOperationException("The window rendered no frame.");
-            frame.Save(DialogTestKit.RenderPath(nameof(ScorePreviewFirstSystemTests), $"first-system-{(light ? "light" : "dark")}.png"));
+            frame.Save(DialogTestKit.RenderPath(nameof(ScorePreviewFirstSystemTests), $"first-system-{(light ? "light" : "dark")}.png"), PngBitmapEncoderOptions.Default);
             var top = score.FirstStaffTop - viewer.Offset.Y;
             Assert.InRange(top, 0, viewer.Viewport.Height);
             Assert.InRange(score.FirstTabBottom - viewer.Offset.Y, top, viewer.Viewport.Height);

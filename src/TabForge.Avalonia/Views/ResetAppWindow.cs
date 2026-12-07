@@ -28,7 +28,7 @@ internal sealed class ResetAppWindow : Window
     private readonly Button _wipe;
     private readonly Button _confirm;
     private readonly Button _back;
-    private readonly TextBox _typed = new() { Name = "ResetConfirmBox", Watermark = ResetAppPrompt.ConfirmWord };
+    private readonly TextBox _typed = new() { Name = "ResetConfirmBox", PlaceholderText = ResetAppPrompt.ConfirmWord };
     private readonly TextBlock _status = ToolWindowParts.Status("ResetAppStatus");
     private readonly TextBlock _statusTwo = ToolWindowParts.Status("ResetAppStatusTwo");
 

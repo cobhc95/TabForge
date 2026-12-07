@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using TabForge.Avalonia.Metrics;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
@@ -55,7 +56,7 @@ public sealed class ThemeSettingsBinding : IDisposable
     // and the save's settings notice redraws the fretboard. Only a theme change does anything.
     private void FollowFretboardTheme(bool? osLight = null)
     {
-        var os = osLight ?? _window.PlatformSettings?.GetColorValues().ThemeVariant == PlatformThemeVariant.Light;
+        var os = osLight ?? _window.GetPlatformSettings()?.GetColorValues().ThemeVariant == PlatformThemeVariant.Light;
         if (FretboardStyles.FollowTheme(_settings.Settings.Editing, AvaloniaPalette.PaintsLight(_appearance, os))) _settings.SaveSettings();
     }
 
@@ -128,7 +129,7 @@ public sealed class ThemeSettingsBinding : IDisposable
     // without raising ActualThemeVariantChanged) and republish so the custom drawing repaints. Leaving System drops the listener.
     private void UpdateSystemListener()
     {
-        var platform = _window.PlatformSettings;
+        var platform = _window.GetPlatformSettings();
         var wanted = string.Equals(_appearance.ThemeMode, SystemMode, StringComparison.OrdinalIgnoreCase) && platform is not null;
         if (wanted && _osThemeHooked && ReferenceEquals(platform, _osSettings)) return;
         UnhookSystemTheme();

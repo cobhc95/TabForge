@@ -37,7 +37,7 @@ public sealed class MediaRelinkWindow : Window
     private readonly Dictionary<string, string> _fixes = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _result = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, (TextBlock Status, Button Locate)> _rows = new(StringComparer.OrdinalIgnoreCase);
-    private readonly TextBox _folder = new() { Name = "FolderBox", Watermark = "Folder to search" };
+    private readonly TextBox _folder = new() { Name = "FolderBox", PlaceholderText = "Folder to search" };
     private readonly TextBlock _summary = MediaWindowParts.Muted("");
     private readonly Button _browse = new Button { Name = "BrowseButton", Content = BrowseText }.WithPadding(DialogMetrics.ActionButtonPadding);
     private readonly Button _search = new Button { Name = "SearchButton", Content = SearchText }.WithPadding(DialogMetrics.ActionButtonPadding);

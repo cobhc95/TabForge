@@ -202,5 +202,15 @@ public sealed partial class MainWindow
             var theme = new ThemeSettingsBinding(this, scaler, state.Settings, state.Panes);
             Closed += (_, _) => theme.Dispose();
         }
+        // The minimum size follows the UI scale now and at every scale change (each main window re-reads its own scale).
+        ApplyScaledMinimum();
+        ThemeSettingsBinding.UiScaleChanged += ApplyScaledMinimum;
+        Closed += (_, _) => ThemeSettingsBinding.UiScaleChanged -= ApplyScaledMinimum;
+    }
+
+    private void ApplyScaledMinimum()
+    {
+        MinWidth = EffectiveMinimumWidth(this);
+        MinHeight = EffectiveMinimumHeight(this);
     }
 }

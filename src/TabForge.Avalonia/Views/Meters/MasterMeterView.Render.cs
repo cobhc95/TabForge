@@ -67,7 +67,7 @@ public sealed partial class MasterMeterView
     {
         var number = _settings().ShowNumber;
         var barHeight = Math.Max(2, BarsBottom(Bounds.Width, Bounds.Height, number) - BarTop * (Bounds.Width / DesignSize));
-        return MeterBarPainter.DrawnOf(Model, barHeight, (VisualRoot as global::Avalonia.Controls.TopLevel)?.RenderScaling ?? 1, number);
+        return MeterBarPainter.DrawnOf(Model, barHeight, global::Avalonia.Controls.TopLevel.GetTopLevel(this)?.RenderScaling ?? 1, number);
     }
 
 }

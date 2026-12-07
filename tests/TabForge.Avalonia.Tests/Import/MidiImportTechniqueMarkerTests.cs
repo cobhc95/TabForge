@@ -11,7 +11,6 @@ using TabForge.Services.Export;
 using TabForge.Services.Import;
 using TabForge.Services.Midi;
 using Xunit;
-using Xunit.Abstractions;
 using static TabForge.Avalonia.Tests.TestUi;
 
 namespace TabForge.Avalonia.Tests;

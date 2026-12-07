@@ -11,7 +11,6 @@ using TabForge.Presets.FullDemoSong;
 using TabForge.Rendering;
 using TabForge.Services.Settings;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

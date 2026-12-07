@@ -229,7 +229,7 @@ public sealed partial class TrackPropertiesWindow
     // The preset menu: a search box, the all-counts switch, the presets grouped by instrument, and the save row for the person's own tunings.
     private Flyout BuildPresetFlyout()
     {
-        _presetSearch = new TextBox { Name = "PresetSearchBox", Watermark = "Search tunings" };
+        _presetSearch = new TextBox { Name = "PresetSearchBox", PlaceholderText = "Search tunings" };
         AutomationProperties.SetName(_presetSearch, "Search tunings");
         _presetAllCounts = new CheckBox { Name = "PresetAllCountsBox", Content = "Show all string counts" };
         global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.WithMargin(_presetAllCounts, global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackTuningPresetAllCountsGap);
@@ -243,7 +243,7 @@ public sealed partial class TrackPropertiesWindow
         AutomationProperties.SetName(_saveShowButton, "Save current tuning");
         ToolTip.SetTip(_saveShowButton, "Save the current tuning as your own preset");
         _saveShowButton.Click += (_, _) => ShowSaveEditor();
-        _saveNameBox = new TextBox { Name = "SavePresetNameBox", Watermark = "Preset name" };
+        _saveNameBox = new TextBox { Name = "SavePresetNameBox", PlaceholderText = "Preset name" };
         AutomationProperties.SetName(_saveNameBox, "Preset name");
         var saveSave = new Button { Name = "SavePresetSave", Content = "Save", VerticalAlignment = VerticalAlignment.Center };
         global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.WithPadding(saveSave, global::TabForge.Avalonia.Views.Dialogs.DialogMetrics.TrackTuningButtonPadding);

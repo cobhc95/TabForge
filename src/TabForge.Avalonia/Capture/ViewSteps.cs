@@ -6,7 +6,7 @@ using TabForge.Models;
 
 namespace TabForge.Avalonia.Capture;
 
-// Owns: the verbs that put the main window in the state a shot shows: open, theme, size, command, track, bar, select, highlight, playhead, panel, zoom, wait.
+// Owns: the verbs that put the main window in the state a shot shows: open, theme, ui-scale, size, command, track, bar, select, highlight, playhead, panel, zoom, wait.
 // Does not own: opening tool windows (ToolSteps), writing images (ShotSteps, FrameSteps), the run loop (CaptureSession).
 // Tests: TabForge.Avalonia.Tests.CaptureSessionTests.
 internal sealed class ViewSteps(CaptureSession session)
@@ -15,6 +15,7 @@ internal sealed class ViewSteps(CaptureSession session)
     {
         verbs["open"] = Open;
         verbs["theme"] = step => Settle(() => session.ApplyTheme(step.Text == "light"));
+        verbs["ui-scale"] = step => Settle(() => session.ApplyUiScale(step.Value.GetDouble()));
         verbs["size"] = step => Settle(() => { var v = step.Numbers; session.Window.Width = v[0]; session.Window.Height = v[1]; });
         verbs["command"] = step => Settle(() => (session.Window.PreferencesActions ?? throw new InvalidOperationException("The window has no command runner.")).RunCommand(step.Text));
         verbs["notation"] = step => Settle(() => session.Window.PreferencesActions!.RunCommand("View.Notation" + step.Text switch { "tab" => "Tab", "staff" => "Staff", _ => "Both" }));

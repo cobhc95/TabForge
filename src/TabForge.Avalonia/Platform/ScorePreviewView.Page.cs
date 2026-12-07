@@ -56,7 +56,7 @@ public sealed partial class ScorePreviewView
         _page?.AddTo(context);
     }
 
-    private RetainedPicture.Handle? RecordPage(RenderOptions options, (double Top, double Bottom)? rows) =>
+    private RetainedPicture.Handle? RecordPage(RetainedPicture.DrawOptions options, (double Top, double Bottom)? rows) =>
         RetainedPicture.Record(new Rect(Bounds.Size), options, _retiredTextures, page =>
         {
             using (page.PushTransform(Matrix.CreateScale(Zoom, Zoom)))
@@ -78,13 +78,13 @@ public sealed partial class ScorePreviewView
 
     // Everything the page's pixels depend on besides the rows. Calls through this type mark the page stale anyway; the key also catches a repaint
     // through a base-typed reference (a palette publish, the text mode set on load) and any state changed without a repaint of this view.
-    private PageKey PageKeyNow(RenderOptions options)
+    private PageKey PageKeyNow(RetainedPicture.DrawOptions options)
     {
         var look = _probe.Appearance;
         var play = _probe.Play;
         // The played-beat tint is drawn into the page at the playing beat; it moves every frame, so it is part of the key only while it is drawn.
         var playedBeat = look.HighlightPlayedBeat && look.DurationGlowOpacity > 0 ? (play.Measure, play.Cell, play.Fraction) : default;
-        return new PageKey(Bounds.Size, Zoom, (options.TextRenderingMode, options.EdgeMode, options.BitmapInterpolationMode, options.BitmapBlendingMode),
+        return new PageKey(Bounds.Size, Zoom, options,
             AvaloniaPalette.PublishVersion, ScoreText.Style, look.LookHash(), _probe.Light,
             _probe.Project, _probe.Project?.ContentRevision ?? 0, _probe.Track, _probe.Layout.GetLayout(), _probe.Notation, _probe.HorizontalScroll,
             _probe.DrawsHeader, (_probe.PagePadding, _probe.LabelGutter),
@@ -92,7 +92,7 @@ public sealed partial class ScorePreviewView
     }
 
     private readonly record struct PageKey(Size Size, double Zoom,
-        (TextRenderingMode, EdgeMode, BitmapInterpolationMode, BitmapBlendingMode) Options, int Palette, object TextStyle, int Look, bool Light,
+        RetainedPicture.DrawOptions Options, int Palette, object TextStyle, int Look, bool Light,
         SongProject? Project, int Revision, TrackModel? Track, ScorePageLayout Layout, NotationMode Notation, bool Horizontal, bool Header,
         (double, double) Margins, (int, int, int)? Cursor, (int, int, int, int) Selection, (int, int) Hover, (int, int, int, int)? LoopTint,
         IReadOnlyList<(int First, int Last)>? MirrorBars, bool Playing, (int, int, double) PlayedBeat);

@@ -77,7 +77,7 @@ public sealed class ColourButton : Button
     private bool _focusRing;
 
     // Keyboard look: Tab or arrow focus shows the accent ring (a thicker accent border), and Enter or Space holds the pressed shade until released, as a pointer press does.
-    protected override void OnGotFocus(GotFocusEventArgs e)
+    protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
         if (e.NavigationMethod is not (NavigationMethod.Tab or NavigationMethod.Directional)) return;
@@ -86,7 +86,7 @@ public sealed class ColourButton : Button
         this[!BorderBrushProperty] = new DynamicResourceExtension("AccentBrush");
     }
 
-    protected override void OnLostFocus(global::Avalonia.Interactivity.RoutedEventArgs e)
+    protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
         if (!_focusRing) return;

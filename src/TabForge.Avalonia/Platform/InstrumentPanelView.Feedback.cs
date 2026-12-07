@@ -77,14 +77,14 @@ public sealed partial class InstrumentPanelView
         _assets.Clear();
     }
 
-    protected override void OnGotFocus(GotFocusEventArgs e)
+    protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
         _keyboardFocus = e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional;
         InvalidateVisual();
     }
 
-    protected override void OnLostFocus(global::Avalonia.Interactivity.RoutedEventArgs e)
+    protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
         EndKeyPress();   // the key-up goes to whoever has focus now, so the press ends here

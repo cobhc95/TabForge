@@ -11,7 +11,6 @@ using TabForge.Platform;
 using TabForge.Presets;
 using TabForge.Score;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

@@ -10,7 +10,6 @@ using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
 using TabForge.Audio.Contracts.Midi;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

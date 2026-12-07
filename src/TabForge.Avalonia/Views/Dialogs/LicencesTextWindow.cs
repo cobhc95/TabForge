@@ -18,6 +18,9 @@ internal sealed class LicencesTextWindow : Window
         Title = Caption;
         ShowInTaskbar = false;
         DialogMetrics.CentreOnOwner(this);
+        // Set before Content: the UI-scale hook reads the window's inner size when the content arrives.
+        Width = DialogMetrics.TextWindowWidth;
+        Height = DialogMetrics.TextWindowHeight;
         this[!BackgroundProperty] = new DynamicResourceExtension("WindowBackground");
         var box = DialogMetrics.Inset(new TextBox { Name = "LicencesText", Text = text, IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, FontFamily = TabForge.Avalonia.Platform.AvaloniaFonts.Family("Consolas, Menlo, monospace") });
         var close = DialogMetrics.Inset(DialogButtons.Close());
@@ -28,7 +31,5 @@ internal sealed class LicencesTextWindow : Window
         dock.Children.Add(close);
         dock.Children.Add(box);
         Content = dock;
-        Width = DialogMetrics.TextWindowWidth;
-        Height = DialogMetrics.TextWindowHeight;
     }
 }

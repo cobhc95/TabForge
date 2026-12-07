@@ -166,17 +166,17 @@ public sealed class FxEditorArea : Grid
         Fit();
     }
 
-    private double RenderScale => (this.GetVisualRoot() as TopLevel)?.RenderScaling ?? 1;
+    private double RenderScale => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
 
     /// <summary>The Appearance UI scale on the window's root: the area's own DIPs are that much smaller or larger on screen than the window's.</summary>
-    private double UiScale => this.GetVisualRoot() is Window window ? WindowUiScale.CurrentScale(window) : 1;
+    private double UiScale => TopLevel.GetTopLevel(this) is Window window ? WindowUiScale.CurrentScale(window) : 1;
 
     /// <summary>Screen pixels per DIP of this area: the display scale and the UI scale together. The editor is a fixed number of pixels, so a frame sized without the UI scale cut it off.</summary>
     private double Scale => RenderScale * UiScale;
 
     private void GrowWindow()
     {
-        if (this.GetVisualRoot() is not Window window || window.WindowState != WindowState.Normal || Bounds.Width <= 0 || Bounds.Height <= 0) return;
+        if (TopLevel.GetTopLevel(this) is not Window window || window.WindowState != WindowState.Normal || Bounds.Width <= 0 || Bounds.Height <= 0) return;
         var screen = window.Screens.ScreenFromWindow(window);
         if (screen is null) return;
         var scale = RenderScale;   // the window and the work area are outside the UI scale

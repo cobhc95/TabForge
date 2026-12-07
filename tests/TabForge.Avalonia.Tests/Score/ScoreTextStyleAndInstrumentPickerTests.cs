@@ -71,7 +71,7 @@ public class ScoreTextStyleAndInstrumentPickerTests
         window.Show();
         RunQueuedUiWork();
         Assert.Equal(InstrumentPickerPresenter.Title, window.Title);
-        Assert.Equal(InstrumentPickerPresenter.SearchHint, window.GetLogicalDescendants().OfType<TextBox>().Single().Watermark);
+        Assert.Equal(InstrumentPickerPresenter.SearchHint, window.GetLogicalDescendants().OfType<TextBox>().Single().PlaceholderText);
         Assert.Equal(new[] { InstrumentPickerPresenter.SelectButton, InstrumentPickerPresenter.CancelButton }, ButtonTexts(window));
         var headers = window.GetLogicalDescendants().OfType<InstrumentFamilyHeader>().ToList();
         Assert.Equal(new[] { "Piano", "Guitar", "Bass", "Drum kits" }, headers.Select(h => h.Family));

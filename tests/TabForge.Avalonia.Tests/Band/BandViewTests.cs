@@ -9,6 +9,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
@@ -33,7 +34,7 @@ public class BandViewTests
     {
         var dir = DialogTestKit.RenderDirectory(nameof(BandViewTests));
         using var frame = w.CaptureRenderedFrame();
-        frame!.Save(Path.Combine(dir, name + ".png"));
+        frame!.Save(Path.Combine(dir, name + ".png"), PngBitmapEncoderOptions.Default);
     }
 
     private static SongDocument DemoDocument() => new(() => null) { Project = DemoSongFactory.Create() };

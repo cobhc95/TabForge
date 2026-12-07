@@ -49,12 +49,14 @@ public sealed class AppSettings
     // existed load the ChromeMetrics defaults; the window writes its bounds back here as it is resized.
     public double SettingsWindowWidth { get; set; } = ChromeMetrics.SettingsWindowWidth;
     public double SettingsWindowHeight { get; set; } = ChromeMetrics.SettingsWindowHeight;
-    // The Mixer window's size in DIPs, remembered the same way (its default is smaller than the first size it opened at).
+    // The Mixer window's size in inner DIPs (at UI scale 1), remembered the same way (its default is smaller than the first size it opened at).
     public double MixerWindowWidth { get; set; } = 720;
     public double MixerWindowHeight { get; set; } = 480;
-    // The Help window's size in DIPs, remembered the same way (the first open uses the ChromeMetrics defaults).
+    // The Help window's size in inner DIPs (at UI scale 1), remembered the same way (the first open uses the ChromeMetrics defaults).
     public double HelpWindowWidth { get; set; } = ChromeMetrics.HelpWindowWidth;
     public double HelpWindowHeight { get; set; } = ChromeMetrics.HelpWindowHeight;
+    // 1: the Mixer and Help sizes above are inner DIPs. A file without it saved them as the scaled window size (SettingsMigration moves them once).
+    public int InnerWindowSizesVersion { get; set; } = 1;
 
     // ---- categories ----
     /// <summary>App-wide mixer group rules: every song without its own rules uses these (null groups = Guitars, Basses, Drums, Other instruments).</summary>

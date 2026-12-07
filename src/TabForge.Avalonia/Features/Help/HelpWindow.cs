@@ -29,7 +29,7 @@ internal sealed class HelpWindow : Window
     private readonly HelpContent _content;
     private readonly AppSettings? _sizing;
     private readonly Action? _saveSettings;
-    private readonly TextBox _search = new() { Name = "SearchBox", Watermark = "Search help" };
+    private readonly TextBox _search = new() { Name = "SearchBox", PlaceholderText = "Search help" };
     private readonly TextBlock _ready = DialogMetrics.Spaced(new TextBlock { Name = "SearchStatus", FontSize = ChromeMetrics.TextSmall }, ChromeMetrics.HelpNavIndent, ChromeMetrics.HelpRowGap, ChromeMetrics.HelpNavIndent, ChromeMetrics.HelpBlockGap);
     private readonly HelpReader _reader;
     private readonly HelpResults _results;
@@ -224,9 +224,13 @@ internal sealed class HelpWindow : Window
     private void RememberSize()
     {
         if (_sizing is null || WindowState != WindowState.Normal || Bounds.Width < MinWidth || Bounds.Height < MinHeight) return;
-        if (_sizing.HelpWindowWidth == Bounds.Width && _sizing.HelpWindowHeight == Bounds.Height) return;
-        _sizing.HelpWindowWidth = Bounds.Width;
-        _sizing.HelpWindowHeight = Bounds.Height;
+        // Remembered in inner DIPs (the size at UI scale 1): the window hook scales the size it opens with, so an outer size would grow on every reopen.
+        var scale = WindowUiScale.CurrentScale(this);
+        var width = Bounds.Width / scale;
+        var height = Bounds.Height / scale;
+        if (_sizing.HelpWindowWidth == width && _sizing.HelpWindowHeight == height) return;
+        _sizing.HelpWindowWidth = width;
+        _sizing.HelpWindowHeight = height;
         _saveSettings?.Invoke();
     }
 }

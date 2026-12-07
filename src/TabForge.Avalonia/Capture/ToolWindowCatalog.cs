@@ -62,8 +62,10 @@ internal sealed class ToolWindowCatalog(CaptureSession session)
         var window = entry(step);
         var (across, down) = CaptureMetrics.ToolSize(name);
         var size = step.NumbersOption("size");
-        window.Width = size?[0] ?? across;
-        window.Height = size?[1] ?? down;
+        // The sizes are the shot's inner DIPs; a ui-scale step grows the window by the scale, as the app's window hook does.
+        var scale = TabForge.Platform.Theme.UiDensity.ClampScale(Metrics.WindowUiScale.CurrentAppearance.UiScale);
+        window.Width = (size?[0] ?? across) * scale;
+        window.Height = (size?[1] ?? down) * scale;
         return window;
     }
 

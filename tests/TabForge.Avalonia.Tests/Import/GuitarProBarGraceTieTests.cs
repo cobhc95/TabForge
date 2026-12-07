@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -21,7 +22,7 @@ public class GuitarProBarGraceTieTests
     /// <summary>A fact that is skipped, with the reason shown, when the corpus folder is not set.</summary>
     private sealed class CorpusFactAttribute : FactAttribute
     {
-        public CorpusFactAttribute()
+        public CorpusFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
         {
             if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TABFORGE_SAMPLES_DIR")))
                 Skip = "TABFORGE_SAMPLES_DIR is not set (the corpus files are not in the repo)";
@@ -30,7 +31,7 @@ public class GuitarProBarGraceTieTests
 
     private sealed class CorpusTheoryAttribute : TheoryAttribute
     {
-        public CorpusTheoryAttribute()
+        public CorpusTheoryAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
         {
             if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TABFORGE_SAMPLES_DIR")))
                 Skip = "TABFORGE_SAMPLES_DIR is not set (the corpus files are not in the repo)";

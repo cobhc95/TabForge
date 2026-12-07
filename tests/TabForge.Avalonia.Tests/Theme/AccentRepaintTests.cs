@@ -9,7 +9,6 @@ using TabForge.Avalonia.Views;
 using TabForge.Models;
 using TabForge.Services.Settings;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -97,8 +97,8 @@ public sealed partial class ArrangementView : UserControl
         AddHandler(PointerWheelChangedEvent, OnArrangementWheel, RoutingStrategies.Tunnel);
         // Touch pinch; a Windows precision touchpad's pinch arrives as Ctrl + wheel, which the wheel handler already zooms.
         GestureRecognizers.Add(new PinchGestureRecognizer());
-        AddHandler(Gestures.PinchEvent, OnPinch);
-        AddHandler(Gestures.PinchEndedEvent, (_, _) => _lastPinchScale = 1);
+        AddHandler(PinchEvent, OnPinch);
+        AddHandler(PinchEndedEvent, (_, _) => _lastPinchScale = 1);
         _listSplitter.DragStarted += BeginTrackListDrag;
         _listSplitter.DragMoved += MoveTrackListDrag;
         _listSplitter.DragEnded += EndTrackListDrag;
@@ -417,7 +417,7 @@ public sealed partial class ArrangementView : UserControl
 
     private bool PlayheadMoveDue(int bar, double fraction)
     {
-        var scaling = (VisualRoot as TopLevel)?.RenderScaling ?? 1;
+        var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         var due = Math.Abs(Timeline.XAt(bar, fraction) - Timeline.XAt(bar, _shownPlayheadFraction)) * scaling >= 1
             || (_meterTick is { } tick && tick.TickCount != _seenMeterTicks)
             || System.Diagnostics.Stopwatch.GetElapsedTime(_playheadMovedAt).TotalMilliseconds >= PlayheadSettleMs * 1.5;

@@ -10,6 +10,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using TabForge.Platform;
 using TabForge.Platform.Theme;
 
@@ -54,7 +55,7 @@ internal static class DialogTestKit
         Dispatcher.UIThread.RunJobs();
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window rendered no frame.");
         var path = RenderPath(className, fileName);
-        frame.Save(path);
+        frame.Save(path, PngBitmapEncoderOptions.Default);
         return path;
     }
 

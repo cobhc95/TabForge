@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,6 +11,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
 using TabForge.Platform;
@@ -278,6 +279,6 @@ public class DockWorkspaceControllerTests
     {
         var dir = DialogTestKit.RenderDirectory(nameof(DockWorkspaceControllerTests));
         using var frame = w.CaptureRenderedFrame();
-        frame!.Save(Path.Combine(dir, name + ".png"));
+        frame!.Save(Path.Combine(dir, name + ".png"), PngBitmapEncoderOptions.Default);
     }
 }

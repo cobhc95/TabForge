@@ -19,8 +19,8 @@ public sealed class AudioDeviceNamesTests
         public IReadOnlyList<string> CaptureEndpointNames() => new[] { "Mic" };
         public IReadOnlyList<string> OutputNames(string driver)
         {
+            CallerThread = Environment.CurrentManagedThreadId;   // before the count, which the test waits on
             Interlocked.Increment(ref Calls);
-            CallerThread = Environment.CurrentManagedThreadId;
             Gate.Wait();
             return driver == AudioDrivers.Asio ? new[] { "Driver A", "Driver B" } : new[] { "Speakers", "Headphones" };
         }
@@ -48,13 +48,16 @@ public sealed class AudioDeviceNamesTests
     [Fact]
     public async Task ListsOnAWorkerShowPendingUntilAnsweredThenKeepEveryDevicePerDriver()
     {
+        var testThread = Environment.CurrentManagedThreadId;
         var fake = new FakeDevices();
         var names = new AudioDeviceNames(fake);
         Assert.Null(names.Names(AudioDrivers.Asio));   // returns at once while the listing is blocked: the caller never waited
         Assert.Null(names.Names(AudioDrivers.Asio));
+        // The listing starts while this thread is still busy, so its thread is another one (after an await xunit v3 may reuse either thread).
+        Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref fake.Calls) == 1, 5000), "the listing never started");
+        Assert.NotEqual(testThread, fake.CallerThread);
         fake.Gate.Set();
         await names.Settled(AudioDrivers.Asio);
-        Assert.NotEqual(Environment.CurrentManagedThreadId, fake.CallerThread);
         Assert.Equal(new[] { "Driver A", "Driver B" }, names.Names(AudioDrivers.Asio));
         Assert.Null(names.Names(AudioDrivers.WasapiShared));
         await names.Settled(AudioDrivers.WasapiShared);

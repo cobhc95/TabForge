@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Styling;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
@@ -38,7 +39,7 @@ public class ArrangementViewTests
     {
         var dir = DialogTestKit.RenderDirectory(nameof(ArrangementViewTests));
         using var frame = w.CaptureRenderedFrame();
-        frame!.Save(Path.Combine(dir, name + ".png"));
+        frame!.Save(Path.Combine(dir, name + ".png"), PngBitmapEncoderOptions.Default);
     }
 
     [AvaloniaTheory]

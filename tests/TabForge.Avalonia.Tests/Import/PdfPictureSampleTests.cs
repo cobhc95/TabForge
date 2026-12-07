@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,7 +10,6 @@ using TabForge.Services.Files;
 using TabForge.Services.Import;
 using TabForge.Services.Music;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -26,7 +26,7 @@ public sealed class PdfPictureSampleTests
 
     private sealed class PictureSampleFactAttribute : FactAttribute
     {
-        public PictureSampleFactAttribute()
+        public PictureSampleFactAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
         {
             if (Environment.GetEnvironmentVariable(Variable) is not { Length: > 0 })
                 Skip = Variable + " is not set (the owner's picture files are not in the repo)";

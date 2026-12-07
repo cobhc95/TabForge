@@ -10,7 +10,6 @@ using TabForge.AudioEngine.Isolation;
 using TabForge.AudioEngine.Mixing;
 using TabForge.AudioEngine.Output;
 using Xunit;
-using Xunit.Abstractions;
 using EH = TabForge.AudioEngine.EngineHost.Headless;
 
 namespace TabForge.Avalonia.Tests;

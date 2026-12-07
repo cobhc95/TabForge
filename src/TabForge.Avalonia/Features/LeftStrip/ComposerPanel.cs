@@ -110,7 +110,7 @@ public static class ComposerPanel
         }
         stack.Children.Add(Text($"{DrumSamples.All.Count} drum grooves", ChromeMetrics.TextSmall, FontWeight.Normal, "TextMuted"));
 
-        var search = new TextBox { Watermark = "Search patterns...", FontSize = ChromeMetrics.TextEmphasis };
+        var search = new TextBox { PlaceholderText = "Search patterns...", FontSize = ChromeMetrics.TextEmphasis };
         search.WithMargin(DialogMetrics.ComposerSearchGap);
         stack.Children.Add(search);
 
@@ -229,11 +229,14 @@ public static class ComposerPanel
         };
 
         // A press only arms the drag; moving past the threshold with the button still down starts it, so a click never drags.
+        // The press is kept: Avalonia starts a drag from the press that began it.
         Point? pressedAt = null;
+        PointerPressedEventArgs? press = null;
         row.PointerPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(row).Properties.IsLeftButtonPressed) return;
             pressedAt = e.GetPosition(row);
+            press = e;
         };
         row.PointerMoved += (_, e) =>
         {
@@ -246,7 +249,7 @@ public static class ComposerPanel
             var now = e.GetPosition(row);
             if (Math.Abs(now.X - start.X) < DragThreshold && Math.Abs(now.Y - start.Y) < DragThreshold) return;
             pressedAt = null;
-            hooks.Drag(sample, e);
+            if (press is { } pressed) hooks.Drag(sample, pressed);
         };
         row.PointerReleased += (_, _) => pressedAt = null;
         row.PointerCaptureLost += (_, _) => pressedAt = null;
@@ -323,5 +326,5 @@ public sealed class ComposerDrumHooks
     public Action Stop = () => { };
 
     /// <summary>Starts dragging a sample from the pointer move that crossed the drag threshold; the window runs the drag and the drop.</summary>
-    public Action<DrumSample, PointerEventArgs> Drag = (_, _) => { };
+    public Action<DrumSample, PointerPressedEventArgs> Drag = (_, _) => { };
 }

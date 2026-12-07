@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -9,7 +10,6 @@ using TabForge.Audio.Contracts.Midi;
 using TabForge.AudioEngine;
 using TabForge.AudioEngine.Isolation;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 
@@ -190,7 +190,7 @@ public sealed class Stage15LatencyTests
 
 internal sealed class Stage15WindowsTheoryAttribute : TheoryAttribute
 {
-    public Stage15WindowsTheoryAttribute()
+    public Stage15WindowsTheoryAttribute([CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1) : base(sourceFilePath, sourceLineNumber)
     {
         if (!OperatingSystem.IsWindows()) Skip = "The 32-bit VST2 bridge is Windows-only";
         else if (Vst32TestAssets.HelperPath is null) Skip = "tfvst32.exe is not built";

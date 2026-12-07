@@ -66,8 +66,8 @@
       },
       "NLayer": {
         "type": "Transitive",
-        "resolved": "3.0.0",
-        "contentHash": "aQrCT93NjIrJNXA7wiTSHMp9OUhGNb8YTJAwnsx2FtaNdAe74vwfguFExf6QFNU72XhNPb/bLAcdMbxvaNZgWg=="
+        "resolved": "3.0.1",
+        "contentHash": "wmio64yT/zvjGlVaU6uWpjUaj3CkwfPcs2BngElCAc0LA/ORVaPOzqaaq4BGS6gqIp8fa3eZecnWLHUqnR436w=="
       },
       "NVorbis": {
         "type": "Transitive",
@@ -77,7 +77,7 @@
       "tabforge.audio.contracts": {
         "type": "Project",
         "dependencies": {
-          "NLayer": "[3.0.0, )",
+          "NLayer": "[3.0.1, )",
           "NVorbis": "[0.10.5, )"
         }
       }

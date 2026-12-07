@@ -12,7 +12,7 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 // Writes MIDI verification tables and their source exports for inspection.
-public sealed class MidiVerifyTablesTests(Xunit.Abstractions.ITestOutputHelper output)
+public sealed class MidiVerifyTablesTests(ITestOutputHelper output)
 {
     private static readonly string Song =
         TestRepo.SampleFile("metallica/metallica/master_of_puppets_9.gpx");

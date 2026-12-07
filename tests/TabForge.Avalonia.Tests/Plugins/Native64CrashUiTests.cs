@@ -19,7 +19,6 @@ using TabForge.Plugins;
 using TabForge.Rendering;
 using TabForge.Services.Tracks;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace TabForge.Avalonia.Tests;
 

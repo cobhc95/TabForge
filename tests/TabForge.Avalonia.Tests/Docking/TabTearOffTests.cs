@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Styling;
+using Avalonia.Media.Imaging;
 using TabForge.Avalonia.Transport;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Docking;
@@ -56,7 +57,7 @@ public class TabTearOffTests
         Assert.Equal(DockPaneTable.Rows.First(r => r.Id == "rhythm").PaneTitle, ghost!.Text);
         Assert.Null(window.View.DropPreviewRect);
         var dir = Directory.CreateDirectory(Path.Combine(DialogTestKit.PngDirectory, "dock")).FullName;
-        using (var frame = ghost.CaptureRenderedFrame()) frame!.Save(Path.Combine(dir, "drag-ghost-" + (light ? "light" : "dark") + ".png"));
+        using (var frame = ghost.CaptureRenderedFrame()) frame!.Save(Path.Combine(dir, "drag-ghost-" + (light ? "light" : "dark") + ".png"), PngBitmapEncoderOptions.Default);
 
         window.MouseUp(outside, MouseButton.Left);
         Assert.Null(window.Controller.DragGhost);

@@ -81,7 +81,7 @@ public class CaptureFixtureTests
         gif.Position = 0;
         using var decoded = new Bitmap(gif);
         using var copy = new WriteableBitmap(new PixelSize(w, h), new Vector(96, 96), PixelFormat.Rgba8888, AlphaFormat.Unpremul);
-        using (var locked = copy.Lock()) decoded.CopyPixels(locked, AlphaFormat.Unpremul);
+        using (var locked = copy.Lock()) decoded.CopyPixels(locked);
         var back = new byte[w * h * 4];
         using (var locked = copy.Lock())
             for (var y = 0; y < h; y++) System.Runtime.InteropServices.Marshal.Copy(locked.Address + y * locked.RowBytes, back, y * w * 4, w * 4);

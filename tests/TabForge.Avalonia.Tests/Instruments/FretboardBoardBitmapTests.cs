@@ -24,10 +24,10 @@ public class FretboardBoardBitmapTests
         var size = bitmap.PixelSize;
         using var readback = new WriteableBitmap(size, new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
         using var locked = readback.Lock();
-        bitmap.CopyPixels(locked, AlphaFormat.Premul);
+        bitmap.CopyPixels(locked);
         var bytes = new byte[size.Width * size.Height * 4];
         for (var y = 0; y < size.Height; y++) Marshal.Copy(locked.Address + y * locked.RowBytes, bytes, y * size.Width * 4, size.Width * 4);
-        if (Environment.GetEnvironmentVariable("TF_VIDEO_DUMP") is { } dir) bitmap.Save(Path.Combine(dir, name));
+        if (Environment.GetEnvironmentVariable("TF_VIDEO_DUMP") is { } dir) bitmap.Save(Path.Combine(dir, name), PngBitmapEncoderOptions.Default);
         return bytes;
     }
 
