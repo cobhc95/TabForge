@@ -113,6 +113,8 @@ public sealed class ImportContext
     public MidiFingering MidiFingering { get; set; } = MidiFingering.LowestFret;
     /// <summary>The tuning a MIDI import gives guitar and bass tab tracks; standard unless the caller sets it before the import.</summary>
     public MidiTuning MidiTuning { get; set; } = MidiTuning.Standard;
+    /// <summary>A PDF is read from its printed pages even when it carries a TabForge song (Import PDF's "Read the printed pages instead").</summary>
+    public bool PdfPagesOnly { get; set; }
     /// <summary>The report line of the last MIDI import (tracks, sections found, data a tab track cannot keep), or null.</summary>
     public string? MidiNotice { get; internal set; }
     /// <summary>The report of the last PDF import: tracks and bars read, then the bars that need review and why; null for other files.</summary>

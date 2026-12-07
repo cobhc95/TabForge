@@ -30,24 +30,26 @@ public sealed class ScoreOpenFlow
     /// <param name="midi">How a MIDI file's tracks are made (tab and notation tracks, or MIDI tracks) and, for tab tracks, their fingering and
     /// tuning; null = <see cref="MidiImportOptions.Default"/>. Other files ignore it.</param>
     /// <param name="cancel">Stops a worker import (the worker is ended; <see cref="OperationCanceledException"/>).</param>
-    public Task<OpenedScore> OpenAsync(string path, MidiImportOptions? midi = null, CancellationToken cancel = default)
+    /// <param name="pdfPages">A PDF is read from its printed pages even when it carries a TabForge song.</param>
+    public Task<OpenedScore> OpenAsync(string path, MidiImportOptions? midi = null, CancellationToken cancel = default, bool pdfPages = false)
     {
         if (!GuitarProImporter.SupportedExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
             return Task.Run(() => _documents.Open(path), cancel);
         var options = midi ?? MidiImportOptions.Default;
-        return Task.Run(() => OpenInWorker(path, options, cancel), cancel);
+        return Task.Run(() => OpenInWorker(path, options, cancel, pdfPages), cancel);
     }
 
     /// <summary>Sees each worker import's context before the import starts (tests check that the MIDI options reach it).</summary>
     internal Action<ImportContext>? ContextMade { get; set; }
 
-    /// <summary>The import context of one worker open: the file's guard, and the MIDI mode, fingering and tuning.</summary>
-    internal static ImportContext ContextFor(string path, MidiImportOptions midi, CancellationToken cancel) =>
-        new(new ImportGuard(cancel, ImportGuard.TimeBudgetFor(path))) { MidiMode = midi.Mode, MidiFingering = midi.Fingering, MidiTuning = midi.Tuning };
+    /// <summary>The import context of one worker open: the file's guard, the MIDI mode, fingering and tuning (a PDF's notation-only tracks use the
+    /// fingering and tuning too), and whether a PDF is read from its printed pages only.</summary>
+    internal static ImportContext ContextFor(string path, MidiImportOptions midi, CancellationToken cancel, bool pdfPages = false) =>
+        new(new ImportGuard(cancel, ImportGuard.TimeBudgetFor(path))) { MidiMode = midi.Mode, MidiFingering = midi.Fingering, MidiTuning = midi.Tuning, PdfPagesOnly = pdfPages };
 
-    private OpenedScore OpenInWorker(string path, MidiImportOptions midi, CancellationToken cancel)
+    private OpenedScore OpenInWorker(string path, MidiImportOptions midi, CancellationToken cancel, bool pdfPages)
     {
-        var context = ContextFor(path, midi, cancel);
+        var context = ContextFor(path, midi, cancel, pdfPages);
         ContextMade?.Invoke(context);
         try
         {

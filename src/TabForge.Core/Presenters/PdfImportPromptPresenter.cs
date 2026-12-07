@@ -6,7 +6,8 @@ using TabForge.Text;
 // Owns: the File > Import > PDF or picture prompt's texts and rules: the files read and their chips (pages, how each was read, bars to
 //   check), one row per track found (checked unless the staff holds notation only, its name, the strings · tuning · bars line), the
 //   instrument list (guitar, bass and drums first, then the General MIDI families) and each row's default sound, where each track lands
-//   (new tracks numbered in order across the files, or replacing a track of the open song), the Import count and the plan it closes with.
+//   (new tracks numbered in order across the files, or replacing a track of the open song), the Import count and the plan it closes with; for a
+//   PDF whose TabForge song was imported, the notice saying so and the file read again from its printed pages in its place.
 // Does not own: the window (Avalonia Views/PdfImportPromptWindow), reading the files (the import worker) or building the song (PdfImportMerge).
 // Tests: TabForge.Avalonia.Tests.PdfImportPromptTests.
 namespace TabForge.Presenters;
@@ -61,6 +62,9 @@ public sealed class PdfImportPromptPresenter
     public const string AddText = "+ Add PDFs…", CancelText = CommonText.Cancel, SkippedText = "Skipped", NoneText = "—";
     public const string VectorChip = "Guitar Pro text", PicturesChip = "Pictures (scan)", AttachedChip = "TabForge song inside";
     public const string NotationDetail = "notation only · no tab", DrumsLabel = "Drums (standard kit)";
+    /// <summary>The notice on the card of a PDF that carries a TabForge song, and its button (the file read again, ignoring the song).</summary>
+    public const string AttachedNotice = "The TabForge song saved inside this PDF was used, not its printed pages (the two can differ).",
+        ReadPagesText = "Read the printed pages instead";
     /// <summary>The line under a track read from notation with no tab (TabForge chose its strings and frets).</summary>
     public const string FromNotationDetail = "notation · frets chosen by TabForge";
     /// <summary>The Add PDFs… picker's filter (the same files File > Import > PDF or picture opens).</summary>
@@ -102,22 +106,48 @@ public sealed class PdfImportPromptPresenter
     {
         foreach (var source in sources)
         {
-            var file = _sources.Count;
             _sources.Add(source);
-            var exact = source.Facts?.Kind == PdfReadKind.AttachedSong;
-            for (var t = 0; t < source.Project.Tracks.Count; t++)
-            {
-                var track = source.Project.Tracks[t];
-                if (track.IsAudio) continue;
-                var detail = source.Facts?.FromNotation.Contains(t) == true ? FromNotationDetail : Detail(track, exact);
-                var row = new PdfImportRow(file, t, track.Name, detail, DefaultInstrument(track, source.Facts?.Kind), notationOnly: false);
-                _rows.Add(row);
-                _newOrder.Add(row);
-            }
-            var staves = source.Facts?.NotationOnlyStaves ?? 0;
-            for (var s = 0; s < staves; s++)
-                _rows.Add(new PdfImportRow(file, -1, staves == 1 ? "Notation staff" : $"Notation staff {s + 1}", NotationDetail, -1, notationOnly: true));
+            var rows = RowsOf(_sources.Count - 1, source);
+            _rows.AddRange(rows);
+            _newOrder.AddRange(rows.Where(r => r.Checked));
         }
+    }
+
+    /// <summary>Whether the file's card offers <see cref="ReadPagesText"/>: the song a TabForge PDF carries was imported.</summary>
+    public static bool UsedAttachedSong(PdfImportSource source) => source.Facts?.Kind == PdfReadKind.AttachedSong;
+
+    /// <summary>Puts <paramref name="source"/> (the same file read from its printed pages) in place of file <paramref name="file"/>: its rows
+    /// take the old rows' place, and its new tracks the place the first of the old ones had among the new tracks.</summary>
+    public void Replace(int file, PdfImportSource source)
+    {
+        if (file < 0 || file >= _sources.Count) return;
+        var old = _rows.Where(r => r.File == file).ToList();
+        var at = old.Count > 0 ? _rows.IndexOf(old[0]) : _rows.FindLastIndex(r => r.File < file) + 1;
+        var place = _newOrder.FindIndex(old.Contains);
+        foreach (var row in old) { _rows.Remove(row); _newOrder.Remove(row); }
+        _sources[file] = source;
+        var rows = RowsOf(file, source);
+        _rows.InsertRange(at, rows);
+        if (place >= 0) _newOrder.InsertRange(place, rows.Where(r => r.Checked));
+        else foreach (var row in rows.Where(r => r.Checked)) InsertNew(row);
+    }
+
+    /// <summary>The rows of one file: a row per track (audio left out), then one per notation-only staff.</summary>
+    private static List<PdfImportRow> RowsOf(int file, PdfImportSource source)
+    {
+        var rows = new List<PdfImportRow>();
+        var exact = source.Facts?.Kind == PdfReadKind.AttachedSong;
+        for (var t = 0; t < source.Project.Tracks.Count; t++)
+        {
+            var track = source.Project.Tracks[t];
+            if (track.IsAudio) continue;
+            var detail = source.Facts?.FromNotation.Contains(t) == true ? FromNotationDetail : Detail(track, exact);
+            rows.Add(new PdfImportRow(file, t, track.Name, detail, DefaultInstrument(track, source.Facts?.Kind), notationOnly: false));
+        }
+        var staves = source.Facts?.NotationOnlyStaves ?? 0;
+        for (var s = 0; s < staves; s++)
+            rows.Add(new PdfImportRow(file, -1, staves == 1 ? "Notation staff" : $"Notation staff {s + 1}", NotationDetail, -1, notationOnly: true));
+        return rows;
     }
 
     /// <summary>"3 PDFs read · 7 tracks found · choose where each one goes" ("pictures" or "files" when pictures are among them).</summary>

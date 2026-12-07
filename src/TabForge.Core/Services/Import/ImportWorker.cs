@@ -88,7 +88,7 @@ public static class ImportWorker
     internal const int MaxNotices = 16;
     /// <summary>Log lines the worker sends and the app writes for one import (the rest are read and dropped).</summary>
     internal const int MaxLogLines = 64;
-    private const int FlagTestHang = 1, FlagMidiTracks = 2, FlagMidiEngine = 4, FlagMidiDetect = 8, FlagTestWriteProbe = 16;
+    private const int FlagTestHang = 1, FlagMidiTracks = 2, FlagMidiEngine = 4, FlagMidiDetect = 8, FlagTestWriteProbe = 16, FlagPdfPages = 32;
     /// <summary>The notice the write probe sends when Windows refused the file (any other text: it was created, or another error).</summary>
     internal const string ProbeDenied = "write probe: denied";
 
@@ -179,10 +179,10 @@ public static class ImportWorker
         }
     }
 
-    /// <summary>The MIDI import options of <paramref name="context"/> as request flags (none: the defaults).</summary>
+    /// <summary>The MIDI import options of <paramref name="context"/> and its PDF pages-only choice as request flags (none: the defaults).</summary>
     private static int MidiFlags(ImportContext? context) => context is null ? 0
         : (context.MidiMode == MidiImportMode.Midi ? FlagMidiTracks : 0) | (context.MidiFingering == MidiFingering.Engine ? FlagMidiEngine : 0)
-          | (context.MidiTuning == MidiTuning.Detect ? FlagMidiDetect : 0);
+          | (context.MidiTuning == MidiTuning.Detect ? FlagMidiDetect : 0) | (context.PdfPagesOnly ? FlagPdfPages : 0);
 
     /// <summary>The worker's CPU-time limit for a time budget: twice the budget, at least 20 seconds (the parent's guard and the worker's own).</summary>
     private static TimeSpan CpuLimit(TimeSpan budget) => TimeSpan.FromTicks(Math.Max(budget.Ticks, TimeSpan.FromSeconds(10).Ticks) * 2);
@@ -388,6 +388,7 @@ public static class ImportWorker
                     MidiMode = (flags & FlagMidiTracks) != 0 ? MidiImportMode.Midi : MidiImportMode.Tab,
                     MidiFingering = (flags & FlagMidiEngine) != 0 ? MidiFingering.Engine : MidiFingering.LowestFret,
                     MidiTuning = (flags & FlagMidiDetect) != 0 ? MidiTuning.Detect : MidiTuning.Standard,
+                    PdfPagesOnly = (flags & FlagPdfPages) != 0,
                     Pictures = pictures,
                 };
                 SongProject project;

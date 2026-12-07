@@ -7,10 +7,12 @@ using TabForge.Services.Tracks;
 
 namespace TabForge.Presenters;
 
-// Owns: turning the Import PDF prompt's plan into a song: a new song holding the chosen tracks in their order (tempo, time signatures and
-//   sections from the first file that has chosen tracks, shorter tracks filled with empty bars, a line when the files' bars differ), or the
-//   chosen tracks added to (or replacing tracks of) the open song as one undo step, fitted to its bar count and bar settings; each track's
-//   name and sound; and the import notice with every file's review items under its file name.
+// Owns: turning the Import PDF prompt's plan into a song: a new song holding the chosen tracks in their order (title, tempo, time signatures,
+//   sections and the master bars from the file of the track placed first, shorter tracks filled with empty bars, a line when the files' bars
+//   differ), or the chosen tracks added to (or replacing tracks of) the open song as one undo step, fitted to its bar count and to its master
+//   bars (bar settings, sections, repeats, endings, directions, double bars), a replacing track taking over the replaced track's id (links,
+//   Band layout rows and kept scales follow it); each track's name and sound; and the import notice with every file's review items under its
+//   file name.
 // Does not own: the choices (PdfImportPromptPresenter), reading the files (the import worker) or the tabs and messages (MainWindowFile).
 // Tests: TabForge.Avalonia.Tests.PdfImportPromptTests.
 /// <summary>Builds the result of a multi-file PDF import.</summary>
@@ -26,8 +28,9 @@ public static class PdfImportMerge
         var files = chosen.Select(p => p.Source).Distinct().OrderBy(s => IndexOf(plan.Sources, s)).ToList();
         // Read before any track moves: the bars each file was read with and their time signatures.
         var reads = files.Select(s => (File: Path.GetFileName(s.Path), Bars: Bars(s), Shape: Shape(s))).ToList();
-        // The first file with a chosen track gives the song (title, tempo, signatures and sections live on its project and its bars).
-        var song = files[0].Project;
+        // The file of the track placed first gives the song: that track becomes the master bar track (bar tempos, sections, repeats), so the
+        // title, tempo and source path come from the same file.
+        var song = chosen[0].Source.Project;
         song.Tracks = new List<TrackModel>();
         foreach (var pick in chosen) song.Tracks.Add(Prepare(pick, song));
         var longest = song.Tracks.Max(t => t.Measures.Count);
@@ -49,18 +52,20 @@ public static class PdfImportMerge
         {
             if (plan.Picks.Count == 0) return false;
             var bars = Math.Max(1, project.Tracks.Count == 0 ? 0 : project.Tracks.Max(t => t.Measures.Count));
+            // Read before any track is replaced: replacing the master bar track must not lose the song's bar marks.
+            var master = project.MasterBarTrack;
             foreach (var pick in plan.Picks.Where(p => !p.Landing.New))
             {
                 if (pick.Landing.Index >= project.Tracks.Count) continue;
                 var old = project.Tracks[pick.Landing.Index];
                 var track = Prepare(pick, project, old);
-                FitToSong(track, project, bars, pick, notes);
+                FitToSong(track, master, bars, pick, notes);
                 project.Tracks[pick.Landing.Index] = track;
             }
             foreach (var pick in plan.Picks.Where(p => p.Landing.New).OrderBy(p => p.Landing.Index))
             {
                 var track = Prepare(pick, project);
-                FitToSong(track, project, bars, pick, notes);
+                FitToSong(track, master, bars, pick, notes);
                 project.Tracks.Add(track);
             }
             document.Selection.Rebind(project);   // a replaced track leaves the selection (the undo step keeps it: it was taken before)
@@ -90,7 +95,7 @@ public static class PdfImportMerge
                 if (!pick.Landing.New && pick.Landing.Index >= trial.Tracks.Count) continue;
                 var track = encoder.Restore(encoder.Encode(new SongProject { Tracks = { pick.Track } }), null, validate: false).Tracks[0];
                 Fit(track, bars);
-                FreshId(track, trial, pick.Landing.New ? null : trial.Tracks[pick.Landing.Index]);
+                TakeId(track, trial, pick.Landing.New ? null : trial.Tracks[pick.Landing.Index]);
                 if (pick.Landing.New) trial.Tracks.Add(track);
                 else trial.Tracks[pick.Landing.Index] = track;
             }
@@ -99,11 +104,13 @@ public static class PdfImportMerge
         catch (InvalidDataException ex) { throw new InvalidDataException("The chosen tracks do not fit into the open song: " + ex.Message, ex); }
     }
 
-    /// <summary>Gives <paramref name="track"/> a new id when <paramref name="song"/> already has one with its id (a TabForge PDF of this very song keeps
-    /// its tracks' ids); the track it replaces does not count.</summary>
-    private static void FreshId(TrackModel track, SongProject song, TrackModel? replaced)
+    /// <summary>A replacing track takes over the id of the track it replaces (sidechain and MIDI-out links, Band layout rows and kept scales name
+    /// tracks by id); a new track gets a new id when <paramref name="song"/> already has one with its id (a TabForge PDF of this very song keeps
+    /// its tracks' ids).</summary>
+    private static void TakeId(TrackModel track, SongProject song, TrackModel? replaced)
     {
-        if (song.Tracks.Any(t => !ReferenceEquals(t, replaced) && !ReferenceEquals(t, track) && t.Id == track.Id)) track.Id = Guid.NewGuid();
+        if (replaced is not null) track.Id = replaced.Id;
+        else if (song.Tracks.Any(t => !ReferenceEquals(t, track) && t.Id == track.Id)) track.Id = Guid.NewGuid();
     }
 
     /// <summary>The import notice: the own notice of every file a track was imported from (a file whose rows were all unchecked is not reported),
@@ -121,7 +128,7 @@ public static class PdfImportMerge
     {
         var track = pick.Track;
         track.Name = pick.Name;
-        FreshId(track, song, replaced);
+        TakeId(track, song, replaced);
         if (track.Kind == TrackKind.Drums) track.MidiChannel = 9;
         else
         {
@@ -132,19 +139,23 @@ public static class PdfImportMerge
         return track;
     }
 
-    /// <summary>Fits a track to the open song: cut or filled to its bar count, and each bar takes the song's bar settings (bars are global).</summary>
-    private static void FitToSong(TrackModel track, SongProject song, int bars, PdfImportPick pick, List<string> notes)
+    /// <summary>Fits a track to the open song: cut or filled to its bar count, and each bar takes the marks of the song's master bar
+    /// (<paramref name="master"/>, read before any replacement; bars are global): its settings, section, repeats, endings, directions and double bar,
+    /// so a track that replaces the master bar track keeps the song's form.</summary>
+    private static void FitToSong(TrackModel track, TrackModel? master, int bars, PdfImportPick pick, List<string> notes)
     {
         var read = track.Measures.Count;
         if (read != bars)
             notes.Add($"{Path.GetFileName(pick.Source.Path)}: {pick.Name} has {read} bars and the song {bars}: {(read < bars ? "filled with empty bars" : $"cut to {bars} bars")}");
         Fit(track, bars);
-        var reference = song.Tracks.FirstOrDefault(t => t != track && t.Measures.Count > 0);
-        if (reference is null) return;
-        for (var i = 0; i < bars && i < reference.Measures.Count; i++)
+        if (master is null || ReferenceEquals(master, track)) return;
+        for (var i = 0; i < bars && i < master.Measures.Count; i++)
         {
-            BarGrid.CopyBarSettings(reference.Measures[i], track.Measures[i]);
-            track.Measures[i].SectionName = reference.Measures[i].SectionName;
+            var (from, to) = (master.Measures[i], track.Measures[i]);
+            BarGrid.CopyBarSettings(from, to);
+            (to.SectionName, to.Directions, to.IsDoubleBar) = (from.SectionName, from.Directions, from.IsDoubleBar);
+            (to.RepeatStart, to.RepeatEnd, to.RepeatCount) = (from.RepeatStart, from.RepeatEnd, from.RepeatCount);
+            (to.AlternateEnding, to.AlternateEndingMask) = (from.AlternateEnding, from.AlternateEndingMask);
         }
     }
 
