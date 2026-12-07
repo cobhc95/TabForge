@@ -192,8 +192,9 @@ ENT
 # 4. Ad-hoc signature (free, no identity): every file of the program folder first, then the bundle, so the seal covers what is inside.
 #    Without any signature Apple Silicon calls a downloaded copy "damaged"; with this one Gatekeeper asks instead, and Open Anyway works.
 #    No hardened runtime here: that belongs with the Developer ID signature below.
+#    The main executable is left to the bundle step: signed on its own it seals the bundle and fails on any file not yet signed.
 adhoc_sign() {
-  find "$APP/Contents/MacOS" -type f -print0 | while IFS= read -r -d '' f; do codesign --force --sign - --timestamp=none "$f" || exit 1; done || return 1
+  find "$APP/Contents/MacOS" -type f ! -path "$APP/Contents/MacOS/TabForge" -print0 | while IFS= read -r -d '' f; do codesign --force --sign - --timestamp=none "$f" || exit 1; done || return 1
   codesign --force --sign - --timestamp=none "$APP" && codesign --verify --deep --strict "$APP"
 }
 SIGNED="ad-hoc signed: Gatekeeper asks before the first launch until the Developer ID section is filled in"
@@ -216,7 +217,13 @@ if command -v hdiutil >/dev/null 2>&1; then
   # The disk image shows the app beside an Applications link, so "drag TabForge into Applications" works in the window that opens.
   DMGROOT="$WORK/dmg"
   mkdir -p "$DMGROOT" && ditto "$APP" "$DMGROOT/TabForge.app" && ln -s /Applications "$DMGROOT/Applications"
-  hdiutil create -volname "TabForge $VERSION" -srcfolder "$DMGROOT" -ov -format UDZO "$OUT/TabForge-$VERSION-$RID.dmg" >/dev/null
+  # hdiutil sometimes answers "Resource busy" on a fresh CI machine: try again after a pause.
+  made=0
+  for try in 1 2 3 4 5; do
+    if hdiutil create -volname "TabForge $VERSION" -srcfolder "$DMGROOT" -ov -format UDZO "$OUT/TabForge-$VERSION-$RID.dmg" >/dev/null; then made=1; break; fi
+    echo "hdiutil create failed (try $try of 5); trying again" >&2; sleep $((try * 5))
+  done
+  [ "$made" = 1 ] || { echo "error: hdiutil could not create the disk image" >&2; exit 1; }
   #   codesign --force --sign "$DEVELOPER_ID" "$OUT/TabForge-$VERSION-$RID.dmg" && xcrun notarytool submit "$OUT/TabForge-$VERSION-$RID.dmg" --keychain-profile "$NOTARY_PROFILE" --wait && xcrun stapler staple "$OUT/TabForge-$VERSION-$RID.dmg"
 fi
 echo "done: $OUT ($SIGNED)"

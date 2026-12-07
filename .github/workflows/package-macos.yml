@@ -2,6 +2,7 @@ name: Package macOS
 
 on:
   workflow_call:
+  workflow_dispatch:   # a hand-run builds the Mac files as an artifact; it publishes nothing
 
 permissions:
   contents: read
