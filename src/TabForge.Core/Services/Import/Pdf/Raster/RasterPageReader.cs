@@ -170,7 +170,7 @@ internal static class RasterPageReader
             else
             {
                 var below = i + 1 < staves.Count ? staves[i + 1].Top - (staves[i + 1].IsTab ? 0.7 : 0.5) * staves[i + 1].Spacing : page.Height;
-                sheet.Notations[staff] = RasterRhythm.Read(page, staff, above, below, context);
+                sheet.Notations[staff] = RasterRhythm.Read(page, staff, above, below, context, staves);
                 // A page with no tab: the notes' pitches are read, and the fingering engine chooses their frets.
                 if (tabSpacing <= 0) sheet.Pitches[staff] = RasterPitch.Read(page, staff, sheet.Notations[staff], page.Verticals);
             }
@@ -265,6 +265,9 @@ internal static class RasterPageReader
                 Pitched = sheet.Pitches.ContainsKey(staff),
             };
         pdf.Staves = staves.Values.ToList();
+        // A painted page's own drawing is in PDF points, not the picture's: its strokes would cross the staves read here as stray bar lines.
+        pdf.Lines.Clear();
+        pdf.Fills.Clear();
         // On a page with no tab, stems through a staff are as tall as bar lines: a vertical beside a head is left out.
         bool Stem(RasterVertical v) => page.TabSpacing <= 0 && sheet.Notations.Any(n => v.Top <= n.Key.Bottom && v.Bottom >= n.Key.Top
             && n.Value.Notes.Any(note => Math.Abs(note.X - v.X) <= 0.9 * n.Key.Spacing));

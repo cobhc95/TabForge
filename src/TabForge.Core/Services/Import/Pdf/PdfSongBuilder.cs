@@ -153,8 +153,15 @@ internal static class PdfSongBuilder
         for (var b = 0; b < bars.Count; b++)
         {
             var beats = bars[b].Beats[t];
-            if (beats is null || beats.All(beat => beat.IsRest)) continue;   // an empty bar plays as a whole-bar rest
             var slots = MusicTime.BarSlots(bars[b].Numerator, bars[b].Denominator);
+            if (beats is null || beats.All(beat => beat.IsRest))
+            {
+                // An empty bar plays as a whole-bar rest; rests read that do not fill the bar (a whole rest does) mean its notes were missed.
+                if (beats is { Count: > 0 } && !beats.Any(r => r.Denominator == 1)
+                    && Math.Abs(beats.Sum(r => r.Denominator > 0 ? 16.0 / r.Denominator * (r.Dots > 0 ? 1.5 : 1) * (r.Tuplet == 3 ? 2.0 / 3 : 1) : 0) - slots) > 1e-6)
+                    review.Add(new PdfReviewItem(t + 1, b + 1, bars[b].Page, bars[b].System, PdfScoreImport.LengthMismatch));
+                continue;
+            }
             var cells = Fit(track, beats, slots, bars[b].EndX, out var reason);
             if (reason is not null) review.Add(new PdfReviewItem(t + 1, b + 1, bars[b].Page, bars[b].System, reason));
             budget.AddCells(cells.Count);
@@ -171,16 +178,19 @@ internal static class PdfSongBuilder
     {
         if (beats.Count(b => b.Denominator <= 0) != 1) return false;
         var left = slots - beats.Where(b => b.Denominator > 0).Sum(b => 16.0 / b.Denominator * (b.Dots > 0 ? 1.5 : 1) * (b.Tuplet == 3 ? 2.0 / 3 : 1));
+        if (Plain(left) is not { } value) return false;
+        var beat = beats.First(b => b.Denominator <= 0);
+        (beat.Denominator, beat.Dots) = value;
+        return true;
+    }
+
+    /// <summary>The plain or dotted value (whole to 32nd) that lasts <paramref name="slots"/> sixteenths, or null.</summary>
+    private static (int Den, int Dots)? Plain(double slots)
+    {
         foreach (var den in new[] { 1, 2, 4, 8, 16, 32 })
             foreach (var dots in new[] { 0, 1 })
-                if (Math.Abs(16.0 / den * (dots > 0 ? 1.5 : 1) - left) < 1e-6)
-                {
-                    var beat = beats.First(b => b.Denominator <= 0);
-                    beat.Denominator = den;
-                    beat.Dots = dots;
-                    return true;
-                }
-        return false;
+                if (Math.Abs(16.0 / den * (dots > 0 ? 1.5 : 1) - slots) < 1e-6) return (den, dots);
+        return null;
     }
 
     /// <summary>The cells of one bar: the written values when they add up to the bar, else onsets spread by x over the bar (and a reason).</summary>
@@ -221,13 +231,20 @@ internal static class PdfSongBuilder
         }
         var written = reason is null && !voiced;
         if (written && filled) reason = PdfScoreImport.RhythmFilled;
+        // Two voices' columns that each last one plain or dotted value are written as that value (Pieces works in sixteenths, so a dotted
+        // sixteenth and a 32nd would be lost).
+        var plain = voiced ? lengths.Select(Plain).ToList() : null;
+        var exact = written || plain is not null && plain.All(p => p is not null);
         var cells = new List<TabCell>();
         var lastEnd = 0.0;
         var grid = new int[slots / 4 + 2];
         for (var i = 0; i < beats.Count; i++)
         {
-            var pieces = written
-                ? new List<(double Position, (double Slots, int Den, int Dots, int Tuplet) Option)> { (onsets[i], (lengths[i], beats[i].Denominator, beats[i].Dots, beats[i].Tuplet)) }
+            var pieces = exact
+                ? new List<(double Position, (double Slots, int Den, int Dots, int Tuplet) Option)>
+                {
+                    (onsets[i], written ? (lengths[i], beats[i].Denominator, beats[i].Dots, beats[i].Tuplet) : (lengths[i], plain![i]!.Value.Den, plain[i]!.Value.Dots, 0)),
+                }
                 : MidiToSong.Pieces(onsets[i], lengths[i], grid);
             var firstPiece = true;
             foreach (var (position, option) in pieces)
