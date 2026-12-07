@@ -154,4 +154,12 @@ public sealed class PdfImportTests
         Assert.Equal(new[] { "5/0,4/2", "5/0,4/5" }, MusicTime.BeatOnsets(track.Measures[0].Cells).Where(b => !b.Cell.IsRest && !b.Cell.Notes.All(n => n.Tied))
             .Select(b => string.Join(",", b.Cell.Notes.OrderByDescending(n => n.StringIndex).Select(n => $"{n.StringIndex}/{n.Fret}"))));
     }
+
+    // A staff too narrow for its right bar line keeps one bar x and so no bar: a tempo read above it has no bar to land on (it used to fail the whole import).
+    [Fact]
+    public void ASystemWithoutBarsHasNoBarForATempo()
+    {
+        Assert.Equal(-1, PdfScoreImport.BarAt(new PdfSystem(1, 1, new List<PdfUnit>(), new List<double> { 100 }, 0), 120));
+        Assert.Equal(1, PdfScoreImport.BarAt(new PdfSystem(1, 1, new List<PdfUnit>(), new List<double> { 100, 200, 300 }, 0), 250));
+    }
 }

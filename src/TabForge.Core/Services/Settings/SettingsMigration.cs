@@ -321,11 +321,12 @@ public static class SettingsMigration
         if (!saved.Any(name => Has(root, name))) return;
         var defaults = new AppSettings();
         var scale = settings.Appearance.UiScaleUserOverridden ? TabForge.Platform.Theme.UiDensity.ClampScale(settings.Appearance.UiScale) : double.NaN;
-        double Inner(double outer, double fallback) => double.IsFinite(scale) && scale > 0 ? outer / scale : fallback;
-        settings.MixerWindowWidth = Inner(settings.MixerWindowWidth, defaults.MixerWindowWidth);
-        settings.MixerWindowHeight = Inner(settings.MixerWindowHeight, defaults.MixerWindowHeight);
-        settings.HelpWindowWidth = Inner(settings.HelpWindowWidth, defaults.HelpWindowWidth);
-        settings.HelpWindowHeight = Inner(settings.HelpWindowHeight, defaults.HelpWindowHeight);
+        // Only a size the file holds was saved scaled; a missing one is already the (inner) default.
+        double Inner(string name, double outer, double fallback) => !Has(root, name) ? outer : double.IsFinite(scale) && scale > 0 ? outer / scale : fallback;
+        settings.MixerWindowWidth = Inner(saved[0], settings.MixerWindowWidth, defaults.MixerWindowWidth);
+        settings.MixerWindowHeight = Inner(saved[1], settings.MixerWindowHeight, defaults.MixerWindowHeight);
+        settings.HelpWindowWidth = Inner(saved[2], settings.HelpWindowWidth, defaults.HelpWindowWidth);
+        settings.HelpWindowHeight = Inner(saved[3], settings.HelpWindowHeight, defaults.HelpWindowHeight);
     }
 
     private static JsonElement Find(JsonElement element, string name)

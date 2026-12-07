@@ -14,7 +14,7 @@ namespace TabForge.Avalonia;
 // Owns: the window side of media collect and relink: the save-time step with its question and progress windows, File > Collect media and
 //   File > Find missing media (and the clip menu's Locate file… / Find all missing audio…), the "files not found" notice on the top bar for the song shown, and the relink as one undo step.
 // Does not own: the plan, the copy and the search (Core: MediaCollectPlan, MediaCollector, MediaRelink), the trigger rules (MediaSavePolicy), the hatched clip (TimelineWaveforms).
-// Tests: TabForge.Avalonia.Tests.MediaSaveStepTests (the save step), MediaRelinkTests (the search).
+// Tests: TabForge.Avalonia.Tests.MediaSaveStepTests (the save step), MediaRelinkTests (the search), MainWindowMediaAccessSubscriptionTests (the closed window lets go).
 /// <summary>Wires the media collect / relink features into the main window. UI thread only.</summary>
 public sealed class MainWindowMediaCollect
 {
@@ -54,7 +54,12 @@ public sealed class MainWindowMediaCollect
         _policy.Observe(songs.Active);
         _ = ScanAsync();
         songs.ActiveChanged += () => { _policy.Observe(songs.Active); _ = ScanAsync(); };
-        MediaAccess.Changed += () => Dispatcher.UIThread.Post(() => _ = ScanAsync());   // an approval given: a file that waited can now be judged
+        // An approval given or a song's path changed (MediaAccess.Changed is static and fires on the thread of that change): a file that waited can now be judged.
+        // The dispatcher is taken here, on the UI thread: reading Dispatcher.UIThread on another thread would make that thread the UI thread when none exists yet.
+        var ui = Dispatcher.UIThread;
+        Action changed = () => ui.Post(() => _ = ScanAsync());
+        MediaAccess.Changed += changed;
+        _owner.Closed += (_, _) => MediaAccess.Changed -= changed;   // the static event would otherwise keep every closed window alive
     }
 
     /// <param name="clicked">The context menu host: the clip a right-click was on (for Locate file…).</param>

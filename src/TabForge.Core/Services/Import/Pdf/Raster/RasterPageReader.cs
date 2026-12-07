@@ -105,7 +105,9 @@ internal static class RasterPageReader
         if (factor <= 1) return page;
         context.Check();
         var enlarged = RasterPage.Analyse(RasterPage.Enlarged(page.Image, factor, context, page.StaffSpacing >= RasterPage.ReadableSpacing), context, factor);
-        return enlarged.Staves.Count >= page.Staves.Count ? enlarged : page;
+        if (enlarged.Staves.Count < page.Staves.Count) return page;
+        (enlarged.Faint, enlarged.Tracked) = (page.Faint, page.Tracked);   // the enlarged page is the same paper: pale ink and a bent staff still say how to read it
+        return enlarged;
     }
 
     /// <summary>A page written in pale ink (its darkest ink well above black: pencil, faded brown ink) with its greys stretched so that ink

@@ -114,6 +114,16 @@ public sealed class SettingsMigrationTests : IDisposable
     }
 
     [Fact]
+    public void ASizeTheOldFileDidNotHoldKeepsItsDefault()
+    {
+        // A file with the Mixer size but no Help size: only the saved size is divided; Help keeps its default, never the default divided by 1.5.
+        var loaded = SettingsFileService.Load(Write("mixeronly.json", "{\"MixerWindowWidth\":1080,\"MixerWindowHeight\":720,\"Appearance\":{\"UiScale\":1.5,\"UiScaleUserOverridden\":true}}"));
+        var defaults = new AppSettings();
+        Assert.Equal((720d, 480d), (loaded.MixerWindowWidth, loaded.MixerWindowHeight));
+        Assert.Equal((defaults.HelpWindowWidth, defaults.HelpWindowHeight), (loaded.HelpWindowWidth, loaded.HelpWindowHeight));
+    }
+
+    [Fact]
     public void ScaledSizesSavedWhileTheSizeFollowedTheMonitorGoBackToTheDefaults()
     {
         // The monitor's scale is not in the file, so the inner size cannot be known: the defaults are used instead of a wrong size.

@@ -27,9 +27,6 @@ public static class MainWindowTakeLane
     /// <summary>The command ids this class handles.</summary>
     public static readonly IReadOnlyList<string> Commands = new[] { PasteId, NewMidiClipId, ImportId, RecordHereId, OpenPianoRollId, RenameId, MoveUpId, MoveDownId, DeleteId };
 
-    /// <summary>The largest MIDI file the import reads (a score file is a few hundred KB; this stops a mistaken pick).</summary>
-    private const long MaxMidiBytes = 16L * 1024 * 1024;
-
     /// <summary>The window's dialogs: confirm (text, caption), ask for text (title, label, initial; null on Cancel) and pick one file to import (null on Cancel).</summary>
     public sealed record Prompts(Func<string, string, Task<bool>> Confirm, Func<string, string, string, Task<string?>> AskText, Func<Task<string?>> PickFile);
 
@@ -119,7 +116,12 @@ public static class MainWindowTakeLane
         if (!FileTypes.IsMidi(Path.GetExtension(path))) { importAudio(new[] { path }, track, sec); return; }
         var name = Path.GetFileName(path);
         AudioClip? clip;
-        try { clip = await Task.Run(() => ReadMidi(path)); }
+        try { clip = await Task.Run(() => MidiClipImport.ReadFile(path)); }
+        catch (InvalidDataException ex) when (InputLimits.IsTooLarge(ex))
+        {
+            status("Cannot add " + name + ": " + ex.Message);
+            return;
+        }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
             status("Cannot add " + name + ": not a readable MIDI file");
@@ -130,12 +132,6 @@ public static class MainWindowTakeLane
         MainWindowClipKeys.Edit(document, timeline, () => { ClipEditService.PlaceCopy(track, clip, sec, lane, timeline.ClipOverlap is null); return true; }, "Import MIDI file", () => new[] { clip });
         timeline.SelectedClip = new TimelineClipSelection(track, clip);
         status("Added " + name + " to " + track.Name + " at " + sec.ToString("0.00") + " s");
-    }
-
-    private static AudioClip? ReadMidi(string path)
-    {
-        if (new FileInfo(path).Length > MaxMidiBytes) throw new InvalidDataException("The MIDI file is too large.");
-        return MidiClipImport.Read(File.ReadAllBytes(path), Path.GetFileNameWithoutExtension(path));
     }
 
     /// <summary>Selects the clicked track, arms it when it is not armed (arm is the Track.Arm command, with its undo step and no-input notice) and moves the playhead to the clicked bar. Recording does not start.</summary>

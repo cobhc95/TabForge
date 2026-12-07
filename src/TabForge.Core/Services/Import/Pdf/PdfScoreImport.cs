@@ -306,8 +306,10 @@ internal static class PdfScoreImport
         }
     }
 
-    private static int BarAt(PdfSystem system, double x)
+    /// <summary>The bar of <paramref name="system"/> that x lies in; -1 when the system has no bar (one bar line: a staff too narrow for its right edge).</summary>
+    internal static int BarAt(PdfSystem system, double x)
     {
+        if (system.BarXs.Count < 2) return -1;
         var bar = system.BarXs.FindLastIndex(b => b <= x + 0.5);
         return Math.Clamp(bar, 0, system.BarXs.Count - 2);
     }

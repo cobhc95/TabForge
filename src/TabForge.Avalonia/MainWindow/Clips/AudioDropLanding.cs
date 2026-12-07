@@ -19,9 +19,6 @@ namespace TabForge.Avalonia;
 // Tests: TabForge.Avalonia.Tests.AudioDropLandingTests.
 internal static class AudioDropLanding
 {
-    /// <summary>The largest MIDI file the probe reads (a score file is a few hundred KB; this stops a mistaken pick).</summary>
-    private const long MaxMidiBytes = 16L * 1024 * 1024;
-
     /// <summary>
     /// The song second a file dropped at timeline x <paramref name="x"/> starts at. The pointer is read at the repeat pass nearest the playhead, then the start snaps like a
     /// clip edge (grid, other clips, playhead; Alt or snapping off: not) and is read along that same pass, so a drop over a repeat never jumps to another pass.
@@ -56,8 +53,7 @@ internal static class AudioDropLanding
         if (!FileTypes.IsMidi(Path.GetExtension(path))) return audioLengthOf(path);
         try
         {
-            if (new FileInfo(path).Length > MaxMidiBytes) return 0;
-            return MidiClipImport.Read(File.ReadAllBytes(path), "")?.SourceLengthSec ?? 0;
+            return MidiClipImport.ReadFile(path)?.SourceLengthSec ?? 0;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {

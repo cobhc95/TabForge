@@ -260,4 +260,24 @@ public class ScorePdfExportOutputTests
         }
         finally { File.Delete(with); File.Delete(without); }
     }
+
+    // The progress line yields to the UI between tracks, so the person can edit while the pages are drawn: the attached song is the one the export began with.
+    [AvaloniaFact]
+    public async Task AnEditMadeWhileThePagesAreDrawnDoesNotReachTheAttachedSong()
+    {
+        var song = DemoSongFactory.Create();
+        var title = song.Title;
+        var path = TempPdf();
+        try
+        {
+            await ScorePdfExport.WritePartsAsync(Doc(song), new AppSettings(), Choice(NotationTracks(song, 2)), path, beforeTrack: i =>
+            {
+                if (i == 1) song.Title = "Edited meanwhile";
+                return Task.CompletedTask;
+            });
+            var imported = TabForge.Services.Import.PdfScoreImport.Read(File.ReadAllBytes(path), path, new TabForge.Services.Import.ImportContext()).Project;
+            Assert.Equal(title, imported.Title);
+        }
+        finally { File.Delete(path); }
+    }
 }

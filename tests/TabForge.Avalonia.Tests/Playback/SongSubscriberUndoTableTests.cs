@@ -250,6 +250,8 @@ public class SongSubscriberUndoTableTests
         ["IrLoaderEditor.cs:_track"] = "the IR loader editor hosted by the chain window; FxChainWindows re-resolves or closes it on a song replace",
         ["TrackMeterColumn.cs:_song"] = "the meter column's song; the arrangement reloads it on Show and follows the timeline on RowsChanged",
         ["MidiExportWindow.cs:_project"] = "opened with ShowDialog on the main window, whose input (undo included) is blocked while it is open",
+        ["MainWindowStatusBar.cs:_outputSong"] = "a cache key (identity and ContentRevision), never read for content: an undo gives a new song or bumps the revision, so the text is recomputed",
+        ["AvaloniaPlaybackSession.cs:_performedSong"] = "a cache key (identity and ContentRevision) of the performed bar order, never read for content: an undo gives a new song or bumps the revision",
         ["SelfTestImportWorker.cs:viaWorker"] = "a self-test local, not a view",
         ["SelfTestImportPlausibility.cs:viaWorker"] = "a self-test local, not a view",
     };

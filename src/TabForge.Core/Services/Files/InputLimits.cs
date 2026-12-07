@@ -127,7 +127,7 @@ public static class InputLimits
         using (stream)
         {
             if (stream.Length > maximumBytes)
-                throw new InvalidDataException($"The {fileDescription} exceeds the {FormatBytes(maximumBytes)} size limit.");
+                throw TooLarge($"The {fileDescription} exceeds the {FormatBytes(maximumBytes)} size limit.");
             if (stream.Length > int.MaxValue)
                 throw new InvalidDataException($"The {fileDescription} is too large to read safely.");
 
@@ -178,6 +178,19 @@ public static class InputLimits
             if (char.IsControl(character) && !(allowLineBreaks && character is '\r' or '\n' or '\t')) return false;
         }
         return true;
+    }
+
+    private const string TooLargeKey = "TabForge.InputTooLarge";
+
+    /// <summary>True for the refusal <see cref="ReadBoundedBytes"/> throws for a file over its limit (InvalidDataException is sealed, so it is marked, not subclassed);
+    /// its message is the user's text.</summary>
+    public static bool IsTooLarge(Exception ex) => ex.Data.Contains(TooLargeKey);
+
+    private static InvalidDataException TooLarge(string message)
+    {
+        var error = new InvalidDataException(message);
+        error.Data[TooLargeKey] = true;
+        return error;
     }
 
     private static string FormatBytes(long bytes) => bytes % (1024 * 1024) == 0

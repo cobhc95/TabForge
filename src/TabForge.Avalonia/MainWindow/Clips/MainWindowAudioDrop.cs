@@ -259,10 +259,18 @@ internal sealed class MainWindowAudioDrop
     internal static bool YieldsToWindow(IReadOnlyList<string> usable, bool onRowsOrStrip) =>
         !onRowsOrStrip && usable.Count > 0 && usable.All(file => FileTypes.IsMidi(Path.GetExtension(file)));
 
-    private static AudioClip? ReadMidi(string path)
+    /// <summary>Reads every dropped MIDI file with the clip size limit (call it off the UI thread). The lookup gives the plan each file's clip (null: unreadable),
+    /// or throws the file's too-large refusal again so the plan's notice names the limit.</summary>
+    internal static Func<string, AudioClip?> ReadMidis(IEnumerable<string> files)
     {
-        if (new FileInfo(path).Length > 16L * 1024 * 1024) throw new InvalidDataException("The MIDI file is too large.");
-        return MidiClipImport.Read(File.ReadAllBytes(path), Path.GetFileNameWithoutExtension(path));
+        var read = new Dictionary<string, (AudioClip? Clip, InvalidDataException? TooLarge)>(StringComparer.Ordinal);
+        foreach (var file in files)
+        {
+            try { read[file] = (MidiClipImport.ReadFile(file), null); }
+            catch (InvalidDataException ex) when (InputLimits.IsTooLarge(ex)) { read[file] = (null, ex); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { read[file] = (null, null); }
+        }
+        return file => read.TryGetValue(file, out var entry) && entry.TooLarge is { } tooLarge ? throw tooLarge : entry.Clip;
     }
 
     /// <summary>Shows the affordance: the Add track strip's shade/words for a strip drop, the target lane's track-colour shade and
@@ -361,7 +369,7 @@ internal sealed class MainWindowAudioDrop
             // a dropped file is the user's own pick: its header is measured (userPicked) and its verdict kept, so the folders of the files that land are approved below
             var isMidi = (string file) => FileTypes.IsMidi(Path.GetExtension(file));
             var measured = await Task.Run(() => files.Where(file => !isMidi(file)).ToDictionary(file => file, file => (Length: _songs.Waveforms.LengthOf(file, song.Media, userPicked: true), Verdict: MediaPathPolicy.Classify(file, song.Media.BaseDirectory))));
-            var midis = await Task.Run(() => files.Where(isMidi).ToDictionary(file => file, file => { try { return ReadMidi(file); } catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { return null; } }));
+            var midiOf = await Task.Run(() => ReadMidis(files.Where(isMidi)));
             var lengths = measured.ToDictionary(pair => pair.Key, pair => pair.Value.Length);
             var verdicts = measured.ToDictionary(pair => pair.Key, pair => pair.Value.Verdict);
             if (!ReferenceEquals(_songs.Active, song) || !ReferenceEquals(arrangement.Timeline.Song, song.Project))
@@ -369,7 +377,7 @@ internal sealed class MainWindowAudioDrop
                 DroppedFileUris.Note("import: nothing done: the active tab changed during the measurement");
                 return;
             }
-            var plan = AudioDropPlanner.Plan(files, target, startSec, file => lengths.GetValueOrDefault(file), FilePathBoundary.RefusalReason, file => midis.GetValueOrDefault(file));
+            var plan = AudioDropPlanner.Plan(files, target, startSec, file => lengths.GetValueOrDefault(file), FilePathBoundary.RefusalReason, midiOf);
             var result = plan.Accepted ? AudioDropApplier.Apply(song, plan) : null;
             if (result is null)
             {

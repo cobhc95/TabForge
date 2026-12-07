@@ -41,7 +41,7 @@ public static partial class ScorePdfExport
         {
             var writer = new ScorePdfWriter(stream, document.Project.Title);
             foreach (var page in PartPages(part, trackName: null)) AddPage(writer, page);
-            if (attachSong) AttachSong(writer, document.Project);
+            if (attachSong && SongAttachment(document.Project) is { } attached) writer.AttachSong(attached.Bytes, attached.Name);
             writer.Finish();
             pageCount = writer.PageCount;
         });
@@ -152,28 +152,28 @@ public static partial class ScorePdfExport
     {
         using var buffer = new MemoryStream();
         var writer = new ScorePdfWriter(buffer, song.Title);
+        // Taken before the pages yield to the UI: an edit made while they are drawn never reaches the attached song.
+        var attachment = attachSong ? SongAttachment(song) : null;
         await fill(writer);
-        if (attachSong) AttachSong(writer, song);
+        if (attachment is { } attached) writer.AttachSong(attached.Bytes, attached.Name);
         writer.Finish();
         FilePathPolicy.WriteAtomically(path, buffer.WriteTo);
         return writer.PageCount;
     }
 
     /// <summary>
-    /// Attaches the song's music as a .tforge file (a stripped copy, <see cref="SharedSong"/>: no plug-ins, audio or file paths; the open song is
+    /// The song's music to attach as a .tforge file (a stripped copy, <see cref="SharedSong"/>: no plug-ins, audio or file paths; the open song is
     /// not changed), so File > Import > PDF opens it exactly (the pages are pictures). A song over the project size limit is left out: the PDF
-    /// itself still matters more than the attachment.
+    /// itself still matters more than the attachment (null).
     /// </summary>
-    private static void AttachSong(ScorePdfWriter writer, SongProject song)
+    private static (byte[] Bytes, string Name)? SongAttachment(SongProject song)
     {
-        byte[] bytes;
-        try { bytes = ProjectService.PersistBytes(SharedSong.Copy(song)); }
+        try { return (ProjectService.PersistBytes(SharedSong.Copy(song)), SafeFileNames.SafeFileName(song.Title, "Song") + ".tforge"); }
         catch (InvalidDataException ex)
         {
             TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, "PDF export: song attachment left out: " + ex.Message);
-            return;
+            return null;
         }
-        writer.AttachSong(bytes, SafeFileNames.SafeFileName(song.Title, "Song") + ".tforge");
     }
 
     /// <summary>Draws one page (clipped to it) and adds it to the PDF.</summary>

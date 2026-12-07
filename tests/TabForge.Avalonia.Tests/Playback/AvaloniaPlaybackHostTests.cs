@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Playback;
@@ -12,7 +13,8 @@ namespace TabForge.Avalonia.Tests;
 /// </summary>
 public class AvaloniaPlaybackHostTests
 {
-    [Fact]
+    // On the headless UI thread: Dispatcher.UIThread read on a pool thread between two headless test apps would make that thread the UI thread.
+    [AvaloniaFact]
     public void EveryDocumentGetsARealEngineSession()
     {
         using var host = new AvaloniaPlaybackHost(new AvaloniaUiThread(Dispatcher.UIThread));

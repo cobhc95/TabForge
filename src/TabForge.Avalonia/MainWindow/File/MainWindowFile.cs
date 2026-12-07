@@ -53,7 +53,7 @@ public sealed class MainWindowFile
     private readonly Action? _saveSettings;
     private readonly Func<string, MidiImportPreview, Task<MidiImportAnswer?>>? _askMidi;
     private readonly Action<string?, Action?>? _importProgress;
-    private readonly Func<PdfImportPromptPresenter, Func<Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? _askPdf;
+    private readonly Func<PdfImportPromptPresenter, Func<System.Threading.CancellationToken, Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? _askPdf;
     private bool _opening;
 
     /// <param name="dialogs">Asks which files to open and where to export.</param>
@@ -66,7 +66,8 @@ public sealed class MainWindowFile
     /// <param name="askPdf">Shows the Import PDF prompt (the presenter and the Add PDFs… reader); null = the app's window over the owner.</param>
     public MainWindowFile(IFileDialogs dialogs, object? owner, MainWindowTabs tabs, Action<string> report,
         Func<TabSettings?>? tabSettings = null, Action? saveSettings = null, Func<string, MidiImportPreview, Task<MidiImportAnswer?>>? askMidi = null,
-        Action<string?, Action?>? importProgress = null, Func<PdfImportPromptPresenter, Func<Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? askPdf = null)
+        Action<string?, Action?>? importProgress = null,
+        Func<PdfImportPromptPresenter, Func<System.Threading.CancellationToken, Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? askPdf = null)
     {
         _importProgress = importProgress;
         _askPdf = askPdf;
@@ -108,7 +109,7 @@ public sealed class MainWindowFile
         _opening = true;
         try
         {
-            var sources = await PickAndReadPdfs();
+            var sources = await PickAndReadPdfs(default);
             if (sources.Count == 0) return;
             var open = HasContent(_tabs.Active) ? _tabs.Active : null;
             var presenter = new PdfImportPromptPresenter(sources, open?.Project.Title, open?.Project.Tracks.Select(t => t.Name).ToList());
@@ -127,7 +128,7 @@ public sealed class MainWindowFile
                 song.MarkClean();
                 _tabs.Open(song);
             }
-            if (PdfImportMerge.Notice(plan.Sources, notes) is { } notice) _report("Imported: " + notice);
+            if (PdfImportMerge.Notice(plan, notes) is { } notice) _report("Imported: " + notice);
             IdleCollection.After(Busy);
         }
         catch (Exception ex)
@@ -144,13 +145,14 @@ public sealed class MainWindowFile
     };
 
     /// <summary>Asks for PDFs or pictures and reads each in the import worker, one after another, with a progress line and Cancel on the top bar;
-    /// a file that cannot be read is reported and left out. Empty when nothing was chosen, read, or Cancel was pressed.</summary>
-    private async Task<IReadOnlyList<PdfImportSource>> PickAndReadPdfs()
+    /// a file that cannot be read is reported and left out. Empty when nothing was chosen, read, or Cancel was pressed (or <paramref name="stop"/>:
+    /// the prompt's own Cancel while Add PDFs… reads, since the top bar is behind the modal prompt).</summary>
+    private async Task<IReadOnlyList<PdfImportSource>> PickAndReadPdfs(System.Threading.CancellationToken stop)
     {
         var chosen = await _dialogs.OpenFilesAsync(PdfDialog(), _owner);
         var read = new List<PdfImportSource>();
         if (chosen is null) return read;
-        using var cancel = new System.Threading.CancellationTokenSource();
+        using var cancel = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(stop);
         try
         {
             for (var i = 0; i < chosen.Length; i++)

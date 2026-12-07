@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
@@ -20,7 +21,8 @@ namespace TabForge.Avalonia.Views;
 /// song, or the open song when one with content is open); the column captions; one bordered card per file (icon, name, chips for pages, how it was
 /// read and the bars to check) with a row per track found: the import check box, the editable name over its strings · tuning · bars line, the
 /// sound and where it lands. The footer has "+ Add PDFs…" on the left, Cancel and "Import k tracks" on the right. Import closes with the
-/// <see cref="PdfImportPlan"/>; Cancel, Esc and close give null.
+/// <see cref="PdfImportPlan"/>; Cancel, Esc and close give null. While Add PDFs… reads,
+/// Import is off and Cancel or Esc stop that read (the window stays); closing the window stops it too.
 /// Owns: the window's controls and reading them back. Does not own: the texts and rules (<see cref="PdfImportPromptPresenter"/>), reading the
 /// files (the caller's add function) or building the song (PdfImportMerge).
 /// Tests: TabForge.Avalonia.Tests.PdfImportPromptTests.
@@ -30,7 +32,8 @@ public sealed class PdfImportPromptWindow : Window
     private const string Columns = "Auto,*,Auto,Auto";
 
     private readonly PdfImportPromptPresenter _presenter;
-    private readonly Func<Task<IReadOnlyList<PdfImportSource>>>? _addFiles;
+    private readonly Func<CancellationToken, Task<IReadOnlyList<PdfImportSource>>>? _addFiles;
+    private CancellationTokenSource? _adding;
     private readonly TextBlock _subtitle;
     private readonly StackPanel _cards = new() { Name = "PdfImportCards" };
     private readonly Button _import;
@@ -43,8 +46,8 @@ public sealed class PdfImportPromptWindow : Window
     /// <summary>The plan the window closed with; null on Cancel / Esc / close.</summary>
     public PdfImportPlan? Plan { get; private set; }
 
-    /// <param name="addFiles">Asks for more files and reads them (Add PDFs…); null hides the button.</param>
-    public PdfImportPromptWindow(PdfImportPromptPresenter presenter, Func<Task<IReadOnlyList<PdfImportSource>>>? addFiles = null)
+    /// <param name="addFiles">Asks for more files and reads them (Add PDFs…), stopping when the token is cancelled; null hides the button.</param>
+    public PdfImportPromptWindow(PdfImportPromptPresenter presenter, Func<CancellationToken, Task<IReadOnlyList<PdfImportSource>>>? addFiles = null)
     {
         _presenter = presenter;
         _addFiles = addFiles;
@@ -71,7 +74,7 @@ public sealed class PdfImportPromptWindow : Window
         _add.IsVisible = addFiles is not null;
         _add.Click += async (_, _) => await AddFiles();
         var cancel = DialogButtons.Cancel(PdfImportPromptPresenter.CancelText);
-        cancel.Click += (_, _) => Close();
+        cancel.Click += (_, _) => { if (!StopAdding()) Close(); };
         _import = DialogButtons.Action(presenter.ImportText, primary: true, name: "PdfImportButton");
         _import.Click += (_, _) => Import();
         var right = DialogButtons.Row(cancel, _import);
@@ -83,13 +86,14 @@ public sealed class PdfImportPromptWindow : Window
         AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.Key != Key.Escape) return;
-            Close();
+            if (!StopAdding()) Close();
             e.Handled = true;
         }, RoutingStrategies.Tunnel);
+        Closing += (_, _) => StopAdding();
     }
 
     /// <summary>Shows the prompt over <paramref name="owner"/>; null when the person cancelled.</summary>
-    public static Task<PdfImportPlan?> AskAsync(Window? owner, PdfImportPromptPresenter presenter, Func<Task<IReadOnlyList<PdfImportSource>>>? addFiles) =>
+    public static Task<PdfImportPlan?> AskAsync(Window? owner, PdfImportPromptPresenter presenter, Func<CancellationToken, Task<IReadOnlyList<PdfImportSource>>>? addFiles) =>
         DialogLauncher.AskFrom<PdfImportPromptWindow, PdfImportPlan?>(owner, () => new PdfImportPromptWindow(presenter, addFiles), window => window.Plan);
 
     /// <summary>The track rows' controls in row order (tests read them).</summary>
@@ -102,23 +106,39 @@ public sealed class PdfImportPromptWindow : Window
     /// <summary>Import: closes with the plan (nothing to import keeps the window open; the button is off then).</summary>
     internal void Import()
     {
-        if (_presenter.ImportCount == 0) return;
+        if (_adding is not null || _presenter.ImportCount == 0) return;   // files still being read would be left out of the plan
         Plan = _presenter.Plan();
         Close();
     }
 
-    private async Task AddFiles()
+    /// <summary>Add PDFs…: reads more files into the prompt. Import is off meanwhile, so no file being read is left out of the plan.</summary>
+    internal async Task AddFiles()
     {
-        if (_addFiles is null) return;
+        if (_addFiles is null || _adding is not null) return;
+        using var adding = _adding = new CancellationTokenSource();
         _add.IsEnabled = false;
+        _import.IsEnabled = false;
         try
         {
-            var added = await _addFiles();
-            if (added.Count == 0) return;
+            var added = await _addFiles(adding.Token);
+            if (added.Count == 0 || adding.IsCancellationRequested) return;
             _presenter.Add(added);
             BuildCards();
         }
-        finally { _add.IsEnabled = true; }
+        finally
+        {
+            _adding = null;
+            _add.IsEnabled = true;
+            _import.IsEnabled = _presenter.ImportCount > 0;
+        }
+    }
+
+    /// <summary>Stops a running Add PDFs… read; false when none was running.</summary>
+    private bool StopAdding()
+    {
+        if (_adding is not { } adding) return false;
+        adding.Cancel();
+        return true;
     }
 
     private static Border Divider() =>

@@ -106,10 +106,12 @@ public static class PdfImportMerge
         if (song.Tracks.Any(t => !ReferenceEquals(t, replaced) && !ReferenceEquals(t, track) && t.Id == track.Id)) track.Id = Guid.NewGuid();
     }
 
-    /// <summary>The import notice: every file's own notice under its file name, then the merge's lines; null when there is nothing to say.</summary>
-    public static string? Notice(IEnumerable<PdfImportSource> sources, IEnumerable<string> notes)
+    /// <summary>The import notice: the own notice of every file a track was imported from (a file whose rows were all unchecked is not reported),
+    /// under its file name, then the merge's lines; null when there is nothing to say.</summary>
+    public static string? Notice(PdfImportPlan plan, IEnumerable<string> notes)
     {
-        var parts = sources.Where(s => !string.IsNullOrWhiteSpace(s.Notice)).Select(s => $"{Path.GetFileName(s.Path)}: {s.Notice}").ToList();
+        var parts = plan.Sources.Where(s => plan.Picks.Any(p => ReferenceEquals(p.Source, s)) && !string.IsNullOrWhiteSpace(s.Notice))
+            .Select(s => $"{Path.GetFileName(s.Path)}: {s.Notice}").ToList();
         parts.AddRange(notes);
         return parts.Count == 0 ? null : string.Join("; ", parts);
     }

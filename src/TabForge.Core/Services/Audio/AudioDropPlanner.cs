@@ -102,8 +102,8 @@ public static class AudioDropPlanner
             if (midiOf is not null && FileTypes.IsMidi(Path.GetExtension(file)))
             {
                 if (pathGuard?.Invoke(file) is { Length: > 0 } blocked) { skipped.Add($"{Path.GetFileName(file)}: {blocked}"); continue; }
-                var midi = ReadMidi(midiOf, file);
-                if (midi is null) { skipped.Add($"{Path.GetFileName(file)}: not a readable MIDI file with notes"); continue; }
+                var midi = ReadMidi(midiOf, file, out var unread);
+                if (midi is null) { skipped.Add($"{Path.GetFileName(file)}: {unread}"); continue; }
                 items.Add(new AudioDropItem(file, at, midi.SourceLengthSec, Path.GetFileNameWithoutExtension(file), midi));
                 at += midi.SourceLengthSec;
                 continue;
@@ -149,9 +149,11 @@ public static class AudioDropPlanner
 
     private static double NormaliseStart(double sec) => double.IsNaN(sec) || double.IsInfinity(sec) || sec < 0 ? 0 : sec;
 
-    private static AudioClip? ReadMidi(Func<string, AudioClip?> midiOf, string file)
+    private static AudioClip? ReadMidi(Func<string, AudioClip?> midiOf, string file, out string unread)
     {
+        unread = "not a readable MIDI file with notes";
         try { return midiOf(file) is { SourceLengthSec: > 0 } clip ? clip : null; }
+        catch (InvalidDataException ex) when (InputLimits.IsTooLarge(ex)) { unread = ex.Message; return null; }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { return null; }
     }
 

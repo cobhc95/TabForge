@@ -10,7 +10,7 @@ namespace TabForge.Audio;
 
 // Owns: the engine client's diagnostics and probes: plug-in state collection, pitch measurement, the Windows audio path offset sent to the engine, and the hooks the self-tests use.
 // Does not own: the command send path (AudioEngineClient.Commands.cs) or the graph sync (AudioEngineClient.Sync.cs).
-// Tests: no named test.
+// Tests: EngineProcessIdTests (the process id read); the probes have no named test.
 
 /// <summary>Diagnostics and probes: plug-in state collection, pitch measurement, the Windows path-offset probe and the hooks the self-tests use.</summary>
 public sealed partial class AudioEngineClient : IDisposable
@@ -213,5 +213,15 @@ public sealed partial class AudioEngineClient : IDisposable
     internal bool HoldsRetiredBlockForTest => _retiredShared is not null;
     internal void DisposeRetiredForTest() { lock (_writeGate) { _retiredShared?.Dispose(); _retiredShared = null; } }
 
-    internal int? EngineProcessId => _process is { HasExited: false } p ? p.Id : null;
+    /// <summary>The running engine's process id; null when there is none. The engine can end on the Exited thread at any moment, whose clean-up
+    /// disposes the process between the check and the read: Process then throws InvalidOperationException, which means no engine runs.</summary>
+    internal int? EngineProcessId
+    {
+        get
+        {
+            var process = _process;
+            try { return process is { HasExited: false } p ? p.Id : null; }
+            catch (InvalidOperationException) { return null; }   // let go by the engine's end meanwhile (see summary)
+        }
+    }
 }

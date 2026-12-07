@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using TabForge.Avalonia.Views;
 using TabForge.Documents;
 using TabForge.Models;
@@ -138,9 +139,19 @@ public sealed class PdfImportPromptTests
         Assert.Equal(25, song.Tracks[0].MidiProgram);
         Assert.Equal(3, song.Tracks.Select(t => t.MidiChannel).Distinct().Count());
         Assert.Contains(notes, n => n.Contains("band.pdf: 4", System.StringComparison.Ordinal) && n.Contains("lead.pdf: 6", System.StringComparison.Ordinal));
-        var notice = PdfImportMerge.Notice(plan.Sources, notes)!;
+        var notice = PdfImportMerge.Notice(plan, notes)!;
         Assert.StartsWith("band.pdf: PDF import:", notice);
         Assert.Contains("lead.pdf: PDF import:", notice);
+    }
+
+    [Fact]
+    public void AFileWithEveryRowUncheckedIsNotInTheImportNotice()
+    {
+        var presenter = new PdfImportPromptPresenter(TwoFiles());
+        presenter.SetChecked(presenter.Rows[3], false);   // lead.pdf's only track
+        var notice = PdfImportMerge.Notice(presenter.Plan(), new List<string>())!;
+        Assert.StartsWith("band.pdf: PDF import:", notice);
+        Assert.DoesNotContain("lead.pdf", notice);
     }
 
     [AvaloniaFact]
@@ -207,5 +218,33 @@ public sealed class PdfImportPromptTests
         window.Show();
         window.Import();
         Assert.Equal(3, window.Plan!.Picks.Count);
+    }
+
+    // The top bar's Cancel is behind the modal prompt: while Add PDFs… reads, Import is off (the files being read would be left out) and the prompt's
+    // own Cancel stops that read and keeps the window open.
+    [AvaloniaFact]
+    public void WhileAddPdfsReadsImportIsOffAndCancelStopsTheRead()
+    {
+        var reading = new System.Threading.Tasks.TaskCompletionSource<IReadOnlyList<PdfImportSource>>();
+        var stopped = false;
+        var window = new PdfImportPromptWindow(new PdfImportPromptPresenter(TwoFiles()), token =>
+        {
+            token.Register(() => { stopped = true; reading.TrySetResult(new List<PdfImportSource>()); });
+            return reading.Task;
+        });
+        window.Show();
+        var adding = window.AddFiles();
+        Assert.False(window.ImportButton.IsEnabled);
+        window.Import();
+        Assert.Null(window.Plan);
+        var cancel = window.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, PdfImportPromptPresenter.CancelText));
+        cancel.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.True(stopped, "Cancel stops the read");
+        Assert.True(adding.IsCompleted);
+        Assert.True(window.IsVisible, "the prompt stays open");
+        Assert.True(window.ImportButton.IsEnabled);
+        window.Import();
+        Assert.Equal(4, window.Plan!.Picks.Count);
     }
 }
