@@ -28,9 +28,10 @@ internal sealed class RasterNotation
 //   flattened hand-ruled page thinner patches the trained HeadNet calls a head), their stem (which may lean a column at a time),
 //   the beams or flags at the stem's far end, augmentation dots, rests (whole and half blocks, quarter, eighth and sixteenth rest shapes),
 //   tuplet-number candidates with their brackets, time-signature digits (or a common-time C), the header a note or rest is not read in,
-//   the glyph level of a staff printed in grey, chord heads a third apart as one column, and notes nearer another notation staff left to it.
-// Does not own: the staves (RasterPage), the lines' dark stretches (RasterLines) or reading the digits (DigitClassifier).
-// Tests: PdfRasterImportTests, RasterPianoRuleTests.
+//   the glyph level of a staff printed in grey, chord heads a third apart as one column, and notes nearer another notation staff left to it;
+//   a stem drawn as a thin grey line (looked for when no other is found), and a sharp, natural or flat patch is no rest.
+// Does not own: the staves (RasterPage), the lines' dark stretches (RasterLines), reading the digits (DigitClassifier) or the signs' shapes (RasterPitch).
+// Tests: PdfRasterImportTests, RasterPianoRuleTests, RasterSignRuleTests.
 /// <summary>Notation-staff geometry of TabForge's own score pages, every distance scaled by the staff's line spacing.</summary>
 internal sealed class RasterRhythm
 {
@@ -500,14 +501,25 @@ internal sealed class RasterRhythm
         return heads;
     }
 
-    /// <summary>The longest thin vertical run beside or through the head that is at least 2.5 spacings long (1.6 into a beam) and reaches 0.8 beyond it.</summary>
+    /// <summary>The longest thin vertical run beside or through the head that is at least 2.5 spacings long (1.6 into a beam) and reaches 0.8 beyond it;
+    /// none found, a stem drawn as a thin grey line (anti-aliased over two columns, too pale to be glyph ink) is looked for.</summary>
     private (int X, int Y0, int Y1, bool Up)? Stem(Head head)
+    {
+        if (Stem(head, false) is { } stem) return stem;
+        _weakStems = true;
+        try { return Stem(head, true); }
+        finally { _weakStems = false; }
+    }
+
+    private bool _weakStems;
+
+    private (int X, int Y0, int Y1, bool Up)? Stem(Head head, bool weak)
     {
         (int X, int Y0, int Y1, bool Up)? best = null;
         for (var x = (int)(head.Left - 0.3 * _s); x <= head.Right + 0.3 * _s; x++)
             foreach (var y in new[] { head.Top, (head.Top + head.Bottom) / 2, head.Bottom })
             {
-                if (!Glyph(x, y)) continue;
+                if (!(weak ? StemInk(x, y) : Glyph(x, y))) continue;
                 int a = Walk(x, y, -1), b = Walk(x, y, 1);
                 int above = head.Top - a, below = b - head.Bottom;
                 // A stem ending in a beam may be short (a high note under a sloping beam); a free one is at least 2.5 spacings long. The
@@ -518,6 +530,8 @@ internal sealed class RasterRhythm
                 var probes = above > below ? new[] { head.Top - (int)(0.4 * _s), (a + head.Top) / 2, a + (int)(0.1 * _s) }
                     : new[] { head.Bottom + (int)(0.4 * _s), (b + head.Bottom) / 2, b - (int)(0.1 * _s) };
                 if (probes.All(y2 => Across(x, y2) > 0.4 * _s)) continue;
+                // A pale stem is pale along most of its length: black ink joined through grey edges is some other mark's.
+                if (weak && Enumerable.Range(a, b - a + 1).Count(yy => Glyph(x - 1, yy) || Glyph(x, yy) || Glyph(x + 1, yy)) > 0.5 * (b - a + 1)) continue;
                 if (best is null || b - a > best.Value.Y1 - best.Value.Y0) best = (x, a, b, above > below);
             }
         return best;
@@ -530,7 +544,9 @@ internal sealed class RasterRhythm
         if (!Inside(x, y)) return false;
         if (Glyph(x, y)) return true;
         int Cover(int px) => Inside(px, y) ? Math.Max(0, _page.Paper - _page.At(px, y)) : 0;
+        // A thin grey stem (looked for when no other is found) may hold under half a pixel of full ink per row.
         var least = 1.2 * (_page.Paper - _page.GlyphLevel);
+        if (_weakStems) least = Math.Min(least, 0.45 * (_page.Paper - _page.Ink));
         return Cover(x) + Cover(x + 1) >= least || Cover(x - 1) + Cover(x) >= least;
     }
 
@@ -609,6 +625,8 @@ internal sealed class RasterRhythm
             }
             if (w is < 0.6 or > 1.3 || h is < 1.2 or > 3.0 || RasterGlyphs.Features(_page, _blobs, b).Holes > 0) continue;
             if (_result.Notes.Any(n => Math.Abs(n.X - b.CentreX) < 0.8 * _s)) continue;
+            // A key's sharp, natural or flat after the header has a rest's height and thick spots (its bars), but its uprights tell it.
+            if (RasterPitch.Shape(_blobs, b, _s) is '#' or 'n' or 'b') continue;
             // A fingering digit stands just left of its head and level with it; a rest keeps clear of the heads at its height.
             if (_result.Notes.Any(n => n.X - b.Right >= 0 && n.X - b.Right <= 1.5 * _s
                 && n.HeadSpans is { } spans && spans.Any(h => h.Bottom >= b.Top && h.Top <= b.Bottom))) continue;

@@ -12,9 +12,10 @@ internal sealed record RasterPitchReading(List<RasterPitched> Notes, RasterClef 
 
 // Owns: the pitch of the heads on a notation staff with no tab under it: the clef at its start (bass: two dots right of it; else treble),
 //   the key signature after it (sharps or flats, told by their upright strokes), accidentals
-//   left of a head (carried to the bar line), the step of each head from the bottom line, and ties (a thin arc from one head to the same pitch).
+//   left of a head (carried to the bar line), the step of each head from the bottom line, and ties (a thin arc from one head to the same pitch);
+//   a sharp, natural or key of sharps whose bars were lost with the staff lines is read from its two grey uprights (a ring is none).
 // Does not own: the heads and their rhythm (RasterRhythm), the staves (RasterPage) or the frets (the fingering engine, PdfPitchedTrack).
-// Tests: PdfNotationOnlyImportTests, RasterPianoRuleTests.
+// Tests: PdfNotationOnlyImportTests, RasterPianoRuleTests, RasterSignRuleTests.
 /// <summary>Reads pitches from one notation staff of a page picture, every distance scaled by its line spacing.</summary>
 internal static class RasterPitch
 {
@@ -64,6 +65,8 @@ internal static class RasterPitch
         var notes = notation.Notes.Where(n => n.HeadSpans is { Length: > 0 }).OrderBy(n => n.X).ToList();
         var (clef, found, clefRight) = Clef(blobs, staff);
         var heads = notes.SelectMany(n => n.HeadSpans!.Select(h => (n.X, Y: (h.Top + h.Bottom) / 2))).ToList();
+        var boxes = notes.SelectMany(n => n.HeadSpans!.Select(h => (n.X, h.Top, h.Bottom))).ToList();
+        var signatureXs = notation.Signatures.Select(s => s.X).ToList();
         bool HoldsHead(RasterBlob b) => heads.Any(h => h.X >= b.Left - 0.2 * sp && h.X <= b.Right + 0.2 * sp && h.Y >= b.Top && h.Y <= b.Bottom);
         bool InSignature(RasterBlob b) => notation.Signatures.Any(s => b.Left >= s.X - 0.5 * sp && b.Left <= s.X + 2.5 * sp);
         // TabForge's own sharp is barely a spacing tall, a little less when its ink is faint: a mark under a spacing counts only as a sharp.
@@ -88,6 +91,8 @@ internal static class RasterPitch
         var keyUnsure = keyMarks.Count > 0 && key == 0 || unread.Any(b => b.Left > clefRight && b.Right < keyEnd && b.Left < clefRight + 9 * sp
             && b.Bottom > staff.Top && b.Top < staff.Bottom);
         accidentals = accidentals.Except(keyMarks).ToList();
+        // No sign read there in one patch: a key of small grey sharps may still show by its uprights.
+        if (keyMarks.Count == 0) key = UprightKey(page, staff, clefRight, keyEnd, signatureXs);
 
         var bars = BarLines(verticals, staff, notation);
         var result = new List<RasterPitched>();
@@ -108,6 +113,9 @@ internal static class RasterPitch
                 var d = BottomLine(clef) + r;
                 var mark = accidentals.Where(a => a.Blob.Right <= n.X - 0.3 * sp && a.Blob.Right >= n.X - 2.6 * sp && Fits(a.Blob, a.Shape, y, sp))
                     .OrderByDescending(a => a.Blob.Right).Select(a => (char?)a.Shape).FirstOrDefault();
+                // No sign read in one patch: its uprights alone may show one. A flat has one upright, so two found beside a 'flat' make a broken
+                // sharp or natural that was taken for one.
+                if (mark is null or 'b') mark = Uprights(page, staff, n.X, y, Math.Max(clefRight, keyEnd), signatureXs, boxes) ?? mark;
                 if (mark is { } m) memory[d] = m == '#' ? 1 : m == 'b' ? -1 : 0;
                 var alter = memory.TryGetValue(d, out var held) ? held : KeyAlter(key, d % 7);
                 var midi = 12 * (d / 7 + 1) + Scale()[d % 7] + alter;
@@ -166,13 +174,97 @@ internal static class RasterPitch
         return Math.Abs(at - y) <= 0.45 * sp;
     }
 
+    /// <summary>A sharp or natural left of a head at (x, y) read from its two upright strokes alone, at a level between the glyphs' and the
+    /// lines': a small sign's uprights may be thin grey strokes, and its bars may lie on a staff or ledger line or touch one, so its patch is
+    /// lost or joined to the line. Two uprights 1.7 to 3.4 spacings tall (a digit is shorter) through the head's height, a stroke's width apart and centred on it,
+    /// nearest the head and clear of the key (<paramref name="from"/>), any time signature and every head of <paramref name="heads"/> (a stem
+    /// and a head's edge touch one); a stem or bar line runs on further. Else null.</summary>
+    internal static char? Uprights(RasterPage page, RasterStaff staff, double x, double y, double from, IReadOnlyList<double> signatures,
+        IReadOnlyList<(double X, double Top, double Bottom)> heads) =>
+        new[] { (page.GlyphLevel + page.LineLevel) / 2, page.LineLevel }.Select(level => Signs(page, staff, Math.Max(x - 3.2 * staff.Spacing, from),
+            x - 0.75 * staff.Spacing, y, signatures, heads, level)).Where(s => s.Count > 0).Select(s => (char?)s[0].Shape).FirstOrDefault();
+
+    /// <summary>The sharps and naturals told by their uprights (<see cref="Uprights"/>) between <paramref name="from"/> and <paramref name="to"/>,
+    /// centred on row <paramref name="y"/>: x of the right upright and the sign, the nearest <paramref name="to"/> first.</summary>
+    private static List<(int X, char Shape)> Signs(RasterPage page, RasterStaff staff, double from, double to, double y, IReadOnlyList<double> signatures,
+        IReadOnlyList<(double X, double Top, double Bottom)> heads, int level)
+    {
+        var sp = staff.Spacing;
+        var found = new List<(int X, char Shape)>();
+        var ringLevel = Math.Min(level, (page.GlyphLevel + page.LineLevel) / 2);
+        int x0 = Math.Max(0, (int)from), x1 = Math.Min(page.Width - 1, (int)to), cy = (int)Math.Round(y);
+        int reach = (int)(1.9 * sp), gap = Math.Max(1, (int)(0.15 * sp));
+        if (x1 <= x0 || cy - reach < 0 || cy + reach >= page.Height) return found;
+        // Each column's upright through the head's centre row (a gap up to a seventh of a spacing bridged), or none.
+        (int Top, int Bottom)? Upright(int cx)
+        {
+            if (page.At(cx, cy) > level || signatures.Any(s => cx >= s - 0.5 * sp && cx <= s + 2.5 * sp)) return null;
+            int End(int dir)
+            {
+                int end = cy, miss = 0;
+                for (var k = cy + dir; Math.Abs(k - cy) <= reach; k += dir)
+                {
+                    if (page.At(cx, k) <= level) { end = k; miss = 0; }
+                    else if (++miss > gap) return end;
+                }
+                return miss > 0 ? end : int.MinValue;   // still ink at the reach: a stem or bar line
+            }
+            int top = End(-1), bottom = End(1);
+            if (top == int.MinValue || bottom == int.MinValue || bottom - top + 1 < 1.7 * sp || bottom - top + 1 > 3.4 * sp) return null;
+            return (top, bottom);
+        }
+        var strokes = new List<(int Left, int Right, int Top, int Bottom)>();
+        for (var cx = x1; cx >= x0; cx--)
+        {
+            if (Upright(cx) is not { } run) continue;
+            if (strokes.Count > 0 && strokes[^1].Left - cx <= 1)
+            {
+                var s = strokes[^1];
+                strokes[^1] = (cx, s.Right, Math.Min(s.Top, run.Top), Math.Max(s.Bottom, run.Bottom));
+            }
+            else strokes.Add((cx, cx, run.Top, run.Bottom));
+        }
+        // A stroke wider than a stem, or touching a head (a stem, a head's own edge), is no sign's upright.
+        strokes.RemoveAll(s => s.Right - s.Left + 1 > 0.4 * sp || heads.Any(h => s.Right >= h.X - 0.8 * sp && s.Left <= h.X + 0.8 * sp
+            && s.Bottom >= h.Top - 0.15 * sp && s.Top <= h.Bottom + 0.15 * sp));
+        for (var i = 0; i + 1 < strokes.Count; i++)
+        {
+            var (right, left) = (strokes[i], strokes[i + 1]);
+            if (right.Left - left.Right - 1 < 1 || right.Left - left.Right - 1 > 0.9 * sp) continue;
+            int top = Math.Min(left.Top, right.Top), bottom = Math.Max(left.Bottom, right.Bottom), h = bottom - top + 1;
+            if (Math.Abs((top + bottom) / 2.0 - y) > 0.5 * sp) continue;
+            // Uprights closed across both ends are a ring (a fingering's 0), not a sign (a sign's grey edges may join them at the lighter level;
+            // a staff line crossing near its ends closes nothing).
+            bool Closed(int row) => !staff.Ys.Any(line => Math.Abs(row - line) <= page.LineThickness / 2.0 + 1)
+                && Enumerable.Range(left.Right + 1, right.Left - left.Right - 1).All(cx => page.At(cx, row) <= ringLevel);
+            var band = Math.Max(1, (int)(0.2 * h));
+            if (Enumerable.Range(top, band).Any(Closed) && Enumerable.Range(bottom - band + 1, band).Any(Closed)) continue;
+            found.Add((right.Right, right.Top - left.Top >= 0.12 * h && right.Bottom - left.Bottom >= 0.12 * h ? 'n' : '#'));
+            i++;   // both uprights are this sign's
+        }
+        return found;
+    }
+
+    /// <summary>A key of sharps told by their uprights (<see cref="Signs"/>) between the clef and <paramref name="keyEnd"/>, on any step from
+    /// a space below the staff to a space above it: the count of sharps found (none when a natural is among them), at most seven.</summary>
+    private static int UprightKey(RasterPage page, RasterStaff staff, double clefRight, double keyEnd, IReadOnlyList<double> signatures)
+    {
+        var sp = staff.Spacing;
+        var none = Array.Empty<(double, double, double)>();
+        var signs = new List<(int X, char Shape)>();
+        for (var k = -1; k <= 9; k++)
+            foreach (var s in Signs(page, staff, clefRight, keyEnd, staff.Bottom - k * sp / 2, signatures, none, (page.GlyphLevel + page.LineLevel) / 2))
+                if (!signs.Any(o => Math.Abs(o.X - s.X) < 0.5 * sp)) signs.Add(s);
+        return signs.Any(s => s.Shape != '#') ? 0 : Math.Min(7, signs.Count);
+    }
+
     /// <summary>The alteration the key gives a letter.</summary>
     private static int KeyAlter(int key, int letter) =>
         key > 0 ? (Array.IndexOf(SharpOrder(), letter) < key ? 1 : 0) : key < 0 ? (Array.IndexOf(FlatOrder(), letter) < -key ? -1 : 0) : 0;
 
     /// <summary>'#', 'b' or 'n' by the upright strokes of a patch (one: a flat, with its bowl at the lower right; two: a sharp, or a natural
     /// whose left stroke stands higher than its right one at both ends; 'o' when they close into a ring), else '?'.</summary>
-    private static char Shape(RasterBlobs blobs, RasterBlob b, double sp)
+    internal static char Shape(RasterBlobs blobs, RasterBlob b, double sp)
     {
         var strokes = new List<(int Left, int Right, int Top, int Bottom)>();
         for (var x = b.Left; x <= b.Right; x++)
