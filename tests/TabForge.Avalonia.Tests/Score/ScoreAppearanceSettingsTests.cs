@@ -21,6 +21,7 @@ public class ScoreAppearanceSettingsTests
         settings.Follow.HighlightPlayedBeat = false;
         settings.Appearance.PlaybackHighlight = PlaybackHighlightModes.Custom;
         settings.Appearance.PlaybackHighlightColour = "#112233";
+        settings.Follow.LookColours = PlaybackLookColourModes.Custom;
         settings.Follow.HighlightBackground = "#445566";
         settings.Follow.DurationGlowColour = "#778899";
         settings.Follow.DurationGlowOpacity = 0.5;
@@ -42,6 +43,31 @@ public class ScoreAppearanceSettingsTests
         Assert.Equal(new UiColor(0xFF, 0xAA, 0xBB, 0xCC), look.PlayingBarColor);
         Assert.Equal(0.4, look.PlayingBarOpacity);
         Assert.True(look.PlayingBarWhenStopped);
+    }
+
+    [AvaloniaFact]
+    public void ThePlaybackLookFollowsThePlaybackHighlightColourByDefault()
+    {
+        var settings = new AppSettings();
+        settings.Appearance.PlaybackHighlight = PlaybackHighlightModes.Custom;
+        settings.Appearance.PlaybackHighlightColour = "#112233";
+        settings.Follow.HighlightBackground = "#445566";   // the Custom pickers are kept but not used while following
+        settings.Follow.DurationGlowColour = "#778899";
+        settings.Follow.PlayingBarColour = "#AABBCC";
+        settings.Follow.DurationTintEnabled = false;
+        settings.Follow.DurationGlowOpacity = 0.5;
+        var score = new ScorePreviewView();
+
+        new ScoreSettingsApplier(score).Apply(settings);
+
+        var look = score.Probe.Appearance;
+        Assert.Equal(PlaybackLookColourModes.FollowHighlight, new AppSettings().Follow.LookColours);
+        Assert.Equal(new UiColor(0x80, 0x11, 0x22, 0x33), look.HighlightBackground);   // the played part, half as strong as the glow
+        Assert.Equal(new UiColor(0xFF, 0x11, 0x22, 0x33), look.DurationGlowColor);
+        Assert.Equal(new UiColor(0xFF, 0x11, 0x22, 0x33), look.PlayingBarColor);
+        // Duration tint off hides only the glow: the beat tint keeps its strength.
+        Assert.False(look.DurationTint);
+        Assert.Equal(0.5, look.DurationGlowOpacity);
     }
 
     [AvaloniaFact]

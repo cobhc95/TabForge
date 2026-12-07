@@ -4,8 +4,13 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ## 0.9.15
 
+### Changed
+
+- One colour marks what is playing: the playing bar, the playing beat tint, the duration glow and the timeline's playback line now take the Playback highlight colour (Settings > Appearance). Settings > Appearance > Playback look > "Playback look colours" set to Custom gives the bar, the beat and the glow their own colours again.
+
 ### Fixed
 
+- Duration tint works again: the rest of the sounding beat, ahead of the playback line, is shaded in the duration glow colour (it had not been drawn since 0.8). Turning Duration tint off no longer hides the playing beat tint too.
 - The metronome volume works again: Metronome volume, Accent / first beat, Regular click and the count-in volume now change how loud the click is (boosted or not, with every click sound), live while a song plays. Before, every click played at full loudness whatever they were set to.
 
 ## 0.9.14

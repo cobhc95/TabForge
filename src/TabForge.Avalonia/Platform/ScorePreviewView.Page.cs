@@ -86,8 +86,8 @@ public sealed partial class ScorePreviewView
     {
         var look = _probe.Appearance;
         var play = _probe.Play;
-        // The played-beat tint is drawn into the page at the playing beat; it moves every frame, so it is part of the key only while it is drawn.
-        var playedBeat = look.HighlightPlayedBeat && look.DurationGlowOpacity > 0 ? (play.Measure, play.Cell, play.Fraction) : default;
+        // The beat tint and duration glow are drawn into the page at the playing beat; they move every frame, so they key the page only while drawn.
+        var playedBeat = (look.HighlightPlayedBeat || look.DurationTint) && look.DurationGlowOpacity > 0 ? (play.Measure, play.Cell, play.Fraction) : default;
         return new PageKey(Bounds.Size, Zoom, options,
             AvaloniaPalette.PublishVersion, ScoreText.Style, look.LookHash(), _probe.Light,
             _probe.Project, _probe.Project?.ContentRevision ?? 0, _probe.Track, _probe.Layout.GetLayout(), _probe.Notation, _probe.HorizontalScroll,

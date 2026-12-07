@@ -310,8 +310,8 @@ internal sealed partial class ScoreRenderer
     }
 
     /// <summary>
-    /// Playback: retain the configurable beat tint, then draw the remaining duration of the
-    /// active note ahead of the independent, lightweight caret overlay.
+    /// Playback: the beat tint over the played part of the sounding beat, then the duration glow over the rest of it,
+    /// ahead of the independent, lightweight caret overlay.
     /// </summary>
     private void DrawPlaybackBeat(IDrawContext d, MeasureModel measure, int measureIndex, double x, double measureWidth, MeasureWarp warp, int slots, double staffTop, double tabTop, int strings, bool showTab)
     {
@@ -323,18 +323,19 @@ internal sealed partial class ScoreRenderer
         var beatWidth = Math.Max(0, SlotX(warp, x, measureWidth, beatEnd) - px);
         var bandBottom = showTab ? tabTop + (strings - 1) * _host.StringGap : staffTop + 4 * _host.StaffGap;
         var bandRect = new UiRect(px, staffTop - 8, beatWidth, bandBottom - staffTop + 22);
-        if (_host.Appearance.HighlightPlayedBeat && beatWidth > 0 && _host.Appearance.DurationGlowOpacity > 0)
+        var look = _host.Appearance;
+        if ((look.HighlightPlayedBeat || look.DurationTint) && beatWidth > 0 && look.DurationGlowOpacity > 0)
         {
-            // The elapsed beat tint stops at the caret; the overlay shades only the
-            // remaining duration. This prevents the two independently rendered layers
-            // from stacking opacity over the same part of the beat.
+            // The beat tint covers the played part up to the caret and the duration glow the rest of the beat, so the two never stack.
             var playedSlots = Math.Clamp(_host.PlaybackFraction * slots, beatStart, beatEnd);
-            var playedWidth = Math.Max(0, SlotX(warp, x, measureWidth, playedSlots) - px);
-            var tintAlpha = PlaybackGlowIntensity.ScaleAlpha(_host.Appearance.HighlightBackground.A, _host.Appearance.DurationGlowOpacity);
+            var playedWidth = Math.Min(beatWidth, Math.Max(0, SlotX(warp, x, measureWidth, playedSlots) - px));
+            var tintAlpha = look.HighlightPlayedBeat ? PlaybackGlowIntensity.ScaleAlpha(look.HighlightBackground.A, look.DurationGlowOpacity) : (byte)0;
             if (playedWidth > 0 && tintAlpha > 0)
-            {
-                d.Rect(_host.Appearance.HighlightBackground with { A = tintAlpha }, null, px, bandRect.Y, Math.Min(beatWidth, playedWidth), bandRect.Height);
-            }
+                d.Rect(look.HighlightBackground with { A = tintAlpha }, null, px, bandRect.Y, playedWidth, bandRect.Height);
+            var glow = look.DurationGlowColor;
+            var glowAlpha = look.DurationTint ? PlaybackGlowIntensity.ScaleAlpha(glow.A, look.DurationGlowOpacity) : (byte)0;
+            if (beatWidth > playedWidth && glowAlpha > 0)
+                d.Rect(glow with { A = glowAlpha }, null, px + playedWidth, bandRect.Y, beatWidth - playedWidth, bandRect.Height);
         }
     }
 

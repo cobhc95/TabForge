@@ -213,7 +213,7 @@ public static partial class SettingsCatalog
         (Appearance, "Panels and toolbars", "general.toolbar general.statusbar appearance.tabstrip"),
         (Appearance, "Track colours", "appearance.tracktint appearance.mutedtrackdim mixer.grouprules appearance.groupcolour.guitars* appearance.groupcolour.basses* appearance.groupcolour.keys* appearance.groupcolour.drums* appearance.groupcolour.other* appearance.groupcolour.other-instruments*"),
         (Appearance, "Interface colours", "appearance.accent appearance.playbackhighlight appearance.playbackhighlightcolour"),
-        (Appearance, "Playback look", "follow.highlight follow.playingbar follow.playingbar.colour follow.playingbar.opacity follow.playingbar.stopped* follow.bg* follow.duration.enabled* follow.durationglow* follow.durationopacity* follow.playhead.thickness*"),
+        (Appearance, "Playback look", "follow.highlight follow.playingbar follow.lookcolours follow.playingbar.colour follow.playingbar.opacity follow.playingbar.stopped* follow.bg* follow.duration.enabled* follow.durationglow* follow.durationopacity* follow.playhead.thickness*"),
         (Appearance, "Motion", "appearance.reduceanimations appearance.animationspeed* timeline.draganimation*"),
         (Appearance, "Custom palette", "appearance.background* appearance.panel* appearance.titlebar* appearance.tabactive* appearance.tabhover* appearance.text* appearance.muted* appearance.resetcolours"),
 

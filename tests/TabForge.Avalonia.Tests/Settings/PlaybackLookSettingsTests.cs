@@ -95,8 +95,8 @@ public class PlaybackLookSettingsTests
             Assert.True(SettingsCatalog.Matches(entry, row.Title.ToLowerInvariant()), key + " is not found by its title");
         }
         Assert.True(SettingsCatalog.Matches(entries.Single(e => e.Id == "follow.playingbar.opacity"), "playing bar strength"));
-        // Four rows always shown, the six extras behind More options.
-        Assert.Equal(new[] { "follow.highlight", "follow.playingbar", "follow.playingbar.colour", "follow.playingbar.opacity" }, rows.Where(r => r.Group == "Playback look" && !r.More).OrderBy(r => r.Order).Select(r => r.Key));
+        // Five rows always shown (the colour source among them), the six extras behind More options.
+        Assert.Equal(new[] { "follow.highlight", "follow.playingbar", "follow.lookcolours", "follow.playingbar.colour", "follow.playingbar.opacity" }, rows.Where(r => r.Group == "Playback look" && !r.More).OrderBy(r => r.Order).Select(r => r.Key));
         Assert.Equal(6, rows.Count(r => r.Group == "Playback look" && r.More));
     }
 

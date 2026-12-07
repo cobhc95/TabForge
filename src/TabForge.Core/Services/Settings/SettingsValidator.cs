@@ -343,6 +343,7 @@ public static class SettingsValidator
         value.SectionGlowIntensity = InputLimits.ClampFinite(value.SectionGlowIntensity, 0, 1, defaults.SectionGlowIntensity);
         value.PlayheadThickness = InputLimits.ClampFinite(value.PlayheadThickness, 0.5, 5, defaults.PlayheadThickness);
         value.HighlightColour = Colour(value.HighlightColour, defaults.HighlightColour);
+        value.LookColours = Choice(value.LookColours, defaults.LookColours, PlaybackLookColourModes.All);
         value.HighlightBackground = Colour(value.HighlightBackground, defaults.HighlightBackground);
         value.PlayheadColour = Colour(value.PlayheadColour, defaults.PlayheadColour);
         value.DurationGlowColour = Colour(value.DurationGlowColour, defaults.DurationGlowColour);

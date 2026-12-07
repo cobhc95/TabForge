@@ -64,6 +64,14 @@ public sealed partial class TimelineView
     /// <summary>The grey overlay over the selected track's lane (and, read by the track list, over its row).</summary>
     public bool ShadeSelectedTrack { get => _shadeSelectedTrack; set => Redraw(ref _shadeSelectedTrack, value); }
 
+    private TabForge.Platform.UiColor? _playbackColour;
+    /// <summary>The Playback highlight colour (Appearance), so the timeline's playback line and lane arrow match the score's; null keeps the theme ink.</summary>
+    public TabForge.Platform.UiColor? PlaybackColour
+    {
+        get => _playbackColour;
+        set { if (value == _playbackColour) return; _playbackColour = value; PlayheadLayer.Redraw(); }
+    }
+
     /// <summary>The playback position marker: the line, a marker in the played bar's cell, or both (<see cref="PlayheadStyles"/>).</summary>
     public string PlayheadStyle
     {

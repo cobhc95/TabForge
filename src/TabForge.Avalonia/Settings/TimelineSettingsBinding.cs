@@ -8,7 +8,7 @@ using TabForge.Services.Timeline;
 namespace TabForge.Avalonia.Settings;
 
 // Owns: copying the Timeline and Tracks rows of the Settings window onto every arrangement pane: the ruler bar numbers, the section names, brackets,
-//   glow and bracket thickness, the hide-empty-grid, bar glow, track line, playhead style, row height, Add-track lane, master lane and similar section
+//   glow and bracket thickness, the hide-empty-grid, bar glow, track line, playhead style and colour, row height, Add-track lane, master lane and similar section
 //   colour rows, the zoom and the track list width, plus the overview pane's visibility and the track list fit. Each pane re-lays out only when a row
 //   that changes its size changed.
 // Does not own: the settings file and its validation (MainWindowSettings, SettingsValidator), the lane-mode rows (MainWindowArrangementModes), the
@@ -100,6 +100,7 @@ internal sealed class TimelineSettingsBinding
         view.ShowTrackLines = timeline.ShowTrackLines;
         view.ShadeSelectedTrack = timeline.ShadeSelectedTrack;
         view.PlayheadStyle = timeline.PlayheadStyle;
+        view.PlaybackColour = PlaybackHighlightColour.Of(settings.Appearance, TabForge.Platform.Theme.Palette.Get("FollowHighlightText"));
         view.MasterLook = MasterLaneStrip.Look.From(timeline);
         view.MatchSimilarSectionColours = timeline.MatchSimilarSectionColours;
         pane.Header.InvalidateVisual();   // the track list reads the track lines and the selected shade from the timeline

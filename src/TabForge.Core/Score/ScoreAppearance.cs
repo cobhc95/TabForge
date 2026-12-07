@@ -62,7 +62,10 @@ internal sealed class ScoreAppearance : IScoreLayoutSettings
     /// <summary>Colour of sounding notes, fret numbers and the playhead.</summary>
     public UiColor PlaybackColor { get => Themed(_playbackColor, "FollowHighlightText"); set => _playbackColor = value; }
     public UiColor DurationGlowColor { get => Themed(_durationGlowColor, "FollowDurationGlow"); set => _durationGlowColor = value; }
+    /// <summary>Strength of the beat tint and the duration glow (0..1); 0 draws neither.</summary>
     public double DurationGlowOpacity { get; set; } = 0;
+    /// <summary>Draw the duration glow: the rest of the sounding beat, ahead of the playback line, in <see cref="DurationGlowColor"/>.</summary>
+    public bool DurationTint { get; set; } = true;
     /// <summary>Stroke width of the vertical playback line in the score, in page units.</summary>
     public double PlayheadThickness { get; set; } = 2;
     /// <summary>True: the playing line spans the staff and the tab whatever the notation mode (a Band lane's "Full row"); false: only the engraved rows.</summary>
@@ -162,7 +165,7 @@ internal sealed class ScoreAppearance : IScoreLayoutSettings
         var h = new HashCode();
         h.Add(LedgerLines); h.Add(DarkPaper); h.Add(DarkPaperColor); h.Add(LightPaperColor); h.Add(DarkInkColor); h.Add(LightInkColor);
         h.Add(DarkStaffLineColor); h.Add(LightStaffLineColor); h.Add(AccentColor); h.Add(CursorColor); h.Add(_playbackColor); h.Add(_durationGlowColor);
-        h.Add(DurationGlowOpacity); h.Add(PlayheadThickness); h.Add(PlayheadFullRow); h.Add(_highlightBackground); h.Add(HighlightPlayedBeat);
+        h.Add(DurationGlowOpacity); h.Add(DurationTint); h.Add(PlayheadThickness); h.Add(PlayheadFullRow); h.Add(_highlightBackground); h.Add(HighlightPlayedBeat);
         h.Add(ShowSectionHeadings); h.Add(ShowBarNumbers); h.Add(BarNumberFrequency); h.Add(HoverHighlightIntensity); h.Add(ShowNoteOutline);
         h.Add(DrawEmptyBarRests); h.Add(SelectionHighlightIntensity); h.Add(SelectionColor); h.Add(HoverColor); h.Add(_scoreSpacing);
         h.Add(_systemVerticalSpacing); h.Add(_measureHorizontalSpacing); h.Add(_centerSystems); h.Add(_showDynamics); h.Add(_barEnabled);

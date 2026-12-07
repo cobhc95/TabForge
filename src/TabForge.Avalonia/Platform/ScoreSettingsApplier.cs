@@ -56,11 +56,14 @@ internal sealed class ScoreSettingsApplier
     {
         var light = global::Avalonia.Application.Current?.ActualThemeVariant == global::Avalonia.Styling.ThemeVariant.Light;
         var text = Palette.Get("FollowHighlightText", light);
-        var values = new ScoreHighlightValues(follow.HighlightPlayedBeat,
-            PlaybackHighlightColour.Of(appearance, text),
-            ScoreSettingsBinding.ParseOr(follow.HighlightBackground, Palette.Get("FollowHighlightBackground")),
-            ScoreSettingsBinding.ParseOr(follow.DurationGlowColour, Palette.Get("FollowDurationGlow")), follow.DurationTintEnabled ? follow.DurationGlowOpacity : 0,   // Duration tint off: no glow drawn
-            follow.PlayingBarEnabled, ScoreSettingsBinding.ParseOr(follow.PlayingBarColour, Palette.Get("FollowPlayingBar")),
+        var playback = PlaybackHighlightColour.Of(appearance, text);
+        // Follow playback highlight: one colour marks what is playing; the played part of the beat is half as strong as the glow ahead of the line.
+        var follows = follow.LookColours != PlaybackLookColourModes.Custom;
+        var values = new ScoreHighlightValues(follow.HighlightPlayedBeat, playback,
+            follows ? playback with { A = 128 } : ScoreSettingsBinding.ParseOr(follow.HighlightBackground, Palette.Get("FollowHighlightBackground")),
+            follows ? playback : ScoreSettingsBinding.ParseOr(follow.DurationGlowColour, Palette.Get("FollowDurationGlow")),
+            follow.DurationGlowOpacity, follow.DurationTintEnabled,
+            follow.PlayingBarEnabled, follows ? playback : ScoreSettingsBinding.ParseOr(follow.PlayingBarColour, Palette.Get("FollowPlayingBar")),
             follow.PlayingBarOpacity, follow.PlayingBarWhenStopped);
         if (values == _appliedHighlight) return false;
         _appliedHighlight = values;
@@ -70,6 +73,7 @@ internal sealed class ScoreSettingsApplier
         look.HighlightBackground = values.PlayedBeatBackground;
         look.DurationGlowColor = values.GlowColour;
         look.DurationGlowOpacity = values.GlowOpacity;
+        look.DurationTint = values.DurationTint;
         look.PlayingBarEnabled = values.PlayingBar;
         look.PlayingBarColor = values.PlayingBarColour;
         look.PlayingBarOpacity = values.PlayingBarOpacity;
@@ -90,4 +94,4 @@ internal static class PlaybackHighlightColour
 
 /// <summary>The Follow page's highlight values as the score reads them: a change in any of them repaints it.</summary>
 internal readonly record struct ScoreHighlightValues(bool PlayedBeat, UiColor PlaybackColour, UiColor PlayedBeatBackground, UiColor GlowColour,
-    double GlowOpacity, bool PlayingBar, UiColor PlayingBarColour, double PlayingBarOpacity, bool PlayingBarWhenStopped);
+    double GlowOpacity, bool DurationTint, bool PlayingBar, UiColor PlayingBarColour, double PlayingBarOpacity, bool PlayingBarWhenStopped);

@@ -40,17 +40,20 @@ public sealed class FollowSettings
     public bool StopAtEnd { get; set; } = true;
     /// <summary>Tint the beat that is currently sounding.</summary>
     public bool HighlightPlayedBeat { get; set; } = true;
-    /// <summary>Show active note duration shading behind the playhead.</summary>
+    /// <summary>Shade the rest of the sounding beat, ahead of the playback line (the duration glow); the beat tint has its own switch.</summary>
     public bool DurationTintEnabled { get; set; } = true;
     /// <summary>Retired: the colour of the sounding notes and the line is now Appearance playback highlight (accent or Custom). Kept so old files load; a changed value moves there once (SettingsMigration).</summary>
     public string HighlightColour { get; set; } = "#3FB950";
+    /// <summary>"Follow playback highlight" (default): the playing bar, beat tint and duration glow are drawn in the playback highlight colour;
+    /// "Custom": each uses its own colour below.</summary>
+    public string LookColours { get; set; } = PlaybackLookColourModes.FollowHighlight;
     /// <summary>Background tint behind the sounding beat (TuxGuitar tints the played beat too).</summary>
     public string HighlightBackground { get; set; } = "#1E3A2A";
     /// <summary>Independent colour of the vertical playback cursor.</summary>
     public string PlayheadColour { get; set; } = "#3FB950";
     /// <summary>Colour of the active-note duration glow.</summary>
     public string DurationGlowColour { get; set; } = "#3FB950";
-    /// <summary>Opacity of duration shading and optional beat tint (0..1); zero disables both fills.</summary>
+    /// <summary>Strength of the duration glow and the beat tint (0..1); zero disables both fills.</summary>
     public double DurationGlowOpacity { get; set; } = 0;
     /// <summary>Intensity of hover/active section glows (0..1).</summary>
     public double SectionGlowIntensity { get; set; } = 0.45;

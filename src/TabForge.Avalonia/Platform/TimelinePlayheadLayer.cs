@@ -4,11 +4,12 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using TabForge.Platform;
+using TabForge.Platform.Theme;
 using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Platform;
 
-// Owns: the timeline's playhead as two thin layers over the body: the moving part (white line, amber flag, lane arrow), drawn once around its own
+// Owns: the timeline's playhead as two thin layers over the body: the moving part (line and lane arrow in the playback highlight colour, amber flag), drawn once around its own
 //     origin and placed with a sub-pixel translate transform, and the bar number, drawn once per played bar. A frame only changes the transform, so the clips, ruler and rows are never redrawn for the
 //   playhead.
 // Does not own: the position (TimelineView.PlayheadX), the clock, the cue shapes (TimelinePlayheadMarks).
@@ -73,11 +74,14 @@ internal sealed class TimelinePlayheadLayer : Decorator
         if (double.IsNaN(PlacedX)) return;
         RedrawCount++;
         var light = ActualThemeVariant == ThemeVariant.Light;
-        UiColor Ink(string key) => AvaloniaPalette.Get(key, light);
+        // The line and the lane arrow take the Playback highlight colour; its default green follows the theme like the score's.
+        UiColor Ink(string key) => key == TimelinePlayheadMarks.ArrowKey && _view.PlaybackColour is { } play
+            ? play == Palette.Get("FollowHighlightText") ? Palette.Get("FollowHighlightText", light) : play
+            : AvaloniaPalette.Get(key, light);
         var d = _draw.Use(context);
         var height = _view.Bounds.Height;
         if (PlayheadStyles.ShowsLine(_view.PlayheadStyle))
-            d.Rect(Ink("TimelinePlayhead"), null, -LineWidth / 2, 0, LineWidth, height);
+            d.Rect(Ink(TimelinePlayheadMarks.ArrowKey), null, -LineWidth / 2, 0, LineWidth, height);
         if (!_view.Compact) TimelinePlayheadMarks.DrawRulerFlag(d, Ink, 0);
         var laneTop = _view.Compact ? TimelineView.RulerHeight + TimelineView.SectionHeight : _view.ArrowLaneTop();
         if (laneTop >= 0)
