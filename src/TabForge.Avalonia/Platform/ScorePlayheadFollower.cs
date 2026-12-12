@@ -31,13 +31,20 @@ internal sealed class ScorePlayheadFollower
     /// bar width are page units, scaled by <paramref name="zoom"/>; <paramref name="leftMargin"/> is the page's left edge inside the viewer.
     /// </summary>
     internal void Follow(FollowSettings settings, ScrollViewer viewer, double leftMargin, double zoom,
-        (double X, double Top, double Bottom) pageLine, double pageBarWidth)
+        (double X, double Top, double Bottom) pageLine, double pageBarWidth, double? compactY = null)
     {
         var view = new FollowViewport(viewer.Offset.X, viewer.Offset.Y, viewer.Viewport.Width, viewer.Viewport.Height);
         var line = new FollowLine(leftMargin + pageLine.X * zoom, pageLine.Top * zoom, pageLine.Bottom * zoom);
         var content = new FollowExtent(viewer.Extent.Width, viewer.Extent.Height);
         var barWidth = pageBarWidth * zoom;
         var target = FollowScrollPolicy.Target(settings, view, line, barWidth, content);
+        if (settings.VerticalFollow && compactY is { } y)
+        {
+            y = Math.Min(y, Math.Max(0, content.Height - view.Height));
+            var x = target?.X ?? view.X;
+            if (x == view.X && Math.Abs(y - view.Y) < 0.5) { _glideTarget = null; return; }
+            target = new FollowOffset(x, y);
+        }
         if (target is { } wanted) _glideTarget = wanted;
         if (_glideTarget is not { } goal) return;
         // A line that already left the view cannot wait for a glide: it jumps, so the playing system is never off screen for a frame.

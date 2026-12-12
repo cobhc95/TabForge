@@ -96,7 +96,20 @@ public sealed partial class ScorePreviewView : Control
     /// <summary>The viewer's viewport changed (its size, or a scroll bar appearing or going): the continuous view reflows and Fit width fits again.</summary>
     private bool _reflowQueued;   // P0: Viewport fires during Arrange; the reflow must run after it (never inside), or it never converges
     private bool _reflowForced;   // a reflow an attach or a layout change asked for, which the width deadband must not swallow
-    private void ViewerResized() => QueueReflow();
+    private double _lastPaneHeight;
+
+    private void ViewerResized()
+    {
+        QueueReflow();
+        if (_scrollViewer is not { } viewer) return;
+        var previous = _lastPaneHeight;
+        var height = _lastPaneHeight = viewer.Viewport.Height;
+        if (previous == height || _probe.Play.Active || CompactTabOffset(0, height) is null) return;
+        // Keep the visible system when the mixer or fretboard takes space from the score.
+        var step = _probe.SystemBandHeight * Zoom;
+        var system = Math.Max(0, (int)Math.Round((viewer.Offset.Y + previous / 2 - (FirstStaffTop + FirstTabBottom) / 2) / step));
+        EnsurePageOrigin(viewer, new Vector(viewer.Offset.X, TabCentreOffset(system, height)));
+    }
 
     /// <summary>Asks for one reflow after the pass that raised it (one guard, one post, however many triggers arrive).</summary>
     private void QueueReflow(bool force = false)

@@ -373,7 +373,7 @@ public sealed partial class ScorePreviewView : Control
             if (extent.Height <= 0) return;
             _revealSubscription?.Dispose();
             _revealSubscription = null;
-            EnsurePageOrigin(viewer, new Vector(viewer.Offset.X, Math.Max(0, FirstStaffTop - FirstSystemLabelRoom)));
+            EnsurePageOrigin(viewer, new Vector(viewer.Offset.X, CompactTabOffset(0, viewer.Viewport.Height) ?? Math.Max(0, FirstStaffTop - FirstSystemLabelRoom)));
         }));
     }
 
@@ -426,7 +426,7 @@ public sealed partial class ScorePreviewView : Control
     {
         if (this.FindAncestorOfType<ScrollViewer>() is not { } viewer) return;
         var top = ScoreSectionLinks.BarTop(_probe, bar) * Zoom;
-        EnsurePageOrigin(viewer, new Vector(viewer.Offset.X, Math.Max(0, top - viewer.Viewport.Height * marginPercent / 100.0)));
+        EnsurePageOrigin(viewer, new Vector(viewer.Offset.X, CompactTabOffset(bar, viewer.Viewport.Height) ?? Math.Max(0, top - viewer.Viewport.Height * marginPercent / 100.0)));
     }
 
     /// <summary>Selects bars <paramref name="first"/> to <paramref name="last"/> whole.</summary>
@@ -450,9 +450,9 @@ public sealed partial class ScorePreviewView : Control
         if (_scrollViewer is not { } viewer) return;   // null while detached: no work
         EnsurePageOrigin(viewer, viewer.Offset);   // the line, its margin and the offset all come from the one live origin this frame
         if (!Follow.FollowPlayback || !FollowHold.Allows(Follow) || _input.EdgeScrollHoldsFollow) return;
-        // The follow keeps the whole playhead line (staff and tab) in view: parking the tab alone cut the staff off when the margin is shorter than the staff.
         if (_probe.Play.PlayheadLine(_probe) is not var (x, top, bottom)) return;
-        _follower.Follow(Follow, viewer, PageLeftMargin(viewer), Zoom, (x, top, bottom), _probe.Play.CurrentBarWidth(_probe) ?? 0);
+        _follower.Follow(Follow, viewer, PageLeftMargin(viewer), Zoom, (x, top, bottom), _probe.Play.CurrentBarWidth(_probe) ?? 0,
+            CompactTabOffset(_probe.Play.Measure, viewer.Viewport.Height));
     }
 
     private readonly ScorePlayheadFollower _follower = new();

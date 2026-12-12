@@ -13,6 +13,20 @@ namespace TabForge.Avalonia.Platform;
 // Tests: TabForge.Avalonia.Tests.ScoreCursorSightTests.
 public sealed partial class ScorePreviewView
 {
+    private double? CompactTabOffset(int bar, double height)
+    {
+        if (_drawsInPanel || height <= 1 || _probe.Notation != TabForge.Models.NotationMode.TabAndStaff ||
+            _probe.Track is not { } track || bar < 0 || bar >= track.Measures.Count) return null;
+        if (FirstTabBottom - FirstStaffTop + 2 * FirstSystemLabelRoom <= height) return null;
+        return TabCentreOffset(_probe.Layout.GetLayout(track).Measure(bar).SystemIndex, height);
+    }
+
+    private double TabCentreOffset(int system, double height)
+    {
+        var centre = (_probe.TabTop(0) * Zoom + FirstTabBottom) / 2 + system * _probe.SystemBandHeight * Zoom;
+        return Math.Max(0, centre - height / 2);
+    }
+
     /// <summary>Scrolls the viewer so the cursor's system (or, in the one-line view, its bar) is in view; runs on every cursor move.</summary>
     private void KeepCursorInSight()
     {
@@ -24,15 +38,17 @@ public sealed partial class ScorePreviewView
         var measure = cursor.Measure;
         viewer.UpdateLayout();   // the cursor's bar may have just been added; the viewer's extent must cover it before it is scrolled to
         var position = _probe.Layout.GetLayout(track).Measure(measure);
+        var compact = CompactTabOffset(measure, viewer.Viewport.Height);
         if (_probe.HorizontalScroll)
         {
-            if (ScoreCursorSight.HorizontalOffset(position.X * Zoom, viewer.Offset.X, viewer.Viewport.Width) is { } x)
-                EnsurePageOrigin(viewer, new Vector(x, viewer.Offset.Y));
+            var x = ScoreCursorSight.HorizontalOffset(position.X * Zoom, viewer.Offset.X, viewer.Viewport.Width);
+            if (x.HasValue || compact.HasValue)
+                EnsurePageOrigin(viewer, new Vector(x ?? viewer.Offset.X, compact ?? viewer.Offset.Y));
             return;
         }
         var top = ScoreSectionLinks.BarTop(_probe, measure) * Zoom;
         var height = _probe.SystemBandHeight * Zoom;
-        if (ScoreCursorSight.VerticalOffset(top, height, viewer.Offset.Y, viewer.Viewport.Height, Follow.MarginPercent) is { } y)
+        if ((compact ?? ScoreCursorSight.VerticalOffset(top, height, viewer.Offset.Y, viewer.Viewport.Height, Follow.MarginPercent)) is { } y)
             EnsurePageOrigin(viewer, new Vector(viewer.Offset.X, y));
     }
 }

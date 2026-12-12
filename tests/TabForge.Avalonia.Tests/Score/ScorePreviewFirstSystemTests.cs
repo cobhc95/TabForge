@@ -45,6 +45,28 @@ public class ScorePreviewFirstSystemTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void ShortPaneCentresTabOnOpenAndBarJump()
+    {
+        var song = new SongDocument(() => null) { Project = SongDocument.BlankProject(), ZoomFactor = 1 };
+        var score = new ScorePreviewView();
+        var viewer = new ScrollViewer { Content = score };
+        var window = new Window { Content = viewer, Width = 600, Height = 110 };
+        try
+        {
+            window.Show();
+            score.Show(song);
+            using var frame = window.CaptureRenderedFrame();
+            var opening = viewer.Offset.Y;
+            Assert.True(opening > score.FirstStaffTop);
+            Assert.InRange(score.FirstTabBottom - opening, viewer.Viewport.Height / 2, viewer.Viewport.Height);
+            viewer.Offset = default;
+            score.RevealBar(0, 20);
+            Assert.Equal(opening, viewer.Offset.Y, 2);
+        }
+        finally { window.Close(); }
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
