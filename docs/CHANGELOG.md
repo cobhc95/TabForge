@@ -12,6 +12,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ### Changed
 
+- Drums to tab, Scales, Focus Track and piano-roll transpose share one choice style. The selected option keeps its accent fill and bold label while you hover over other options.
 - When notation and tab are both enabled and the score pane is too short for both, TabForge centres the tab on opening, bar jumps and playback follow. Scroll up to see notation. Resizing the pane keeps the visible system in view.
 
 - File > Import > PDF or picture reads better: rhythm is filled in for notes whose value could not be read (from their spacing, so the bar adds up) and triplets are found where a bar would not add up otherwise; "let ring" printed as a word is read; slides into a note are found; fewer false vibrato and harmonic marks. On sealed test sheets: notes 96.5%, bars 98.4%, time signature 97.7%, tempo 96.8%, tuning 93.9%, rhythm 92.0%, techniques 85.5%.

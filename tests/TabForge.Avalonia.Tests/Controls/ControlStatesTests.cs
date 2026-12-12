@@ -52,6 +52,35 @@ public class ControlStatesTests
     }
 
     [AvaloniaFact]
+    public void ChoiceSelectionStaysDistinctFromHoverInBothThemes()
+    {
+        foreach (var variant in new[] { ThemeVariant.Dark, ThemeVariant.Light })
+        {
+            var choice = new ToggleButton { Content = "Neural", Classes = { AvaloniaStateStyles.ChoiceClass } };
+            var window = new Window { Width = 200, Height = 80, Content = choice, RequestedThemeVariant = variant };
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+                var body = choice.GetVisualDescendants().OfType<ContentPresenter>().First(p => p.Name == "PART_ContentPresenter");
+                var rest = FillOf(body);
+                SetState(choice, ":pointerover", true);
+                var hover = FillOf(body);
+                choice.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+                var selected = FillOf(body);
+                SetState(choice, ":pointerover", false);
+                Assert.NotNull(selected);
+                Assert.Equal(selected, FillOf(body));
+                Assert.NotEqual(rest, hover);
+                Assert.NotEqual(hover, selected);
+                Assert.NotEqual(rest, selected);
+            }
+            finally { window.Close(); }
+        }
+    }
+
+    [AvaloniaFact]
     public void SpinnerButtonsChangeFromRestToHoverToPressedInBothThemes()
     {
         foreach (var variant in new[] { ThemeVariant.Dark, ThemeVariant.Light })

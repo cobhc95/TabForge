@@ -253,7 +253,7 @@ public sealed class DrumsToTabWindow : Window
         if (!DrumTranscriber.CanSeparate) return;
         ToggleButton Segment(string name, string text, bool full)
         {
-            var b = new ToggleButton { Name = name, Content = text, IsChecked = _fullSong == full, MinWidth = DialogMetrics.DrumsToTabKindWidth };
+            var b = new ToggleButton { Classes = { AvaloniaStateStyles.ChoiceClass }, Name = name, Content = text, IsChecked = _fullSong == full, MinWidth = DialogMetrics.DrumsToTabKindWidth };
             b.Click += (_, _) =>
             {
                 b.IsChecked = true;
@@ -278,7 +278,7 @@ public sealed class DrumsToTabWindow : Window
     {
         ToggleButton Segment(string name, string text, DrumMethod method, string tip)
         {
-            var b = new ToggleButton { Name = name, Content = text, IsChecked = _method == method, MinWidth = DialogMetrics.DrumsToTabKindWidth };
+            var b = new ToggleButton { Classes = { AvaloniaStateStyles.ChoiceClass }, Name = name, Content = text, IsChecked = _method == method, MinWidth = DialogMetrics.DrumsToTabKindWidth };
             ToolTip.SetTip(b, tip);
             b.Click += (_, _) =>
             {

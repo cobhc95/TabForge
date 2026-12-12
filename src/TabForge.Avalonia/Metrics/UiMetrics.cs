@@ -168,11 +168,18 @@ public static class ScalePopupLayout
 
     /// <summary>A segmented button: a toggle that sizes to its text; the selected one is accent filled, the others plain with a hover fill.</summary>
     public static ToggleButton Segment(string name, string text, bool on) =>
-        Skin(new ToggleButton { Name = name, Content = text, IsChecked = on, Padding = SegmentPad, Margin = new Thickness(0, 0, ChipGap, ChipGap), Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Center }, chip: false);
+        new ToggleButton { Classes = { AvaloniaStateStyles.ChoiceClass }, Name = name, Content = text, IsChecked = on, Padding = SegmentPad, Margin = new Thickness(0, 0, ChipGap, ChipGap), Focusable = false };
 
-    /// <summary>A scale-family chip: on is an accent tint with a check mark, off is an outline only.</summary>
-    public static ToggleButton Chip(string name, string text, bool on) =>
-        Skin(new ToggleButton { Name = name, Content = text, IsChecked = on, Padding = ChipPad, Margin = new Thickness(0, 0, ChipGap, ChipGap), Focusable = false }, chip: true);
+    /// <summary>A scale-family chip: adds a check mark to selected families.</summary>
+    public static ToggleButton Chip(string name, string text, bool on)
+    {
+        var button = Segment(name, text, on);
+        button.Padding = ChipPad;
+        void Label() => button.Content = button.IsChecked == true ? "✓ " + text : text;
+        button.IsCheckedChanged += (_, _) => Label();
+        Label();
+        return button;
+    }
 
     /// <summary>The brush of a saved custom scale colour (the Custom swatch fill).</summary>
     public static IBrush CustomFill(byte r, byte g, byte b) => new SolidColorBrush(Color.FromRgb(r, g, b));
@@ -218,31 +225,6 @@ public static class ScalePopupLayout
         var row = new WrapPanel();
         foreach (var button in buttons) row.Children.Add(button);
         return row;
-    }
-
-    private static ToggleButton Skin(ToggleButton button, bool chip)
-    {
-        var face = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(ChromeMetrics.RadiusMedium) };
-        var text = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center };
-        face.Child = text;
-        var plain = chip ? button.Content : null;
-        var over = false;
-        void Paint()
-        {
-            var on = button.IsChecked == true;
-            if (chip) button.Content = on ? "✓ " + plain : plain;
-            face.Padding = button.Padding;
-            text.Text = button.Content as string;
-            face[!Border.BackgroundProperty] = new DynamicResourceExtension(chip ? (on ? "AccentSoftBrush" : over ? "HoverBrush" : "PanelBackground") : (on ? "AccentBrush" : over ? "HoverBrush" : "PanelBackground"));
-            face[!Border.BorderBrushProperty] = new DynamicResourceExtension(on ? "AccentBrush" : "BorderBrush");
-            text[!TextBlock.ForegroundProperty] = new DynamicResourceExtension(on ? (chip ? "TextBrush" : "OnAccentBrush") : (chip ? "TextMuted" : "TextBrush"));
-        }
-        button.Template = new global::Avalonia.Controls.Templates.FuncControlTemplate<ToggleButton>((_, _) => face);
-        button.IsCheckedChanged += (_, _) => Paint();
-        button.PointerEntered += (_, _) => { over = true; Paint(); };
-        button.PointerExited += (_, _) => { over = false; Paint(); };
-        Paint();
-        return button;
     }
 
     /// <summary>The thin confidence bar under a candidate card (0 to 1).</summary>

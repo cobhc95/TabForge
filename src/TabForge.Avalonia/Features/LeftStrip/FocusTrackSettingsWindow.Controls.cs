@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -25,7 +24,7 @@ public sealed partial class FocusTrackSettingsWindow
     /// <summary>One amount: three modes as a segmented choice, a slider and the value.</summary>
     private sealed class RuleEditor
     {
-        private readonly Button[] _segments;
+        private readonly ToggleButton[] _segments;
         private readonly Slider _slider;
         private readonly TextBlock _value = new() { VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold, TextAlignment = TextAlignment.Right };
         private readonly bool _lower;
@@ -73,37 +72,13 @@ public sealed partial class FocusTrackSettingsWindow
             Root = new StackPanel { Spacing = Tight, Children = { segBox, amount } };
         }
 
-        private static Button CreateSegmentButton(string label) => new Button
+        private static ToggleButton CreateSegmentButton(string label) => new ToggleButton
         {
+            Classes = { AvaloniaStateStyles.ChoiceClass },
             Content = label,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Center,
-            VerticalContentAlignment = VerticalAlignment.Center,
-            CornerRadius = new CornerRadius(ChromeMetrics.RadiusLarge),
             MinHeight = ChromeMetrics.FocusSegmentMinHeight,
             FontSize = ChromeMetrics.TextSmall,
-            Template = new FuncControlTemplate<Button>((btn, scope) =>
-            {
-                var presenter = new ContentPresenter
-                {
-                    Name = "PART_ContentPresenter",
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                };
-                presenter.Bind(ContentPresenter.ContentProperty, btn.GetObservable(ContentControl.ContentProperty), BindingPriority.Template);
-                presenter.Bind(ContentPresenter.ContentTemplateProperty, btn.GetObservable(ContentControl.ContentTemplateProperty), BindingPriority.Template);
-                presenter.Bind(ContentPresenter.ForegroundProperty, btn.GetObservable(TemplatedControl.ForegroundProperty), BindingPriority.Template);
-                presenter.RegisterInNameScope(scope);
-
-                var pill = new Border
-                {
-                    Child = presenter,
-                    CornerRadius = btn.CornerRadius,
-                };
-                pill.Bind(Decorator.PaddingProperty, btn.GetObservable(TemplatedControl.PaddingProperty), BindingPriority.Template);
-                pill.Bind(Border.BackgroundProperty, btn.GetObservable(TemplatedControl.BackgroundProperty), BindingPriority.Template);
-                return pill;
-            }),
         }.WithPadding(DialogMetrics.FocusSegmentPad);
 
         private static Slider CreateModernSlider() => new()
@@ -215,20 +190,7 @@ public sealed partial class FocusTrackSettingsWindow
                 ? _mode switch { FocusBoostMode.Decibels => 3, FocusBoostMode.Percent => 30, _ => FocusBoost.MaxLevel * 0.6 }
                 : _mode switch { FocusBoostMode.Decibels => 6, FocusBoostMode.Percent => 50, _ => FocusBoost.MaxLevel * 0.8 };
             for (var i = 0; i < _segments.Length; i++)
-            {
-                var on = Modes[i].Mode == _mode;
-                if (on)
-                {
-                    _segments[i][!Button.BackgroundProperty] = new DynamicResourceExtension("AccentBrush");
-                    _segments[i][!Button.ForegroundProperty] = new DynamicResourceExtension("OnAccentBrush");
-                }
-                else
-                {
-                    _segments[i].Background = AvaloniaPalette.TransparentBrush;
-                    _segments[i][!Button.ForegroundProperty] = new DynamicResourceExtension("TextMuted");
-                }
-                _segments[i].FontWeight = on ? FontWeight.SemiBold : FontWeight.Normal;
-            }
+                _segments[i].IsChecked = Modes[i].Mode == _mode;
             _loading = wasLoading;
             _value.Text = Text();
         }

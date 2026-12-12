@@ -6,6 +6,7 @@ Paths below start in `Source/src/TabForge.Core/` or `Source/src/TabForge.Avaloni
 
 | Symptom | Start here | Next boundary |
 | --- | --- | --- |
+| Choice buttons | Avalonia `Platform/AvaloniaStateStyles.cs` → `ChoiceClass` | Apply the class to a ToggleButton. Theme brushes and state priority live in `ChoiceFace`. See `ControlStatesTests`. |
 | Staff or tab clipped | Core `Score/ScoreCursorSight.cs` → `CombinedStaffLayout` | Avalonia `Platform/ScorePreviewView.Sight.cs` chooses the system. `.Reflow.cs` handles resizing. |
 | Wrong bar after seek or playback | `ScorePreviewView.cs` → `RevealBar` or `FollowPlayhead` | `ScorePlayheadFollower` applies Core `FollowScrollPolicy`. Check `ScorePreviewFirstSystemTests` and `ScoreCursorSightTests`. |
 | Drum import | Avalonia `Views/DrumsToTabWindow.cs` → Core `Features/DrumsToTab/DrumTranscriber.cs` | `DrumHitDetector` → `DrumGrid` → `DrumNotation`. Preview text lives in `DrumTranscriber.Preview.cs`. Only `DrumImport` edits the song. |

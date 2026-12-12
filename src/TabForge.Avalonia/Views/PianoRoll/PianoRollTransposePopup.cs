@@ -135,17 +135,17 @@ public sealed partial class PianoRollTransposePopup
         return label.WithMargin(DialogMetrics.MoveSectionGap);
     }
 
-    private static TextBlock Small(string name)
+    private static TextBlock Small(string name, bool muted = true)
     {
         var block = new TextBlock { Name = name, FontSize = DialogMetrics.MoveSmallSize, TextWrapping = TextWrapping.Wrap };
-        block.UseMutedText();
+        if (muted) block.UseMutedText();
         return block;
     }
 
     // One segment of the Half steps / Stay in the key choice: a title with a small caption under it.
     private static ToggleButton Segment(string name, string title, string tip, out TextBlock caption)
     {
-        caption = Small(name + "Caption");
+        caption = Small(name + "Caption", muted: false);
         caption.HorizontalAlignment = HorizontalAlignment.Center;
         caption.TextAlignment = TextAlignment.Center;
         var head = new TextBlock { Text = title, FontSize = DialogMetrics.MoveSegmentTitleSize, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center };
@@ -156,7 +156,7 @@ public sealed partial class PianoRollTransposePopup
             Content = new StackPanel { Children = { head, caption } },
         };
         button.WithPadding(DialogMetrics.MoveSegmentInset);
-        PianoRollToolLook.Apply(button, () => false);
+        button.Classes.Add(AvaloniaStateStyles.ChoiceClass);
         ToolTip.SetTip(button, tip);
         AutomationProperties.SetName(button, title);
         return button;

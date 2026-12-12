@@ -12,7 +12,7 @@ namespace TabForge.Avalonia.Platform;
 /// <summary>
 /// The state rules that no Core look names: the press offset every button shares, and the hover, pressed, disabled and keyboard-focus surfaces of the number box's spinner
 /// buttons (template parts that carry no look class). Colours are theme brushes only (HoverBrush, PressBrush, FocusRingBrush).
-/// Owns: the press scale and the spinner button states. Does not own: the look rules (Core looks, AvaloniaLooks) or the brushes (AvaloniaPalette).
+/// Owns: shared segment choices, press scale and spinner states. Does not own: the look rules (Core looks, AvaloniaLooks) or the brushes (AvaloniaPalette).
 /// Tests: TabForge.Avalonia.Tests.ControlStatesTests.
 /// </summary>
 public static class AvaloniaStateStyles
@@ -26,8 +26,55 @@ public static class AvaloniaStateStyles
     private const string BodyPart = "PART_ContentPresenter";
     private static readonly Thickness FocusRingThickness = new(1);
 
+    public const string ChoiceClass = "segment-choice";
+
+    private static Style ChoiceFace(string? state, string fill, string border, string text)
+    {
+        return new Style(x =>
+        {
+            var button = x.OfType<ToggleButton>().Class(ChoiceClass);
+            if (state != null) button = button.Class(state);
+            if (state is ":pointerover" or ":pressed") button = Enabled(button);
+            return button.Template().OfType<ContentPresenter>().Name(BodyPart);
+        })
+        {
+            Setters =
+            {
+                Bound(ContentPresenter.BackgroundProperty, fill),
+                Bound(ContentPresenter.BorderBrushProperty, border),
+                Bound(ContentPresenter.ForegroundProperty, text),
+            },
+        };
+    }
+
     public static Styles Build() => new()
     {
+        new Style(x => x.OfType<ToggleButton>().Class(ChoiceClass))
+        {
+            Setters =
+            {
+                new Setter(TemplatedControl.BorderThicknessProperty, FocusRingThickness),
+                new Setter(ContentControl.HorizontalContentAlignmentProperty, global::Avalonia.Layout.HorizontalAlignment.Center),
+                new Setter(ContentControl.VerticalContentAlignmentProperty, global::Avalonia.Layout.VerticalAlignment.Center),
+            },
+        },
+        ChoiceFace(null, "PanelBackground", "BorderBrush", "TextBrush"),
+        ChoiceFace(":pointerover", "HoverBrush", "AccentBrush", "TextBrush"),
+        ChoiceFace(":pressed", "PressBrush", "AccentBrush", "TextBrush"),
+        // Checked wins over hover so moving across a row never hides the current choice.
+        ChoiceFace(":checked", "AccentBrush", "AccentBrush", "OnAccentBrush"),
+        new Style(x => x.OfType<ToggleButton>().Class(ChoiceClass).Class(":checked"))
+        {
+            Setters = { new Setter(TemplatedControl.FontWeightProperty, FontWeight.SemiBold) },
+        },
+        new Style(x => x.OfType<ToggleButton>().Class(ChoiceClass).Class(":focus-visible").Template().OfType<ContentPresenter>().Name(BodyPart))
+        {
+            Setters = { Bound(ContentPresenter.BorderBrushProperty, "FocusRingBrush") },
+        },
+        new Style(x => x.OfType<ToggleButton>().Class(ChoiceClass).Class(":disabled"))
+        {
+            Setters = { new Setter(Visual.OpacityProperty, DisabledOpacity) },
+        },
         // Every enabled button, toggle and repeat button that is held down shrinks a little; the fill change comes from its look.
         new Style(x => Enabled(x.Is<Button>().Class(":pressed")))
         {
