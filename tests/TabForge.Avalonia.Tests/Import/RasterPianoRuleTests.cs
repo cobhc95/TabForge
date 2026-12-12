@@ -45,7 +45,7 @@ public sealed class RasterPianoRuleTests
         Ink(496, 500, top0, bottom0);
         Ink(380, 420, 140, 141);
         Ink(380, 420, 156, 157);
-        return RasterPageReader.Measure(new GreyImage(W, H, pixels), new ImportContext());
+        return RasterPageReader.Measure(new GreyImage(W, H, pixels), new ImportContext(), denoise: null);
     }
 
     [Fact]

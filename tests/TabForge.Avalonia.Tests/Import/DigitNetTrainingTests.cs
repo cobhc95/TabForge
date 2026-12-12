@@ -246,7 +246,7 @@ public sealed class DigitNetTrainingTests
             {
                 var (image, placed) = Sheet(r, faces, r.NextDouble() < handShare);
                 var context = new ImportContext(new ImportGuard(CancellationToken.None, TimeSpan.FromMinutes(1)));
-                var page = RasterPageReader.Measure(image, context);
+                var page = RasterPageReader.Measure(image, context, denoise: null);
                 foreach (var tab in page.Staves.Where(s => s.IsTab))
                 {
                     var sp = tab.Spacing / page.Scale;

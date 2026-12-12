@@ -185,7 +185,7 @@ public sealed class LetterNetTrainingTests
             {
                 var (image, placed) = Sheet(new Random(seeds[n].Seed), faces, seeds[n].Hand);
                 var context = new ImportContext(new ImportGuard(CancellationToken.None, TimeSpan.FromMinutes(1)));
-                var page = RasterPageReader.Measure(image, context);
+                var page = RasterPageReader.Measure(image, context, denoise: null);
                 var list = found[n] = new List<(DigitFeatures, char)>();
                 foreach (var tab in page.Staves.Where(s => s.IsTab))
                 {

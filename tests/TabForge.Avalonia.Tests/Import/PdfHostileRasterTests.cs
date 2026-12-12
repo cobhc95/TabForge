@@ -26,7 +26,7 @@ public sealed class PdfHostileRasterTests
     [Fact]
     public void AnEnlargedReadingStaysWithinTheEnlargedPixelCap()
     {
-        var page = RasterPageReader.Measure(PhotoStrip(), new ImportContext());
+        var page = RasterPageReader.Measure(PhotoStrip(), new ImportContext(), denoise: null);
         Assert.True((long)page.Width * page.Height <= 30_000_000, $"read at {page.Width} x {page.Height}, scale {page.Scale}");
     }
 }

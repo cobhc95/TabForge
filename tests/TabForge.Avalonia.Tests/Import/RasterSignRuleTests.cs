@@ -64,7 +64,7 @@ public sealed class RasterSignRuleTests
 
         public RasterPitchReading Read(out RasterNotation notation)
         {
-            var page = RasterPageReader.Measure(new GreyImage(W, H, Pixels), new ImportContext());
+            var page = RasterPageReader.Measure(new GreyImage(W, H, Pixels), new ImportContext(), denoise: null);
             Assert.Single(page.Staves);
             var staff = page.Staves[0];
             notation = RasterRhythm.Read(page, staff, 0, page.Height, new ImportContext(), page.Staves);
