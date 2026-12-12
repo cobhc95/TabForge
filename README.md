@@ -1,15 +1,17 @@
-# TabForge 0.9.14
+# TabForge 0.9.15
 
-**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, imports MIDI files and printed music (tab and notation PDFs, scans, photos and pictures), and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
+**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, transcribes drum recordings, imports MIDI files and printed music (tab and notation PDFs, scans, photos and pictures), and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
 
 [![TabForge with a drum plug-in](docs/media/screenshots/github-main.jpg)](docs/media/screenshots/github-main.jpg)
+
+**🥁 New in 0.9.15** · [Turn audio into drum tab](#drums-to-tab) with TabForge’s own neural networks, trained on thousands of song tabs. On 313 rendered drum tracks they scored **98.99% F1 for hits** and **95.04% F1 on the grid**. Also new are animated strings, a redesigned fretboard Legend, improved PDF rhythm reading and fixes for previously rejected Guitar Pro files. [Full release notes](https://github.com/cobhc95/TabForge/releases/tag/v0.9.15)
 
 ## Download
 
 > [!TIP]
-> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-win-setup.exe)** · installs for all users, one administrator prompt
+> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-win-setup.exe)** · installs for all users, one administrator prompt
 >
-> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-win-x64-portable.zip)** · extract and run `TabForge.exe`
+> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-win-x64-portable.zip)** · extract and run `TabForge.exe`
 
 Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify your download](#verify-your-download). Older versions: [Releases](https://github.com/cobhc95/TabForge/releases).
 
@@ -18,7 +20,7 @@ Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify 
 
 ### Linux packages (experimental)
 
-The main Linux download is the AppImage ([`TabForge-0.9.14-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.14-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
+The main Linux download is the AppImage ([`TabForge-0.9.15-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.15-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
 
 ```bash
 chmod +x TabForge-*-linux-x86_64.AppImage
@@ -31,7 +33,7 @@ chmod +x TabForge-*-linux-x86_64.AppImage
 
 ### macOS packages (experimental)
 
-For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`TabForge-0.9.14-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.14-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.14/TabForge-0.9.14-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont.
+For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`TabForge-0.9.15-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.15-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont.
 
 **First launch.** TabForge has no Apple Developer ID signature or notarization, so macOS may block it the first time or say *"TabForge is damaged and can't be opened"*. To open it:
 
@@ -155,6 +157,10 @@ Strings in the track's own tuning. The sounding note glows, the next notes are o
 - **Scale highlight:** emphasise the root, dim the notes outside the scale, or show it only on the frets in view.
 - **Scale finder:** the **Scales** button, right-click > *Find scale…* or Tools > Scale finder. It offers detected scales, scale families, a searchable list of every scale in all 12 keys, and a pick that sticks to the section and track.
 - **Techniques on the board:** the dot follows a slide to the fret it lands on, slide targets show in Next and Upcoming, whammy, feedback harmonic, pick slide and slide in/out have their own labels, and dead notes show as X.
+
+<img src="docs/media/screenshots/0.9.15/fretboard-legend.png" alt="The redesigned fretboard Legend with an Animate techniques switch" width="268">
+
+- **Fretboard Legend** puts Scales and Modify side by side with an **Animate techniques** switch just below. When the score pane is short, the combined notation and tab view centres the tablature. Scroll up for notation.
 - **Strings that move with the sound:** a bent string is pushed aside at the fret as far as its pitch rises, vibrato gives it a slight shake at the speed you hear, and a tremolo bar dive lets the strings sway gently until the bar comes back. On by default, with an Animate techniques switch in the fretboard's legend to turn it off.
 - Chords move as one shape, and hovering previews where a click would write. Right-click to show this track as a fretboard, keyboard or drum map; the default is in Settings > Fretboard & Keyboard.
 
@@ -455,6 +461,29 @@ This is experimental. The audio route has been measured on automated test machin
 
 
 ## Import and export
+
+### Drums to tab
+
+**File → Import → Drums to tab** turns a drum recording into an editable track. On Windows you can also drop in a full song and let the bundled HT-Demucs model isolate the drums. Preview two bars, listen, then add a track or replace bars in an existing drum part. Keep the song’s tempo or import the detected tempo and time signatures.
+
+TabForge’s own drum transcription networks were trained on drum parts from thousands of song tabs and audio rendered from those parts. Eight small networks work together to find hits, follow tempo changes, locate beats and bar lines, and choose written note lengths. Analysis runs locally. The **Classic** option uses hand-tuned rules.
+
+| What we measured | Result |
+| --- | ---: |
+| Correct drum sound and hit within 30 ms | **98.99% F1** |
+| Notes placed on the grid | **95.04% F1** |
+| Notes played back from the imported score within 25 ms | **88.44% F1** |
+| Tempo within 1% of the reference | 79.7% of playing time |
+| Tempo allowing half or double time | 94.7% of playing time |
+| Bar starts within 70 ms | 74.3% F1 |
+
+These are internal validation results on **313 General MIDI drum renders**, up to 90 seconds each. The training process used these validation results to guide improvements, so they are not an independent test of commercial recordings. F1 balances missed hits against extra ones. The evaluator compensates for a constant recording offset. It checks grid placement within 20 ms on steady tracks and uses hit matches for changing tempos. Tempo and bar results are averaged across songs.
+
+The hit detector matched 190,521 hits, added 258 and missed 3,625. Real kits and full mixes can be harder. Listen for extra or missing hits and check the first downbeat, fills and tempo changes before editing. A missed bar line can put correctly detected hits in the wrong place.
+
+**98% fewer incomplete bars in the same comparison.** The drum writer now puts rests before, between and after hits, including triplets. Across 14,818 bars, red warnings fell from 3,308 to 67. All 190,559 written hits kept their positions, velocities and note lengths. Playback note-on events matched exactly. Gaps too short to write safely still show a warning. Existing scores and the editor’s timing checks are unchanged.
+
+### Other import and export tools
 
 <table>
 <tr>

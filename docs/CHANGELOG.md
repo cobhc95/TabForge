@@ -4,30 +4,76 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ## 0.9.15
 
-### Added
+### 🎸 New since 0.9.14
 
-- The fretboard's strings move with the techniques you hear: a bend pushes the string aside at the fret as far as its pitch rises (and back on the release), vibrato gives it a slight shake at its own speed, and a tremolo bar dive lets every string sway gently until the bar comes back. The movement follows the same pitch curve the audio plays, eased so it never snaps. On by default; the Animate techniques switch at the bottom of the fretboard's legend turns it off and on at once (the legend's top is trimmed and Scales and Modify sit flat, so the legend keeps its height), and Fretboard settings > Strings > "Animate bends, vibrato and the tremolo bar" holds the same switch.
-- File > Import > Drums to tab… turns a drum recording, or a whole song, into a drum track. Drop or choose a WAV, MP3, FLAC, OGG, AIFF, M4A or WMA file; TabForge tells a drums-only recording from a full mix (you can switch), takes the drums out of a full mix with a built-in separation model (Windows), then finds every hit and its loudness, the tempo, tempo changes and the time signature, and writes the drum tab with note lengths and bar lines as a drummer would. A preview shows the first two bars as text tab with ▶ Listen; then the notes go into a new drum track or replace a drum track of the open song, from the bar you choose, with the song's tempo matched to the recording or the notes only. Small built-in networks (about 2 MB) do the listening; "Classic" uses the older hand-tuned method instead. On drum tracks rendered from tabs, about 99% of hits and 96% of notes on the grid come out right; the tempo is right about 95% of the time when double or half time counts as the same tempo, and bar lines are the weakest part (about 72–76%), so check where the bars start. A drums-only file takes a second or two; taking the drums out of a full song takes about a quarter of the song's length and up to about 3 GB of memory. The separation model (HT-Demucs, MIT, 27.8 MB) and ONNX Runtime (MIT, 20.6 MB) are new in the Windows package; ONNX Runtime's usage telemetry is turned off.
-- Every colour picker has an Opacity slider: any colour can be made see-through, from 0 to 100%. Colours you have not changed keep exactly the opacity they had. A ready-made swatch keeps the opacity you chose, and the code box takes #AARRGGBB. The playing bar, beat highlight, note glows, transport glows, fretboard note colours and the custom scale colour all honour it.
+#### 🥁 Turn a recording into drum tab
 
-### Changed
+Choose **File → Import → Drums to tab**. Drop in a WAV, MP3, FLAC, OGG, AIFF, M4A or WMA file. TabForge suggests **Drums only** or **Full song**. You can override the choice. On Windows, a separate bundled HT-Demucs model isolates drums from a full mix.
 
-- Drums to tab, Scales, Focus Track and piano-roll transpose share one choice style. The selected option keeps its accent fill and bold label while you hover over other options.
-- When notation and tab are both enabled and the score pane is too short for both, TabForge centres the tab on opening, bar jumps and playback follow. Scroll up to see notation. Resizing the pane keeps the visible system in view.
+TabForge’s own drum transcription networks were trained on drum parts from thousands of song tabs and audio rendered from those parts. Eight small networks work together to find hits, follow tempo changes, locate beats and bar lines, and choose written note lengths. Analysis runs locally. Choose **Classic** to try the earlier rule-based method.
 
-- File > Import > PDF or picture reads better: rhythm is filled in for notes whose value could not be read (from their spacing, so the bar adds up) and triplets are found where a bar would not add up otherwise; "let ring" printed as a word is read; slides into a note are found; fewer false vibrato and harmonic marks. On sealed test sheets: notes 96.5%, bars 98.4%, time signature 97.7%, tempo 96.8%, tuning 93.9%, rhythm 92.0%, techniques 85.5%.
-- The fretboard no longer draws a line from each sounding note to where that finger plays next. Turn it back on in Fretboard settings > Look-ahead > "Show the line to the next note".
-- The timeline's playback line takes the Playback highlight colour (Settings > Appearance). The playing bar, the playing beat tint and the duration glow keep their own colours. New: Settings > Appearance > Playback look > "Playback look colours" set to Follow playback highlight draws all three in that one colour instead.
+- **Preview** the first two bars as text tab and use **Listen** to check the result.
+- **Import** into a new drum track or replace part of an existing drum track, starting at a bar you choose. Take the recording’s tempo and time signatures or keep the song’s timing.
+- **Performance** in development runs was about one to two seconds for a drum-only file. Separating a mix took roughly a quarter of the song’s playing time and up to 3 GB of RAM. Times vary by hardware and recording.
 
-### Fixed
+#### How well does it work?
 
-- New drum imports write rests before, between and after hits, including triplet passages. This reduces incomplete bars while preserving the detected notes and tempo. A gap too short to write safely still shows a warning. Existing songs are unchanged.
+| What we measured | Result |
+| --- | ---: |
+| Correct drum sound and hit within 30 ms | **98.99% F1** |
+| Notes placed on the grid | **95.04% F1** |
+| Notes played back from the imported score within 25 ms | **88.44% F1** |
+| Tempo within 1% of the reference | 79.7% of playing time |
+| Tempo allowing half or double time | 94.7% of playing time |
+| Bar starts within 70 ms | 74.3% F1 |
 
-- Guitar Pro files that were refused now open: .gpx files whose file table sends the reader round in circles (they hung the import), files with damaged headers or overlong header lines, .gp/.gpx scores with notes on strings or drums that do not exist (those notes are left out and the import notice says how many) and scores with leftover data after their end. A locked Guitar Pro 8 file says it is locked. Of 262 refused files in a test library, 163 now open and the other 99 say why they cannot.
-- Titles, names and lyrics in Guitar Pro 3–5 files written in other languages (Cyrillic, Greek, Chinese, Japanese, Korean and others) are decoded correctly instead of showing as garbled letters.
-- A track whose sound is a VST instrument loaded automatically no longer also plays its General MIDI sound underneath it.
-- Duration tint works again: the rest of the sounding beat, ahead of the playback line, is shaded in the duration glow colour (it had not been drawn since 0.8). Turning Duration tint off no longer hides the playing beat tint too.
-- The metronome volume works again: Metronome volume, Accent / first beat, Regular click and the count-in volume now change how loud the click is (boosted or not, with every click sound), live while a song plays. Before, every click played at full loudness whatever they were set to.
+These are internal validation results on **313 General MIDI drum renders**, up to 90 seconds each. The training process used these validation results to guide improvements, so they are not an independent test of commercial recordings. F1 balances missed hits against extra ones. The evaluator compensates for a constant recording offset. It checks grid placement within 20 ms on steady tracks and uses hit matches for changing tempos. Tempo and bar results are averaged across songs.
+
+The hit detector matched 190,521 hits, added 258 and missed 3,625. Real kits and full mixes can be harder. Listen for extra or missing hits and check the first downbeat, fills and tempo changes before editing. A missed bar line can put correctly detected hits in the wrong place.
+
+**98% fewer incomplete bars in the same comparison.** The drum writer now puts rests before, between and after hits, including triplets. Across 14,818 bars, red warnings fell from 3,308 to 67. All 190,559 written hits kept their positions, velocities and note lengths. Playback note-on events matched exactly. Gaps too short to write safely still show a warning. Existing scores and the editor’s timing checks are unchanged.
+
+#### 🎼 PDF and picture import
+
+A larger rhythm network helps read note lengths. Where a value is unclear, TabForge uses spacing to fill the bar and checks for triplets when the beats do not add up. It recognises printed “let ring” instructions and slides into notes, with fewer false vibrato and harmonic marks.
+
+| Held-out test sheets | Notes | Bars | Time signature | Tempo | Tuning | Rhythm | Techniques |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recognition | 96.5% | 98.4% | 97.7% | 96.8% | 93.9% | 92.0% | 85.5% |
+
+These figures apply to the test sheets. Scans, handwriting and unusual layouts vary.
+
+#### 🎸 Fretboard and score
+
+| 🎛️ Redesigned fretboard Legend |
+| --- |
+| <img src="media/screenshots/0.9.15/fretboard-legend.png" alt="Fretboard Legend with Now, Next, Upcoming, Scales, Modify and the Animate techniques switch" width="268"> |
+
+- **Animated strings** follow the pitch you hear. Bends push the string aside and ease back on release, vibrato adds a subtle shake, and tremolo bar dives move all the strings together.
+- **Legend** puts Scales and Modify side by side and adds **Animate techniques** without making the panel taller. Animation is on by default. The same switch is under **Fretboard settings → Strings**.
+- **Look-ahead** lines are off by default. Restore them under **Fretboard settings → Look-ahead → Show the line to the next note**.
+- **Tab gets priority** when the pane is too short for both staves. Opening, jumping to a bar, resizing and playback follow keep tab in view. Scroll up to see notation.
+
+#### 🎨 Colours and controls
+
+- **Opacity** is available in every colour picker, from 0 to 100%. Swatches keep your chosen opacity and the code box accepts `#AARRGGBB`. Existing colours retain their opacity, including playback highlights, note and transport glows, fretboard notes and custom scales.
+- **Playback colours** let the cursor follow Playback highlight while the bar, beat and duration glow keep separate colours. To match all three, choose **Settings → Appearance → Playback look → Playback look colours → Follow playback highlight**.
+- **Choice buttons** in Drums to tab, Scales, Focus Track and piano-roll transpose share a theme-aware style. The selected option keeps its solid accent fill and heavier label when you hover over another choice.
+
+### 🛠️ Fixes and performance
+
+- **Guitar Pro compatibility.** Of 262 previously rejected files in a test library, 163 now open. The remaining 99 report why, including locked Guitar Pro 8 scores. Fixed hangs on circular GPX file tables, bounded their memory use, handled parser timeouts, damaged headers, long header lines and trailing data, and made GP archive repair faster.
+- **Invalid notes and text.** GP and GPX imports skip notes on missing strings or drums and report how many were skipped. Guitar Pro 3–5 titles, names and lyrics decode correctly in more languages, including Cyrillic, Greek, Chinese, Japanese and Korean text.
+- **Audio.** Metronome volume, first-beat accent, regular click and count-in volume respond live across all click sounds, including boosted clicks. Automatically loaded VST instruments no longer double up with General MIDI.
+- **Duration tint** again shades the sounding beat ahead of the playback line. Turning it off leaves the playing beat visible.
+- **Import reliability.** Very short audio clips no longer crash analysis. Preview audio opens in the background, separation runs one song at a time, and failed drum imports leave a log entry. The PDF notehead network loads once across staves.
+
+#### 🔧 Release audit and code maintenance
+
+- The Windows package includes about 2 MB of drum networks, the 27.8 MB separator and 20.6 MB ONNX Runtime. Runtime telemetry is off. Workers sleep when idle and leave a core available for the interface. Removing development libraries saved about 22 MB unpacked compared with the first 0.9.15 build.
+- Release checks verify all eight drum and six PDF networks load with the expected inputs and run the separator from the packaged app. The local Windows package passed **260 basic checks**. Updated dependency notices and the software bill of materials.
+- Separated drum preview formatting, PDF page output and score positioning from surrounding code. Removed unused experiments, updated five PDF test fixtures, added regression coverage for drum rests, short score panes and choice states, and documented where to debug each feature. Default source searches skip about 1.97 MB of generated model data.
+- **macOS packaging** signs the main executable last, retries a busy disk image tool and supports manual builds. The README now groups import and export guidance together.
 
 ## 0.9.14
 
