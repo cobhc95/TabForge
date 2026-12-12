@@ -424,13 +424,46 @@ public static class MixerGroups
     /// </summary>
     public static bool ApplyAutoGm(TrackModel track, MixerOptions options)
     {
-        if (!options.AutoGmSound || track.IsBus || track.IsAudio) return false;
+        if (track.IsBus || track.IsAudio) return false;
+        var instrumentPlays = InstrumentPlays(track);
+        // Never both at once unless chosen by hand: this half does not depend on the auto-switch option (with it off, a loaded instrument still silences GM).
+        if (instrumentPlays && track.MidiSound && !track.MidiSoundManualOn) { track.MidiSound = false; track.MidiSoundAuto = false; return true; }
+        if (!options.AutoGmSound) return false;
         // A track with the chain on but nothing left in it (the last plug-in removed) is silent without GM too; a plain track is not touched.
         if (track.Rig.Plugins.Count == 0 && track.SoundSource != SoundSources.Plugins) return false;
-        var instrumentPlays = InstrumentPlays(track);
         if (!instrumentPlays && !track.MidiSound && !track.MidiSoundManualOff) { track.MidiSound = true; track.MidiSoundAuto = true; return true; }
-        if (instrumentPlays && track.MidiSound && !track.MidiSoundManualOn) { track.MidiSound = false; track.MidiSoundAuto = false; return true; }
         return false;
+    }
+
+    /// <summary>
+    /// The user ticked or unticked "GM sound" (FX window, mixer row). The tick is a manual override ("GM beside the instrument") only when an
+    /// instrument plays at that moment: ticking GM on a track with no instrument is just choosing GM, and must not keep GM on once an instrument
+    /// later loads. (Root cause of the recurring "GM plays with the plug-in" bug: every tick used to set the override, it was saved with the song
+    /// and copied into the auto-load chain, so every later auto-load came back with GM on.) An untick is always a choice.
+    /// </summary>
+    public static void SetGmByHand(TrackModel track, bool on)
+    {
+        track.MidiSound = on;
+        track.MidiSoundAuto = false;
+        track.MidiSoundManualOff = !on;
+        track.MidiSoundManualOn = on && InstrumentPlays(track);
+    }
+
+    /// <summary>
+    /// Safety net, run once at playback start (each sync) and once a few seconds after a chain finishes loading: any track where an instrument
+    /// plays, GM is on and there is no manual override gets GM switched off. Returns the names of the tracks it fixed (each one is logged by the caller).
+    /// </summary>
+    public static List<string> EnforceNoDoubleSound(IEnumerable<TrackModel> tracks)
+    {
+        var fixedTracks = new List<string>();
+        foreach (var track in tracks)
+        {
+            if (track.IsBus || track.IsAudio || !track.MidiSound || track.MidiSoundManualOn || !InstrumentPlays(track)) continue;
+            track.MidiSound = false;
+            track.MidiSoundAuto = false;
+            fixedTracks.Add(track.Name);
+        }
+        return fixedTracks;
     }
 
     /// <summary>

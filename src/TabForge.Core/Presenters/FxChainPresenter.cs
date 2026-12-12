@@ -94,11 +94,15 @@ public static class FxChainPresenter
         if (hasInstrument == hadInstrument) return false;
         if (RestoresGmSound(hadInstrument, hasInstrument))
         {
-            if (!autoSwitch) return false;
+            if (!autoSwitch || track.MidiSoundManualOff || track.MidiSound) return false;
             track.MidiSound = true;
+            track.MidiSoundAuto = true;
             return true;
         }
+        // An instrument arrived: GM goes off unless the user chose GM beside the instrument (same rule as MixerGroups.ApplyAutoGm).
+        if (!track.MidiSound || track.MidiSoundManualOn) return false;
         track.MidiSound = false;
+        track.MidiSoundAuto = false;
         return true;
     }
 }

@@ -9,10 +9,16 @@ internal sealed class PdfBeat
     /// <summary>Augmentation dots and tuplet (3 for a triplet, else 0): read from page pictures only.</summary>
     public int Dots { get; set; }
     public int Tuplet { get; set; }
+    /// <summary>RhythmNet's probability of each value for the note column read over the beat, when there is one.</summary>
+    public float[]? Odds { get; set; }
     public bool Accent { get; set; }
     public bool PalmMute { get; set; }
+    public bool LetRing { get; set; }
+    public bool Tapping { get; set; }
     /// <summary>Held over from the previous beat: note heads in the notation with no fret column under them (Guitar Pro leaves the tab empty).</summary>
     public bool Tied { get; init; }
+    /// <summary>A tied-over beat with an unreadable glyph on the tab under it: it copies the frets before it but is played again, not held.</summary>
+    public bool Unread { get; set; }
     public int Heads { get; set; }
     public bool IsRest => Frets.Count == 0;
     /// <summary>On a picture's staff with stems both ways: the length in sixteenths of the upper (true) and lower voice's note here; null when

@@ -57,6 +57,13 @@ internal static partial class RasterTuning
             var pitches = Octaves(notes);
             return new RasterTuningLabel(pitches, name, name is not null && Distance(Squash(name), Squash(NameOf(pitches))) <= Math.Max(1, name.Length / 4));
         }
+        // No caption read (grey text lost in a scan's grain): a line that starts with four to nine lone note letters is the string notes.
+        foreach (var line in lines)
+        {
+            var words = line.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var notes = Notes(words.TakeWhile(w => w.Length <= 2));
+            if (notes.Count is >= 4 and <= 9) return new RasterTuningLabel(Octaves(notes), null, false);
+        }
         return null;
     }
 

@@ -27,6 +27,9 @@ internal sealed class DigitNet
 
     public DigitNet(float[] w1, float[] b1, float[] w2, float[] b2, string names = Classes) => (_w1, _b1, _w2, _b2, Names, _hidden) = (w1, b1, w2, b2, names, b1.Length);
 
+    /// <summary>The weights (first layer, its biases, second layer, its biases), for training on from them.</summary>
+    internal (float[] W1, float[] B1, float[] W2, float[] B2) Weights => (_w1, _b1, _w2, _b2);
+
     /// <summary>The classes out, in order (<see cref="Classes"/> or <see cref="LetterClasses"/>).</summary>
     public string Names { get; }
     public int Outputs => Names.Length;

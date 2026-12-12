@@ -313,11 +313,14 @@ internal sealed class RasterPage
         {
             var group = new List<RasterLine> { lines[i] };
             var gap = 0.0;
+            var skipped = false;
             for (var j = i + 1; j < lines.Count; j++)
             {
                 var next = lines[j];
                 // One end may stray (a label or a clef's ink touching the line on its row): the other must agree.
-                if (Math.Abs(next.Left - group[0].Left) > 0.03 * Width && Math.Abs(next.Right - group[0].Right) > 0.03 * Width) continue;
+                if (Math.Abs(next.Left - group[0].Left) > 0.03 * Width && Math.Abs(next.Right - group[0].Right) > 0.03 * Width) { skipped = true; continue; }
+                // A staff's first two lines have no other line between them: lines of evenly spaced systems are no staff.
+                if (gap == 0 && skipped) break;
                 var step = next.Y - group[^1].Y;
                 // Lines at least 1.5 times their thickness apart (a small picture's staff is about 5 pixels a space, its lines 1 to 3 thick).
                 if (gap == 0 && step >= Math.Max(3, 1.5 * LineThickness) && step <= Height / 4.5) gap = step;   // a cut-out of one staff is barely taller than it
@@ -330,6 +333,15 @@ internal sealed class RasterPage
             else i++;
         }
         static double Gap(List<RasterLine> g) => (g[^1].Y - g[0].Y) / (g.Count - 1);
+        // Low notes under a notation staff put a row of ledger lines one gap below it: a 6-line group much narrower than the tab staves
+        // of the page is that staff, without its weaker outer line.
+        if (groups.Count > 1)
+        {
+            var wide = groups.Max(Gap);
+            for (var i = 0; i < groups.Count; i++)
+                if (groups[i] is { Count: 6 } g && Gap(g) < 0.7 * wide)
+                    groups[i] = g[0].Cover < g[^1].Cover ? g.Skip(1).ToList() : g.Take(5).ToList();
+        }
         // A 4-line group among 5-line staves of its own spacing that mostly start with a G clef, with no group of another count, is a notation
         // staff whose faint first or last line was missed (a worn scan, a manuscript): it gets that line back rather than turning every staff
         // on the page into tab. Without clefs the 5-line staves may be number tablature (Italian, Spanish), and the 4-line group says tab.

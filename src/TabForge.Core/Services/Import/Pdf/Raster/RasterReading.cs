@@ -1,7 +1,7 @@
 namespace TabForge.Services.Import;
 
 /// <summary>A note column read from a notation staff picture, in page points: value, dots, tuplet (3 or 0) and head count.</summary>
-internal readonly record struct RasterValue(double X, int Denominator, int Dots, int Tuplet, int Heads, bool Up = true)
+internal readonly record struct RasterValue(double X, int Denominator, int Dots, int Tuplet, int Heads, bool Up = true, float[]? Odds = null)
 {
     /// <summary>The value's length in sixteenths (0 when it was not read).</summary>
     public double Slots => PdfBeat.Length(Denominator, Dots, Tuplet);
@@ -17,7 +17,7 @@ internal sealed class RasterReading
     private readonly Dictionary<PdfStaff, List<PdfFret>> _frets = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PdfStaff, List<double>> _unknown = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PdfStaff, List<RasterValue>> _notes = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<PdfStaff, List<(double X, int Denominator, bool? Up)>> _rests = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<PdfStaff, List<(double X, int Denominator, bool? Up, int Tuplet, int Dots)>> _rests = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PdfStaff, List<(double X, int Numerator, int Denominator)>> _signatures = new(ReferenceEqualityComparer.Instance);
 
     private readonly Dictionary<PdfStaff, int[]> _tunings = new(ReferenceEqualityComparer.Instance);
@@ -43,13 +43,36 @@ internal sealed class RasterReading
     /// <summary>The open strings (high to low) printed beside <paramref name="tab"/>, or null.</summary>
     public int[]? StaffTuning(PdfStaff tab) => _tunings.GetValueOrDefault(tab);
 
+    private readonly Dictionary<PdfStaff, List<(double From, double To, bool LetRing)>> _spans = new(ReferenceEqualityComparer.Instance);
+
+    private readonly Dictionary<PdfStaff, List<double>> _taps = new(ReferenceEqualityComparer.Instance);
+
+    public void AddSpans(PdfStaff tab, List<(double From, double To, bool LetRing)> spans, List<double> taps)
+    {
+        _spans[tab] = spans;
+        _taps[tab] = taps;
+    }
+
+    /// <summary>The x of each tapping mark ("T") over <paramref name="tab"/> in page points.</summary>
+    public List<double> Taps(PdfStaff tab) => _taps.GetValueOrDefault(tab) ?? new();
+
+    private readonly Dictionary<PdfStaff, List<double>> _accents = new(ReferenceEqualityComparer.Instance);
+
+    public void AddAccents(PdfStaff staff, List<double> accents) => _accents[staff] = accents;
+
+    /// <summary>The x of each accent read over a notation staff.</summary>
+    public List<double> Accents(PdfStaff staff) => _accents.GetValueOrDefault(staff) ?? new();
+
+    /// <summary>The palm-mute and let-ring spans over <paramref name="tab"/> in page points.</summary>
+    public List<(double From, double To, bool LetRing)> Spans(PdfStaff tab) => _spans.GetValueOrDefault(tab) ?? new();
+
     public void AddTab(PdfStaff tab, List<PdfFret> frets, List<double> unknown)
     {
         _frets[tab] = frets;
         _unknown[tab] = unknown;
     }
 
-    public void AddNotation(PdfStaff staff, List<RasterValue> notes, List<(double X, int Denominator, bool? Up)> rests, List<(double, int, int)> signatures)
+    public void AddNotation(PdfStaff staff, List<RasterValue> notes, List<(double X, int Denominator, bool? Up, int Tuplet, int Dots)> rests, List<(double, int, int)> signatures)
     {
         _notes[staff] = notes;
         _rests[staff] = rests;
@@ -77,6 +100,7 @@ internal sealed class RasterReading
         beat.Denominator = note.Denominator;
         beat.Dots = note.Dots;
         beat.Tuplet = note.Tuplet;
+        beat.Odds = note.Odds;
         var all = _notes.GetValueOrDefault(notation) ?? new List<RasterValue>();
         if (!all.Any(n => n.Up) || all.All(n => n.Up)) return;
         var near = all.Where(n => Math.Abs(n.X - beat.X) <= 0.8 * notation.Spacing && n.Denominator > 0).ToList();
@@ -92,10 +116,12 @@ internal sealed class RasterReading
     }
 
     public List<PdfBeat> Rests(PdfStaff notation, double x0, double x1) =>
-        (_rests.GetValueOrDefault(notation) ?? new()).Where(r => r.X >= x0 && r.X < x1).Select(r => new PdfBeat { X = r.X, Denominator = r.Denominator, RestUp = r.Up }).ToList();
+        (_rests.GetValueOrDefault(notation) ?? new()).Where(r => r.X >= x0 && r.X < x1).Select(r => new PdfBeat { X = r.X, Denominator = r.Denominator, Dots = r.Dots, Tuplet = r.Tuplet, RestUp = r.Up }).ToList();
 
-    /// <summary>Note columns with no fret under them: TabForge prints no fret for a tied-to note, so they hold the previous beat's frets.</summary>
+    /// <summary>Note columns with no fret under them: TabForge prints no fret for a tied-to note, so they hold the previous beat's frets (heads
+    /// under half a spacing apart, a chord's heads read one by one, are one column).</summary>
     public List<PdfBeat> TiedOver(PdfStaff notation, double x0, double x1, List<PdfBeat> read) =>
         (_notes.GetValueOrDefault(notation) ?? new()).Where(n => n.X >= x0 && n.X < x1 && !read.Any(b => !b.IsRest && Math.Abs(b.X - n.X) <= 0.8 * notation.Spacing))
-            .Select(n => new PdfBeat { X = n.X, Denominator = n.Denominator, Dots = n.Dots, Tuplet = n.Tuplet, Tied = true, Heads = n.Heads }).ToList();
+            .OrderBy(n => n.X).Aggregate(new List<RasterValue>(), (kept, n) => { if (kept.Count == 0 || n.X - kept[^1].X > 0.5 * notation.Spacing) kept.Add(n); return kept; })
+            .Select(n => new PdfBeat { X = n.X, Denominator = n.Denominator, Dots = n.Dots, Tuplet = n.Tuplet, Odds = n.Odds, Tied = true, Heads = n.Heads }).ToList();
 }

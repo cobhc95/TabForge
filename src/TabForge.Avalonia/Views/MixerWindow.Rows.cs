@@ -205,7 +205,7 @@ public sealed partial class MixerWindow
             Name = "MidiSound", IsChecked = track.MidiSound, IsEnabled = MixerStripPresenter.MidiSoundEnabled(track.SoundSource), HorizontalAlignment = HorizontalAlignment.Center,
         };
         ToolTip.SetTip(midi, "MIDI sound: the track's General MIDI instrument plays while the FX chain is on (the effects shape it when there is no VST instrument). Off: only a VST instrument sounds.");
-        midi.IsCheckedChanged += (_, _) => { if (!_building) ClickEdit(() => OnTrack(live => { live.MidiSound = midi.IsChecked == true; live.MidiSoundAuto = false; live.MidiSoundManualOff = !live.MidiSound; live.MidiSoundManualOn = live.MidiSound; })); };
+        midi.IsCheckedChanged += (_, _) => { if (!_building) ClickEdit(() => OnTrack(live => MixerGroups.SetGmByHand(live, midi.IsChecked == true))); };
         fx.OpenChain += (_, _) => OnTrack(OpenChain);
         fx.TogglePower += (_, _) =>
         {

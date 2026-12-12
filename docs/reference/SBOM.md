@@ -10,7 +10,7 @@ Source: `Source/src/TabForge.Audio.Contracts/packages.lock.json`
 
 | Package | Version | Kind | Content hash (SHA-512, base64) |
 | --- | --- | --- | --- |
-| NLayer | 3.0.0 | Direct | `aQrCT93NjIrJNXA7wiTSHMp9OUhGNb8YTJAwnsx2FtaNdAe74vwfguFExf6QFNU72XhNPb/bLAcdMbxvaNZgWg==` |
+| NLayer | 3.0.1 | Direct | `wmio64yT/zvjGlVaU6uWpjUaj3CkwfPcs2BngElCAc0LA/ORVaPOzqaaq4BGS6gqIp8fa3eZecnWLHUqnR436w==` |
 | NVorbis | 0.10.5 | Direct | `o+IptCG4Avze39HrGeztC+xIp6fOOwGVAwkoa1J++4Ji1WmZ+KIKlFl5wsgxsXqBkmdpfs/vFSUproiLKYa2bw==` |
 
 ## Managed packages: TabForge.AudioEngine
@@ -27,7 +27,7 @@ Source: `Source/src/TabForge.AudioEngine/packages.lock.json`
 | NAudio.Wasapi | 2.2.1 | Transitive | `lFfXoqacZZe0WqNChJgGYI+XV/n/61LzPHT3C1CJp4khoxeo2sziyX5wzNYWeCMNbsWxFvT3b3iXeY1UYjBhZw==` |
 | NAudio.WinForms | 2.2.1 | Transitive | `DlDkewY1myY0A+3NrYRJD+MZhZV0yy1mNF6dckB27IQ9XCs/My5Ip8BZcoSHOsaPSe2GAjvoaDnk6N9w8xTv7w==` |
 | NAudio.WinMM | 2.2.1 | Transitive | `xFHRFwH4x6aq3IxRbewvO33ugJRvZFEOfO62i7uQJRUNW2cnu6BeBTHUS0JD5KBucZbHZaYqxQG8dwZ47ezQuQ==` |
-| NLayer | 3.0.0 | Transitive | `aQrCT93NjIrJNXA7wiTSHMp9OUhGNb8YTJAwnsx2FtaNdAe74vwfguFExf6QFNU72XhNPb/bLAcdMbxvaNZgWg==` |
+| NLayer | 3.0.1 | Transitive | `wmio64yT/zvjGlVaU6uWpjUaj3CkwfPcs2BngElCAc0LA/ORVaPOzqaaq4BGS6gqIp8fa3eZecnWLHUqnR436w==` |
 | NVorbis | 0.10.5 | Transitive | `o+IptCG4Avze39HrGeztC+xIp6fOOwGVAwkoa1J++4Ji1WmZ+KIKlFl5wsgxsXqBkmdpfs/vFSUproiLKYa2bw==` |
 | SoundTouch.Net | 2.3.2 | Direct | `5A29Pll/n4kEEPvCD5DFot3MJG+VgiaRG6LbNQVkF94VerC1b5iZtJKfdLQXZPFrl3LiVbKm3txKBe5/pbv5rw==` |
 
@@ -38,24 +38,28 @@ Source: `Source/src/TabForge.Avalonia/packages.lock.json`
 | Package | Version | Kind | Content hash (SHA-512, base64) |
 | --- | --- | --- | --- |
 | AlphaSkia | 3.4.135 | Transitive | `fc2/epiLLLlPsxXQD4f564oEBrwf0ZZgLJOupH1pd2PtyPcgCp5RwHS7j5iGTN28vteFXblQWTz4WmglT6Wf0w==` |
-| Avalonia | 11.3.20 | Direct | `nbT+swxCTTvtXxNZC7ZOBGq6GKE5G8PpQ9rDw4+fKvzpbUqPgVVoUfnTGUY+Y+THvuAQN0Xyk/R7flyKYADX0w==` |
-| Avalonia.Angle.Windows.Natives | 2.1.25547.20250602 | Transitive | `ZL0VLc4s9rvNNFt19Pxm5UNAkmKNylugAwJPX9ulXZ6JWs/l6XZihPWWTyezaoNOVyEPU8YbURtW7XMAtqXH5A==` |
-| Avalonia.BuildServices | 11.3.2 | Transitive | `qHDToxto1e3hci5YqbG9n0Ty8mlp3zBUN5wT66wKqaDVzXyQ0do3EnRILd4Ke9jpvsktaPpgE0YjEk7hornryQ==` |
-| Avalonia.Desktop | 11.3.20 | Direct | `Xgqh+P7tdnarTbBgnPcbUlqedrfpU2nqLnlxgnrhNUrJZY5hMkmaxZapqYx+Wmu3IcTj3Cl79m7n6vlbBxM6IQ==` |
-| Avalonia.FreeDesktop | 11.3.20 | Transitive | `lqUbC3G9XB5sqyzosgOsoAN+/pB72EzlrsucYCyTT6MK0dOS9KyzrbZIt7g260v/6MjzKZ9EeUx20L2wlRxyUg==` |
-| Avalonia.Native | 11.3.20 | Transitive | `EbKYJk6cp2fPW0bZpeUcndg5wXh+VyxKkGLGXrrTqR+FZFA2CpCcT0PFzOFlTY0p8KU7Z41Hd/qZ/6TvoMB07Q==` |
-| Avalonia.Remote.Protocol | 11.3.20 | Transitive | `ZOKQmS0qetctZjK001FNAq8zxH7D3jZk9MkJP3cx7/Z6Ch4C3g0iAzGM/ND7/l6ki2sV/qEHzGvQZ02zB2GYOw==` |
-| Avalonia.Skia | 11.3.20 | Transitive | `Kfje1DNaaJg8gQfLQSTc1BCPKxQGk3JfsPbJWMRleUuoWKXfwB3syCRB0j7n52GvZsVT71yJuxBdGp3doy074g==` |
-| Avalonia.Themes.Fluent | 11.3.20 | Direct | `jqjnFUmFRsT454990BFUbDqCaLeN1BOrNGMNty76TifMGEn4JgOL/hBY6mQw9UrRABXBZfXAWu9G36D7CkE9MA==` |
-| Avalonia.Win32 | 11.3.20 | Transitive | `uiEoEbRjja1Dv+MY0w8NwMbMBKbCZ23YFUl1BwJuyX+D2+jEG5HjA6SuxgPkC54DSAQG0gj4PEWxvenel4DO5w==` |
-| Avalonia.X11 | 11.3.20 | Transitive | `wm090c1cGa5VrppIWhEXCyt5xyZ0zblOEcBnFCFOHQFIYj8fR3x49NPCdzKCXB6yx/Lp4KwWwdN1L9NNZAODiQ==` |
-| HarfBuzzSharp | 8.3.1.1 | Transitive | `tLZN66oe/uiRPTZfrCU4i8ScVGwqHNh5MHrXj0yVf4l7Mz0FhTGnQ71RGySROTmdognAs0JtluHkL41pIabWuQ==` |
-| HarfBuzzSharp.NativeAssets.Linux | 8.3.1.1 | Transitive | `3EZ1mpIiKWRLL5hUYA82ZHteeDIVaEA/Z0rA/wU6tjx6crcAkJnBPwDXZugBSfo8+J3EznvRJf49uMsqYfKrHg==` |
-| HarfBuzzSharp.NativeAssets.macOS | 8.3.1.1 | Transitive | `jbtCsgftcaFLCA13tVKo5iWdElJScrulLTKJre36O4YQTIlwDtPPqhRZNk+Y0vv4D1gxbscasGRucUDfS44ofQ==` |
-| HarfBuzzSharp.NativeAssets.WebAssembly | 8.3.1.1 | Transitive | `loJweK2u/mH/3C2zBa0ggJlITIszOkK64HLAZB7FUT670dTg965whLFYHDQo69NmC4+d9UN0icLC9VHidXaVCA==` |
-| HarfBuzzSharp.NativeAssets.Win32 | 8.3.1.1 | Transitive | `UsJtQsfAJoFDZrXc4hCUfRPMqccfKZ0iumJ/upcUjz/cmsTgVFGNEL5yaJWmkqsuFYdMWbj/En5/kS4PFl9hBA==` |
+| Avalonia | 12.2.1 | Direct | `3OeS94XuqNelXFQSQ4Sl/0P7QMdrTQtjINvoddPF8AEDCeNlN8M9Mu3q0KSPSc6xev51xv6g+HlrHfc3hp4ArA==` |
+| Avalonia.Angle.Windows.Natives | 2.1.27548.20260419 | Transitive | `l17nI3XVDN3oMnpjf2pnmJg0YTwK4m6NLsn/itAjDMdObTFxN77D5F1M9sRMSfViSY3KKcse1ROczwgoWLJsnA==` |
+| Avalonia.BuildServices | 12.0.0 | Transitive | `mHSNmYzSl5TyclIJYDGqygGTTIf6tWOTr0ugKZ76kgRJT65JjmaWyzCB+tfVDVAIgMqpGY2hhQmkBM4rebqf4Q==` |
+| Avalonia.Desktop | 12.2.1 | Direct | `ztOvwx0aAfj26Wq40n0FRGfVW3ggegAs2eIddJwEp5j9jSj2BO1P3hVlFv0qMD299GERW9y34um+x9VvHPHfsg==` |
+| Avalonia.FreeDesktop | 12.2.1 | Transitive | `mD7NMFjYELJxQpF4cg+guwfwr6DAJIvGZeguIZVo37Lh2DtAv2ySvxI6w9U3OP56NIgzMYou7ltCTA8Y7A8mrw==` |
+| Avalonia.FreeDesktop.AtSpi | 12.2.1 | Transitive | `voymEFbTDBY7C+Cob1YsRHMudT9qnRYeEWfOFM8LPjCWUoqXUhjM/cIcMs5pL4OyPhs9OQgCoE8vRfHggrXNUQ==` |
+| Avalonia.HarfBuzz | 12.2.1 | Transitive | `jcM+jd/Qi2Iz1dpCKbc8nLvN081UUIyORsU5TBxcURroRV2g9EWgUeJ95iPZJ8HHXuZPNuNxnD+hixGQTmFcLw==` |
+| Avalonia.Native | 12.2.1 | Transitive | `+jL6LbU3OY0LzFpn74FAxGjF4bWn4xnMHHVSzGGUs5tEq5MVBA2Cg3tvlfVFm1gqo21cvK88gnMHgWTKyvcMQw==` |
+| Avalonia.Remote.Protocol | 12.2.1 | Transitive | `WhPe2SUMWr04Pn8DSalcrPbU7dUDEckoTA5tzrylL9rzj0Dn+gpVyD5t5jUqpcwn1f4mRtwlHzx1S1sg9+gTjQ==` |
+| Avalonia.Skia | 12.2.1 | Transitive | `Nc7Ur/r4ILIT1/r4lRcV6kxDxBuv+sByM1Q1JK7buEZYk6C+9QaBPNjGXMvmX1ENgucfWU67F1ab/AYiE78JaA==` |
+| Avalonia.Themes.Fluent | 12.2.1 | Direct | `Da+juhSGx7lg/X/JPaT/FNr+w2oGdgl+Ezc3nGn/pKBBCvl8cWFNApBbhXLVarMeKpqZQ826Bb9EF3cNc3GWMw==` |
+| Avalonia.Win32 | 12.2.1 | Transitive | `71/9Vf1zlgWgY75z4z51MdzuHLa20HzX0Zs9F4dPW4KqZiPaXTidXdg+ElRavl1tBLB+C7M9LK731mlrZIdkPQ==` |
+| Avalonia.X11 | 12.2.1 | Transitive | `jLHi/mWTwg4HrH9FZoGIyYZJZbwGjBMM2n4yWxxliMApS3P72Rw7N7a+fmgx8mNmydGW+8MffTn1WVtfP7M6KQ==` |
+| HarfBuzzSharp | 8.3.1.3 | Transitive | `NGZ2+ZVNPM+NdHB/asW0/ykWngyHWwcqjrbN2nDeH1B/aptPGlCUl8wkQ2cSJxw5fdWgdmIPmNuTPWpLwNVXWg==` |
+| HarfBuzzSharp.NativeAssets.Linux | 8.3.1.3 | Transitive | `RI6A1LgmooU30+4QIyFt5rmBCzP0VzTR+587IJSGvYIsHHWlahFufihYxtraLfsIhW7I8dn6+xX+DZGygOPKWQ==` |
+| HarfBuzzSharp.NativeAssets.macOS | 8.3.1.3 | Transitive | `KPTq0xnslkI6nAo0jh3ptcQPJvZZr7MWYXa2jUe4SnHc9q+JlHElmNXp0sfFoiTgoCX7WOYpYsurypuH9Gehxw==` |
+| HarfBuzzSharp.NativeAssets.WebAssembly | 8.3.1.3 | Transitive | `w2QfdNm9Uz/sUa0B5D+OnVQhyq3G/fBq6ibQMdWBlQqqwh0g0/5j3RFvYqZAmRZ5+RzvjVe8o8SFFnWYUSkuxA==` |
+| HarfBuzzSharp.NativeAssets.Win32 | 8.3.1.3 | Transitive | `bx8CE8Js+XGX8PUxAHCBDEORt5aaBYtMN4Hr9QFs57Xithh6yjUyYqksizH6eRDhJkwsGI+SXWmPmMm8lZC9Pw==` |
 | MeltySynth | 2.4.1 | Transitive | `5Rzqh2H8bSZ+bna5hMbsQwEdqdaCEIkBaWzCSyKa5VV5oDZ9Zfi53dkGrUqdkQGT45Ltmv1WSzFlgmI9cD1I1w==` |
-| MicroCom.Runtime | 0.11.0 | Transitive | `MEnrZ3UIiH40hjzMDsxrTyi8dtqB5ziv3iBeeU4bXsL/7NLSal9F1lZKpK+tfBRnUoDSdtcW3KufE4yhATOMCA==` |
+| MicroCom.Runtime | 0.11.7 | Transitive | `zCwrbHqXE77aR5+fMh+WVDBfnAFSqwsC69pM9iutyuuxGWXAB0KeAhhX7akWsqRcXSbgRNvRsVweXP2zVeVaEg==` |
+| Microsoft.ML.OnnxRuntime | 1.32.0 | Transitive | `3O3isLjl6ChjMvzZMt3in+uUymFxQK5+vd1UuSShmbUjHezHXgcze6KF5NquC/uPuL/++0CpI7qUBRrf+g1ezg==` |
+| Microsoft.ML.OnnxRuntime.Managed | 1.32.0 | Transitive | `ApCfJdeUnrO4v+9KWtxnm/Uk3UlzdbNqGb64uBXh85RToxYbW1COJM/avDj3INNTwfEE6LUIWaJIxov0YWNa1g==` |
 | Microsoft.Win32.SystemEvents | 9.0.8 | Transitive | `64oQBN8I8EOcyHGNt6+rlcqm4tlcKfqOpswtBCJZnpzBQ15L6IFKqjnbjbOWBpG9wKq9A/aC2LFSmSqplbwTYA==` |
 | NAudio | 2.2.1 | Transitive | `c0DzwiyyklM0TP39Y7RObwO3QkWecgM6H60ikiEnsV/aEAJPbj5MFCLaD8BSfKuZe0HGuh9GRGWWlJmSxDc9MA==` |
 | NAudio.Asio | 2.2.1 | Transitive | `hQglyOT5iT3XuGpBP8ZG0+aoqwRfidHjTNehpoWwX0g6KJEgtH2VaqM2nuJ2mheKZa/IBqB4YQTZVvrIapzfOA==` |
@@ -64,17 +68,18 @@ Source: `Source/src/TabForge.Avalonia/packages.lock.json`
 | NAudio.Wasapi | 2.2.1 | Transitive | `lFfXoqacZZe0WqNChJgGYI+XV/n/61LzPHT3C1CJp4khoxeo2sziyX5wzNYWeCMNbsWxFvT3b3iXeY1UYjBhZw==` |
 | NAudio.WinForms | 2.2.1 | Transitive | `DlDkewY1myY0A+3NrYRJD+MZhZV0yy1mNF6dckB27IQ9XCs/My5Ip8BZcoSHOsaPSe2GAjvoaDnk6N9w8xTv7w==` |
 | NAudio.WinMM | 2.2.1 | Transitive | `xFHRFwH4x6aq3IxRbewvO33ugJRvZFEOfO62i7uQJRUNW2cnu6BeBTHUS0JD5KBucZbHZaYqxQG8dwZ47ezQuQ==` |
-| NLayer | 3.0.0 | Transitive | `aQrCT93NjIrJNXA7wiTSHMp9OUhGNb8YTJAwnsx2FtaNdAe74vwfguFExf6QFNU72XhNPb/bLAcdMbxvaNZgWg==` |
+| NLayer | 3.0.1 | Transitive | `wmio64yT/zvjGlVaU6uWpjUaj3CkwfPcs2BngElCAc0LA/ORVaPOzqaaq4BGS6gqIp8fa3eZecnWLHUqnR436w==` |
 | NVorbis | 0.10.5 | Transitive | `o+IptCG4Avze39HrGeztC+xIp6fOOwGVAwkoa1J++4Ji1WmZ+KIKlFl5wsgxsXqBkmdpfs/vFSUproiLKYa2bw==` |
-| SkiaSharp | 2.88.9 | Transitive | `3MD5VHjXXieSHCleRLuaTXmL2pD0mB7CcOB1x2kA1I4bhptf4e3R27iM93264ZYuAq6mkUyX5XbcxnZvMJYc1Q==` |
-| SkiaSharp.NativeAssets.Linux | 2.88.9 | Transitive | `cWSaJKVPWAaT/WIn9c8T5uT/l4ETwHxNJTkEOtNKjphNo8AW6TF9O32aRkxqw3l8GUdUo66Bu7EiqtFh/XG0Zg==` |
-| SkiaSharp.NativeAssets.macOS | 2.88.9 | Transitive | `Nv5spmKc4505Ep7oUoJ5vp3KweFpeNqxpyGDWyeEPTX2uR6S6syXIm3gj75dM0YJz7NPvcix48mR5laqs8dPuA==` |
-| SkiaSharp.NativeAssets.WebAssembly | 2.88.9 | Transitive | `kt06RccBHSnAs2wDYdBSfsjIDbY3EpsOVqnlDgKdgvyuRA8ZFDaHRdWNx1VHjGgYzmnFCGiTJBnXFl5BqGwGnA==` |
-| SkiaSharp.NativeAssets.Win32 | 2.88.9 | Transitive | `wb2kYgU7iy84nQLYZwMeJXixvK++GoIuECjU4ECaUKNuflyRlJKyiRhN1MAHswvlvzuvkrjRWlK0Za6+kYQK7w==` |
+| SkiaSharp | 3.119.4 | Transitive | `53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q==` |
+| SkiaSharp.NativeAssets.Linux | 3.119.4 | Transitive | `UAyVzbqNfZsZbKbzj68zXLyUyF/SbTKmzTfOO6qDu++dtIUMMTzPBe8oOuzU/DiewpfKoUUlOSsJmqWc6blxBw==` |
+| SkiaSharp.NativeAssets.macOS | 3.119.4 | Transitive | `fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA==` |
+| SkiaSharp.NativeAssets.WebAssembly | 3.119.4 | Transitive | `S1HOxtBbD4bYDtA2e9WH5TX+lxqRrTPvKjrjttRhxnHNNu7YY8VFo/LeCP7tNqoTA6PV+8vsvNbmRUEC2ip8RQ==` |
+| SkiaSharp.NativeAssets.Win32 | 3.119.4 | Transitive | `XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg==` |
 | SoundTouch.Net | 2.3.2 | Transitive | `5A29Pll/n4kEEPvCD5DFot3MJG+VgiaRG6LbNQVkF94VerC1b5iZtJKfdLQXZPFrl3LiVbKm3txKBe5/pbv5rw==` |
 | System.Drawing.Common | 9.0.8 | Transitive | `ineIJmF+yuBEHGft9R153J9kmBFaeEfFL5Put5nzENneRcGGPUb3MvM8zrZ5pERQ0jPPSE3Wqw/clXvOq2F/Kw==` |
+| System.Numerics.Tensors | 9.0.0 | Transitive | `hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A==` |
 | TabForge.AlphaTab | 1.8.4-tabforge.4 | Transitive | `AInxu4W9CdfGl1WTJPSbYPXTsdW9hzri9fd7JA0lpNgpBQdlXDdDKTdDnhY2zSL89yKCBynm37bd+/UpfkeN4w==` |
-| Tmds.DBus.Protocol | 0.21.3 | Transitive | `hDwB8WsQoyALQKqIbwzS68UKdlnafDm4T/DkO/JrA/YIneP/rKv96SxYPVXeh3FP4i/SXfShrYftKLtciJAIlw==` |
+| Tmds.DBus.Protocol | 0.94.1 | Transitive | `11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug==` |
 
 ## Managed packages: TabForge.Core
 
@@ -83,6 +88,8 @@ Source: `Source/src/TabForge.Core/packages.lock.json`
 | Package | Version | Kind | Content hash (SHA-512, base64) |
 | --- | --- | --- | --- |
 | AlphaSkia | 3.4.135 | Transitive | `fc2/epiLLLlPsxXQD4f564oEBrwf0ZZgLJOupH1pd2PtyPcgCp5RwHS7j5iGTN28vteFXblQWTz4WmglT6Wf0w==` |
+| Microsoft.ML.OnnxRuntime | 1.32.0 | Direct | `3O3isLjl6ChjMvzZMt3in+uUymFxQK5+vd1UuSShmbUjHezHXgcze6KF5NquC/uPuL/++0CpI7qUBRrf+g1ezg==` |
+| Microsoft.ML.OnnxRuntime.Managed | 1.32.0 | Transitive | `ApCfJdeUnrO4v+9KWtxnm/Uk3UlzdbNqGb64uBXh85RToxYbW1COJM/avDj3INNTwfEE6LUIWaJIxov0YWNa1g==` |
 | Microsoft.Win32.SystemEvents | 9.0.8 | Transitive | `64oQBN8I8EOcyHGNt6+rlcqm4tlcKfqOpswtBCJZnpzBQ15L6IFKqjnbjbOWBpG9wKq9A/aC2LFSmSqplbwTYA==` |
 | NAudio | 2.2.1 | Direct | `c0DzwiyyklM0TP39Y7RObwO3QkWecgM6H60ikiEnsV/aEAJPbj5MFCLaD8BSfKuZe0HGuh9GRGWWlJmSxDc9MA==` |
 | NAudio.Asio | 2.2.1 | Transitive | `hQglyOT5iT3XuGpBP8ZG0+aoqwRfidHjTNehpoWwX0g6KJEgtH2VaqM2nuJ2mheKZa/IBqB4YQTZVvrIapzfOA==` |
@@ -91,9 +98,10 @@ Source: `Source/src/TabForge.Core/packages.lock.json`
 | NAudio.Wasapi | 2.2.1 | Transitive | `lFfXoqacZZe0WqNChJgGYI+XV/n/61LzPHT3C1CJp4khoxeo2sziyX5wzNYWeCMNbsWxFvT3b3iXeY1UYjBhZw==` |
 | NAudio.WinForms | 2.2.1 | Transitive | `DlDkewY1myY0A+3NrYRJD+MZhZV0yy1mNF6dckB27IQ9XCs/My5Ip8BZcoSHOsaPSe2GAjvoaDnk6N9w8xTv7w==` |
 | NAudio.WinMM | 2.2.1 | Transitive | `xFHRFwH4x6aq3IxRbewvO33ugJRvZFEOfO62i7uQJRUNW2cnu6BeBTHUS0JD5KBucZbHZaYqxQG8dwZ47ezQuQ==` |
-| NLayer | 3.0.0 | Transitive | `aQrCT93NjIrJNXA7wiTSHMp9OUhGNb8YTJAwnsx2FtaNdAe74vwfguFExf6QFNU72XhNPb/bLAcdMbxvaNZgWg==` |
+| NLayer | 3.0.1 | Transitive | `wmio64yT/zvjGlVaU6uWpjUaj3CkwfPcs2BngElCAc0LA/ORVaPOzqaaq4BGS6gqIp8fa3eZecnWLHUqnR436w==` |
 | NVorbis | 0.10.5 | Transitive | `o+IptCG4Avze39HrGeztC+xIp6fOOwGVAwkoa1J++4Ji1WmZ+KIKlFl5wsgxsXqBkmdpfs/vFSUproiLKYa2bw==` |
 | System.Drawing.Common | 9.0.8 | Transitive | `ineIJmF+yuBEHGft9R153J9kmBFaeEfFL5Put5nzENneRcGGPUb3MvM8zrZ5pERQ0jPPSE3Wqw/clXvOq2F/Kw==` |
+| System.Numerics.Tensors | 9.0.0 | Transitive | `hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A==` |
 | TabForge.AlphaTab | 1.8.4-tabforge.4 | Direct | `AInxu4W9CdfGl1WTJPSbYPXTsdW9hzri9fd7JA0lpNgpBQdlXDdDKTdDnhY2zSL89yKCBynm37bd+/UpfkeN4w==` |
 
 ## Native components
@@ -102,8 +110,8 @@ Source: `Source/src/TabForge.Core/packages.lock.json`
 | --- | --- | --- | --- |
 | tfvst3.dll (VST3 host bridge, built from `Source/native/tfvst3`) | built with MSVC 19.51.36257.0 | SHA-256 `6a1029ad6831410b1e1abfeb32d2de69b6268a619edc9fc338ed3c732abdd86b` | shipped file matches the recorded build; recorded SHA-256 `6a1029ad6831410b1e1abfeb32d2de69b6268a619edc9fc338ed3c732abdd86b` (see `Source/native/BUILD_PROVENANCE.md`) |
 | tfvst3-x86.dll (32-bit VST3 host bridge, same source, loaded by tfvst32.exe) | built with MSVC 19.51.36257.0 | SHA-256 `fe88e57111eb23278de5ed2ba553588ec21f53bee77647017dfae9da10a47bae` | shipped file matches the recorded build; recorded SHA-256 `fe88e57111eb23278de5ed2ba553588ec21f53bee77647017dfae9da10a47bae` (see the 32-bit bridge build record kept with the release tooling; local-only, not part of the public export) |
-| tfvst32.exe (32-bit helper: VST2 and Windows VST3 on 32-bit, built from the private native helper source) | built with MSVC 19.51.36257.0 (x86) | SHA-256 `7a48841cab4a0d25b4316f85aae4806a04e83b88fe74440c3048007a8de7c7b2` | original TabForge code (no third-party library and no Steinberg VST2 SDK header); shipped file matches the recorded build; recorded SHA-256 `7a48841cab4a0d25b4316f85aae4806a04e83b88fe74440c3048007a8de7c7b2` (see the helper build record beside the private native sources) |
-| tfvst64.exe (64-bit helper: VST2 and Windows VST3 via tfvst3.dll, same private native source as tfvst32) | built with MSVC 19.51.36257.0 (x64) | SHA-256 `39b53c126d11ed1cf138826a69d70ce686f4d5a079723be28ce14bb40075b8d3` | original TabForge code (no third-party library and no Steinberg VST2 SDK header); shipped file matches the recorded build; recorded SHA-256 `39b53c126d11ed1cf138826a69d70ce686f4d5a079723be28ce14bb40075b8d3` (see the 64-bit helper build record kept with the release tooling; local-only, not part of the public export) |
+| tfvst32.exe (32-bit helper: VST2 and Windows VST3 on 32-bit, built from the private native helper source) | built with MSVC 19.51.36256.0 (x86) | SHA-256 `ad49b80e7157851a42dca86fd7d6b5518bde3710216cc43a7ec76cbe90bd96e6` | original TabForge code (no third-party library and no Steinberg VST2 SDK header); shipped file matches the recorded build; recorded SHA-256 `ad49b80e7157851a42dca86fd7d6b5518bde3710216cc43a7ec76cbe90bd96e6` (see the helper build record beside the private native sources) |
+| tfvst64.exe (64-bit helper: VST2 and Windows VST3 via tfvst3.dll, same private native source as tfvst32) | built with MSVC 19.51.36256.0 (x64) | SHA-256 `36c5abf04e828c4753579d4c2eae4c6f0b536eaeefe4e4b49c49a6697575abc3` | original TabForge code (no third-party library and no Steinberg VST2 SDK header); shipped file matches the recorded build; recorded SHA-256 `36c5abf04e828c4753579d4c2eae4c6f0b536eaeefe4e4b49c49a6697575abc3` (see the 64-bit helper build record kept with the release tooling; local-only, not part of the public export) |
 | Steinberg VST3 SDK (build-time only, MIT) | tag `v3.8.1_build_84`, commit `3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96` | git commit id | fetched and verified by `Source/native/fetch-vst3sdk.ps1`; not shipped |
 | Wine (bundled Linux Windows plug-in runtime; Wine 9.21) | Kron4ek wine-9.21-amd64-wow64; Wine tag `wine-9.21`, commit `c9a8333c0f274201faf33d27abda1ebb5ae07cec` | prebuilt tarball SHA-256 `020f8886750ff658d92ea39e696d2a57d3e8f056f00d8dfe45b65cddee5d6fa5`; source tarball SHA-256 `4442b47ffd9b2ea457100e36ed5fd4e6f4d829d9db79a25e605175a988ca2fff` | third-party prebuilt (not built by TabForge), copied from Kron4ek's vanilla amd64-wow64 build by `package-linux.sh --wine` with headers, development files and debug symbols removed; no Wine source is patched; no wine-mono or wine-gecko; licence LGPL-2.1-or-later, source offer in THIRD_PARTY.md and the package's `ThirdParty/wine/README.txt` |
 

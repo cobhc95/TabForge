@@ -10,8 +10,8 @@ namespace TabForge.Avalonia.Tests;
 
 // Owns: opening a Guitar Pro 3-5 file saved in the Latin-1 code page: the track names and the song fields read back with
 //   their real characters (Bjorn Pettersson, Nedergard), never the replacement character.
-// Does not own: the byte decoding (GpLegacyTextTests) or the export (TestLegacyGpExport).
-// Tests: GuitarProImporter (with GpLegacyTextRepair).
+// Does not own: the choice of encoding (GpTextEncodingTests) or the export (TestLegacyGpExport).
+// Tests: GuitarProImporter (with GpTextEncoding).
 // The files are built in the test: a song is exported to .gp3/.gp4/.gp5 bytes, the UTF-8 strings are transcoded to
 // Latin-1 the way the older programs write them, and the import reads them back.
 public class GpLegacyEncodingRepairTests

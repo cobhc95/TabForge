@@ -93,9 +93,54 @@ internal static class AlphaTabBoundary
     internal static AlphaTab.Model.Score LoadScore(byte[] data, int maxBars = InputLimits.MaxMeasuresPerTrack)
     {
         if (Problem is { } problem) throw new InvalidDataException(problem);
-        try { lock (ModelLock) return ScoreLoader.LoadScoreFromBytes(data, CreateImportSettings(maxBars)); }
+        try { lock (ModelLock) return LoadWithTextEncoding(data, maxBars); }
         catch (MissingMemberException ex) { throw new InvalidDataException("The score reader component does not match this TabForge. Reinstall TabForge.", ex); }
         catch (Exception ex) when (IsBarCountRefusal(ex)) { throw new InvalidDataException("The score file contains too many measures.", ex); }
+    }
+
+    private static AlphaTab.Model.Score Load(byte[] data, int maxBars, string? encoding)
+    {
+        var settings = CreateImportSettings(maxBars);
+        if (encoding is not null) settings.Importer.Encoding = encoding;
+        return ScoreLoader.LoadScoreFromBytes(data, settings);
+    }
+
+    /// <summary>
+    /// A Guitar Pro 3-5 file does not name the code page of its text. It is read once as Latin-1, which keeps every byte, the
+    /// encoding is chosen from those strings (<see cref="GpTextEncoding"/>), and a file with non-ASCII text is read again with it.
+    /// </summary>
+    private static AlphaTab.Model.Score LoadWithTextEncoding(byte[] data, int maxBars)
+    {
+        if (data.AsSpan(0, Math.Min(data.Length, 32)).IndexOf("FICHIER GUITAR PRO v"u8) < 0) return Load(data, maxBars, null);
+        var score = Load(data, maxBars, System.Text.Encoding.Latin1.WebName);
+        var encoding = GpTextEncoding.Detect(Texts(score).Where(t => !string.IsNullOrEmpty(t)).Distinct()
+            .Select(t => System.Text.Encoding.Latin1.GetBytes(t!)));
+        return encoding is null ? score : Load(data, maxBars, encoding);
+    }
+
+    /// <summary>Every string of a score that came from the file.</summary>
+    private static IEnumerable<string?> Texts(AlphaTab.Model.Score score)
+    {
+        string?[] info = [score.Title, score.SubTitle, score.Artist, score.Album, score.Words, score.Music, score.Copyright, score.Tab, score.Instructions, score.Notices];
+        foreach (var text in info) yield return text;
+        foreach (var bar in score.MasterBars) yield return bar.Section?.Text;
+        foreach (var track in score.Tracks)
+        {
+            yield return track.Name;
+            foreach (var staff in track.Staves)
+            {
+                if (staff.Chords is { } chords)
+                    foreach (var chord in chords.Values()) yield return chord.Name;
+                foreach (var bar in staff.Bars)
+                    foreach (var voice in bar.Voices)
+                        foreach (var beat in voice.Beats)
+                        {
+                            yield return beat.Text;
+                            if (beat.Lyrics is { } lyrics)
+                                foreach (var line in lyrics) yield return line;
+                        }
+            }
+        }
     }
 
     /// <summary>

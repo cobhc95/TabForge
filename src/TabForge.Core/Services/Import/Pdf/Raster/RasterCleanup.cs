@@ -16,8 +16,11 @@ internal static class RasterCleanup
     private const int UnevenLight = 24;
     private const double SauvolaK = 0.15;
 
+    /// <summary>A picture as the denoiser sees it: turned over when light on dark, its light evened (for training the denoiser).</summary>
+    internal static GreyImage Lit(GreyImage image, ImportContext context) => EvenLight(LightOnDark(image), context);
+
     /// <summary><paramref name="image"/> made dark-on-light, evenly lit, level and straight (a new picture when anything changed).</summary>
-    public static GreyImage Prepare(GreyImage image, ImportContext context)
+    public static GreyImage Prepare(GreyImage image, ImportContext context, DenoiseNet? denoise)
     {
         if (image.Width < 32 || image.Height < 32) return image;
         // A photo's dark background would turn the whole picture over: the page is cut out first.
@@ -28,7 +31,7 @@ internal static class RasterCleanup
         image = EvenLight(image, context);
         context.Check();
         // A grainy page is quietened and not sharpened as well: sharpening would bring its grain back.
-        var quiet = Quiet(image, context);
+        var quiet = Quiet(image, context, denoise);
         context.Check();
         image = ReferenceEquals(quiet, image) ? Sharp(image, context) : quiet;
         context.Check();
@@ -143,9 +146,9 @@ internal static class RasterCleanup
     }
 
     /// <summary>Speckle and grain taken out when the paper is grainy (fewer than 80% of its light pixels within 10 steps of the paper level):
-    /// each pixel, after a 3 x 3 mean, takes the darker of the medians of five pixels across and five down, so a lone dot goes and a thin line, across or
-    /// upright, stays.</summary>
-    private static GreyImage Quiet(GreyImage image, ImportContext context)
+    /// each pixel, after a 3 x 3 mean, takes the darkest of the medians of five pixels across, down and along both diagonals, so a lone dot goes and a
+    /// thin line in any of those directions stays.</summary>
+    private static GreyImage Quiet(GreyImage image, ImportContext context, DenoiseNet? denoise)
     {
         var src = image.Pixels;
         var paper = Mode(src);
@@ -157,6 +160,8 @@ internal static class RasterCleanup
             if (Math.Abs(src[i] - paper) <= 10) near++;
         }
         if (light == 0 || near >= 0.8 * light) return image;
+        // The trained denoiser, when there is one, cleans a grainy page in place of the mean and medians below.
+        if (denoise is not null) return denoise.Apply(image, context);
         int w = image.Width, h = image.Height;
         // The mean of each 3 x 3 block first takes the grain down to a third; the medians then remove what is left of the speckle. Staff lines
         // under 8 pixels apart (a small photo of a manuscript) leave a gap of a row or two, which the mean would fill: there the medians work alone.
@@ -165,7 +170,7 @@ internal static class RasterCleanup
             for (var x = 0; x < w; x++) if (src[y * w + x] <= 0.8 * paper) rows[y]++;
         if (Period(rows, h) is not (>= 4 and < 8)) src = Mean(src, w, h, context);
         var pixels = new byte[src.Length];
-        Span<byte> across = stackalloc byte[5], down = stackalloc byte[5];
+        Span<byte> across = stackalloc byte[5], down = stackalloc byte[5], fall = stackalloc byte[5], rise = stackalloc byte[5];
         for (var y = 0; y < h; y++)
         {
             if ((y & 255) == 0) context.Check();
@@ -173,12 +178,18 @@ internal static class RasterCleanup
             {
                 for (var k = 0; k < 5; k++)
                 {
-                    across[k] = src[y * w + Math.Clamp(x + k - 2, 0, w - 1)];
-                    down[k] = src[Math.Clamp(y + k - 2, 0, h - 1) * w + x];
+                    int cx = Math.Clamp(x + k - 2, 0, w - 1), cy = Math.Clamp(y + k - 2, 0, h - 1), cy2 = Math.Clamp(y + 2 - k, 0, h - 1);
+                    across[k] = src[y * w + cx];
+                    down[k] = src[cy * w + x];
+                    fall[k] = src[cy * w + cx];
+                    rise[k] = src[cy2 * w + cx];
                 }
                 across.Sort();
                 down.Sort();
-                pixels[y * w + x] = Math.Min(across[2], down[2]);
+                fall.Sort();
+                rise.Sort();
+                // The diagonals keep the slanted strokes of thin digits (a 2, a 7, the sides of a 0) that both straight medians would remove.
+                pixels[y * w + x] = Math.Min(Math.Min(across[2], down[2]), Math.Min(fall[2], rise[2]));
             }
         }
         return image with { Pixels = pixels };

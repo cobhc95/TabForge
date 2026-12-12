@@ -101,16 +101,32 @@ internal static class PdfSongBuilder
         return new PdfImportResult(project, unique);
     }
 
+    /// <summary>Open strings read from letters, unconfirmed by the tuning's name, that sit at one shift from standard tuning but for one string
+    /// (not a lowest string dropped a whole tone further): that string's letter was misread, and it takes the shift too.</summary>
+    private static int[] OneMisread(int[] highToLow)
+    {
+        var standard = PdfHeader.StandardTuning(highToLow.Length);
+        if (standard.Length != highToLow.Length || highToLow.Length < 4) return highToLow;
+        var shifts = highToLow.Select((p, i) => p - standard[i]).ToList();
+        var shift = shifts.GroupBy(d => d).MaxBy(g => g.Count())!;
+        if (shift.Count() != highToLow.Length - 1) return highToLow;
+        var odd = shifts.FindIndex(d => d != shift.Key);
+        if (odd == highToLow.Length - 1 && shifts[odd] == shift.Key - 2) return highToLow;
+        return standard.Select(p => p + shift.Key).ToArray();
+    }
+
     /// <summary>A picture import's tuning for track <paramref name="t"/>: letters beside its first tab staff, else the page's label (made for
     /// the first track: a band score prints one label, so other tracks take it, or its shift from standard, with a review item), else null
     /// with "standard tuning assumed" in the review.</summary>
     private static int[]? PictureTuning(RasterReading raster, PdfStaff tab, int t, int strings, List<PdfReviewItem> review)
     {
-        if (raster.StaffTuning(tab) is { } letters && letters.Length == strings) return letters;
         var label = raster.Tuning;
+        if (raster.StaffTuning(tab) is { } letters && letters.Length == strings)
+            return label is { Confirmed: true, HighToLow: { } named } && named.SequenceEqual(letters) ? letters : OneMisread(letters);
         var read = label?.HighToLow ?? (label?.Name is { } name ? RasterTuning.ByName(name, strings) : null);
         if (read is not null && read.Length == strings)
         {
+            if (label is not { Confirmed: true }) read = OneMisread(read);
             if (label!.HighToLow is not null && !label.Confirmed) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, PdfScoreImport.TuningUnconfirmed));
             if (t > 0) review.Add(new PdfReviewItem(t + 1, 0, 1, 1, PdfScoreImport.TuningFromFirstTrack));
             return read;
@@ -223,6 +239,94 @@ internal static class PdfSongBuilder
         return true;
     }
 
+    /// <summary>A bar of one voice: the values that add up to the bar at least cost. A note RhythmNet read costs the natural log of the odds
+    /// against its value plus <see cref="Disagree"/> when that is not the value the reader gave it (rests and tuplets kept); a note with no
+    /// value read may take any plain, dotted or triplet value, costing <see cref="Unread"/> times how far (log ratio) it strays from the
+    /// length its distance to the next note gives. None found leaves the bar as read.</summary>
+    private static void Repair(List<PdfBeat> beats, int slots, double endX)
+    {
+        if (beats.Count == 0 || beats.Any(b => b.Voiced is { Count: > 1 })) return;
+        var unread = beats.Count(b => b.Denominator <= 0);
+        if (unread > 3) return;
+        var fits = unread == 0 && Math.Abs(beats.Sum(b => b.Slots) - slots) < 1e-6;
+        if (fits) return;
+        const int unit = 24;   // 24ths of a sixteenth: a dotted 32nd is 18, a triplet eighth 32
+        var perX = slots / Math.Max(1e-6, endX - beats[0].X);
+        var target = slots * unit;
+        var n = beats.Count;
+        // A noisy bar of hundreds of beats or a misread long bar (32/1) would make the table below tens of MB: such a bar stays as read.
+        if ((long)(n + 1) * (target + 1) > 1 << 18) return;
+        var choices = new List<(int Length, double Cost, int Den, int Dots, int Tuplet)>[n];
+        for (var i = 0; i < n; i++)
+        {
+            var b = beats[i];
+            choices[i] = new();
+            if (b.Denominator <= 0)
+            {
+                var gap = ((i + 1 < n ? beats[i + 1].X : endX) - b.X) * perX;
+                if (gap <= 0) return;
+                foreach (var den in new[] { 1, 2, 4, 8, 16, 32 })
+                    foreach (var (dots, tuplet) in new[] { (0, 0), (1, 0), (0, 3) })
+                    {
+                        var length = PdfBeat.Length(den, dots, tuplet);
+                        choices[i].Add(((int)Math.Round(length * unit), Unread * Math.Abs(Math.Log(length / gap)), den, dots, tuplet));
+                    }
+                continue;
+            }
+            if (b.Odds is not { } odds || b.Tuplet != 0 || b.Dots > 1)
+            {
+                var len = b.Slots * unit;
+                if (Math.Abs(len - Math.Round(len)) > 1e-6) return;
+                choices[i].Add(((int)Math.Round(len), 0, b.Denominator, b.Dots, b.Tuplet));
+                continue;
+            }
+            for (var k = 0; k < odds.Length; k++)
+            {
+                var (den, dots) = RhythmNet.Value(k);
+                var len = PdfBeat.Length(den, dots) * unit;
+                if (Math.Abs(len - Math.Round(len)) > 1e-6 || odds[k] < 1e-4f) continue;
+                choices[i].Add(((int)Math.Round(len), -Math.Log(odds[k]) + ((den, dots) == (b.Denominator, b.Dots) ? 0 : Disagree), den, dots, 0));
+                if (dots == 0) choices[i].Add(((int)Math.Round(len * 2 / 3), -Math.Log(odds[k]) + ((den, dots) == (b.Denominator, b.Dots) ? 0 : Disagree) + Triplet, den, 0, 3));
+            }
+        }
+        var cost = new double[n + 1, target + 1];
+        var pick = new int[n + 1, target + 1];
+        for (var i = 0; i <= n; i++) for (var t = 0; t <= target; t++) cost[i, t] = double.PositiveInfinity;
+        cost[0, 0] = 0;
+        for (var i = 0; i < n; i++)
+            for (var t = 0; t <= target; t++)
+            {
+                if (double.IsPositiveInfinity(cost[i, t])) continue;
+                for (var c = 0; c < choices[i].Count; c++)
+                {
+                    var (len, cc, _, _, _) = choices[i][c];
+                    if (t + len > target || cost[i, t] + cc >= cost[i + 1, t + len]) continue;
+                    cost[i + 1, t + len] = cost[i, t] + cc;
+                    pick[i + 1, t + len] = c;
+                }
+            }
+        if (double.IsPositiveInfinity(cost[n, target])) return;
+        var at = target;
+        for (var i = n; i > 0; i--)
+        {
+            var c = choices[i - 1][pick[i, at]];
+            (beats[i - 1].Denominator, beats[i - 1].Dots, beats[i - 1].Tuplet) = (c.Den, c.Dots, c.Tuplet);
+            at -= c.Length;
+        }
+    }
+
+
+    /// <summary>The cost of a value other than the one the reader gave a note (chosen on the training songs: 0.5, 2 and 4 tried).</summary>
+    private const double Disagree = 4;
+
+    /// <summary>The cost per unit of log ratio between a value given to a note the reader could not read and the length its spacing gives (chosen on the training songs: 1, 2
+    /// and 4 tried, nearly alike).</summary>
+    private const double Unread = 4;
+
+    /// <summary>The extra cost of reading a note RhythmNet valued as a triplet of that value, for bars that do not add up as read
+    /// (chosen on the training songs: 1, 2 and 4 tried, nearly alike).</summary>
+    private const double Triplet = 2;
+
     /// <summary>The plain or dotted value (whole to 32nd) that lasts <paramref name="slots"/> sixteenths, or null.</summary>
     private static (int Den, int Dots)? Plain(double slots)
     {
@@ -237,6 +341,7 @@ internal static class PdfSongBuilder
     {
         reason = null;
         var filled = FillOne(beats, slots);
+        Repair(beats, slots, endX);
         var known = beats.All(b => b.Denominator > 0);
         var lengths = beats.Select(b => b.Slots).ToList();
         var onsets = new List<double>();
@@ -303,9 +408,27 @@ internal static class PdfSongBuilder
                     {
                         StringIndex = drums ? GuitarProImporter.DrumLine(fret.Fret) : stringIndex, Fret = fretNumber,
                         MidiValue = drums ? fret.Fret : fret.Pitch > 0 ? fret.Pitch : track.NoteMidi(fret.String, fret.Fret),
-                        Tied = beats[i].Tied || !firstPiece || fret.TiedIn, Dead = fret.Dead, Ghost = fret.Ghost,
+                        Tied = (beats[i].Tied && !beats[i].Unread) || !firstPiece || fret.TiedIn, Dead = fret.Dead, Ghost = fret.Ghost,
                     };
-                    if (beats[i].PalmMute && !drums) note.Techniques.Add(TechniqueNames.PalmMute);
+                    // A tied note carries on its first note's mark (the span is drawn over it); Guitar Pro marks the first only.
+                    if (beats[i].PalmMute && !drums && !note.Tied) note.Techniques.Add(TechniqueNames.PalmMute);
+                    if (beats[i].LetRing && !drums && !note.Tied) note.Techniques.Add(TechniqueNames.LetRing);
+                    if (beats[i].Tapping && !drums && firstPiece) note.Techniques.Add(TechniqueNames.Tapping);
+                    if (fret.Bend && fret.Pitch == 0 && !drums && firstPiece)
+                    {
+                        note.Techniques.Add(TechniqueNames.Bend);
+                        note.BendPoints.AddRange(new[] { new BendPointModel { Offset = 0, Value = 0 }, new BendPointModel { Offset = 20, Value = 4 }, new BendPointModel { Offset = 60, Value = 4 } });
+                    }
+                    if (fret.HopoFrom && firstPiece) note.Techniques.Add(TechniqueNames.HopoOrigin);
+                    if (fret.HopoTo && firstPiece) note.Techniques.Add(TechniqueNames.HopoDestination);
+                    if (fret.SlideTo >= 0 && fret.Pitch == 0 && !drums && firstPiece) { note.Techniques.Add(fret.SlideLegato ? TechniqueNames.LegatoSlide : TechniqueNames.ShiftSlide); note.SlideTargetMidi = track.NoteMidi(fret.String, fret.SlideTo); }
+                    if (!drums && firstPiece && fret.Marks != 0)
+                    {
+                        bool Has(string name) => (fret.Marks & (1 << Array.IndexOf(TechNet.Names, name))) != 0;
+                        if (Has("Vibrato")) note.Techniques.Add(TechniqueNames.Vibrato);
+                        if (Has("Harmonic") && !note.Techniques.Contains(TechniqueNames.Harmonic)) note.Techniques.Add(TechniqueNames.Harmonic);
+                        if (Has("SlideIn")) note.Techniques.Add("SlideInBelow");
+                    }
                     var pitchedNote = fret.Pitch > 0;
                     if (cell.Notes.All(n => drums || pitchedNote ? n.MidiValue != note.MidiValue : n.StringIndex != note.StringIndex)) cell.Notes.Add(note);
                 }

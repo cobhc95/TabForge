@@ -50,7 +50,8 @@ internal static class RasterText
         int height = bottom - top + 1, tallest = Math.Max(height, part.Height);
         // A dot just over its stem (i, j), or two flat bars stacked (=); a letter of the next line is a whole gap away.
         var flat = height <= 0.4 * (right - left + 1) && part.Height <= 0.4 * part.Width;
-        return across >= 0.5 * Math.Min(right - left + 1, part.Width) && (gap <= 0.35 * tallest || (flat && gap <= 3 * tallest));
+        var dot = Math.Min(height, part.Height) <= 0.45 * tallest;   // two letters of close lines stacked are no glyph
+        return across >= 0.5 * Math.Min(right - left + 1, part.Width) && ((dot && gap <= 0.35 * tallest) || (flat && gap <= 3 * tallest));
     }
 
     private static RasterTextLine Line(RasterPage page, RasterBlobs blobs, DigitClassifier classifier, List<List<RasterBlob>> glyphs)

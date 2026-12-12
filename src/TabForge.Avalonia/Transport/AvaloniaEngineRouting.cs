@@ -56,12 +56,25 @@ public sealed class AvaloniaEngineRouting
         RoutedMidiOutput.WindowsMidiLatencyMs = settings.WindowsMidiLatencyMs;
         engine.RefreshAvailability(project.Tracks.Append(engine.LiveInput.Track), settings, skippedPlugins);   // instruments the engine cannot play count as not playing
         foreach (var track in project.Tracks) MixerGroups.ApplyAutoGm(track, engine.Mixer);
+        EnforceNoDoubleSound(project, "sync");   // safety net: runs at every sync, so also when playback starts
         engine.LiveInput.SetMaster(masterPercent, project.Mixer.MasterPan);
         engine.Sync(project.Tracks, settings, EngineMixLevels.Levels(project, masterPercent, engine.LiveInput.Solo, focus), project, owner, skippedPlugins: skippedPlugins);
         if (routing is null) return;
         var routes = RoutesFor(project, engine);
         routing.SetRoutes(routes, engine.IsRunning && project.Tracks.Any(t => engine.SlotOf(t) >= 0));
         engine.SetTransport(project.Tempo, false, PerformedTransportBars.From(project), engine.OwnerIdOf(owner));
+    }
+
+    /// <summary>
+    /// Safety net for the GM sound rule: a track where a VST instrument plays with GM on and no manual override gets GM switched off. Should
+    /// never fire (ApplyAutoGm runs first); when it does, a path skipped the rule, so it is logged to errors.log. True when it changed a track.
+    /// </summary>
+    public static bool EnforceNoDoubleSound(SongProject project, string when)
+    {
+        var fixedTracks = MixerGroups.EnforceNoDoubleSound(project.Tracks);
+        foreach (var name in fixedTracks)
+            TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Engine, $"GM safety net ({when}): \"{name}\" had GM sound on beside a playing VST instrument without a manual override; GM switched off");
+        return fixedTracks.Count > 0;
     }
 
     /// <summary>Copies the sound options the sync copies (auto GM sound, play-all-through-engine, sound engine None) into the engine mixer, as the settings say

@@ -8,6 +8,7 @@ using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Documents;
+using TabForge.Features.DrumsToTab;
 using TabForge.Platform;
 using TabForge.Presenters;
 using TabForge.Menus;
@@ -20,7 +21,7 @@ using TabForge.Services.Project;
 
 namespace TabForge.Avalonia;
 
-// Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File > Import > PDF or picture
+// Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File > Import > PDF or picture, File > Import > Drums to tab
 //   (several files read one by one in the import worker under the import progress window, their notation read with the MIDI import's fingering and
 //   tuning settings, then the Import PDF prompt, where a PDF's TabForge song can be swapped for its printed pages, then a new song or the open song),
 //   File > Import > MIDI and a MIDI file opened any way (the Import MIDI question with its fingering and tuning, or the remembered choice, then the worker import),
@@ -41,7 +42,7 @@ public sealed class MainWindowFile
     /// <summary>The ids of the commands this class handles (File > New from template, File > Save as template, File > Import > PDF and MIDI, File > Export ASCII tab and
     /// File > Export MusicXML).</summary>
     public static readonly IReadOnlyList<string> Commands =
-        new[] { CommandIds.File.NewFromTemplate, "File.SaveAsTemplate", "File.ImportPdf", "File.ImportMidi", "File.ExportAscii", "File.ExportMusicXml" };
+        new[] { CommandIds.File.NewFromTemplate, "File.SaveAsTemplate", "File.ImportPdf", "File.ImportMidi", "File.ImportDrums", "File.ExportAscii", "File.ExportMusicXml" };
 
     private readonly ScoreOpenFlow _scores = new(new DocumentController());
 
@@ -145,6 +146,37 @@ public sealed class MainWindowFile
             // Menu/key commands do not await this task; a failure is reported here and nothing changes.
             _report.Error("Could not import: " + ex.Message);
         }
+        finally { _opening = false; }
+    }
+
+    /// <summary>File > Import > Drums to tab: the Drums to tab window (drop or browse a recording, the analysis, the preview, how it lands);
+    /// its import goes into the shown song as one undo step.</summary>
+    public async Task ImportDrums()
+    {
+        if (_opening) return;
+        _opening = true;
+        try
+        {
+            var song = _tabs.Active;
+            var result = await DrumsToTabWindow.AskAsync(_owner as Window, async () =>
+                (await _dialogs.OpenFilesAsync(new FileDialogOptions
+                {
+                    Key = TabForge.Services.Settings.DialogKeys.AudioImport, Title = DrumsToTabWindow.TitleText,
+                    Filter = "Audio files|" + string.Join(";", DrumTranscriber.Extensions.Select(e => "*" + e)),
+                }, _owner))?.FirstOrDefault(),
+                (file, cancel) => Task.Run(() =>
+                {
+                    if (FilePathBoundary.RefusalReason(file) is { } refusal) throw new IOException(refusal);
+                    return DrumTranscriber.Read(file, cancel);
+                }, cancel),
+                (recording, fullSong, method, progress, cancel) => Task.Run(() => DrumTranscriber.Analyse(recording, fullSong, progress, cancel, method), cancel),
+                song.Project);
+            if (result is null) return;
+            if (!DrumImport.Apply(song, result.Found, result.Options)) return;
+            var f = result.Found;
+            _report($"Imported drums: {f.Notes.Count:N0} hits in {f.Bars} bars, {Math.Round(f.Bpm)} BPM, {f.BeatsPerBar}/4");
+        }
+        catch (Exception ex) { _report.Error("Could not import drums: " + ex.Message); }
         finally { _opening = false; }
     }
 

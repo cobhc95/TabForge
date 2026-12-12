@@ -57,6 +57,7 @@ public static class MainMenuTable
             Separator,
             Submenu("Import",   // beside Export: bringing a file in and writing one out sit together
                 Item("_PDF or picture…", "File.ImportPdf"),
+                Item("_Drums to tab…", "File.ImportDrums"),
                 Item("_MIDI…", "File.ImportMidi")),
             Submenu("_Export",
                 Item("_MIDI…", "File.ExportMidi"),

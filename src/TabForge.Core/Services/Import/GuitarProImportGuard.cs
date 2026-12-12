@@ -196,7 +196,21 @@ public static class GuitarProPreParse
     {
         if (HasZipSignature(data)) { ValidateZip(data, context); return; }
         if (data.Length >= 4 && data[0] == (byte)'B' && data[1] == (byte)'C' && data[2] == (byte)'F' && data[3] == (byte)'Z') { ValidateGpx(data); return; }
+        RefuseGuitarPro1And2(data);
         ValidateGp3To5Header(data);
+    }
+
+    /// <summary>The message for a Guitar Pro 1 or 2 file (often renamed .gp3 / .gp4), whose format the score reader does not have.</summary>
+    public const string Gp1And2NotSupportedMessage = "This is a Guitar Pro 1 or 2 file, an older format TabForge can't read. Open it in Guitar Pro and save it as .gp5, then open that here.";
+
+    /// <summary>Guitar Pro 1 and 2 headers ("FICHIER GUITARE PRO v1.xx", "FICHIER GUITAR PRO v2.xx") get their own clear refusal instead of a damaged-header one.</summary>
+    private static void RefuseGuitarPro1And2(byte[] data)
+    {
+        if (data.Length < 2 + 22) return;
+        var header = data.AsSpan(1);
+        if (header.StartsWith("FICHIER GUITARE PRO v1"u8) || header.StartsWith("FICHIER GUITARE PRO v2"u8) ||
+            header.StartsWith("FICHIER GUITAR PRO v1"u8) || header.StartsWith("FICHIER GUITAR PRO v2"u8))
+            throw new InvalidDataException(Gp1And2NotSupportedMessage);
     }
 
     /// <summary>True when the bytes open with a zip local-file signature (PK 03 04): the one test that decides a container is a zip.</summary>

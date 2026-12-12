@@ -165,6 +165,23 @@ public sealed class AvaloniaEngineEvents : IDisposable
         if (_disposed) return;
         _slowLoadPrompt?.Close();   // the load finished: nothing left to decide
         ResendSetupWhenLoaded();
+        ScheduleGmCheck();
+    }
+
+    /// <summary>How long after a chain finishes loading the one GM safety-net check runs (the plug-in has settled, the sync that follows the load is done).</summary>
+    public static readonly TimeSpan GmCheckDelay = TimeSpan.FromSeconds(3);
+    private IDisposable? _gmCheck;
+
+    /// <summary>One check per burst of loads, not polling: each load restarts the one-shot timer; when it fires, the shown song is checked once.</summary>
+    private void ScheduleGmCheck()
+    {
+        _gmCheck?.Dispose();
+        _gmCheck = global::Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            _gmCheck = null;
+            if (_disposed) return;
+            if (AvaloniaEngineRouting.EnforceNoDoubleSound(_host.Active.Project, "after plug-in load")) _host.SyncActive();
+        }, GmCheckDelay);
     }
 
     /// <summary>The owner's shown song sends every channel's program, volume and pan to the engine once, when the chains it asked for are all loaded (fresh synths start as piano).</summary>
@@ -297,5 +314,6 @@ public sealed class AvaloniaEngineEvents : IDisposable
         _engine.DeviceError -= OnDeviceError;
         _engine.TrackLimitReached -= OnTrackLimitReached;
         _slowLoadPrompt?.Close();   // its answer could no longer be acted on
+        _gmCheck?.Dispose();
     }
 }

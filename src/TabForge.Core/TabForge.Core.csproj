@@ -24,6 +24,15 @@
     <Compile Remove="Features\Video\DxgiRegionGrabber.cs;Features\Video\DesktopRegionGrabber.cs" />
     <Compile Remove="Audio\WindowsPathOffset.cs" />
   </ItemGroup>
+  <!-- Drum separation for "Drums to tab" on full songs (Windows): ONNX Runtime (MIT) runs the bundled HT-Demucs model. -->
+  <ItemGroup Condition="'$(TargetFramework)'=='net10.0-windows'">
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <!-- The model (27.8 MB, Brotli) and its MIT notice, copied next to the app as Models\. -->
+    <None Include="Features\DrumsToTab\Models\*" Link="Models\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)'=='net10.0'">
+    <Compile Remove="Features\DrumsToTab\DrumSeparator*.cs" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Platform\Theme\Looks\*.json" />
     <EmbeddedResource Include="Resources\SoundBanks\*.txt" />

@@ -160,6 +160,25 @@ The audio engine uses the `NAudio` NuGet packages (2.2.1) for audio output (WASA
 
 ASIO is a trademark and software of Steinberg Media Technologies GmbH.
 
+## ONNX Runtime (MIT, Windows)
+
+"Drums to tab" runs its drum separation model with the `Microsoft.ML.OnnxRuntime` NuGet package (1.32.0), unmodified
+(`onnxruntime.dll`, about 20.6 MB). TabForge turns off ONNX Runtime's usage telemetry before it loads a model, so it sends nothing.
+
+- Copyright (c) Microsoft Corporation.
+- Source: https://github.com/microsoft/onnxruntime
+- Licence: MIT. Text: [licenses/MIT_OnnxRuntime.txt](../src/TabForge.Avalonia/licenses/MIT_OnnxRuntime.txt);
+  its own third-party notices: [licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt](../src/TabForge.Avalonia/licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt)
+
+## HT-Demucs drum separation model (MIT, Windows)
+
+`Models\drums-separator.onnx.br` (27.8 MB) is HT-Demucs (htdemucs) from Demucs 4.1.0, exported to ONNX and quantised
+(transformer weights 4-bit, other weights 8-bit) for TabForge. "Drums to tab" uses it to take the drums out of a full song.
+
+- Copyright (c) Meta Platforms, Inc. and affiliates.
+- Source: https://github.com/adefossez/demucs
+- Licence: MIT. Text: [licenses/MIT_HT-Demucs.txt](../src/TabForge.Avalonia/licenses/MIT_HT-Demucs.txt)
+
 ## MeltySynth (MIT)
 
 The audio engine uses the `MeltySynth` NuGet package (2.4.1) to render a track's General MIDI sound when effects

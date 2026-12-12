@@ -131,7 +131,10 @@ public static class GuitarProImporter
             if (rejected is not null) context.EmbeddedRejection = GuitarProExporter.RejectedNotice(rejected);
         }
 
-        var data = WithoutLeadingJunk(raw);
+        var data = GuitarProHeaderRepair.Repair(WithoutLeadingJunk(raw), out var headerNotice);   // header strings alphaTab would misread
+        data = GpxContainer.Prepare(data, GuitarProPreParse.MaxGpxUnpackedBytes, out var gpxRepairNotice);   // alphaTab loops forever on some GPX sector tables
+        data = GpifRepair.PrepareZip(data, out var zipRepairNotice);   // a .gp whose score alphaTab throws on, or one locked by its author
+        var containerNotice = JoinNotices(headerNotice, gpxRepairNotice ?? zipRepairNotice);
         if (FileTypes.IsMusicXml(Path.GetExtension(path))) data = MusicXmlInput.Prepare(data);   // alphaTab's MusicXML reader then feeds the same conversion
         var score = LoadScoreOrKeepCompleteBars(data, out var cutOffNotice);
         context.Check();
@@ -150,8 +153,6 @@ public static class GuitarProImporter
 
         ReadTracks(root, score, data, masterBars, project, context);
         GpifAutomationReader.Apply(data, project);   // a .gp's per-track volume / pan changes (alphaTab reads none of them)
-        // A 3-5 file saved in the Latin-1 code page reads back with U+FFFD in the score reader's UTF-8 strings: re-read them from the raw bytes.
-        if (context.Gp3To5) GpLegacyTextRepair.Apply(project, data);
 
         // Repeats / endings / sections / tempo map are master-bar level: apply them to every track.
         ReadMasterBarInfo(masterBars, project, context.Gp3To5, new GuitarProMixTableScanner.TempoRampFinder(data));
@@ -163,11 +164,19 @@ public static class GuitarProImporter
         if (project.Tracks.Count == 0)
             throw new InvalidDataException("The score file loaded, but contained no tracks.");
 
+        // Stray control characters, over-long text and impossible notes in real files are cleaned here; the validator stays strict.
+        var cleanedNotice = JoinNotices(containerNotice, GuitarProImportSanitizer.Apply(project));
         ProjectValidator.Validate(project);
-        context.DamageNotice = cutOffNotice ?? ImportPlausibility.Notice(project, data);
+        var damageNotice = cutOffNotice ?? ImportPlausibility.Notice(project, data);
+        context.DamageNotice = cleanedNotice is null ? damageNotice
+            : damageNotice is null ? $"this file had damaged parts: {cleanedNotice}. It was opened as read"
+            : $"{damageNotice} ({cleanedNotice})";
         project.IsDirty = false;
         return project;
     }
+
+    private static string? JoinNotices(string? first, string? second) =>
+        first is null ? second : second is null ? first : $"{first}; {second}";
 
     /// <summary>Reset before the embedded-project early return so a lossless .gp load never reports the previous import duplicates.</summary>
     private static void ResetContextForImport(ImportContext context)

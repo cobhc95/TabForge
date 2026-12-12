@@ -32,6 +32,12 @@ internal static class RasterPageReader
         public required List<RasterStaff> Staves { get; init; }
         public required List<RasterVertical> Verticals { get; init; }
         public Dictionary<RasterStaff, (List<RasterDigit> Digits, List<double> Unknown)> Tabs { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<RasterStaff, List<(int String, int Left, int Right, int Kind)>> Legatos { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<RasterStaff, List<(double From, double To, bool LetRing)>> Spans { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<RasterStaff, List<(int String, int X)>> Bends { get; } = new(ReferenceEqualityComparer.Instance);
+        /// <summary>The techniques TechNet reads round each fret glyph of a tab staff (bits of TechNet.Names; glyphs with none left out).</summary>
+        public Dictionary<RasterStaff, List<(int String, double X, int Marks)>> Marks { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<RasterStaff, List<double>> Taps { get; } = new(ReferenceEqualityComparer.Instance);
         public Dictionary<RasterStaff, RasterNotation> Notations { get; } = new(ReferenceEqualityComparer.Instance);
         /// <summary>The rhythm drawn over a tab staff and the time signature beside its clef (tab with no notation staff).</summary>
         public Dictionary<RasterStaff, (RasterNotation Rhythm, RasterSignature? Signature)> TabRhythms { get; } = new(ReferenceEqualityComparer.Instance);
@@ -39,6 +45,8 @@ internal static class RasterPageReader
         /// <summary>First page only: the tuning label above the first staff, and string letters left of each tab staff.</summary>
         public RasterTuningLabel? Tuning { get; set; }
         public Dictionary<RasterStaff, int[]> StaffTunings { get; } = new(ReferenceEqualityComparer.Instance);
+        /// <summary>The pitches of the notation staff over a tab staff, read only when the first page's header gave no tuning.</summary>
+        public Dictionary<RasterStaff, RasterPitchReading> TabPitches { get; } = new(ReferenceEqualityComparer.Instance);
         public bool HeaderUnread { get; set; }
         public Dictionary<RasterStaff, RasterPitchReading> Pitches { get; } = new(ReferenceEqualityComparer.Instance);
         /// <summary>Each staff's repeat signs: the x of the bar line and whether its dots stand right of it (a start) or left (an end).</summary>
@@ -58,7 +66,8 @@ internal static class RasterPageReader
         var pictures = set.Pages.Select(p => p.Images.Where(i => i.Area >= PdfScoreImport.PictureShare * p.Area).MaxBy(i => i.Area)).ToArray();
         var sheets = new Sheet?[set.Pages.Count];
         var pixelsLeft = InputLimits.MaxPdfImagePixelsInAll;
-        var letterNet = DigitNet.LoadLetters();
+        // The trained networks are decoded once for the document and shared by its pages (each reads only).
+        var nets = new Nets(DigitNet.LoadLetters(), LegatoNet.Load(), TechNet.Load(), RhythmNet.Load(), DenoiseNet.Load());
         var options = new ParallelOptions
         {
             MaxDegreeOfParallelism = Math.Max(1, Math.Min(3, Environment.ProcessorCount / 2)),
@@ -69,7 +78,7 @@ internal static class RasterPageReader
             Parallel.For(0, sheets.Length, options, i =>
             {
                 context.Check();
-                if (pictures[i]?.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(Measure(image, context), context, i == 0, letterNet);
+                if (pictures[i]?.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(Measure(image, context, nets.Denoise), context, i == 0, nets);
             });
         }
         catch (AggregateException ex)
@@ -95,16 +104,16 @@ internal static class RasterPageReader
             // A page whose notation staves were taken for letter tab, in a document not read as letters, is read again as the notation it is.
             // Decoded again from what is left of the document's one pixel budget.
             if (!letters && sheets[i] is { LettersMade: true } && pictures[i] is { } picture
-                && picture.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(Measure(image, context), context, i == 0, null);
+                && picture.Decode(context.Pictures, ref pixelsLeft, context) is { } image) sheets[i] = ReadSheet(Measure(image, context, nets.Denoise), context, i == 0, nets with { Letters = null });
             if (sheets[i] is { } sheet) Write(set.Pages[i], sheet, classifier, review, i + 1, letters);
             else if (pictures[i] is not null) review.Add(new PdfReviewItem(0, 0, i + 1, 0, $"the picture of page {i + 1} could not be read"));
         }
     }
 
     /// <summary>The page geometry of a picture (cleaned by RasterCleanup: even light, level, straight), enlarged first when its staves are too close to read the glyphs between them.</summary>
-    internal static RasterPage Measure(GreyImage image, ImportContext context)
+    internal static RasterPage Measure(GreyImage image, ImportContext context, DenoiseNet? denoise)
     {
-        var prepared = RasterCleanup.Prepare(image, context);
+        var prepared = RasterCleanup.Prepare(image, context, denoise);
         var darkened = Darkened(prepared);
         var page = Tracked(RasterPage.Analyse(darkened, context), context);
         page.Faint = !ReferenceEquals(darkened, prepared);
@@ -157,8 +166,52 @@ internal static class RasterPageReader
         return other;
     }
 
-    private static Sheet ReadSheet(RasterPage page, ImportContext context, bool first, DigitNet? letterNet)
+    /// <summary>The frets a tab staff's glyphs read as (in page pixels), each with the glyphs it was read from: for training the digit network on what
+    /// the reader itself makes of them.</summary>
+    internal static List<(PdfFret Fret, List<RasterDigit> Glyphs)> GlyphFrets(List<RasterDigit> digits, DigitClassifier classifier, int typical)
     {
+        var glyphs = new List<(PdfFret, List<RasterDigit>)>();
+        Frets(digits, classifier, typical, 1, glyphs);
+        return glyphs;
+    }
+
+    /// <summary>The digit glyphs of each metronome mark over a page's first staff, left to right: for training the notation-digit network.</summary>
+    internal static List<List<DigitFeatures>> TempoGlyphs(RasterPage page)
+    {
+        var (all, _, _) = LetterStaves(page, null);
+        return all.OrderBy(s => s.Top).Take(1).SelectMany(s => Tempos(page, s, 0)).OrderBy(t => t.Item1).Select(t => t.Item4).ToList();
+    }
+
+    /// <summary>The notes of each notation staff of a page, top to bottom, as read without the value network: for training it.</summary>
+    internal static List<(RasterStaff Staff, RasterNotation Notation)> NotationNotes(RasterPage page)
+    {
+        var (all, _, _) = LetterStaves(page, null);
+        var staves = all.OrderBy(s => s.Top).ToList();
+        var result = new List<(RasterStaff, RasterNotation)>();
+        for (var i = 0; i < staves.Count; i++)
+        {
+            if (staves[i].IsTab) continue;
+            var above = i > 0 ? staves[i - 1].Bottom + 0.5 * staves[i - 1].Spacing : 0;
+            var below = i + 1 < staves.Count ? staves[i + 1].Top - (staves[i + 1].IsTab ? 0.7 : 0.5) * staves[i + 1].Spacing : page.Height;
+            result.Add((staves[i], RasterRhythm.Read(page, staves[i], above, below, new ImportContext(), staves)));
+        }
+        return result;
+    }
+
+    /// <summary>The tab staves of a page picture, top to bottom, with the digit patches found on each (for the harness that trains the
+    /// networks on pages TabForge draws).</summary>
+    internal static List<(RasterStaff Staff, List<RasterDigit> Digits)> TabDigits(RasterPage page)
+    {
+        var (all, _, _) = LetterStaves(page, null);
+        return all.Where(s => s.IsTab).OrderBy(s => s.Top).Select(s => (s, RasterGlyphs.TabGlyphs(page, s, RasterTabRhythm.Header(page, s).Item2).Digits)).ToList();
+    }
+
+    /// <summary>The trained networks a document's pages are read with (null: none shipped).</summary>
+    private sealed record Nets(DigitNet? Letters, LegatoNet? Legato, TechNet? Tech, RhythmNet? Rhythm, DenoiseNet? Denoise);
+
+    private static Sheet ReadSheet(RasterPage page, ImportContext context, bool first, Nets nets)
+    {
+        var letterNet = nets.Letters;
         var (all, tabSpacing, byLetters) = LetterStaves(page, letterNet);
         var sheet = new Sheet
         {
@@ -166,6 +219,7 @@ internal static class RasterPageReader
             Verticals = page.Verticals, LettersMade = byLetters,
         };
         var staves = all.OrderBy(s => s.Top).ToList();
+        var (legatoNet, techNet, rhythmNet) = (nets.Legato, nets.Tech, nets.Rhythm);
         if (first && staves.Count > 0 && page.TabSpacing > 0) ReadTunings(page, sheet, staves);
         for (var i = 0; i < staves.Count; i++)
         {
@@ -176,15 +230,23 @@ internal static class RasterPageReader
             {
                 var (signature, from) = RasterTabRhythm.Header(page, staff);
                 sheet.Tabs[staff] = RasterGlyphs.TabGlyphs(page, staff, from);
+                sheet.Legatos[staff] = Legatos(page, staff, sheet.Tabs[staff].Digits, legatoNet);
+                if (techNet is not null) sheet.Marks[staff] = TechNet.Read(techNet, page, staff, sheet.Tabs[staff].Digits);
+                sheet.Spans[staff] = RasterSpans.Find(page, staff, above);
+                sheet.Taps[staff] = RasterSpans.Taps(page, staff, above);
+                sheet.Bends[staff] = RasterSpans.Bends(page, staff, above);
                 if (letterNet is not null) sheet.Letters[staff] = RasterLetterTab.Read(page, staff, letterNet, from);
                 if (i == 0 || staves[i - 1].IsTab) sheet.TabRhythms[staff] = (RasterTabRhythm.Read(page, staff, above, from), signature);
             }
             else
             {
                 var below = i + 1 < staves.Count ? staves[i + 1].Top - (staves[i + 1].IsTab ? 0.7 : 0.5) * staves[i + 1].Spacing : page.Height;
-                sheet.Notations[staff] = RasterRhythm.Read(page, staff, above, below, context, staves);
+                sheet.Notations[staff] = RasterRhythm.Read(page, staff, above, below, context, staves, rhythmNet);
                 // A page with no tab: the notes' pitches are read, and the fingering engine chooses their frets.
                 if (tabSpacing <= 0) sheet.Pitches[staff] = RasterPitch.Read(page, staff, sheet.Notations[staff], page.Verticals);
+                // The first page's notes over a tab whose tuning the header did not give: their pitches tell the strings' (TuningFromNotes).
+                else if (first && sheet.Tuning?.HighToLow is not { Length: > 0 } && i + 1 < staves.Count && staves[i + 1].IsTab)
+                    sheet.TabPitches[staves[i + 1]] = RasterPitch.Read(page, staff, sheet.Notations[staff], page.Verticals);
             }
             if (i == 0 || staves[i - 1].IsTab) sheet.Tempos.AddRange(Tempos(page, staff, above));
             sheet.Repeats[staff] = Repeats(page, staff);
@@ -275,7 +337,7 @@ internal static class RasterPageReader
     {
         var text = DigitClassifier.LoadText();
         if (text.TemplateCount == 0) return;
-        var bottom = (int)(staves[0].Top - 2.5 * page.TabSpacing);
+        var bottom = (int)(staves[0].Top - 1.8 * page.TabSpacing);
         if (bottom > 0)
         {
             var lines = RasterText.Lines(page, text, 0, 0, page.Width, bottom);
@@ -289,20 +351,53 @@ internal static class RasterPageReader
 
     /// <summary>"= 120" above a staff (up to seven spacings over it: a metronome mark stands above the dynamics and the notes over the staff):
     /// two thin bars stacked like an equals sign, then up to three digits on one baseline right of it (a piece of a digit, inside another's
-    /// width, is no digit of its own).</summary>
-    private static List<(double, double, double, List<DigitFeatures>)> Tempos(RasterPage page, RasterStaff staff, double above)
+    /// width, is no digit of its own). A blurred picture's equals sign may be one patch, and two digits one patch.</summary>
+    private static List<(double, double, double, List<DigitFeatures>)> Tempos(RasterPage page, RasterStaff staff, double above, int? level = null)
     {
+        // None found at the staff lines' level (blur can join a mark to the text round it): once more at a level between ink and paper.
+        if (level is null)
+            return Tempos(page, staff, above, page.LineLevel) is { Count: > 0 } atLines ? atLines : Tempos(page, staff, above, (page.Ink + page.Paper) / 2);
         var u = staff.IsTab ? 0.55 * staff.Spacing : staff.Spacing;
-        var blobs = new RasterBlobs(page, (int)staff.Left - (int)(2 * u), (int)Math.Max(above, staff.Top - (staff.IsTab ? 5 : 7) * u), (int)staff.Right, (int)(staff.Top - 0.3 * u));
+        var blobs = new RasterBlobs(page, (int)staff.Left - (int)(2 * u), (int)Math.Max(above, staff.Top - (staff.IsTab ? 5 : 7) * u), (int)staff.Right, (int)(staff.Top - 0.3 * u), level ?? page.LineLevel);
         var found = new List<(double, double, double, List<DigitFeatures>)>();
         var bars = blobs.Blobs.Where(b => b.Height <= 0.35 * u && b.Width >= 0.35 * u && b.Width <= 1.3 * u).OrderBy(b => b.Top).ToList();
-        foreach (var a in bars)
+        // A blurred picture joins the two bars into one patch: its middle third is lighter than its top and bottom thirds.
+        bool Banded(RasterBlob b)
         {
-            if (!bars.Any(b => b.Top - a.Bottom >= 0.05 * u && b.Top - a.Bottom <= 0.6 * u && Math.Abs(b.Left - a.Left) <= 0.2 * u && Math.Abs(b.Right - a.Right) <= 0.2 * u))
+            double Row(int y) => Enumerable.Range(b.Left, b.Width).Average(x => page.InkOf(x, y));
+            int third = Math.Max(1, b.Height / 3);
+            var middle = Enumerable.Range(b.Top + third, Math.Max(1, b.Height - 2 * third)).Min(Row);
+            var bands = Math.Min(Enumerable.Range(b.Top, third).Max(Row), Enumerable.Range(b.Bottom - third + 1, third).Max(Row));
+            return bands - middle >= 0.08 && middle < 0.87 * bands;
+        }
+        var joined = blobs.Blobs.Where(b => b.Height >= 0.2 * u && b.Height <= 0.7 * u && b.Width >= 0.35 * u && b.Width <= 1.3 * u && b.Height >= 4 && Banded(b));
+        foreach (var a in bars.Concat(joined))
+        {
+            if (!bars.Any(b => b.Top - a.Bottom >= 0.05 * u && b.Top - a.Bottom <= 0.6 * u && Math.Abs(b.Left - a.Left) <= 0.2 * u && Math.Abs(b.Right - a.Right) <= 0.2 * u)
+                && a.Height <= 0.35 * u)
                 continue;
+            // Blur can join the digits to a line of text just over them: then the digits are looked for again in a band level with the sign,
+            // at a darker level than the staff lines' (the blurred gap between two lines of text is lighter than ink).
+            var source = blobs;
+            var digits = Digits(source, a);
+            if (digits.Count < 2)
+            {
+                source = new RasterBlobs(page, a.Right, (int)Math.Max(0, a.Top - 0.9 * u), Math.Min((int)staff.Right, a.Right + (int)(4 * u)), (int)(a.Bottom + 0.45 * u), (page.Ink + page.Paper) / 2);
+                digits = Digits(source, a);
+            }
+            // A blurred equals sign is one patch: the digits after it stand well over it (a letter of a heading, banded like an "s", does not).
+            if (a.Height > 0.35 * u && digits.Any(d => d.Height < 1.4 * a.Height)) continue;
+            if (digits.Count >= 2) found.Add((a.Left, digits.Max(d => d.Bottom), digits.Max(d => d.Height), digits.Select(d => RasterGlyphs.Features(page, source, d)).ToList()));
+        }
+        return found;
+
+        // Up to three digits on one baseline right of the sign, level with it (not a header line just over or under it).
+        List<RasterBlob> Digits(RasterBlobs from, RasterBlob a)
+        {
             var digits = new List<RasterBlob>();
             var right = a.Right;
-            var tall = blobs.Blobs.Where(b => b.Left > a.Right && b.Height >= 0.6 * u && b.Height <= (staff.IsTab ? 1.6 : 1.8) * u).ToList();
+            var tall = from.Blobs.Where(b => b.Left > a.Right && b.Height >= 0.6 * u && b.Height <= (staff.IsTab ? 1.6 : 1.8) * u
+                && b.Top <= a.Top && b.Bottom >= a.Bottom).SelectMany(b => Split(from, b)).ToList();
             foreach (var b in tall.Where(b => !tall.Any(o => o != b && o.Left <= b.Left && o.Right >= b.Right && o.Height > b.Height)).OrderBy(b => b.Left))
             {
                 if (b.Left - right > (digits.Count == 0 ? 1.2 : 0.5) * u || digits.Count == 3) break;
@@ -310,9 +405,26 @@ internal static class RasterPageReader
                 digits.Add(b);
                 right = b.Right;
             }
-            if (digits.Count >= 2) found.Add((a.Left, digits.Max(d => d.Bottom), digits.Max(d => d.Height), digits.Select(d => RasterGlyphs.Features(page, blobs, d)).ToList()));
+            return digits;
         }
-        return found;
+
+        // Digits run together (a blurred picture): as many as its width holds at a bold digit's 0.7 of its height, each cut at the
+        // lightest column near where the even division falls.
+        IEnumerable<RasterBlob> Split(RasterBlobs blobs, RasterBlob b)
+        {
+            var pieces = Math.Clamp((int)Math.Round(b.Width / (0.7 * b.Height)), 1, 3);
+            if (b.Width <= 1.1 * b.Height) pieces = 1;
+            var left = b.Left;
+            for (var n = 1; n < pieces; n++)
+            {
+                var aim = b.Left + n * b.Width / pieces;
+                var cut = Enumerable.Range(aim - b.Width / (3 * pieces), 2 * b.Width / (3 * pieces) + 1)
+                    .MinBy(x => Enumerable.Range(b.Top, b.Height).Sum(y => blobs.LabelAt(x, y) == b.Label ? page.InkOf(x, y) : 0));
+                yield return b with { Left = left, Right = cut - 1 };
+                left = cut + 1;
+            }
+            yield return b with { Left = left };
+        }
     }
 
     /// <summary>The digit classifier after learning the clear fret glyphs of the sheets <paramref name="learns"/> takes, and those glyphs.</summary>
@@ -361,15 +473,24 @@ internal static class RasterPageReader
         foreach (var v in RasterPage.OneStrokePerBar(page.Verticals.Where(v => !Stem(v)).ToList(), page.TabSpacing))
             pdf.Lines.Add(new PdfLine(v.X * k, Y(v.Bottom), v.X * k, Y(v.Top), v.Width * k));
         var reading = new RasterReading();
+        var heardVotes = new List<(RasterStaff Staff, List<int>[] Votes)>();
         var heights = sheet.Tabs.Values.SelectMany(t => t.Digits).Select(d => d.Blob.Height).Order().ToList();
         var typical = heights.Count > 0 ? heights[heights.Count / 2] : 0;
         if (letters) review.Add(new PdfReviewItem(0, 0, number, 0, LetterTablature));
         foreach (var (staff, (digits, unknown)) in sheet.Tabs)
         {
             var (frets, skipped) = letters ? (LetterFrets(sheet.Letters.GetValueOrDefault(staff), k), new List<double>()) : Frets(digits, classifier, typical, k);
+            if (!letters) frets = Bent(sheet.Bends.GetValueOrDefault(staff), Legato(sheet.Legatos.GetValueOrDefault(staff), frets, k), k);
+            if (!letters && sheet.Marks.TryGetValue(staff, out var marks)) frets = TechNet.Marked(marks, frets, staff.Spacing * k, k);
             if (letters) unknown.Clear();
             if (letters && RasterLetterTab.PeriodTuning(staff.Ys.Length) is { } period) sheet.StaffTunings.TryAdd(staff, period);
+            // Only a staff whose clef was seen votes (a bass clef taken for treble puts every pitch a sixth out), and a bass's only under a bass clef.
+            if (!letters && sheet.TabPitches.TryGetValue(staff, out var pitched) && !sheet.StaffTunings.ContainsKey(staff) && pitched.ClefFound
+                && (staff.Ys.Length >= 6 || pitched.Clef == RasterClef.Bass))
+                heardVotes.Add((staff, Votes(frets, pitched, staff.Ys.Length, staff.Spacing * k, k)));
             reading.AddTab(staves[staff], frets, skipped.Concat(unknown.Select(x => x * k)).ToList());
+            reading.AddSpans(staves[staff], (sheet.Spans.GetValueOrDefault(staff) ?? new()).Select(p => (p.From * k, p.To * k, p.LetRing)).ToList(),
+                (sheet.Taps.GetValueOrDefault(staff) ?? new()).Select(x => x * k).ToList());
             if (sheet.TabRhythms.TryGetValue(staff, out var over)) AddTabRhythm(reading, staves[staff], over.Rhythm, over.Signature, frets, classifier, k);
         }
         var bottoms = sheet.Notations.Values.SelectMany(n => n.Signatures).Where(s => s.Bottom.Count == 1).Select(s => s.Bottom[0])
@@ -377,7 +498,9 @@ internal static class RasterPageReader
         foreach (var (staff, notation) in sheet.Notations)
         {
             var tuplets = notation.Marks.Where(m => classifier.ClassifyMark(m.Features) is { Class: '3' } read && DigitClassifier.IsSure(read)).ToList();
-            var notes = notation.Notes.Select(n => new RasterValue(n.X * k, n.Denominator, n.Dots, tuplets.Any(m => n.X >= m.From && n.X <= m.To) ? 3 : 0, n.Heads, n.Up)).ToList();
+            var notes = notation.Notes.Select(n => new RasterValue(n.X * k, n.Denominator, n.Dots, tuplets.Any(m => n.X >= m.From - 0.7 * staff.Spacing && n.X <= m.To) ? 3 : 0, n.Heads, n.Up, n.Odds)).ToList();
+            notes = Triplets(notes, staff.Spacing * k);
+            reading.AddAccents(staves[staff], notation.Accents.Select(x => x * k).ToList());
             var signatures = new List<(double, int, int)>();
             foreach (var sig in notation.Signatures)
                 if (Number(sig.Top, classifier) is { } top and >= 1 and <= 32 && Number(sig.Bottom, classifier) is { } bottom && bottom is 1 or 2 or 4 or 8 or 16 or 32 or 64)
@@ -389,7 +512,8 @@ internal static class RasterPageReader
                 }
             // A rest well above the middle line belongs to the upper voice, well below to the lower; one near the middle to either.
             var middle = (staff.Top + staff.Bottom) / 2;
-            var rests = notation.Rests.Select(r => (r.X * k, r.Denominator, r.Y < middle - 0.9 * staff.Spacing ? true : r.Y > middle + 0.9 * staff.Spacing ? false : (bool?)null)).ToList();
+            var rests = notation.Rests.Select(r => (r.X * k, r.Denominator, r.Y < middle - 0.9 * staff.Spacing ? true : r.Y > middle + 0.9 * staff.Spacing ? false : (bool?)null,
+                tuplets.Any(m => r.X >= m.From - 0.7 * staff.Spacing && r.X <= m.To) ? 3 : 0, r.Dots)).ToList();
             reading.AddNotation(staves[staff], notes, rests, signatures);
         }
         foreach (var (staff, repeats) in sheet.Repeats) reading.AddRepeats(staves[staff], repeats.Select(r => (r.X * k, r.Start)).ToList());
@@ -410,6 +534,14 @@ internal static class RasterPageReader
             }
             if (bpm is { } read) pdf.Texts.Add(new PdfText(-1, "= " + read.ToString(System.Globalization.CultureInfo.InvariantCulture), x * k, Y(baseline), height * k));
         }
+        // The votes of all the page's tab staves with as many strings are pooled (a staff's first bars may hold too few notes).
+        foreach (var group in heardVotes.GroupBy(v => v.Staff.Ys.Length))
+        {
+            var pooled = Enumerable.Range(0, group.Key).Select(s => group.SelectMany(v => v.Votes[s]).ToList()).ToArray();
+            // Every tab staff of the page with as many strings takes it: the first system's may not have voted.
+            if (TuningFromNotes(pooled, group.Key) is { } heard)
+                foreach (var staff in staves.Keys.Where(t => t.IsTab && t.Ys.Length == group.Key && !sheet.StaffTunings.ContainsKey(t)).ToList()) sheet.StaffTunings[staff] = heard;
+        }
         reading.Tuning = sheet.Tuning;
         foreach (var (staff, tuning) in sheet.StaffTunings) reading.AddStaffTuning(staves[staff], tuning);
         pdf.Raster = reading;
@@ -423,9 +555,9 @@ internal static class RasterPageReader
         var near = 0.8 * tab.Spacing;
         bool OverFret(double x) => frets.Any(f => Math.Abs(f.X - x) <= near);
         var notes = rhythm.Notes.Select(n => new RasterValue(n.X * k, n.Denominator, n.Dots, 0, n.Heads)).Where(n => OverFret(n.X)).ToList();
-        var rests = new List<(double X, int Denominator, bool? Up)>();
+        var rests = new List<(double X, int Denominator, bool? Up, int Tuplet, int Dots)>();
         foreach (var (x, value) in rhythm.Rests.Select(r => (r.X * k, r.Denominator)))
-            if (!OverFret(x)) rests.Add((x, value, null));
+            if (!OverFret(x)) rests.Add((x, value, null, 0, 0));
             else if (!notes.Any(n => Math.Abs(n.X - x) <= near)) notes.Add(new RasterValue(x, value, 0, 0, 0));
         var signatures = new List<(double, int, int)>();
         // A bottom digit that looks like the read top one is the same digit (4/4 and 2/2 are the usual signatures; an outlined digit reads poorly).
@@ -495,6 +627,145 @@ internal static class RasterPageReader
         return other.Score > read.Score ? other : read;
     }
 
+    /// <summary>Kinds of legato mark between two frets of one string.</summary>
+    private const int Hopo = 0, ShiftSlide = 1, LegatoSlide = 2;
+
+    /// <summary>Hammer-ons, pull-offs and slides between neighbouring numbers of one string, each gap read by <see cref="LegatoNet"/>
+    /// (no network, no marks). A kind is taken only when the network is sure (<see cref="Sure"/>): an unsure gap is plain.</summary>
+    private static List<(int String, int Left, int Right, int Kind)> Legatos(RasterPage page, RasterStaff staff, List<RasterDigit> digits, LegatoNet? net)
+    {
+        var marks = new List<(int String, int Left, int Right, int Kind)>();
+        if (net is null) return marks;
+        var s = staff.Spacing;
+        foreach (var line in digits.Where(d => d.String < staff.Ys.Length).GroupBy(d => d.String))
+        {
+            var at = line.OrderBy(d => d.Blob.Left).ToList();
+            for (var j = 0; j + 1 < at.Count; j++)
+            {
+                RasterBlob a = at[j].Blob, b = at[j + 1].Blob;
+                if (b.Left - a.Right - 2 < 0.4 * Math.Max(a.Height, b.Height) || b.Left - a.Right - 2 > 5 * s) continue;
+                var odds = net.Probabilities(LegatoNet.Patch(page, a.Right, b.Left, staff.Ys[line.Key], s));
+                var best = Enumerable.Range(0, LegatoNet.Outputs).MaxBy(k => odds[k]);
+                if (best != LegatoNet.None && odds[best] >= Sure)
+                    marks.Add((line.Key, a.Right, b.Left, best == LegatoNet.Hopo ? Hopo : best == LegatoNet.ShiftSlide ? ShiftSlide : LegatoSlide));
+            }
+        }
+        return marks;
+    }
+
+    /// <summary>The least network probability that marks a gap (chosen on the training songs).</summary>
+    private const float Sure = 0.95f;
+
+    /// <summary>A note alone under a tuplet's 3 (its bracket not found, the mark reaching only the note under it) with a note of the same
+    /// value either side that has none: the three are the tuplet.</summary>
+    private static List<RasterValue> Triplets(List<RasterValue> notes, double spacing)
+    {
+        var sorted = notes.OrderBy(n => n.X).ToList();
+        for (var i = 1; i + 1 < sorted.Count; i++)
+        {
+            RasterValue a = sorted[i - 1], m = sorted[i], b = sorted[i + 1];
+            if (m.Tuplet != 3 || a.Tuplet != 0 || b.Tuplet != 0 || a.Up != m.Up || b.Up != m.Up) continue;
+            if ((a.Denominator, a.Dots) != (m.Denominator, m.Dots) || (b.Denominator, b.Dots) != (m.Denominator, m.Dots)) continue;
+            if (m.X - a.X > 7 * spacing || b.X - m.X > 7 * spacing) continue;
+            sorted[i - 1] = a with { Tuplet = 3 };
+            sorted[i + 1] = b with { Tuplet = 3 };
+        }
+        return sorted;
+    }
+
+    /// <summary>For each string, pitch less fret of the notes over a tab: each column with as many heads as frets (strings top down against
+    /// pitches high to low) votes.</summary>
+    private static List<int>[] Votes(List<PdfFret> frets, RasterPitchReading pitched, int strings, double spacing, double k)
+    {
+        var votes = Enumerable.Range(0, strings).Select(_ => new List<int>()).ToArray();
+        foreach (var column in frets.Where(f => !f.Dead && f.String < strings && f.Pitch == 0).GroupBy(f => Math.Round(f.X / spacing * 2)))
+        {
+            var near = pitched.Notes.Where(n => Math.Abs(n.X * k - column.First().X) <= 0.8 * spacing).ToList();
+            if (near.Count != 1 || near[0].Unsure || near[0].Pitches.Length != column.Count()) continue;
+            var heads = near[0].Pitches.OrderDescending().ToList();
+            var ordered = column.OrderBy(f => f.String).ToList();
+            for (var j = 0; j < ordered.Count; j++) votes[ordered[j].String].Add(heads[j] - ordered[j].Fret);
+        }
+        return votes;
+    }
+
+    /// <summary>The tuning the notes over a tab give: from the votes of <see cref="Votes"/> (six at least): standard tuning moved by
+    /// one shift for all strings, a string most of whose votes agree on another shift moved by that. Null when the votes do not agree or give
+    /// standard tuning.</summary>
+    private static int[]? TuningFromNotes(List<int>[] votes, int strings)
+    {
+        int[] standard = strings switch
+        {
+            4 => new[] { 43, 38, 33, 28 },
+            5 => new[] { 43, 38, 33, 28, 23 },
+            6 => new[] { 64, 59, 55, 50, 45, 40 },
+            7 => new[] { 64, 59, 55, 50, 45, 40, 35 },
+            8 => new[] { 64, 59, 55, 50, 45, 40, 35, 30 },
+            _ => Array.Empty<int>(),
+        };
+        if (standard.Length == 0) return null;
+        // A sharp the picture lost reads its head a semitone low (TabForge spells with sharps), never high: the highest shift a quarter of the
+        // votes give is taken for all strings.
+        static int Octave(int shift) { while (shift > 6) shift -= 12; while (shift < -6) shift += 12; return shift; }
+        var all = Enumerable.Range(0, strings).SelectMany(s => votes[s].Select(v => Octave(v - standard[s]))).ToList();
+        if (all.Count < 6) return null;
+        if (Enumerable.Range(-6, 9).Reverse().Where(d => all.Count(v => v == d) >= 0.25 * all.Count).Cast<int?>().FirstOrDefault() is not { } shift) return null;
+        if (all.Count(v => v == shift || v == shift - 1) * 2 < all.Count) return null;
+        // A string most of whose votes agree on another value is tuned apart (a dropped low string).
+        var result = Enumerable.Range(0, strings).Select(s =>
+        {
+            var own = votes[s].Select(v => Octave(v - standard[s])).ToList();
+            var other = own.GroupBy(v => v).Where(g => g.Key != shift && g.Key != shift - 1).MaxBy(g => g.Count());
+            return standard[s] + (own.Count >= 4 && other is not null && other.Count() >= 0.7 * own.Count ? other.Key : shift);
+        }).ToArray();
+        return result.SequenceEqual(standard) ? null : result;
+    }
+
+    /// <summary>Marks the fret each bend curve leaves (<see cref="RasterSpans.Bends"/>): the last fret on its string left of where it ends,
+    /// and the frets under it in its column (Guitar Pro draws a double-stop bend once).</summary>
+    private static List<PdfFret> Bent(List<(int String, int X)>? bends, List<PdfFret> frets, double k)
+    {
+        if (bends is null || bends.Count == 0) return frets;
+        var result = frets.ToList();
+        foreach (var (str, x) in bends)
+        {
+            var at = -1;
+            for (var i = 0; i < result.Count; i++)
+                if (result[i].String == str && result[i].X / k < x && (at < 0 || result[i].X > result[at].X)) at = i;
+            if (at < 0) continue;
+            // A double-stop bend is one arrow from its upper note: the notes under it in the column bend with it.
+            var column = result[at].X;
+            for (var i = 0; i < result.Count; i++)
+                if (i == at || result[i].String > str && Math.Abs(result[i].X - column) < 0.5) result[i] = result[i] with { Bend = true };
+        }
+        return result;
+    }
+
+    /// <summary>Puts the legato marks read on the page (<see cref="Legatos"/>) on the frets either side of each.</summary>
+    private static List<PdfFret> Legato(List<(int String, int Left, int Right, int Kind)>? marks, List<PdfFret> frets, double k)
+    {
+        if (marks is null || marks.Count == 0) return frets;
+        var result = frets.ToList();
+        foreach (var (str, left, right, kind) in marks)
+        {
+            int from = -1, to = -1;
+            for (var i = 0; i < result.Count; i++)
+            {
+                if (result[i].String != str) continue;
+                if (result[i].X / k <= left + 1 && (from < 0 || result[i].X > result[from].X)) from = i;
+                if (result[i].X / k >= right - 1 && (to < 0 || result[i].X < result[to].X)) to = i;
+            }
+            if (from < 0 || to < 0 || result[from].Dead || result[to].Dead) continue;
+            if (kind == Hopo)
+            {
+                result[from] = result[from] with { HopoFrom = true };
+                result[to] = result[to] with { HopoTo = true };
+            }
+            else result[from] = result[from] with { SlideTo = result[to].Fret, SlideLegato = kind == LegatoSlide };
+        }
+        return result;
+    }
+
     /// <summary>The frets of one staff of letter tablature: one letter, one fret; an unsure letter keeps its best guess and marks the fret.</summary>
     private static List<PdfFret> LetterFrets(List<RasterLetter>? letters, double k) =>
         (letters ?? new List<RasterLetter>()).Select(l => new PdfFret(l.Blob.CentreX * k, l.String, l.Fret, !l.Sure)).OrderBy(f => f.X).ThenBy(f => f.String).ToList();
@@ -503,7 +774,8 @@ internal static class RasterPageReader
     /// either side make a ghost note; an unsure digit keeps its best guess and marks the fret; a digit under 0.8 of the page's usual height
     /// (a grace note) and a bracket pair that encloses no fret are skipped and reported; a bracket with no partner (a 1 that lost its flag,
     /// or a serif 1, reads as one) is read as an unsure 1.</summary>
-    private static (List<PdfFret> Frets, List<double> Skipped) Frets(List<RasterDigit> digits, DigitClassifier classifier, int typical, double k)
+    private static (List<PdfFret> Frets, List<double> Skipped) Frets(List<RasterDigit> digits, DigitClassifier classifier, int typical, double k,
+        List<(PdfFret Fret, List<RasterDigit> Glyphs)>? glyphs = null)
     {
         var frets = new List<PdfFret>();
         var skipped = new List<double>();
@@ -534,6 +806,7 @@ internal static class RasterPageReader
                 var fret = dead ? 0 : read.Class - '0';
                 var unsure = !DigitClassifier.IsSure(read);
                 int left = d.Blob.Left, right = d.Blob.Right, height = d.Blob.Height;
+                var used = glyphs is null ? null : new List<RasterDigit> { d };
                 // No fret number starts with 0, so a 0 right before a digit is a fret of its own (fast notes crowd their frets together).
                 // Digits of one number sit one advance apart (centres under a height apart; a narrow 1 leaves a wide gap, so the gap alone misleads).
                 while (!dead && fret > 0 && i + 1 < items.Count && items[i + 1].Read.Class is >= '0' and <= '9'
@@ -544,12 +817,14 @@ internal static class RasterPageReader
                     fret = fret * 10 + items[i].Read.Class - '0';
                     unsure |= !DigitClassifier.IsSure(items[i].Read);
                     right = items[i].Digit.Blob.Right;
+                    used?.Add(items[i].Digit);
                 }
                 var open = items.Where(o => o.Read.Class == '(' && o.Digit.Blob.Right <= left && left - o.Digit.Blob.Right < 0.6 * height).ToList();
                 var close = items.Where(o => o.Read.Class == ')' && o.Digit.Blob.Left >= right && o.Digit.Blob.Left - right < 0.6 * height).ToList();
                 var ghost = open.Count > 0 && close.Count > 0;
                 if (ghost) enclosing.UnionWith(open.Concat(close).Select(o => o.Digit));
                 frets.Add(new PdfFret((left + right) / 2.0 * k, d.String, fret, unsure, dead, ghost));
+                if (used is not null) glyphs!.Add((frets[^1], used));
             }
             skipped.AddRange(items.Where(o => o.Read.Class is '(' or ')' && !enclosing.Contains(o.Digit)).Select(o => o.Digit.Blob.CentreX * k));
         }

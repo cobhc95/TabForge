@@ -6,6 +6,8 @@ internal sealed record RasterNote(double X, int Denominator, int Dots, int Heads
 {
     /// <summary>A head kept on weaker evidence (a ring beyond the staff with no ledger line found): its pitch is unsure.</summary>
     public bool Doubtful { get; init; }
+    /// <summary>RhythmNet's probability of each value (its classes), when the network read the note.</summary>
+    public float[]? Odds { get; init; }
 }
 
 /// <summary>A digit-sized mark beside the stems (a tuplet number, once read) and the x range of its bracket (or of the note under it).</summary>
@@ -19,9 +21,11 @@ internal sealed class RasterNotation
 {
     public List<RasterNote> Notes { get; } = new();
     /// <summary>Rests: x, value and the centre's y (in two-voice writing the upper voice's rests sit high, the lower's low).</summary>
-    public List<(double X, int Denominator, double Y)> Rests { get; } = new();
+    public List<(double X, int Denominator, double Y, int Dots)> Rests { get; } = new();
     public List<RasterMark> Marks { get; } = new();
     public List<RasterSignature> Signatures { get; } = new();
+    /// <summary>The x of each accent (a ">" over a note).</summary>
+    public List<double> Accents { get; } = new();
 }
 
 // Owns: reading rhythm from a notation staff in a page picture: filled note heads (thick ink 0.55 to 1.6 line spacings tall, and on a
@@ -94,7 +98,7 @@ internal sealed class RasterRhythm
     /// <summary>Reads <paramref name="staff"/>; the band searched stops at <paramref name="minY"/> and <paramref name="maxY"/> (the neighbouring staves).
     /// A note whose heads all belong to another notation staff of <paramref name="staves"/> is that staff's (the bands overlap): see <see cref="Theirs"/>.</summary>
     public static RasterNotation Read(RasterPage page, RasterStaff staff, double minY, double maxY, ImportContext context,
-        IReadOnlyList<RasterStaff>? staves = null)
+        IReadOnlyList<RasterStaff>? staves = null, RhythmNet? net = null)
     {
         var reader = new RasterRhythm(page, staff, minY, maxY);
         if (reader._w <= 0 || reader._h <= 0) return reader._result;
@@ -104,11 +108,27 @@ internal sealed class RasterRhythm
         reader.ReadNotes();
         var others = staves?.Where(s => !s.IsTab && s != staff).ToList() ?? new List<RasterStaff>();
         reader._result.Notes.RemoveAll(n => n.HeadSpans is { Length: > 0 } spans && spans.All(h => others.Any(o => Theirs(page, o, staff, n.X, (h.Top + h.Bottom) / 2))));
+        // The value network, where it is sure, reads each note's value and dots from the column round it (beams, flags, hollow heads, dots).
+        if (net is not null)
+            for (var i = 0; i < reader._result.Notes.Count; i++)
+            {
+                var n = reader._result.Notes[i];
+                var odds = net.Probabilities(RhythmNet.Patch(page, staff, n.X, n.Up, n.Far));
+                var best = Enumerable.Range(0, RhythmNet.Outputs).MaxBy(k => odds[k]);
+                reader._result.Notes[i] = n = n with { Odds = odds };
+                if (odds[best] < RhythmSure) continue;
+                var (denominator, dots) = RhythmNet.Value(best);
+                reader._result.Notes[i] = n with { Denominator = denominator, Dots = dots };
+            }
         context.Check();
         reader.ReadRests();
         reader.ReadMarks(page.Verticals);
+        reader.ReadAccents();
         return reader._result;
     }
+
+    /// <summary>The least probability at which <see cref="RhythmNet"/> overrules a note's read value (chosen on the training songs).</summary>
+    private const float RhythmSure = 0.97f;
 
     /// <summary>Whether a head at (x, y) read for <paramref name="mine"/> belongs to <paramref name="other"/>: never when it sits on or next to
     /// mine; else when only the other staff has the ledger lines its height needs (a piano's chord below the treble staff hangs on the
@@ -255,6 +275,7 @@ internal sealed class RasterRhythm
     {
         var heads = HeadPatches();
         heads.AddRange(Proposed(heads));
+        heads.AddRange(CrossHeads(heads));
         var columns = new List<(int StemX, int Y0, int Y1, bool Up, List<Head> Heads)>();
         foreach (var head in heads)
         {
@@ -466,6 +487,43 @@ internal sealed class RasterRhythm
         }
     }
 
+    /// <summary>Dead notes' cross heads (an X a head wide and tall at a line or space, the staff's own lines or ledger heights): ink along both
+    /// diagonals and at the middle, paper straight over and under the middle; one per run of columns, clear of the heads found.</summary>
+    private static readonly double[] Diagonals = { 0.2, 0.38 };
+
+    private List<Head> CrossHeads(List<Head> found)
+    {
+        var heads = new List<Head>();
+        var half = _s / 2;
+        bool Ink(double x, double y) => Glyph((int)Math.Round(x), (int)Math.Round(y));
+        for (var step = -10; step <= 18; step++)
+        {
+            var cy = _staff.Top + step * half;
+            if (cy - half < _y0 || cy + half >= _y0 + _h) continue;
+            var run = new List<int>();
+            void Close()
+            {
+                if (run.Count > 0 && run.Count <= 0.5 * _s)
+                {
+                    var cx = run[run.Count / 2];
+                    var head = new Head((int)(cx - 0.45 * _s), (int)(cy - 0.45 * _s), (int)(cx + 0.45 * _s), (int)(cy + 0.45 * _s));
+                    if (!found.Any(f => f.Left <= head.Right && head.Left <= f.Right && f.Top <= head.Bottom && head.Top <= f.Bottom) && !InHeader(cx)) heads.Add(head);
+                }
+                run.Clear();
+            }
+            for (var x = _x0 + (int)_s; x < _x0 + _w - (int)_s; x++)
+            {
+                // The centre first: on paper there the diagonals need no look.
+                var cross = Ink(x, cy) && !Ink(x, cy - 0.38 * _s) && !Ink(x, cy + 0.38 * _s);
+                foreach (var d in Diagonals)
+                    if (cross) cross = Ink(x - d * _s, cy - d * _s) && Ink(x + d * _s, cy + d * _s) && Ink(x - d * _s, cy + d * _s) && Ink(x + d * _s, cy - d * _s);
+                if (cross) run.Add(x); else Close();
+            }
+            Close();
+        }
+        return heads;
+    }
+
     /// <summary>Patches of pixels whose ink runs 0.7 to 3 spacings across and 0.55 to 1.6 down (a filled head; beams are thinner, stems narrower),
     /// or up to 4.5 down for a patch a head wide (a chord's heads a third apart touch in one column; RasterPitch cuts it into heads).</summary>
     private List<Head> HeadPatches(double across = 0.7, double down = 0.55)
@@ -619,8 +677,8 @@ internal sealed class RasterRhythm
             double w = b.Width / _s, h = b.Height / _s;
             if (w is >= 0.8 and <= 1.6 && h is >= 0.3 and <= 0.75 && b.Pixels >= 0.8 * b.Width * b.Height)
             {
-                if (Math.Abs(b.Top - _staff.Ys[1]) <= 0.3 * _s) _result.Rests.Add((b.CentreX, 1, b.CentreY));
-                else if (Math.Abs(b.Bottom - _staff.Ys[2]) <= 0.3 * _s) _result.Rests.Add((b.CentreX, 2, b.CentreY));
+                if (Math.Abs(b.Top - _staff.Ys[1]) <= 0.3 * _s) _result.Rests.Add((b.CentreX, 1, b.CentreY, RestDot(b)));
+                else if (Math.Abs(b.Bottom - _staff.Ys[2]) <= 0.3 * _s) _result.Rests.Add((b.CentreX, 2, b.CentreY, RestDot(b)));
                 continue;
             }
             if (w is < 0.6 or > 1.3 || h is < 1.2 or > 3.0 || RasterGlyphs.Features(_page, _blobs, b).Holes > 0) continue;
@@ -633,8 +691,27 @@ internal sealed class RasterRhythm
             var spots = ThickSpots(b);
             // A quarter rest zigzags: its rows swing right and left again at least twice (a thin one shows no thick spots).
             var value = h >= 1.9 && h <= 2.9 && (spots >= 3 || Turns(b) >= 2) ? 4 : h <= 2.2 && spots == 1 ? 8 : h >= 2.2 && spots == 2 ? 16 : 0;
-            if (value > 0) _result.Rests.Add((b.CentreX, value, b.CentreY));
+            if (value > 0) _result.Rests.Add((b.CentreX, value, b.CentreY, RestDot(b)));
         }
+    }
+
+    /// <summary>1 when a dot stands 0.1 to 1.3 spacings right of the rest <paramref name="rest"/>, level with it or in the space over it; the note in the same column
+    /// that took that dot for its own (a dotted rest of one voice over a note of the other) loses it.</summary>
+    private int RestDot(RasterBlob rest)
+    {
+        var dots = _blobs.Blobs.Where(b => b.Width >= 0.2 * _s && b.Width <= 0.6 * _s && b.Height >= 0.2 * _s && b.Height <= 0.6 * _s
+            && b.Pixels >= 0.5 * b.Width * b.Height && b.Left >= rest.Right + 0.1 * _s && b.Left <= rest.Right + 1.3 * _s
+            && b.CentreY >= rest.Top - 0.8 * _s && b.CentreY <= rest.Bottom + 0.3 * _s).Take(1).ToList();
+        if (dots.Count == 0) return 0;
+        var dot = dots[0];
+        for (var i = 0; i < _result.Notes.Count; i++)
+        {
+            var n = _result.Notes[i];
+            if (n.Dots == 0 || Math.Abs(n.X - rest.CentreX) > 1.5 * _s || n.HeadSpans is not { } spans) continue;
+            if (dot.CentreY >= spans.Min(h => h.Top) - 0.7 * _s && dot.CentreY <= spans.Max(h => h.Bottom) + 0.2 * _s && dot.Left > n.X)
+                _result.Notes[i] = n with { Dots = 0 };
+        }
+        return 1;
     }
 
     /// <summary>How often the middle of a patch's rows changes direction across (by at least 0.15 spacings each way).</summary>
@@ -674,7 +751,7 @@ internal sealed class RasterRhythm
         return groups;
     }
 
-    /// <summary>Tuplet-number candidates: digit-sized patches outside the staff, beyond a nearby stem's end (within 3 spacings of it) and not
+    /// <summary>Tuplet-number candidates: digit-sized patches outside the staff (inside it with a bracket), beyond a nearby stem's end (within 3 spacings of it) and not
     /// at a bar line (bar numbers), with the bracket either side of them (a thin run of ink level with the number) as their range, else the
     /// 1.2 spacings around them.</summary>
     private void ReadMarks(List<RasterVertical> bars)
@@ -682,18 +759,43 @@ internal sealed class RasterRhythm
         foreach (var b in _blobs.Blobs)
         {
             if (b.Height < 0.6 * _s || b.Height > 1.4 * _s || b.Width < 0.35 * _s || b.Width > 1.0 * _s) continue;
-            if (b.Bottom > _staff.Top - 0.3 * _s && b.Top < _staff.Bottom + 0.3 * _s) continue;
-            if (bars.Any(v => b.Left - v.X >= -0.2 * _s && b.Left - v.X <= 1.5 * _s)) continue;
-            if (!_result.Notes.Any(n => Math.Abs(n.X - b.CentreX) < 3.5 * _s && (n.Up ? b.Bottom < n.Far && b.Bottom > n.Far - 3 * _s : b.Top > n.Far && b.Top < n.Far + 3 * _s)))
+            // Inside the staff (low notes' tuplets) only with its bracket out both sides.
+            var inside = b.Bottom > _staff.Top - 0.3 * _s && b.Top < _staff.Bottom + 0.3 * _s;
+            if (bars.Any(v => v.Top <= _staff.Bottom && v.Bottom >= _staff.Top && b.Left - v.X >= -0.2 * _s && b.Left - v.X <= 1.5 * _s)) continue;   // this staff's bar lines only
+            if (!_result.Notes.Any(n => Math.Abs(n.X - b.CentreX) < 3.5 * _s && (n.Up ? b.Bottom < n.Far && b.Bottom > Math.Min(n.Far, _staff.Top) - 3 * _s : b.Top > n.Far && b.Top < Math.Max(n.Far, _staff.Bottom) + 3 * _s)))
                 continue;
             double from = b.CentreX - 1.2 * _s, to = b.CentreX + 1.2 * _s;
-            for (var y = (int)(b.CentreY - 0.4 * _s); y <= b.CentreY + 0.4 * _s; y++)
-            {
-                var left = Bracket(b.Left - 1, y, -1);
-                var right = Bracket(b.Right + 1, y, 1);
-                if (left is { } l && right is { } r && r - l > 2.5 * _s) { from = Math.Min(from, l); to = Math.Max(to, r); }
-            }
+            (int L, int R)? bracket = null;
+            // A bracket level with the number or with its foot; the shortest run found (a row lower may run on along a beam or staff line).
+            for (var y = (int)(b.CentreY - 0.4 * _s); y <= b.Bottom + 0.25 * _s; y++)
+                if (Bracket(b.Left - 1, y, -1) is { } l && Bracket(b.Right + 1, y, 1) is { } r && r - l > 2.5 * _s && (bracket is null || r - l < bracket.Value.R - bracket.Value.L))
+                    bracket = (l, r);
+            if (inside && bracket is null) continue;
+            if (bracket is { } found) (from, to) = (Math.Min(from, found.L), Math.Max(to, found.R));
             _result.Marks.Add(new RasterMark(RasterGlyphs.Features(_page, _blobs, b), from, to));
+        }
+    }
+
+    /// <summary>Accents: a ">" (about a spacing wide, half as tall: ink at the left's top and foot and at the right's middle, none at the
+    /// left's middle) over a note's top (its stem's end when up, else its top head), within 3 spacings of it or of the staff's top line.</summary>
+    private void ReadAccents()
+    {
+        foreach (var b in _blobs.Blobs)
+        {
+            if (b.Width < 0.5 * _s || b.Width > 1.3 * _s || b.Height < 0.3 * _s || b.Height > 0.9 * _s || b.Width < b.Height) continue;
+            var over = _result.Notes.Any(n => Math.Abs(n.X - b.CentreX) < 1.0 * _s
+                && (n.Up ? n.Far : n.HeadSpans is { Length: > 0 } heads ? heads.Min(h => h.Top) : double.NaN) is var top && !double.IsNaN(top)
+                && b.Bottom < top && b.Bottom > Math.Min(top, _staff.Top) - 3 * _s);
+            if (!over) continue;
+            bool Ink(double fx, double fy0, double fy1)
+            {
+                var x = (int)Math.Round(b.Left + fx * (b.Width - 1));
+                for (var y = (int)Math.Round(b.Top + fy0 * (b.Height - 1)); y <= (int)Math.Round(b.Top + fy1 * (b.Height - 1)); y++)
+                    if (_blobs.LabelAt(x, y) == b.Label) return true;
+                return false;
+            }
+            if (Ink(0.08, 0, 0.25) && Ink(0.08, 0.75, 1) && !Ink(0.08, 0.4, 0.6) && Ink(0.92, 0.35, 0.65) && !Ink(0.92, 0, 0.15) && !Ink(0.92, 0.85, 1))
+                _result.Accents.Add(b.CentreX);
         }
     }
 
@@ -701,9 +803,11 @@ internal sealed class RasterRhythm
     private int? Bracket(int x, int y, int direction)
     {
         var gap = 0;
-        while (!Glyph(x, y) && gap++ < 0.6 * _s) x += direction;
-        if (!Glyph(x, y) || Down(x, y) > 0.3 * _s) return null;
-        while (Glyph(x + direction, y)) x += direction;
+        // A bracket is a hairline: it is read at the staff-line level, which keeps its grey anti-aliased pixels.
+        bool Line(int px) => px >= 0 && px < _page.Width && y >= 0 && y < _page.Height && _page.At(px, y) <= _page.LineLevel;
+        while (!Line(x) && gap++ < 0.6 * _s) x += direction;
+        if (!Line(x) || Down(x, y) > 0.3 * _s) return null;
+        while (Line(x + direction)) x += direction;
         return x;
     }
 }

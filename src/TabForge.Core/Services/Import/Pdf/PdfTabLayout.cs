@@ -31,7 +31,8 @@ internal sealed record PdfSystem(int Page, int Number, List<PdfUnit> Units, List
 /// <summary>A fret number read from the tab staff: string (0 = top line), fret, whether its glyph is not read for certain (an inferred code,
 /// an unsure picture glyph), and a dead (X) or ghost (bracketed) note. A note read from a notation staff with no tab has its MIDI
 /// <paramref name="Pitch"/> instead (its string is only its place in the chord; the fingering engine chooses string and fret) and may be tied in.</summary>
-internal readonly record struct PdfFret(double X, int String, int Fret, bool Unconfirmed, bool Dead = false, bool Ghost = false, int Pitch = 0, bool TiedIn = false);
+internal readonly record struct PdfFret(double X, int String, int Fret, bool Unconfirmed, bool Dead = false, bool Ghost = false, int Pitch = 0, bool TiedIn = false,
+    bool HopoFrom = false, bool HopoTo = false, int SlideTo = -1, bool SlideLegato = false, bool Bend = false, int Marks = 0);
 
 // Owns: finding staves (equally spaced long horizontal strokes), grouping them into systems, the bar lines of each system, and the fret
 //   numbers on a tab staff (Guitar Pro symbol-font digits, string by the nearest line, adjacent digits joined).

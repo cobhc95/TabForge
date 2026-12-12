@@ -72,10 +72,8 @@ public sealed partial class FxChainWindow
             if (_building || _midiSound.IsChecked == _track.MidiSound) return;
             Edit(() =>
             {
-                _track.MidiSound = _midiSound.IsChecked == true;
-                _track.MidiSoundAuto = false;
-                _track.MidiSoundManualOff = !_track.MidiSound;   // a manual untick is respected by the automatic switch
-                _track.MidiSoundManualOn = _track.MidiSound;     // and so is a manual tick: GM keeps playing beside the instrument
+                // A manual untick is respected by the automatic switch; a tick is an override only while an instrument plays (MixerGroups.SetGmByHand).
+                MixerGroups.SetGmByHand(_track, _midiSound.IsChecked == true);
             });
         };
         _autoGm.IsCheckedChanged += (_, _) =>

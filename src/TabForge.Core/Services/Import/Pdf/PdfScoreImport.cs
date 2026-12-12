@@ -266,6 +266,7 @@ internal static class PdfScoreImport
                     else bars[first + bar].RepeatEnd = true;
                 }
         }
+        Unchanged(bars);
         // A picture may leave the signature out or draw it unreadably (a lone "3", an outlined digit): the length most bars add up to gives
         // it, and only the song is flagged; with no such length the bars stay at 4/4 and the first bar is flagged.
         if (!signatureRead && bars.Count > 0 && set.Pages.Any(p => p.Raster is not null))
@@ -279,6 +280,27 @@ internal static class PdfScoreImport
             else review.Add(new PdfReviewItem(0, 1, bars[0].Page, bars[0].System, SignatureGuessed));
         }
         return bars;
+    }
+
+    /// <summary>A change of signature read in a picture (a stray "7" over a "4") that the bars after it do not bear out: when more of them,
+    /// up to the next change, add up to the signature before it than to the new one, the change is dropped.</summary>
+    private static void Unchanged(List<PdfBar> bars)
+    {
+        if (bars.Count == 0 || bars[0].Beats.Length == 0 || !bars.Any(b => b.Beats.Any(x => x is { Count: > 0 }))) return;
+        bool Fits(PdfBar bar, int slots) => bar.Beats.FirstOrDefault(b => b is { Count: > 0 } && b.All(x => x.Denominator > 0)) is { } beats
+            && PdfVoices.Lengths(beats).Any(l => Math.Abs(l - slots) < 1e-6);
+        for (var c = 1; c < bars.Count; c++)
+        {
+            var (old, now) = ((bars[c - 1].Numerator, bars[c - 1].Denominator), (bars[c].Numerator, bars[c].Denominator));
+            if (old == now) continue;
+            var end = c;
+            while (end < bars.Count && (bars[end].Numerator, bars[end].Denominator) == now) end++;
+            int oldSlots = TabForge.Services.Music.MusicTime.BarSlots(old.Item1, old.Item2), newSlots = TabForge.Services.Music.MusicTime.BarSlots(now.Item1, now.Item2);
+            var run = bars.Skip(c).Take(end - c).ToList();
+            if (run.Count(b => Fits(b, oldSlots)) <= run.Count(b => Fits(b, newSlots))) continue;
+            foreach (var bar in run) (bar.Numerator, bar.Denominator) = old;
+            c = end - 1;
+        }
     }
 
     /// <summary>The signature of the length (in sixteenths) that at least two bars and 40% of the bars whose values were all read add up to,
@@ -359,11 +381,17 @@ internal static class PdfScoreImport
             if (notation is not null) beats.AddRange(raster?.Rests(notation, x0, x1) ?? PdfRhythm.Rests(notation, x0, x1, notationZone, page));
             else if (rhythm is not null) beats.AddRange(raster!.Rests(rhythm, x0, x1));
             if (notation is not null) beats.AddRange(raster?.TiedOver(notation, x0, x1, beats) ?? PdfRhythm.TiedOver(notation, tabScale, x0, x1, notationZone, page, beats));
+            // A note column with no fret under it but a glyph the reader could not read there: its fret was missed, it is no tie.
+            if (raster is not null)
+                foreach (var beat in beats.Where(b => b.Tied && raster.UnknownIn(tab, b.X - 0.8 * sp, b.X + 0.8 * sp))) beat.Unread = true;
             beats.Sort((a, c) => a.X.CompareTo(c.X));
             var track = u + 1;
             HoldTies(beats, first + b > 0 ? bars[first + b - 1].Beats[u] : null, () => flag(track, b, TieGuessed));
             foreach (var accent in zone.Where(g => g.Code == PdfRhythm.Accent && g.X >= x0 && g.X < x1))
                 if (beats.Where(beat => !beat.IsRest).MinBy(beat => Math.Abs(beat.X - accent.X)) is { } near && Math.Abs(near.X - accent.X) <= 3 * tabScale) near.Accent = true;
+            if (raster is not null && notation is not null)
+                foreach (var ax in raster.Accents(notation).Where(x => x >= x0 && x < x1))
+                    if (beats.Where(beat => !beat.IsRest).MinBy(beat => Math.Abs(beat.X - ax)) is { } near && Math.Abs(near.X - ax) <= 0.8 * notation.Spacing) near.Accent = true;
             if (zone.Any(g => g.X >= x0 && g.X < x1 && !PdfRhythm.IsKnown(g.Code)) || unknown.Any(i => page.Glyphs[i].X >= x0 && page.Glyphs[i].X < x1)
                 || raster?.UnknownIn(tab, x0, x1) == true)
                 flag(track, b, UnknownSymbol);
@@ -374,6 +402,12 @@ internal static class PdfScoreImport
             if (raster is not null && beats.Count == 0) flag(track, b, NothingRead);
             if (page.Fills.Any(f => f.Curved && f.MinX >= x0 && f.MaxX < x1 && f.MinY >= tab.Bottom - 0.5 * sp && f.MaxY <= tab.Top + 0.5 * sp))
                 flag(track, b, LegatoSkipped);
+            foreach (var tap in raster?.Taps(tab) ?? new())
+                if (beats.Where(beat => !beat.IsRest).MinBy(beat => Math.Abs(beat.X - tap)) is { } near && Math.Abs(near.X - tap) <= 0.6 * sp) near.Tapping = true;
+            // A span's end tick stands just before the first note it does not cover.
+            foreach (var (from, to, ring) in raster?.Spans(tab) ?? new())
+                foreach (var beat in beats.Where(beat => beat.X >= from && beat.X <= to - 0.5 * sp && !beat.IsRest))
+                    if (ring) beat.LetRing = true; else beat.PalmMute = true;
             foreach (var (from, to, single) in palmMutes)
             {
                 var muted = beats.Where(beat => beat.X >= from && beat.X <= to && !beat.IsRest).ToList();
