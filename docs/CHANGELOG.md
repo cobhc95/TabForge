@@ -21,6 +21,8 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ### Fixed
 
+- New drum imports write rests before, between and after hits, including triplet passages. This reduces incomplete bars while preserving the detected notes and tempo. A gap too short to write safely still shows a warning. Existing songs are unchanged.
+
 - Guitar Pro files that were refused now open: .gpx files whose file table sends the reader round in circles (they hung the import), files with damaged headers or overlong header lines, .gp/.gpx scores with notes on strings or drums that do not exist (those notes are left out and the import notice says how many) and scores with leftover data after their end. A locked Guitar Pro 8 file says it is locked. Of 262 refused files in a test library, 163 now open and the other 99 say why they cannot.
 - Titles, names and lyrics in Guitar Pro 3–5 files written in other languages (Cyrillic, Greek, Chinese, Japanese, Korean and others) are decoded correctly instead of showing as garbled letters.
 - A track whose sound is a VST instrument loaded automatically no longer also plays its General MIDI sound underneath it.

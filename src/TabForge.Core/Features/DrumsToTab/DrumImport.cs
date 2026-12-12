@@ -209,5 +209,6 @@ public static class DrumImport
             var den = gap >= 16 ? 1 : gap >= 8 ? 2 : gap >= 4 ? 4 : gap >= 2 ? 8 : gap >= 1 ? 16 : gap >= 0.5 ? 32 : 64;
             cell.DurationDenominator = den;
         }
+        DrumRests.Complete(measure, slots);
     }
 }

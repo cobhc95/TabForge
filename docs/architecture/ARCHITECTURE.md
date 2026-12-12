@@ -9,7 +9,7 @@ Paths below start in `Source/src/TabForge.Core/` or `Source/src/TabForge.Avaloni
 | Choice buttons | Avalonia `Platform/AvaloniaStateStyles.cs` → `ChoiceClass` | Apply the class to a ToggleButton. Theme brushes and state priority live in `ChoiceFace`. See `ControlStatesTests`. |
 | Staff or tab clipped | Core `Score/ScoreCursorSight.cs` → `CombinedStaffLayout` | Avalonia `Platform/ScorePreviewView.Sight.cs` chooses the system. `.Reflow.cs` handles resizing. |
 | Wrong bar after seek or playback | `ScorePreviewView.cs` → `RevealBar` or `FollowPlayhead` | `ScorePlayheadFollower` applies Core `FollowScrollPolicy`. Check `ScorePreviewFirstSystemTests` and `ScoreCursorSightTests`. |
-| Drum import | Avalonia `Views/DrumsToTabWindow.cs` → Core `Features/DrumsToTab/DrumTranscriber.cs` | `DrumHitDetector` → `DrumGrid` → `DrumNotation`. Preview text lives in `DrumTranscriber.Preview.cs`. Only `DrumImport` edits the song. |
+| Drum import | Avalonia `Views/DrumsToTabWindow.cs` → Core `Features/DrumsToTab/DrumTranscriber.cs` | `DrumHitDetector` → `DrumGrid` → `DrumNotation`. Preview text lives in `DrumTranscriber.Preview.cs`. `DrumImport` edits the song. `DrumRests` fills gaps after duration prediction. Check `DrumRestTests` before changing the model. |
 | Picture import | Core `Services/Import/Pdf/Raster/RasterPageReader.cs` → `Measure`, `ReadSheet` | `.Frets.cs` handles fret glyphs. `RasterRhythm` reads durations. `.Write.cs` maps pixels into PDF coordinates and review items. |
 | Model fails to load | Search `SelfTests` for the model class | Check the feature layout against the training harness before inspecting generated data. |
 
