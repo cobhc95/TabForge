@@ -45,10 +45,6 @@ These figures apply to the test sheets. Scans, handwriting and unusual layouts v
 
 #### 🎸 Fretboard and score
 
-| 🎛️ Redesigned fretboard Legend |
-| --- |
-| <img src="media/screenshots/0.9.15/fretboard-legend.png" alt="Fretboard Legend with Now, Next, Upcoming, Scales, Modify and the Animate techniques switch" width="268"> |
-
 - **Animated strings** follow the pitch you hear. Bends push the string aside and ease back on release, vibrato adds a subtle shake, and tremolo bar dives move all the strings together.
 - **Legend** puts Scales and Modify side by side and adds **Animate techniques** without making the panel taller. Animation is on by default. The same switch is under **Fretboard settings → Strings**.
 - **Look-ahead** lines are off by default. Restore them under **Fretboard settings → Look-ahead → Show the line to the next note**.

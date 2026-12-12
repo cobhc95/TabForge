@@ -158,8 +158,6 @@ Strings in the track's own tuning. The sounding note glows, the next notes are o
 - **Scale finder:** the **Scales** button, right-click > *Find scale…* or Tools > Scale finder. It offers detected scales, scale families, a searchable list of every scale in all 12 keys, and a pick that sticks to the section and track.
 - **Techniques on the board:** the dot follows a slide to the fret it lands on, slide targets show in Next and Upcoming, whammy, feedback harmonic, pick slide and slide in/out have their own labels, and dead notes show as X.
 
-<img src="docs/media/screenshots/0.9.15/fretboard-legend.png" alt="The redesigned fretboard Legend with an Animate techniques switch" width="268">
-
 - **Fretboard Legend** puts Scales and Modify side by side with an **Animate techniques** switch just below. When the score pane is short, the combined notation and tab view centres the tablature. Scroll up for notation.
 - **Strings that move with the sound:** a bent string is pushed aside at the fret as far as its pitch rises, vibrato gives it a slight shake at the speed you hear, and a tremolo bar dive lets the strings sway gently until the bar comes back. On by default, with an Animate techniques switch in the fretboard's legend to turn it off.
 - Chords move as one shape, and hovering previews where a click would write. Right-click to show this track as a fretboard, keyboard or drum map; the default is in Settings > Fretboard & Keyboard.
