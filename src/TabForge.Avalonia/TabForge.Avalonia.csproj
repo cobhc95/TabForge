@@ -63,6 +63,8 @@
       <ResolvedFileToPublish Update="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)' == 'SoundTouch.Net' Or '%(ResolvedFileToPublish.Filename)' == 'tfvst3' Or '%(ResolvedFileToPublish.Filename)' == 'tfvst3-x86' Or '%(ResolvedFileToPublish.Filename)' == 'tfvst32' Or '%(ResolvedFileToPublish.Filename)' == 'tfvst64'">
         <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       </ResolvedFileToPublish>
+      <!-- ONNX Runtime's import libraries (.lib, ~22 MB) are for linking C++ code, never loaded by the app. -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.lib'" />
       <!-- The native Windows-PDB reader (2.3 MB) serves only debuggers reading full PDBs; this build's portable PDBs never need it at run time. -->
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)' == 'Microsoft.DiaSymReader.Native.amd64'" />
       <!-- Unused runtime debug/dump, standalone GC, and HTTP/3 binaries (~5.67 MB): not needed by the shipped app. -->

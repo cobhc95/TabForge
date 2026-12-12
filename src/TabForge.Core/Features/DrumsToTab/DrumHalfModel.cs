@@ -10,6 +10,8 @@ internal static partial class DrumHalfModel
 
     private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load(Packed, FeatureCount, 1));
 
+    public static bool IsAvailable => Net.Value is not null;
+
 
     /// <summary>The model's input for one grid (shared with the training tool): the song's mean beat vector.</summary>
     public static float[] Features(List<DrumHit> hits, List<double> beats)
@@ -17,7 +19,7 @@ internal static partial class DrumHalfModel
         var x = new float[FeatureCount];
         var vecs = DrumBeatModel.BeatVectors(hits, beats);
         if (vecs.Length == 0) return x;
-        foreach (var v in vecs) for (var k = 0; k < 18 && k < FeatureCount; k++) x[k] += v[k] / vecs.Length;
+        foreach (var v in vecs) for (var k = 0; k < DrumBeatModel.PerBeat && k < FeatureCount; k++) x[k] += v[k] / vecs.Length;
         return x;
     }
 

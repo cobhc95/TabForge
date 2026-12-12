@@ -139,7 +139,7 @@ internal static class GpifRepair
             {
                 foreach (var entry in zip.Entries)
                 {
-                    var copy = rebuilt.CreateEntry(entry.FullName, entry.FullName.EndsWith('/') ? CompressionLevel.NoCompression : CompressionLevel.Optimal);
+                    var copy = rebuilt.CreateEntry(entry.FullName, entry.FullName.EndsWith('/') ? CompressionLevel.NoCompression : CompressionLevel.Fastest);   // read back at once: speed over size
                     if (entry.FullName.EndsWith('/')) continue;
                     using var target = copy.Open();
                     if (ReferenceEquals(entry, scoreEntry)) target.Write(repairedScore);

@@ -9,7 +9,7 @@ public readonly record struct GridHit(int Bar, int Beat, int Step, int Division,
 public sealed record DrumTranscription(double Bpm, int BeatsPerBar, bool Steady, int Bars, IReadOnlyList<GridHit> Notes, IReadOnlyList<DrumHit> Hits,
     double FirstBarSeconds)
 {
-    /// <summary>Every bar in order: its beats (quarter notes), tempo and start time. Empty for an old-style result (then every bar is
+    /// <summary>Every bar in order: its beats (quarter notes), tempo and start time. Empty when too few hits were found (then every bar is
     /// <see cref="BeatsPerBar"/> beats at <see cref="Bpm"/>).</summary>
     public IReadOnlyList<DrumBar> BarMap { get; init; } = Array.Empty<DrumBar>();
 

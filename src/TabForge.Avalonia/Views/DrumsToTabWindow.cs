@@ -242,6 +242,7 @@ public sealed class DrumsToTabWindow : Window
     private void Failed(string file, Exception ex)
     {
         ShowDropZone();
+        TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, $"drums to tab: {ex.GetType().Name}: {ex.Message}");
         _lead.Text = $"Could not read {System.IO.Path.GetFileName(file)}: {ex.Message}";
     }
 

@@ -59,7 +59,9 @@ public static class DrumSeparator
         // No arena or pre-planned memory pattern either: they keep memory reserved between chunks. Peak about 2.3 GB.
         // ONNX Runtime's official build sends usage telemetry to Microsoft unless the app turns it off; TabForge sends nothing.
         OrtEnv.Instance().DisableTelemetryEvents();
-        using var options = new SessionOptions { GraphOptimizationLevel = GraphOptimizationLevel.ORT_DISABLE_ALL, EnableCpuMemArena = false, EnableMemoryPattern = false };
+        using var options = new SessionOptions { GraphOptimizationLevel = GraphOptimizationLevel.ORT_DISABLE_ALL, EnableCpuMemArena = false, EnableMemoryPattern = false,
+            IntraOpNumThreads = Math.Max(1, Environment.ProcessorCount - 1) };   // one core left for the window
+        options.AddSessionConfigEntry("session.intra_op.allow_spinning", "0");   // workers sleep between steps instead of spinning
         using var session = new InferenceSession(LoadModel(), options);
         var tables = Tables();
         var total = input.Length;

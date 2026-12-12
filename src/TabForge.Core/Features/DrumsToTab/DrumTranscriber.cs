@@ -61,6 +61,7 @@ public static class DrumTranscriber
         return new Result(found, recording.Seconds, recording.Peaks);
     }
 
+    // Weak: the separated drums live exactly as long as the window keeps its Recording, so no song stays in memory after it closes.
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Recording, float[]> Separated = new();
 
     /// <summary>Read then analyse in one call; a null <paramref name="fullSong"/> follows what the recording sounds like.</summary>

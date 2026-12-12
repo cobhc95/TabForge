@@ -145,6 +145,7 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 | `Source/src/TabForge.Core/Docking/` | Dock data and pane catalogue |
 | `Source/src/TabForge.Core/Documents/` | Song lifetime, edits, undo and per-document state |
 | `Source/src/TabForge.Core/Features/Band/` | Band rules and Preferences slot |
+| `Source/src/TabForge.Core/Features/DrumsToTab/` | Audio to drum tab: mix detection, drum separation (ONNX Runtime, Windows), hit finding, tempo, bars and note values with small built-in networks; the song edit (DrumImport) |
 | `Source/src/TabForge.Core/Features/Help/` | Help document model and search |
 | `Source/src/TabForge.Core/Features/KeyboardMode/` | Practice timing, judging, geometry and settings |
 | `Source/src/TabForge.Core/Features/KeyboardMode/Hands/` | Left/right hand assignment |
@@ -192,6 +193,7 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 | `Source/src/TabForge.Core/Services/Hotkeys/` | Command key catalogue and bindings |
 | `Source/src/TabForge.Core/Services/Import/` | File routes and format readers |
 | `Source/src/TabForge.Core/Services/Import/Pdf/` | Tab PDF reader (File > Import > PDF, in the import worker); shares the Import namespace |
+| `Source/src/TabForge.Core/Services/Import/Pdf/Raster/` | Picture pages: cleanup, staff finding and the reading networks (digits, heads, rhythm, techniques, legato, denoise) |
 | `Source/src/TabForge.Core/Services/Instruments/` | Sound banks, instruments and mappings |
 | `Source/src/TabForge.Core/Services/Log/` | Trace routing and logging |
 | `Source/src/TabForge.Core/Services/Media/` | Per-document media resolution, access and collection |
@@ -229,6 +231,13 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 - The control pipe is restricted to the current user. Shared memory and portable Wine/TCP transport are same-machine IPC. Shared blocks are fixed layouts. Windows named events and the portable signal paths have different wake-up rules.
 - Recording opens capture on demand, uses a preallocated queue, and writes audio off the callback. Write silence for queue loss to preserve timing. Offline rendering preserves deterministic summation order, compensates per-chain delay and cleans partial output when it fails or is cancelled.
 - Windows-specific sources are conditionally excluded from the portable target. Check both builds when moving platform files or changing global imports. Keep native provenance and [release procedures](../guides/RELEASING.md) in sync with the packages.
+
+## Built-in networks
+
+- Drums to tab and the PDF picture reader use small networks whose weights are generated C# files (`*.Weights.cs`, `*.Context.cs`, `*NetWeights.cs`): never edit them by hand. The drum ones are trained by the private harness `work/drum-eval` (TinyNet format: means, scales, then two dense layers, float32, base64), the PDF ones by `work/pdf-eval` (int8 with a magic and a scale). Both harnesses read Core internals through InternalsVisibleTo.
+- A network's input layout is defined once, in its own class (FeatureCount and the feature function); the harness calls that same code. A weights file for another layout loads as null and that stage falls back (the hit finder then finds nothing), so TestNetworksLoad fails the self-test on any mismatch. Retrain after any layout change.
+- Accuracy is measured only by the harnesses on rendered tabs (never in the app); choose a change by its validation sets, report sealed sets once.
+- Full-song drum separation ships HT-Demucs (`Models/drums-separator.onnx.br`, Brotli) on ONNX Runtime with telemetry off; TestDrumSeparatorLoads runs it from the published folder.
 
 ## Built-in self-tests
 

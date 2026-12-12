@@ -472,12 +472,14 @@ internal sealed partial class RasterRhythm
         return false;
     }
 
+    private static readonly Lazy<HeadNet?> HeadModel = new(HeadNet.Load);   // decoded once, not per staff
+
     /// <summary>Heads the trained net (HeadNet) proposes where the shape test found none, on a flattened page (a hand's staff; a printed page's
     /// heads all pass the shape test, and there the net's guesses at beam ends and flags only add notes): thinner patches of ink (a head drawn
     /// small, flat or broken by a line) that the net calls a filled head with 0.8 or more. A proposed head still needs its stem (ReadNotes).</summary>
     private IEnumerable<Head> Proposed(List<Head> found)
     {
-        if (!_page.Tracked || HeadNet.Load() is not { } net) yield break;
+        if (!_page.Tracked || HeadModel.Value is not { } net) yield break;
         foreach (var head in HeadPatches(0.45, 0.35))
         {
             if (found.Any(f => f.Left <= head.Right && head.Left <= f.Right && f.Top <= head.Bottom && head.Top <= f.Bottom)) continue;

@@ -29,6 +29,9 @@ internal static partial class DrumOnsetModel
     private static readonly Lazy<Net?> First = new(() => Load(Packed, DrumHitDetector.FeatureCount));
     private static readonly Lazy<Net?> Second = new(() => Load(ContextPacked, ContextCount));
 
+    /// <summary>Both networks match their feature layouts (false: every hit scores 0, so nothing would be found).</summary>
+    public static bool IsAvailable => First.Value is not null && Second.Value is not null;
+
     private static Net? Load(string packed, int f)
     {
         if (string.IsNullOrEmpty(packed)) return null;

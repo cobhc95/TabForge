@@ -122,23 +122,6 @@ internal static partial class DrumTempoNet
         return mean;
     }
 
-    /// <summary>What the octave model reads about beat <paramref name="period"/> from the tempo view: the whole-song gram per lane at that
-    /// tempo, at its double and at its half, and the network's average belief in it (0 for each when out of range or no network).</summary>
-    public const int OctaveInputs = 3 * (Lanes + 1) + 1;
-    public static float[] OctaveView(float[] song, float[]? mean, double period)
-    {
-        var x = new float[OctaveInputs];
-        var o = 0;
-        foreach (var f in new[] { 1.0, 2.0, 0.5 })
-        {
-            var b = (int)Math.Round(Bin(60 / period * f));
-            for (var l = 0; l <= Lanes; l++) x[o++] = b >= 0 && b < Bins ? song[l * Bins + b] : 0;
-        }
-        var c = (int)Math.Round(Bin(60 / period));
-        if (mean is not null && c >= 0 && c < Bins) x[o] = Math.Max(mean[c], Math.Max(c > 0 ? mean[c - 1] : 0, c + 1 < Bins ? mean[c + 1] : 0));
-        return x;
-    }
-
     internal const double SwitchCost = 6;
 
     /// <summary>The tempo map: runs of one tempo as (from second, beat period), the first from the start; null without a network.</summary>
