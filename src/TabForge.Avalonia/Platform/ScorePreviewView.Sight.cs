@@ -13,18 +13,17 @@ namespace TabForge.Avalonia.Platform;
 // Tests: TabForge.Avalonia.Tests.ScoreCursorSightTests.
 public sealed partial class ScorePreviewView
 {
-    private double? CompactTabOffset(int bar, double height)
+    private CombinedStaffLayout? CompactLayout(double height)
     {
-        if (_drawsInPanel || height <= 1 || _probe.Notation != TabForge.Models.NotationMode.TabAndStaff ||
-            _probe.Track is not { } track || bar < 0 || bar >= track.Measures.Count) return null;
-        if (FirstTabBottom - FirstStaffTop + 2 * FirstSystemLabelRoom <= height) return null;
-        return TabCentreOffset(_probe.Layout.GetLayout(track).Measure(bar).SystemIndex, height);
+        if (_drawsInPanel || _probe.Notation != TabForge.Models.NotationMode.TabAndStaff || _probe.Track is null) return null;
+        var layout = new CombinedStaffLayout(FirstStaffTop, _probe.TabTop(0) * Zoom, FirstTabBottom, _probe.SystemBandHeight * Zoom);
+        return layout.NeedsTabFocus(height, FirstSystemLabelRoom) ? layout : null;
     }
 
-    private double TabCentreOffset(int system, double height)
+    private double? CompactTabOffset(int bar, double height)
     {
-        var centre = (_probe.TabTop(0) * Zoom + FirstTabBottom) / 2 + system * _probe.SystemBandHeight * Zoom;
-        return Math.Max(0, centre - height / 2);
+        if (CompactLayout(height) is not { } layout || _probe.Track is not { } track || bar < 0 || bar >= track.Measures.Count) return null;
+        return layout.CentreTab(_probe.Layout.GetLayout(track).Measure(bar).SystemIndex, height);
     }
 
     /// <summary>Scrolls the viewer so the cursor's system (or, in the one-line view, its bar) is in view; runs on every cursor move.</summary>

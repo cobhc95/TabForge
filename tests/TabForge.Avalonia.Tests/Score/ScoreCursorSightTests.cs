@@ -17,6 +17,16 @@ namespace TabForge.Avalonia.Tests;
 // Tests: ScoreCursorSightTests (this file).
 public class ScoreCursorSightTests
 {
+    [Fact]
+    public void CombinedStaffKeepsBothWhenTheyFitAndCentresTabOnTheSameSystemOtherwise()
+    {
+        var layout = new CombinedStaffLayout(100, 220, 300, 260);
+        Assert.False(layout.NeedsTabFocus(232, 16));
+        Assert.True(layout.NeedsTabFocus(231, 16));
+        Assert.Equal(2, layout.NearestSystem(604, 232));
+        Assert.Equal(700, layout.CentreTab(2, 160));
+    }
+
     /// <summary>Right-arrow presses that move the cursor well down the demo score (bar 12 and beyond).</summary>
     private const int PressLimit = 800, TargetBar = 12;
 

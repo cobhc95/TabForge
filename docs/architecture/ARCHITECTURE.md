@@ -1,5 +1,17 @@
 # Architecture and source map
 
+## Quick lookup
+
+Paths below start in `src/TabForge.Core` or `src/TabForge.Avalonia`. Search the named symbol first. Default ripgrep searches omit generated network weights. Use `git ls-files '*Weights.cs' '*.Context.cs'` for the payload inventory.
+
+| Symptom | Start here | Next boundary |
+| --- | --- | --- |
+| Staff or tab clipped | Core `Score/ScoreCursorSight.cs` → `CombinedStaffLayout` | Avalonia `Platform/ScorePreviewView.Sight.cs` chooses the system. `.Reflow.cs` handles resizing. |
+| Wrong bar after seek or playback | `ScorePreviewView.cs` → `RevealBar` or `FollowPlayhead` | `ScorePlayheadFollower` applies Core `FollowScrollPolicy`. Check `ScorePreviewFirstSystemTests` and `ScoreCursorSightTests`. |
+| Drum import | Avalonia `Views/DrumsToTabWindow.cs` → Core `Features/DrumsToTab/DrumTranscriber.cs` | `DrumHitDetector` → `DrumGrid` → `DrumNotation`. Preview text lives in `DrumTranscriber.Preview.cs`. Only `DrumImport` edits the song. |
+| Picture import | Core `Services/Import/Pdf/Raster/RasterPageReader.cs` → `Measure`, `ReadSheet` | `.Frets.cs` handles fret glyphs. `RasterRhythm` reads durations. `.Write.cs` maps pixels into PDF coordinates and review items. |
+| Model fails to load | Search `SelfTests` for the model class | Check the feature layout against the training harness before inspecting generated data. |
+
 ## Layers and processes
 
 - **Audio.Contracts** owns engine and render IPC records, message limits and shared memory, plus the small kernel both processes run: the MIDI processor chain, the plug-in instance contract, plug-in file classification and the app folder layout. It references no TabForge project.

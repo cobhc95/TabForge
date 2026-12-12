@@ -104,11 +104,10 @@ public sealed partial class ScorePreviewView : Control
         if (_scrollViewer is not { } viewer) return;
         var previous = _lastPaneHeight;
         var height = _lastPaneHeight = viewer.Viewport.Height;
-        if (previous == height || _probe.Play.Active || CompactTabOffset(0, height) is null) return;
+        if (previous == height || _probe.Play.Active || CompactLayout(height) is not { } layout) return;
         // Keep the visible system when the mixer or fretboard takes space from the score.
-        var step = _probe.SystemBandHeight * Zoom;
-        var system = Math.Max(0, (int)Math.Round((viewer.Offset.Y + previous / 2 - (FirstStaffTop + FirstTabBottom) / 2) / step));
-        EnsurePageOrigin(viewer, new Vector(viewer.Offset.X, TabCentreOffset(system, height)));
+        var system = layout.NearestSystem(viewer.Offset.Y, previous);
+        EnsurePageOrigin(viewer, new Vector(viewer.Offset.X, layout.CentreTab(system, height)));
     }
 
     /// <summary>Asks for one reflow after the pass that raised it (one guard, one post, however many triggers arrive).</summary>

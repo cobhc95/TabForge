@@ -31,3 +31,16 @@ public static class ScoreCursorSight
     public static double? HorizontalOffset(double x, double viewportLeft, double viewportWidth) =>
         x < viewportLeft || x > viewportLeft + viewportWidth - OneLineEdgeMargin ? Math.Max(0, x) : null;
 }
+
+// All coordinates are zoomed DIPs. The first system defines the repeated score geometry.
+internal readonly record struct CombinedStaffLayout(double StaffTop, double TabTop, double TabBottom, double Step)
+{
+    public bool NeedsTabFocus(double height, double padding) =>
+        height > 1 && Step > 0 && TabBottom - StaffTop + 2 * padding > height;
+
+    public double CentreTab(int system, double height) =>
+        Math.Max(0, (TabTop + TabBottom - height) / 2 + system * Step);
+
+    public int NearestSystem(double offset, double height) =>
+        Math.Max(0, (int)Math.Round((offset + (height - StaffTop - TabBottom) / 2) / Step));
+}
