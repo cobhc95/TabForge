@@ -2,7 +2,7 @@
 
 ## Quick lookup
 
-Paths below start in `src/TabForge.Core` or `src/TabForge.Avalonia`. Search the named symbol first. Default ripgrep searches omit generated network weights. Use `git ls-files '*Weights.cs' '*.Context.cs'` for the payload inventory.
+Paths below start in `Source/src/TabForge.Core/` or `Source/src/TabForge.Avalonia/`. Search the named symbol first. Default ripgrep searches omit generated network weights. Use `git ls-files '*Weights.cs' '*.Context.cs'` for the payload inventory.
 
 | Symptom | Start here | Next boundary |
 | --- | --- | --- |
