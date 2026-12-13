@@ -48,6 +48,10 @@ public interface IDrawContext : IDrawHandles
     /// <summary>A rectangle, filled and/or outlined; <paramref name="radius"/> above 0 rounds its corners.</summary>
     void Rect(UiColor? fill, UiStroke? stroke, double x, double y, double width, double height, double radius = 0);
     void Line(UiStroke stroke, double x1, double y1, double x2, double y2);
+    void Polyline(UiStroke stroke, ReadOnlySpan<UiPoint> points)
+    {
+        for (var i = 0; i + 1 < points.Length; i++) Line(stroke, points[i].X, points[i].Y, points[i + 1].X, points[i + 1].Y);
+    }
     /// <summary>An ellipse with radii <paramref name="rx"/> and <paramref name="ry"/> around (<paramref name="cx"/>, <paramref name="cy"/>).</summary>
     void Ellipse(UiColor? fill, UiStroke? stroke, double cx, double cy, double rx, double ry);
     void Path(UiColor? fill, UiStroke? stroke, IUiPath path);

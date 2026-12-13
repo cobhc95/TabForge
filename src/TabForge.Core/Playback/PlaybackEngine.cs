@@ -93,6 +93,7 @@ public sealed partial class PlaybackEngine : IDisposable
     private double _lastLiveCompileMs;
     private PlaybackScheduleReuse? _scheduleReuse;
     private PendingPlaybackSeek? _pendingSeek;
+    private volatile bool _hasPendingSeek;
     private readonly PlaybackSeekRebuild _seekRebuild = new();
     private long _seekRequestId;
     private int _lateNotesDropped;   // note-ons the scheduler skipped as too late since the last start; written by the scheduler thread, read by any

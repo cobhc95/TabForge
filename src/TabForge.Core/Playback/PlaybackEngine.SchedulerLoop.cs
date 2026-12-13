@@ -264,7 +264,7 @@ public sealed partial class PlaybackEngine
             s.LastReportMs = s.Ms;
             ReportPosition(s.Report, s.Ms, s.Timeline, generation);
         }
-        Thread.Sleep((int)PositionIntervalMs);
+        _timer.Sleep(250);
     }
 
     private void StepRearm(ref SchedulerState s, int generation)

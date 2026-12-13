@@ -59,6 +59,7 @@ public sealed partial class PlaybackEngine : IDisposable, IPlaybackEngine
             {
                 _running = false;
                 _pendingSeek = null;
+                _hasPendingSeek = false;
                 return RebuildStep.Failed;
             }
             var built = request.Timeline!;
@@ -88,6 +89,7 @@ public sealed partial class PlaybackEngine : IDisposable, IPlaybackEngine
             ms = _paused ? _anchorMs : _anchorMs + _clock.Elapsed.TotalMilliseconds * _clockRate;
             seek = _pendingSeek;
             _pendingSeek = null;
+            _hasPendingSeek = false;
             if (seek is { } request)
             {
                 ms = request.TargetMs;

@@ -52,7 +52,6 @@ public sealed partial class TimelineView
         PlayheadPass = Math.Max(1, pass);
         var bodyNeedsRedraw = (ShowSectionBrackets && oldActive != newActive)
             || (PlayheadStyles.ShowsBarMarker(_playheadStyle) && barChanged)
-            || (_showBarNumbers && !_compact && barChanged)
             || ((oldBar < 0) != (bar < 0) && (ShowSectionBrackets || PlayheadStyles.ShowsBarMarker(_playheadStyle)));
         if (bodyNeedsRedraw) InvalidateVisual();
         if (passChanged) PlayheadLayer.Redraw();

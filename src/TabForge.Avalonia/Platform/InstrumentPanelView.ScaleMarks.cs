@@ -116,10 +116,10 @@ public sealed partial class InstrumentPanelView
     }
 
     /// <summary>The other styles put a small mark (or the note name or degree) near the bottom of each scale key, the root's stronger.</summary>
-    private void ScaleKeyMark(IDrawContext d, Func<string, UiColor> ink, int midi, UiRect key)
+    private void ScaleKeyMark(IDrawContext d, Func<string, UiColor> ink, int midi, UiRect key, bool ignoreLit = false)
     {
         var pitchClass = ((midi % 12) + 12) % 12;
-        if (!InScale(pitchClass) || IsLit(midi) || _look.ScaleStyle == ScaleHighlightStyles.CellTint) return;
+        if (!InScale(pitchClass) || (!ignoreLit && IsLit(midi)) || _look.ScaleStyle == ScaleHighlightStyles.CellTint) return;
         var radius = Math.Clamp(key.Width * KeyMarkWidthShare, KeyMarkMinRadius, KeyMarkMaxRadius);
         MarkScaleNote(d, ScaleInk(ink), ink("InstrumentBackground"), pitchClass, key.X + key.Width / 2, key.Bottom - KeyMarkLift, radius);
     }

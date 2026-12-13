@@ -64,14 +64,14 @@ public sealed partial class InstrumentPanelView
             DrawStaticLabels(d, ink, layout);
         }
         // Sounding strings vibrate for their note's duration (frame-driven phase; labels stay put), as far and as fast as the settings allow.
-        RememberDrawnWobble();
-        FretboardArtist.DrawStrings(scene, _wobble ??= StringWobble, _look.TechniqueMotion ? _motion ??= StringMotion : null);
+        RememberDrawnWobble(layout.Strings);
+        FretboardArtist.DrawStrings(scene, _wobble ??= CachedWobble, _look.TechniqueMotion ? _motion ??= CachedMotion : null);
         DrawBehindCapo(d, ink, layout, FretboardArtist.Wood(layout, scene.Bass));
         DrawCapo(d, ink, layout);
         FretboardArtist.DrawBrightness(scene, _look.BoardBrightness);
         DrawShadedCells(d, ink, layout);
         var noteInk = NoteInk(ink);
-        DrawLegend(d, noteInk, FretboardArtist.Frame(layout, scene.Bass, _look.Style));   // as tall as the whole neck, binding included
+        DrawCachedLegend(d, noteInk, FretboardArtist.Frame(layout, scene.Bass, _look.Style));   // as tall as the whole neck, binding included
         DrawScaleMarks(d, ink, layout, Math.Min(ScaleMarkMaxRadius, layout.StringGap * FretboardMarkerSizeRules.MaxRadiusShareOfGap));
         var radius = MarkerGeometry(PlaybackMarkerRole.Now, layout).Radius;
         if (_playbackShown)

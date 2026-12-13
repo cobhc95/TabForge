@@ -69,6 +69,7 @@ public sealed partial class PlaybackEngine : IDisposable
             _pendingLoopRefresh = null;
             _arrangementRefreshRequested = false;
             _pendingSeek = null;
+            _hasPendingSeek = false;
             _scheduleReuse = null;
             _seekRebuild.Cancel();
         }
@@ -125,6 +126,7 @@ public sealed partial class PlaybackEngine : IDisposable
                 _pendingArrangementRefresh is null && _pendingLoopRefresh is null)
             {
                 _pendingSeek = new PendingPlaybackSeek(targetBar, targetCell, targetMs, ++_seekRequestId);
+                _hasPendingSeek = true;
                 _anchorMs = targetMs;
                 _currentStreamMs = targetMs;
                 _sentThroughMs = targetMs;
@@ -159,6 +161,7 @@ public sealed partial class PlaybackEngine : IDisposable
             var requestId = ++_seekRequestId;
             var targetMs = PlaybackSeekRebuild.ProvisionalMs(_timeline, bar, cell, Volatile.Read(ref _currentStreamMs));
             _pendingSeek = new PendingPlaybackSeek(bar, cell, targetMs, requestId);
+            _hasPendingSeek = true;
             _anchorMs = targetMs;
             _currentStreamMs = targetMs;
             _sentThroughMs = targetMs;

@@ -116,17 +116,25 @@ public sealed partial class InstrumentPanelView
     // Below a quarter of a device pixel a string's move or blur change cannot be seen.
     private const double VisibleWobbleStepPx = 0.25;
 
-    private void RememberDrawnWobble()
+    private void RememberDrawnWobble(int strings)
     {
-        for (var i = 0; i < _drawnWobble.Length; i++) { _drawnWobble[i] = StringWobble(i); _drawnMotion[i] = StringMotion(i); }
+        var count = Math.Min(strings, _drawnWobble.Length);
+        for (var i = 0; i < count; i++) { _drawnWobble[i] = StringWobble(i); _drawnMotion[i] = StringMotion(i); }
         _drawnScale = FretboardScale() * (TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
     }
+
+    private (double Offset, int Fret, double Blur) CachedWobble(int stringIndex) =>
+        (uint)stringIndex < (uint)_drawnWobble.Length ? _drawnWobble[stringIndex] : default;
+
+    private (double Bend, double Sway) CachedMotion(int stringIndex) =>
+        (uint)stringIndex < (uint)_drawnMotion.Length ? _drawnMotion[stringIndex] : default;
 
     /// <summary>True when a string now differs visibly from its last drawing: another fret, a ring that starts or ends, or a quarter device pixel of offset or blur.</summary>
     private bool WobbleVisiblyChanged()
     {
         if (_kind != InstrumentPanelKind.Fretboard) return false;   // only the fretboard draws strings
-        for (var i = 0; i < _drawnWobble.Length; i++)
+        var count = Math.Min(_lastStrings, _drawnWobble.Length);
+        for (var i = 0; i < count; i++)
         {
             var now = StringWobble(i);
             var drawn = _drawnWobble[i];
@@ -139,7 +147,7 @@ public sealed partial class InstrumentPanelView
                 || Math.Abs(moved.Bend - movedDrawn.Bend) * gap >= VisibleWobbleStepPx || Math.Abs(moved.Sway - movedDrawn.Sway) * gap >= VisibleWobbleStepPx)
             {
                 // A hidden pane does not draw: this one repaint request stands for the drawing, so it is not asked again every frame.
-                if (!IsEffectivelyVisible) RememberDrawnWobble();
+                if (!IsEffectivelyVisible) RememberDrawnWobble(_lastStrings);
                 return true;
             }
         }

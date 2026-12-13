@@ -215,7 +215,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
         {
             ThrowIfDisposed();
             var performed = PerformedOf(_project());
-            return RepeatMap.FromPerformed(performed, PerformedSecAtScheduler(performed));
+            return RepeatMap.FromPerformed(performed, PerformedSecAtScheduler(performed), _performedPasses);
         }
     }
 
@@ -226,6 +226,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
     private SongProject? _performedSong;
     private int _performedRevision;
     private PerformedBar[]? _performed;
+    private int[]? _performedPasses;
 
     private PerformedBar[] PerformedOf(SongProject song)
     {
@@ -233,6 +234,7 @@ public sealed class AvaloniaPlaybackSession : IDisposable
         if (_performed is null || !ReferenceEquals(song, _performedSong) || revision != _performedRevision)
         {
             _performed = Services.Clips.SongExtent.Timing(song).Performed;
+            _performedPasses = RepeatMap.PrecomputePasses(_performed);
             _performedSong = song;
             _performedRevision = revision;
         }
@@ -240,7 +242,8 @@ public sealed class AvaloniaPlaybackSession : IDisposable
     }
 
     private double PerformedSecAtScheduler(PerformedBar[] performed) =>
-        TimelineSongClock.SongSecAt(performed, _transport.Timeline, SchedulerSec * 1000.0, _performedSeekSec);
+        _transport.Timeline is null ? TimelineSongClock.SongSecAt(performed, null, SchedulerSec * 1000.0, _performedSeekSec)
+        : SongMap().SongSecAt(SchedulerSec * 1000.0);
 
     public void SetLoop(bool loop)
     {
@@ -466,9 +469,10 @@ public sealed class AvaloniaPlaybackSession : IDisposable
         Anchor(true, sec);
     }
 
-    private TimelineSongClock.Mapping? _songMap;   // the playing timeline's mapping to performed seconds, rebuilt when the timeline or pass hint changes
+    private TimelineSongClock.Mapping? _songMap;   // the playing timeline's mapping to performed seconds, rebuilt when the timeline, song revision or pass hint changes
     private ScoreTimeline? _songMapTimeline;
     private double? _songMapHint;
+    private PerformedBar[]? _songMapPerformed;
 
     /// <summary>
     /// The engine's song position: the playhead's timeline milliseconds as performed song seconds (count-in held at the start, speed
@@ -479,11 +483,13 @@ public sealed class AvaloniaPlaybackSession : IDisposable
     private TimelineSongClock.Mapping SongMap()
     {
         var timeline = _transport.Timeline;
-        if (_songMap is null || !ReferenceEquals(timeline, _songMapTimeline) || _songMapHint != _performedSeekSec)
+        var performed = PerformedOf(_project());
+        if (_songMap is null || !ReferenceEquals(timeline, _songMapTimeline) || _songMapHint != _performedSeekSec || !ReferenceEquals(performed, _songMapPerformed))
         {
-            _songMap = new TimelineSongClock.Mapping(Services.Clips.SongExtent.Timing(_project()).Performed, timeline, _performedSeekSec);
+            _songMap = new TimelineSongClock.Mapping(performed, timeline, _performedSeekSec);
             _songMapTimeline = timeline;
             _songMapHint = _performedSeekSec;
+            _songMapPerformed = performed;
         }
         return _songMap;
     }

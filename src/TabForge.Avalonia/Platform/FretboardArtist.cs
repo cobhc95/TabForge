@@ -30,6 +30,14 @@ internal static class FretboardArtist
 
     /// <summary>How many straight pieces the bowed part of a vibrating string is drawn in.</summary>
     private const int BowSegments = 16;
+    private static readonly double[] BowSin = BuildBowSin();
+
+    private static double[] BuildBowSin()
+    {
+        var values = new double[BowSegments + 1];
+        for (var n = 0; n <= BowSegments; n++) values[n] = Math.Sin(Math.PI * n / BowSegments);
+        return values;
+    }
 
     /// <summary>The wood: the string span widened by the margin the outer strings sit in from the edges, as on a real neck.</summary>
     internal static UiRect Wood(in FretboardGeometryRules.Layout layout, bool bass)
@@ -368,17 +376,17 @@ internal static class FretboardArtist
             d.Line(stroke, x0, y0, bridge, y);
             return;
         }
+        Span<UiPoint> bow = stackalloc UiPoint[BowSegments + 1];
+        bow[0] = new UiPoint(x0, y0);
         for (var n = 1; n <= BowSegments; n++)
         {
             var t = (double)n / BowSegments;
             var x = anchor + (bridge - anchor) * t;
             if (grid > 0 && n < BowSegments) x = anchor + Math.Round((x - anchor) / grid) * grid;
-            var push = open ? shape.Bend * Math.Sin(Math.PI * t) : shape.Bend * (1 - t);
-            var nextY = y + push + offset * Math.Sin(Math.PI * t) + Sway(x);
-            d.Line(stroke, x0, y0, x, nextY);
-            x0 = x;
-            y0 = nextY;
+            var push = open ? shape.Bend * BowSin[n] : shape.Bend * (1 - t);
+            bow[n] = new UiPoint(x, y + push + offset * BowSin[n] + Sway(x));
         }
+        d.Polyline(stroke, bow);
     }
 
     /// <summary>The nut side stays still; the bridge side bows smoothly from the played fret to the board edge.</summary>
@@ -387,17 +395,15 @@ internal static class FretboardArtist
         if (offset == 0) { d.Line(stroke, left, y, right, y); return; }
         var end = leftHanded ? left : right;
         d.Line(stroke, leftHanded ? right : left, y, anchor, y);
-        var x0 = anchor;
-        var y0 = y;
+        Span<UiPoint> bow = stackalloc UiPoint[BowSegments + 1];
+        bow[0] = new UiPoint(anchor, y);
+        var span = end - anchor;
         for (var n = 1; n <= BowSegments; n++)
         {
-            var t = (double)n / BowSegments;
-            var x = anchor + (end - anchor) * t;
+            var x = anchor + span * n / BowSegments;
             if (grid > 0 && n < BowSegments) x = anchor + Math.Round((x - anchor) / grid) * grid;
-            var nextY = y + offset * Math.Sin(Math.PI * t);
-            d.Line(stroke, x0, y0, x, nextY);
-            x0 = x;
-            y0 = nextY;
+            bow[n] = new UiPoint(x, y + offset * BowSin[n]);
         }
+        d.Polyline(stroke, bow);
     }
 }

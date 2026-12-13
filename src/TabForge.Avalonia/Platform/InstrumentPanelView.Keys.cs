@@ -35,6 +35,7 @@ public sealed partial class InstrumentPanelView
             key = new KeyTravel { Down = down, Start = depth, Changed = now };
             t = 0;
         }
+        if (t >= 1 && !key.Down) key.Start = 0;
         if (t < 1 && !_keyFramePending)
         {
             _keyFramePending = true;
@@ -46,6 +47,9 @@ public sealed partial class InstrumentPanelView
         }
         return depth;
     }
+
+    private bool IsKeyTravelling(int midi, long now) =>
+        _travel is { } tr && (uint)midi < 128 && (tr[midi].Down || tr[midi].Start != 0);
 
     // Relative lighting overlays are shared across sizes, themes and all playback colours.
     private static class KeyLight
@@ -175,12 +179,12 @@ public sealed partial class InstrumentPanelView
         _maskUnavailable = false;
     }
 
-    private void DrawKey(IDrawContext d, Func<string, UiColor> ink, int midi, UiRect r, bool black, long now, TopLevel? host)
+    private void DrawKey(IDrawContext d, Func<string, UiColor> ink, int midi, UiRect r, bool black, long now, TopLevel? host, bool restOnly = false)
     {
-        var pressed = _pressedKey == midi || _flashKey == midi;
-        var down = pressed || (_playbackShown && AnyMidi(_playing.Now, midi));
-        var travel = Travel(midi, down, now, host);
-        var lit = pressed ? ink("InstrumentCurrent") : LitFill(midi, ink);
+        var pressed = !restOnly && (_pressedKey == midi || _flashKey == midi);
+        var down = !restOnly && (pressed || (_playbackShown && AnyMidi(_playing.Now, midi)));
+        var travel = restOnly ? 0 : Travel(midi, down, now, host);
+        var lit = restOnly ? (UiColor?)null : (pressed ? ink("InstrumentCurrent") : LitFill(midi, ink));
         var ebony = TabForge.Platform.Theme.ThemeColours.Blend(ink("KeyboardBlackKey"), new UiColor(0xFF, 0x14, 0x16, 0x1B), 0.72);
         var baseColour = black ? ebony : ink(_look.WhiteKeyKey);
         var fill = lit ?? ScaleKeyFill(midi, ink, baseColour);
@@ -214,9 +218,9 @@ public sealed partial class InstrumentPanelView
 
             if (travel > 0.01)
                 d.Rect(shadow.WithOpacity(.22 * travel), null, r.X, r.Y, r.Width, r.Height, radius);
-            if (lit is null && !_playbackShown && IsLit(midi))
+            if (!restOnly && lit is null && !_playbackShown && IsLit(midi))
                 d.Rect(null, new UiStroke(ink("InstrumentText").WithOpacity(.88), Math.Clamp(r.Width * .09, 1.3, 2.2)), r.X + 1.5, r.Y + 1.5, Math.Max(1, r.Width - 3), Math.Max(1, bodyHeight - 3), radius);
-            if (lit is null && KeyShade(midi, ink) is { } shade)
+            if (!restOnly && lit is null && KeyShade(midi, ink) is { } shade)
                 d.Rect(shade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
             return;
         }
@@ -246,9 +250,9 @@ public sealed partial class InstrumentPanelView
             d.Rect(shadow.WithOpacity(.34 * travel), null, r.X, r.Y, wall, topHeight);
             d.Rect(shadow.WithOpacity(.24 * travel), null, r.Right - wall, r.Y, wall, topHeight);
         }
-        if (lit is null && !_playbackShown && IsLit(midi))
+        if (!restOnly && lit is null && !_playbackShown && IsLit(midi))
             d.Rect(null, new UiStroke(ink("InstrumentText").WithOpacity(.88), Math.Clamp(r.Width * .08, 1.4, 2.4)), r.X + 1.5, r.Y + 1.5, Math.Max(1, r.Width - 3), Math.Max(1, topHeight - 3), radius);
-        if (lit is null && KeyShade(midi, ink) is { } whiteShade)
+        if (!restOnly && lit is null && KeyShade(midi, ink) is { } whiteShade)
             d.Rect(whiteShade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
     }
 
@@ -263,7 +267,7 @@ public sealed partial class InstrumentPanelView
         for (var midi = lowest; midi <= highest; midi++)
         {
             var white = KeyboardGeometryRules.IsWhite(midi);
-            var down = _pressedKey == midi || _flashKey == midi || (_playbackShown && AnyMidi(_playing.Now, midi));
+            var down = _pressedKey == midi || _flashKey == midi || (_playbackShown && _midiRole[midi] == MidiRoleNow);
             if (down)
             {
                 var r = white

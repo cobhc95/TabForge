@@ -344,7 +344,7 @@ public sealed partial class ScorePreviewView : Control
     protected override Size ArrangeOverride(Size finalSize)
     {
         _litLayer.Arrange(new Rect(finalSize));
-        _overlay.Arrange(new Rect(finalSize));
+        _overlay.Arrange(new Rect(0, 0, _overlay.StripHalfWidth * 2, finalSize.Height));
         return finalSize;
     }
 

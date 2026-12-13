@@ -81,7 +81,7 @@ public static class NoteTimeline
     /// </summary>
     public static bool AnyBoundaryBetween(NoteEvent[] notes, double fromMs, double toMs)
     {
-        if (notes.Length == 0) return true;   // unknown: force a repaint
+        if (notes.Length == 0) return false;   // an empty track has no note boundaries
         if (toMs < fromMs) (fromMs, toMs) = (toMs, fromMs);
         var index = FirstIndexAfter(notes, toMs) - 1;
         for (var i = index; i >= 0 && notes[i].OnsetMs > fromMs - 4000; i--)

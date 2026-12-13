@@ -78,6 +78,15 @@ public sealed class AvaloniaDrawContext : IDrawContext
     /// <summary>Draws a line.</summary>
     public void Line(UiStroke stroke, double x1, double y1, double x2, double y2) => Dc.DrawLine(Pen(stroke), new Point(x1, y1), new Point(x2, y2));
 
+    /// <summary>Draws connected line segments with one shared cached pen lookup.</summary>
+    public void Polyline(UiStroke stroke, ReadOnlySpan<UiPoint> points)
+    {
+        var pen = Pen(stroke);
+        var dc = Dc;
+        for (var i = 0; i + 1 < points.Length; i++)
+            dc.DrawLine(pen, new Point(points[i].X, points[i].Y), new Point(points[i + 1].X, points[i + 1].Y));
+    }
+
     /// <summary>Draws an ellipse.</summary>
     public void Ellipse(UiColor? fill, UiStroke? stroke, double cx, double cy, double rx, double ry) =>
         Dc.DrawEllipse(fill is { } f ? Brush(f) : null, stroke is { } s ? Pen(s) : null, new Point(cx, cy), rx, ry);

@@ -292,23 +292,46 @@ public sealed partial class InstrumentPanelView : Control
         return false;
     }
 
-    /// <summary>The fill of a key or pad that is lit, or null: the playing notes while playback shows them, else the score cursor's notes.</summary>
-    private UiColor? LitFill(int midi, Func<string, UiColor> ink)
+    private const byte MidiRoleNone = 0, MidiRoleNow = 1, MidiRoleNext = 2, MidiRoleUpcoming = 3, MidiRoleRecent = 4;
+    private readonly byte[] _midiRole = new byte[128];
+    private readonly int[] _midiUpcomingDepth = new int[128];
+    private readonly NoteEvent?[] _midiRecentNote = new NoteEvent?[128];
+
+    private void RebuildMidiLookup()
     {
-        if (!_playbackShown) return null;
-        if (AnyMidi(_playing.Now, midi) || AnyMidi(_playing.Released, midi)) return ink("InstrumentCurrent");
-        // Sounding notes only without the look-ahead (the drum map always, melodic views while preview notes are off):
-        // never the next/upcoming colours, whatever the lists still hold.
-        if (PreviewEnabled && _kind != InstrumentPanelKind.Drums)
-        {
-            if (AnyMidi(_playing.Next, midi)) return ink(_look.NextFollowUpcoming ? "InstrumentAccent" : "InstrumentNext");
-            for (var i = 0; i < _playing.Upcoming.Count; i++)
-                if (_playing.Upcoming[i].Midi == midi) return ink("InstrumentAccent").WithOpacity(UpcomingBrightness(_playing.UpcomingDepth[i]));
-        }
+        Array.Clear(_midiRole);
+        if (!_playbackShown) return;
         if (_look.PreviewPrevious)
             foreach (var n in _playing.Recent)
-                if (n.Midi == midi) return ink("InstrumentPast").WithOpacity(RecentBrightness(n));
-        return null;
+                if ((uint)n.Midi < 128) { _midiRole[n.Midi] = MidiRoleRecent; _midiRecentNote[n.Midi] = n; }
+        if (PreviewEnabled && _kind != InstrumentPanelKind.Drums)
+        {
+            for (var i = _playing.Upcoming.Count - 1; i >= 0; i--)
+            {
+                var m = _playing.Upcoming[i].Midi;
+                if ((uint)m < 128) { _midiRole[m] = MidiRoleUpcoming; _midiUpcomingDepth[m] = _playing.UpcomingDepth[i]; }
+            }
+            foreach (var n in _playing.Next)
+                if ((uint)n.Midi < 128) _midiRole[n.Midi] = MidiRoleNext;
+        }
+        foreach (var n in _playing.Released)
+            if ((uint)n.Midi < 128) _midiRole[n.Midi] = MidiRoleNow;
+        foreach (var n in _playing.Now)
+            if ((uint)n.Midi < 128) _midiRole[n.Midi] = MidiRoleNow;
+    }
+
+    /// <summary>The fill of a key or pad that is lit, or null: the playing notes while playback shows them, else null.</summary>
+    private UiColor? LitFill(int midi, Func<string, UiColor> ink)
+    {
+        if (!_playbackShown || (uint)midi >= 128) return null;
+        return _midiRole[midi] switch
+        {
+            MidiRoleNow => ink("InstrumentCurrent"),
+            MidiRoleNext => ink(_look.NextFollowUpcoming ? "InstrumentAccent" : "InstrumentNext"),
+            MidiRoleUpcoming => ink("InstrumentAccent").WithOpacity(UpcomingBrightness(_midiUpcomingDepth[midi])),
+            MidiRoleRecent when _midiRecentNote[midi] is { } recent => ink("InstrumentPast").WithOpacity(RecentBrightness(recent)),
+            _ => null,
+        };
     }
 
     private static bool AnyMidi(List<NoteEvent> notes, int midi)

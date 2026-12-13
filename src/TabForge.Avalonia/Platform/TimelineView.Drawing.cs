@@ -288,7 +288,7 @@ public sealed partial class TimelineView
         for (var bar = firstBar - firstBar % labelEvery; bar < endBar; bar += labelEvery)
         {
             var x = BarX(bar);
-            if (_showBarNumbers && (bar != PlayheadBar || _compact))
+            if (_showBarNumbers)
                 d.DrawText(d.Text((bar + 1).ToString(), Font, TimelinePlayheadMarks.BarNumberSize, ink("InstrumentLegible"), d.PixelsPerDip), x + 3, TimelinePlayheadMarks.BarNumberTop);
             d.Line(edge, Math.Round(x) + 0.5, RulerHeight - 6, Math.Round(x) + 0.5, RulerHeight - 0.5);
             d.Line(edge, Math.Round(x) + 0.5, RulerHeight + SectionHeight, Math.Round(x) + 0.5, Bounds.Height);

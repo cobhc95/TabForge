@@ -67,8 +67,10 @@ public sealed partial class PlaybackEngine : IDisposable
                     if (Preferences.MetronomeBoost) foreach (var layer in BoostLayers) if (layer != note) _output.SendMetronome(device, 0x99, layer, velocity);
                 }
                 var until = (beat + 1) * beatMs;
-                while (clock.Elapsed.TotalMilliseconds < until - 2) Thread.Sleep(1);
-                while (clock.Elapsed.TotalMilliseconds < until) { Thread.Sleep(1); Thread.Yield(); }   // the last stretch: yield instead of spinning, the next click follows on the beat
+                var bulkSleep = (int)Math.Floor(until - 2 - clock.Elapsed.TotalMilliseconds);
+                if (bulkSleep > 0 && IsGenerationCurrent(generation)) _timer.Sleep(bulkSleep);
+                while (clock.Elapsed.TotalMilliseconds < until - 2 && IsGenerationCurrent(generation)) Thread.Sleep(1);
+                while (clock.Elapsed.TotalMilliseconds < until && IsGenerationCurrent(generation)) { Thread.Sleep(1); Thread.Yield(); }   // the last stretch: yield instead of spinning, the next click follows on the beat
             }
         }
         finally
@@ -231,15 +233,11 @@ public sealed partial class PlaybackEngine : IDisposable
         _listeners.OnPosition?.Invoke(pos);
     }
 
-    private bool IsGenerationCurrent(int generation)
-    {
-        lock (_gate) return _running && generation == Volatile.Read(ref _generation);
-    }
+    private bool IsGenerationCurrent(int generation) =>
+        _running && generation == Volatile.Read(ref _generation);
 
-    private bool CanScheduleWork(int generation)
-    {
-        lock (_gate) return _running && generation == Volatile.Read(ref _generation) && _pendingSeek is null;
-    }
+    private bool CanScheduleWork(int generation) =>
+        _running && generation == Volatile.Read(ref _generation) && !_hasPendingSeek;
 
     private bool TryFinishGeneration(int generation)
     {

@@ -2,6 +2,7 @@
 //   with a translate transform, so a frame inside a bar only changes the transform; the page and the layer's own drawing are not repainted.
 // Does not own: the line's geometry (ScoreGeometryProbe.DrawPlayhead), the clock, the page drawing and the lit notes (ScorePreviewView, ScoreRenderer).
 // Tests: TabForge.Avalonia.Tests.PlayheadClockTests.
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -37,6 +38,9 @@ internal sealed class ScorePlayheadOverlay : Decorator
     /// <summary>The playing line's top end, where its round dot sits (view coordinates), or null while nothing plays.</summary>
     internal Point? DotCentre => _probe.Play.PlayheadLine(_probe) is var (x, top, _) ? new Point(x * _zoom(), top * _zoom()) : null;
 
+    /// <summary>Half-width of the narrow vertical strip containing the playhead line and top dot.</summary>
+    internal double StripHalfWidth => Math.Ceiling((_probe.PlayheadDotRadius + _probe.Appearance.PlayheadThickness) * _zoom()) + 2;
+
     /// <summary>Moves the line to the playhead; redraws only when its height, zoom, thickness or theme changed.</summary>
     public void Place()
     {
@@ -50,13 +54,14 @@ internal sealed class ScorePlayheadOverlay : Decorator
         var light = _probe.Light;
         var colour = _probe.Appearance.PlaybackColor;
         var thickness = _probe.Appearance.PlayheadThickness;
+        var half = StripHalfWidth;
+        if (Math.Abs(Bounds.Width - half * 2) > 0.5) (Parent as Control)?.InvalidateArrange();
         IsVisible = true;
         LineX = x * zoom;
-        _move.X = LineX - _drawn.X * zoom;
+        _move.X = LineX - half;
         if (_drawn.Top == top && _drawn.Bottom == bottom && _drawn.Zoom == zoom && _drawn.Thickness == thickness && _drawn.Light == light && _drawn.Colour == colour) return;
-        // The layer is drawn at the x of this moment and moved from there, so a redraw also resets the transform.
+        // The layer draws its line centered at StripHalfWidth inside this narrow strip, so moving _move.X never invalidates the whole page.
         _drawn = (top, bottom, zoom, thickness, light, x, colour);
-        _move.X = 0;
         Child!.InvalidateVisual();
     }
 
@@ -64,10 +69,9 @@ internal sealed class ScorePlayheadOverlay : Decorator
     {
         RedrawCount++;
         if (_probe.Play.PlayheadLine(_probe) is not var (nowX, _, _)) return;
-        using var zoomed = context.PushTransform(Matrix.CreateScale(_zoom(), _zoom()));
-        // The probe draws at the playhead of this instant; the transform is relative to the x recorded when the layer was last placed, so the
-        // line is drawn there, however long the render took to arrive.
-        using var anchored = context.PushTransform(Matrix.CreateTranslation(_drawn.X - nowX, 0));
+        var zoom = _zoom();
+        using var zoomed = context.PushTransform(Matrix.CreateScale(zoom, zoom));
+        using var anchored = context.PushTransform(Matrix.CreateTranslation(StripHalfWidth / zoom - nowX, 0));
         _probe.DrawPlayhead(_draw.Use(context));
     }
 

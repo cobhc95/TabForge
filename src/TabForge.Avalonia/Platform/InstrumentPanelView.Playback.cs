@@ -51,6 +51,7 @@ public sealed partial class InstrumentPanelView
             if (!_playbackShown) return;
             _playbackShown = false;
             _playing.Clear();
+            Array.Clear(_midiRole);
             _movement = new();
             _vibratePhaseMs = -1;
             InvalidateVisual();
@@ -92,6 +93,7 @@ public sealed partial class InstrumentPanelView
         (_playing, _scratch) = (_scratch, _playing);
         _movement = MovementOf(_playing);
         _playbackShown = true;
+        RebuildMidiLookup();
         _lastFadeRepaintMs = nowMs;
         _cachedNotes = notes;
         _cachedFillMs = nowMs;

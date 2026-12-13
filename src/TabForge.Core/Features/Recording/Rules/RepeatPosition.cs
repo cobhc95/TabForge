@@ -43,7 +43,23 @@ public static class RepeatMap
     /// (same probe as <see cref="Services.Timeline.AudioClipTimelineRules.BarAtSeconds"/>) plus the pass, the 1-based
     /// occurrence of that bar up to the found position. Times outside the song clamp to the first/last bar.
     /// </summary>
-    public static RepeatPosition FromPerformed(PerformedBar[]? performed, double seconds)
+    /// <summary>Precomputes the 1-based pass number at each index of <paramref name="performed"/> so per-frame lookups run in O(log N).</summary>
+    public static int[]? PrecomputePasses(PerformedBar[]? performed)
+    {
+        if (performed is null || performed.Length == 0) return null;
+        var passes = new int[performed.Length];
+        var counts = new Dictionary<int, int>();
+        for (var i = 0; i < performed.Length; i++)
+        {
+            var bar = performed[i].Bar;
+            counts.TryGetValue(bar, out var c);
+            passes[i] = ++c;
+            counts[bar] = c;
+        }
+        return passes;
+    }
+
+    public static RepeatPosition FromPerformed(PerformedBar[]? performed, double seconds, int[]? precomputedPasses = null)
     {
         if (performed is null || performed.Length == 0) return new RepeatPosition(0, 0, 1);
         var ms = Math.Max(0, seconds) * MillisecondsPerSecond;
@@ -54,8 +70,10 @@ public static class RepeatMap
         var length = bar.EndMs - bar.StartMs;
         var fraction = length > 0 ? (ms - bar.StartMs) / length : 0;
         var pass = 0;
-        for (var k = 0; k <= index; k++)
-            if (performed[k].Bar == bar.Bar) pass++;
+        if (precomputedPasses is not null && (uint)index < (uint)precomputedPasses.Length)
+            pass = precomputedPasses[index];
+        else
+            for (var k = 0; k <= index; k++) if (performed[k].Bar == bar.Bar) pass++;
         return new RepeatPosition(bar.Bar, Math.Clamp(fraction, 0, 1), Math.Max(1, pass));
     }
 

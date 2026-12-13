@@ -57,13 +57,17 @@ public sealed partial class RoutedMidiOutput : IMidiOutput, IPlaybackMidiRouting
     /// Channel → engine slot (-1 = Windows MIDI). <paramref name="engineInUse"/>: the song has engine audio (clips,
     /// input or plug-ins), so Windows MIDI is held back by the engine latency to stay in time with it.
     /// </summary>
+    private volatile bool _hasEngineRoute;
+
     public void SetRoutes(int[] routes, bool engineInUse = false)
     {
         _engineInUse = engineInUse;
         if (routes.Length != 16) throw new ArgumentException("16 channels expected.", nameof(routes));
         var previous = _routes;
+        var hasEngine = Array.Exists(routes, r => r >= 0);
+        _hasEngineRoute = hasEngine;
         _routes = (int[])routes.Clone();
-        if (!routes.Any(r => r >= 0)) PanicOwnSlots(previous); // let plug-in notes end cleanly
+        if (!hasEngine) PanicOwnSlots(previous); // let plug-in notes end cleanly
     }
 
     /// <summary>All notes off on this document's engine slots only: other open documents playing at the same time keep sounding.</summary>
@@ -87,7 +91,7 @@ public sealed partial class RoutedMidiOutput : IMidiOutput, IPlaybackMidiRouting
             var running = _engine.IsRunning;
             var engineMs = running ? _engine.LatencyTicks * 1000.0 / Stopwatch.Frequency : 0;
             if (running && _engine.Mixer.PlayAllThroughEngine) return engineMs;
-            var engineInvolved = running && (_engineInUse || _routes.Any(r => r >= 0));
+            var engineInvolved = running && (_engineInUse || _hasEngineRoute);
             return engineInvolved ? Math.Max(engineMs, WindowsMidiLatencyMs) : WindowsMidiLatencyMs;
         }
     }
@@ -157,8 +161,7 @@ public sealed partial class RoutedMidiOutput : IMidiOutput, IPlaybackMidiRouting
 
     private void SendWindows(int deviceId, int status, int data1, int data2)
     {
-        var routes = _routes;
-        var delay = _engine.IsRunning && (_engineInUse || routes.Any(r => r >= 0)) ? _engine.LatencyTicks - WindowsMidiTicks : 0;
+        var delay = _engine.IsRunning && (_engineInUse || _hasEngineRoute) ? _engine.LatencyTicks - WindowsMidiTicks : 0;
         if (delay <= 0) { _inner.Send(deviceId, status, data1, data2); return; }
         (_delay ??= new DelayLine(_inner)).Push(Stopwatch.GetTimestamp() + delay, deviceId, status, data1, data2);
     }
