@@ -35,9 +35,9 @@ All commands under **File → Import** and **File → Export** have editable def
 | Export Guitar Pro | Ctrl+Alt+G |
 | Export GP3, GP4 or GP5 | Ctrl+Alt+3, 4 or 5 respectively |
 
-### 📖 Reading small sheet music
+### 📖 PDF & small-picture notation recognition
 
-A new local neural network helps distinguish noteheads from other marks in small pictures of sheet music. The importer also follows faint barlines between piano staves. Check the result against the page before playing it back. Entire staves can still be missed, and pitches, rhythms and tempo can be wrong.
+A new local neural network helps distinguish noteheads from other marks in PDFs and small pictures of sheet music, alongside improved faint barline tracking and piano hand alignment across staves. Check the result against the page before playing it back. Entire staves can still be missed, and pitches, rhythms and tempo can be wrong.
 
 ## 0.9.15
 
