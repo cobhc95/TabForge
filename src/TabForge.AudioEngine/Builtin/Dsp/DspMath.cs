@@ -19,6 +19,16 @@ public static class DspMath
 
     /// <summary>The "keep" factor of a one-pole follower with time constant <paramref name="ms"/> (63 % of the way there in that time): y = target + keep * (y - target).</summary>
     public static double Keep(double ms, double sampleRate) => ms <= 0 ? 0 : Math.Exp(-1000.0 / (ms * sampleRate));
+
+    public static void PassThrough(float[] inLeft, float[] inRight, float[] outLeft, float[] outRight, int frames)
+    {
+        if (!ReferenceEquals(inLeft, outLeft)) inLeft.AsSpan(0, frames).CopyTo(outLeft);
+        if (!ReferenceEquals(inRight, outRight)) inRight.AsSpan(0, frames).CopyTo(outRight);
+    }
+
+    public static bool IsSilent(float[] left, float[] right, int frames) =>
+        left.AsSpan(0, frames).IndexOfAnyExcept(0f) < 0
+        && right.AsSpan(0, frames).IndexOfAnyExcept(0f) < 0;
 }
 
 /// <summary>A value that glides to its target with a one-pole time constant; <see cref="Advance"/> moves it a whole block at once.</summary>

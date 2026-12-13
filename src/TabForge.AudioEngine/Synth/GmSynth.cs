@@ -128,6 +128,9 @@ public sealed class GmSynth : IPluginInstance
     private readonly int[] _bend = Enumerable.Repeat(-1, 16).ToArray();
     private static int[,] NewCc() { var a = new int[16, 128]; for (var i = 0; i < 16; i++) for (var j = 0; j < 128; j++) a[i, j] = -1; return a; }
 
+    private int _silentBlocks;
+    private const int SilentBlocksToSleep = 16;
+
     public void Process(float[][] input, float[][] output, int frames, ReadOnlySpan<BlockMidi> midi, in TransportInfo transport)
     {
         // No bank loading, synth construction or channel-state arrays in the callback, even on a live bank switch.
@@ -136,12 +139,20 @@ public sealed class GmSynth : IPluginInstance
             try { _synth?.NoteOffAll(true); } catch (Exception) { }   // swallow: best-effort note-off on the replaced synth
             _synth = prepared.Synth;
             _bankVersion = prepared.Version;
+            _silentBlocks = 0;
             ReplayChannelState();
         }
         var synth = _synth;
         if (synth is null) return;
         var left = output[0].AsSpan(0, frames);
         var right = output[1].AsSpan(0, frames);
+        if (midi.IsEmpty && _silentBlocks >= SilentBlocksToSleep)
+        {
+            left.Clear();
+            right.Clear();
+            return;
+        }
+        if (!midi.IsEmpty) _silentBlocks = 0;
         var at = 0;
         foreach (var e in midi)
         {
@@ -155,6 +166,17 @@ public sealed class GmSynth : IPluginInstance
             if (command is >= 0x80 and <= 0xE0) synth.ProcessMidiMessage(e.Status & 0x0F, command, e.Data1, e.Data2);
         }
         if (at < frames) synth.Render(left[at..], right[at..]);
+        if (midi.IsEmpty && IsSpanZero(left) && IsSpanZero(right))
+        {
+            if (_silentBlocks < SilentBlocksToSleep) _silentBlocks++;
+        }
+        else _silentBlocks = 0;
+    }
+
+    private static bool IsSpanZero(ReadOnlySpan<float> span)
+    {
+        for (var i = 0; i < span.Length; i++) if (span[i] != 0f) return false;
+        return true;
     }
 
     public byte[]? GetState() => null;

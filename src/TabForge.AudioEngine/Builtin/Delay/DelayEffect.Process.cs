@@ -13,7 +13,7 @@ public sealed partial class DelayEffect
     private const double MaxSeconds = 4, TimeGlideMs = 60, MixGlideMs = 20, PingPongGlideMs = 30, FeedbackGlideMs = 20, CutGlideMs = 20, MinDelaySamples = 3, SilentRepeat = 0.001;
     private const int SubBlock = 32, MaxRepeats = 60, GuardSamples = 8;
     private float[] _left = [], _right = [];
-    private int _write, _delayWhole;
+    private int _write, _delayWhole, _quietSamples;
     private Smoothed _time, _mix, _pingPong, _feedback, _lowHz, _highHz;
     private BiquadCoef _highPass = BiquadCoef.Identity, _lowPass = BiquadCoef.Identity;
     private BiquadState _highPassLeft, _highPassRight, _lowPassLeft, _lowPassRight;
@@ -25,6 +25,7 @@ public sealed partial class DelayEffect
         _left = new float[size];
         _right = new float[size];
         _write = 0;
+        _quietSamples = size;
         _time = new Smoothed(0, TimeGlideMs, SampleRate);
         _mix = new Smoothed(0, MixGlideMs, SampleRate);
         _pingPong = new Smoothed(0, PingPongGlideMs, SampleRate);
@@ -75,6 +76,15 @@ public sealed partial class DelayEffect
             _highPass = BiquadCoef.HighPass(SampleRate, _lowHz.Value, BiquadCoef.Butterworth);
             _lowPass = BiquadCoef.LowPass(SampleRate, _highHz.Value, BiquadCoef.Butterworth);
             _primed = true;
+        }
+        var silent = DspMath.IsSilent(inLeft, inRight, frames);
+        if (!silent) _quietSamples = 0;
+        else _quietSamples = Math.Min(_quietSamples + frames, _left.Length);
+        if ((bypass && _mix.Settled && _mix.Value <= 0 && _quietSamples >= _left.Length)
+            || (silent && _quietSamples >= _left.Length && _time.Settled && _mix.Settled && _pingPong.Settled && _feedback.Settled && _lowHz.Settled && _highHz.Settled))
+        {
+            DspMath.PassThrough(inLeft, inRight, outLeft, outRight, frames);
+            return;
         }
         for (var done = 0; done < frames;)
         {

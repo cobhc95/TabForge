@@ -30,6 +30,16 @@ public sealed partial class GateEffect
         var holdSamples = (int)(Value(HoldIndex) * SampleRate / 1000);
         var fall = DspMath.Keep(FollowerFallMs, SampleRate);
         _wet.Target = On(BypassIndex) ? 0 : 1;
+        if ((On(BypassIndex) && _wet.Settled && _wet.Value <= 0)
+            || (DspMath.IsSilent(inLeft, inRight, frames) && !_open && _follower == 0 && _wet.Settled && Math.Abs(_gain - floor) < 1e-7))
+        {
+            DspMath.PassThrough(inLeft, inRight, outLeft, outRight, frames);
+            var idleFall = Math.Exp(-1000.0 * frames / (MeterFallMs * SampleRate));
+            _levelMeter = MeterFloorDb + (_levelMeter - MeterFloorDb) * idleFall;
+            SetReadout(OpenIndex, _open ? 1 : 0);
+            SetReadout(LevelIndex, Math.Clamp(_levelMeter, MeterFloorDb, MeterCeilingDb));
+            return;
+        }
         double blockPeak = 0;
         var anyOpen = _open;
         for (var i = 0; i < frames; i++)

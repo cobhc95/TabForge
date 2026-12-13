@@ -27,6 +27,17 @@ public sealed partial class CompressorEffect
         double attack = DspMath.Keep(Value(AttackIndex), SampleRate), release = DspMath.Keep(Value(ReleaseIndex), SampleRate);
         _makeup.Target = On(AutoMakeupIndex) ? Math.Min(MaxMakeup, CompressorCurve.ReductionDb(0, threshold, ratio, knee)) : Value(MakeupIndex);
         _wet.Target = On(BypassIndex) ? 0 : 1;
+        if ((On(BypassIndex) && _wet.Settled && _wet.Value <= 0)
+            || (DspMath.IsSilent(inLeft, inRight, frames) && _reduction == 0 && _wet.Settled && _makeup.Settled))
+        {
+            DspMath.PassThrough(inLeft, inRight, outLeft, outRight, frames);
+            var idleFall = Math.Exp(-1000.0 * frames / (MeterFallMs * SampleRate));
+            _gainReductionMeter *= idleFall;
+            _levelMeter = MeterFloorDb + (_levelMeter - MeterFloorDb) * idleFall;
+            SetReadout(GainReductionIndex, Math.Min(MaxReduction, _gainReductionMeter));
+            SetReadout(InputLevelIndex, Math.Clamp(_levelMeter, MeterFloorDb, MeterCeilingDb));
+            return;
+        }
         double blockPeak = 0, blockReduction = 0;
         for (var i = 0; i < frames; i++)
         {

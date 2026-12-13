@@ -13,6 +13,7 @@ public sealed partial class EqEffect
     private EqBand[] _bands = [];
     private EqCut _low = null!, _high = null!;
     private Smoothed _output, _wet;
+    private int _quietSamples;
 
     private void InitialiseDsp()
     {
@@ -23,6 +24,7 @@ public sealed partial class EqEffect
         _high = new EqCut(true, rate, Descriptors[HighCutFreqIndex].Default);
         _output = new Smoothed(1, GainGlideMs, rate);
         _wet = new Smoothed(1, BypassFadeMs, rate);
+        _quietSamples = 8192;
     }
 
     private void Aim()
@@ -41,6 +43,15 @@ public sealed partial class EqEffect
     protected override void ProcessStereo(float[] inLeft, float[] inRight, float[] outLeft, float[] outRight, int frames)
     {
         Aim();
+        var silent = DspMath.IsSilent(inLeft, inRight, frames);
+        if (!silent) _quietSamples = 0;
+        else _quietSamples = Math.Min(_quietSamples + frames, 8192);
+        if ((On(BypassIndex) && _wet.Settled && _wet.Value <= 0)
+            || (silent && _quietSamples >= 8192 && _output.Settled && _wet.Settled))
+        {
+            DspMath.PassThrough(inLeft, inRight, outLeft, outRight, frames);
+            return;
+        }
         for (var done = 0; done < frames;)
         {
             var n = Math.Min(SubBlock, frames - done);

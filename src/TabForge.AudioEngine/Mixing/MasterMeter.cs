@@ -22,6 +22,9 @@ public sealed class MasterMeter
     private int _windowAt, _windowFilled, _inBlock, _clips;
     private double _blockSumL, _blockSumR, _rmsSquareL, _rmsSquareR, _windowSum;
     private float _lufs = SharedBlock.SilentLufs;
+    private int _cachedFrames = -1;
+    private double _cachedKeep;
+    private bool _silentPublished;
 
     public MasterMeter(int sampleRate, SharedBlock? shared = null)
     {
@@ -49,6 +52,21 @@ public sealed class MasterMeter
     /// <summary>Measures the first <paramref name="frames"/> samples of <paramref name="left"/> and <paramref name="right"/> (before the output level), then publishes.</summary>
     public void Process(float[] left, float[] right, int frames)
     {
+        var any = false;
+        for (var i = 0; i < frames; i++) if (left[i] != 0f || right[i] != 0f) { any = true; break; }
+        if (!any && _rmsSquareL < 1e-24 && _rmsSquareR < 1e-24 && _windowSum < 1e-24)
+        {
+            PeakLeft = 0; PeakRight = 0;
+            if (!_silentPublished && _shared is { } sh)
+            {
+                sh.RaiseMasterPeaks(0, 0);
+                sh.SetMasterLevels(0, 0, SharedBlock.SilentLufs);
+                sh.SetMasterClipCount(_clips);
+                _silentPublished = true;
+            }
+            return;
+        }
+        _silentPublished = false;
         float peakL = 0, peakR = 0;
         double sumL = 0, sumR = 0;
         var clips = 0;
@@ -69,7 +87,8 @@ public sealed class MasterMeter
         _clips += clips;
         if (frames > 0)
         {
-            var keep = Math.Pow(1 - _rmsCoefficientPerFrame, frames);   // the block's mean square joins the 300 ms average as if frame by frame
+            if (_cachedFrames != frames) { _cachedKeep = Math.Pow(1 - _rmsCoefficientPerFrame, frames); _cachedFrames = frames; }
+            var keep = _cachedKeep;   // the block's mean square joins the 300 ms average as if frame by frame
             _rmsSquareL = _rmsSquareL * keep + sumL / frames * (1 - keep);
             _rmsSquareR = _rmsSquareR * keep + sumR / frames * (1 - keep);
         }

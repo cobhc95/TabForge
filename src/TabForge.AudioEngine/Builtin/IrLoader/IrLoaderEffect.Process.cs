@@ -16,6 +16,7 @@ public sealed partial class IrLoaderEffect
     private int _fade = FadeFrames;
     private float _mix = -1, _gain = 1;
     private double _cpu;
+    private long _quietSamples = 1L << 50;
     private readonly float[] _wetL = new float[Scratch], _wetR = new float[Scratch], _oldL = new float[Scratch], _oldR = new float[Scratch];
 
     protected override void ProcessStereo(float[] inLeft, float[] inRight, float[] outLeft, float[] outRight, int frames)
@@ -30,6 +31,22 @@ public sealed partial class IrLoaderEffect
         var targetMix = On(Bypass) ? 0f : (float)(Value(Mix) / 100);
         var targetGain = (float)Math.Pow(10, Value(Gain) / 20);
         if (_mix < 0) { _mix = targetMix; _gain = targetGain; }
+        var silent = TabForge.AudioEngine.Builtin.Dsp.DspMath.IsSilent(inLeft, inRight, frames);
+        if (!silent) _quietSamples = 0;
+        else _quietSamples = Math.Min(_quietSamples + frames, 1L << 50);
+        if ((targetMix <= 0f && _mix <= 1e-6f && _fade >= FadeFrames)
+            || (silent && _quietSamples >= Math.Max(_active.Length, _old.Length) + FadeFrames + 512
+                && Math.Abs(_mix - targetMix) < 1e-6f && Math.Abs(_gain - targetGain) < 1e-6f && _fade >= FadeFrames))
+        {
+            _mix = targetMix;
+            _gain = targetGain;
+            _fade = FadeFrames;
+            _old = IrKernel.Empty;
+            TabForge.AudioEngine.Builtin.Dsp.DspMath.PassThrough(inLeft, inRight, outLeft, outRight, frames);
+            _cpu += (0.0 - _cpu) * 0.05;
+            SetReadout(Cpu, _cpu);
+            return;
+        }
         for (var done = 0; done < frames;)
         {
             var n = Math.Min(Scratch, frames - done);

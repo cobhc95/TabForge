@@ -1,4 +1,5 @@
 using TabForge.Audio.Contracts.Midi;
+using TabForge.AudioEngine.Builtin.Dsp;
 
 namespace TabForge.AudioEngine.Mixing;
 
@@ -198,6 +199,7 @@ public sealed partial class TrackChain : IDisposable
     }
     private float _peak, _inputPeak, _prePeakL, _prePeakR, _postPeakL, _postPeakR, _rmsL, _rmsR;
     private int _preClips, _postClips;
+    private bool _metersSettled = true;
 
     public int Slot => _slot;
     public IReadOnlyList<IPluginInstance> Plugins { get; }
@@ -422,12 +424,37 @@ public sealed partial class TrackChain : IDisposable
         float gl = 1, gr = 1;
         if (!IsBus)
         {
-            var level = Silent ? 0f : _volume * _volume * (_midiSynth is null || !_synthOn ? 1f : 1.6129f); // (127/100)²
-            var angle = _pan * MathF.PI / 2;
-            gl = level * MathF.Cos(angle) * 1.4142135f;
-            gr = level * MathF.Sin(angle) * 1.4142135f;
+            if (Silent)
+            {
+                gl = 0;
+                gr = 0;
+            }
+            else
+            {
+                var level = _volume * _volume * (_midiSynth is null || !_synthOn ? 1f : 1.6129f); // (127/100)²
+                var angle = _pan * MathF.PI / 2;
+                gl = level * MathF.Cos(angle) * 1.4142135f;
+                gr = level * MathF.Sin(angle) * 1.4142135f;
+            }
         }
         var l = _a[0]; var r = _a[1];
+        if (DspMath.IsSilent(l, r, frames))
+        {
+            if (arm < 0 && _inputPeak != 0) { _inputPeak = 0; shared.SetInputPeak(_slot, 0); }
+            if (_metersSettled) return;
+            _peak = _peak < 1e-6f ? 0f : _peak * 0.9f;
+            _prePeakL = _prePeakL < 1e-6f ? 0f : _prePeakL * 0.9f;
+            _prePeakR = _prePeakR < 1e-6f ? 0f : _prePeakR * 0.9f;
+            _postPeakL = _postPeakL < 1e-6f ? 0f : _postPeakL * 0.9f;
+            _postPeakR = _postPeakR < 1e-6f ? 0f : _postPeakR * 0.9f;
+            _rmsL = _rmsL < 1e-6f ? 0f : MathF.Sqrt(_rmsL * _rmsL * 0.9f);
+            _rmsR = _rmsR < 1e-6f ? 0f : MathF.Sqrt(_rmsR * _rmsR * 0.9f);
+            shared.SetPeak(_slot, _peak);
+            shared.SetTrackLevels(_slot, _prePeakL, _prePeakR, _postPeakL, _postPeakR, _rmsL, _rmsR, _preClips, _postClips);
+            _metersSettled = _peak == 0f && _prePeakL == 0f && _prePeakR == 0f && _postPeakL == 0f && _postPeakR == 0f && _rmsL == 0f && _rmsR == 0f;
+            return;
+        }
+        _metersSettled = false;
         var postL = PostL; var postR = PostR;
         var peak = 0f;
         float prePeakL = 0, prePeakR = 0, postPeakL = 0, postPeakR = 0, squareL = 0, squareR = 0;

@@ -17,7 +17,7 @@ public sealed partial class LimiterEffect
     private SlidingMinimum _minimum = new(1);
     private Smoothed _inputGain, _active;
     private double _sum, _release = 1, _sustain, _reductionMeter, _levelMeter;
-    private int _delayAt, _averageAt;
+    private int _delayAt, _averageAt, _quietSamples;
 
     private void InitialiseDsp()
     {
@@ -33,6 +33,7 @@ public sealed partial class LimiterEffect
         _inputGain = new Smoothed(1, GainGlideMs, SampleRate);
         _active = new Smoothed(1, BypassFadeMs, SampleRate);
         (_delayAt, _averageAt, _release, _sustain, _reductionMeter, _levelMeter) = (0, 0, 1, 0, 0, MeterFloorDb);
+        _quietSamples = _lookAhead + _average.Length + TruePeakDetector.Delay;
         SetReadout(LatencyIndex, _lookAhead);
     }
 
@@ -42,6 +43,20 @@ public sealed partial class LimiterEffect
         var ceiling = DspMath.DbToLin(Value(CeilingIndex) - MarginDb);   // aims a little under the ceiling: the 4x detector can miss a fraction of a dB between its points
         _inputGain.Target = bypass ? 1 : DspMath.DbToLin(Value(InputGainIndex));
         _active.Target = bypass ? 0 : 1;
+        var silent = DspMath.IsSilent(inLeft, inRight, frames);
+        if (!silent) _quietSamples = 0;
+        else _quietSamples = Math.Min(_quietSamples + frames, _lookAhead + _average.Length + TruePeakDetector.Delay);
+        if ((bypass && _active.Settled && _active.Value <= 0 && _inputGain.Settled && _quietSamples >= _lookAhead + _average.Length)
+            || (silent && _quietSamples >= _lookAhead + _average.Length + TruePeakDetector.Delay && _inputGain.Settled && _active.Settled && _release >= 0.999999))
+        {
+            DspMath.PassThrough(inLeft, inRight, outLeft, outRight, frames);
+            var idleFall = Math.Exp(-1000.0 * frames / (MeterFallMs * SampleRate));
+            _reductionMeter *= idleFall;
+            _levelMeter = MeterFloorDb + (_levelMeter - MeterFloorDb) * idleFall;
+            SetReadout(GainReductionIndex, Math.Min(MaxReduction, _reductionMeter));
+            SetReadout(OutputLevelIndex, Math.Clamp(_levelMeter, MeterFloorDb, MeterCeilingDb));
+            return;
+        }
         var auto = On(AutoReleaseIndex);
         var fixedRelease = 1 - DspMath.Keep(Value(ReleaseIndex), SampleRate);
         var sustainStep = 1 - DspMath.Keep(SustainMs, SampleRate);

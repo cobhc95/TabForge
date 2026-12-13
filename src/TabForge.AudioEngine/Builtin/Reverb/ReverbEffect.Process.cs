@@ -21,6 +21,7 @@ public sealed partial class ReverbEffect
     private BiquadCoef _highPass = BiquadCoef.Identity, _lowPass = BiquadCoef.Identity;
     private BiquadState _hpL, _hpR, _lpL, _lpR;
     private bool _primed;
+    private long _quietSamples;
 
     private void InitialiseReverbDsp()
     {
@@ -34,6 +35,7 @@ public sealed partial class ReverbEffect
         _width = new Smoothed(50, GlideMs, SampleRate);
         (_hpL, _hpR, _lpL, _lpR) = (default, default, default, default);
         _primed = false;
+        _quietSamples = 1L << 50;
     }
 
     public override int TailSamples => Volatile.Read(ref _tailSamples);
@@ -54,6 +56,18 @@ public sealed partial class ReverbEffect
             _highPass = BiquadCoef.HighPass(SampleRate, _lowHz.Value, BiquadCoef.Butterworth);
             _lowPass = BiquadCoef.LowPass(SampleRate, _highHz.Value, BiquadCoef.Butterworth);
             _primed = true;
+        }
+
+        var silent = DspMath.IsSilent(inLeft, inRight, frames);
+        if (!silent) _quietSamples = 0;
+        else _quietSamples = Math.Min(_quietSamples + frames, 1L << 50);
+
+        if ((bypass && _mix.Settled && _mix.Value <= 0)
+            || (silent && _quietSamples >= PredelayCapacity + (long)Math.Max(0, TailSamples) + (long)Math.Ceiling(SampleRate * 0.2)
+                && _size.Settled && _predelay.Settled && _mix.Settled && _lowHz.Settled && _highHz.Settled && _width.Settled))
+        {
+            DspMath.PassThrough(inLeft, inRight, outLeft, outRight, frames);
+            return;
         }
 
         var convL = Volatile.Read(ref _convL);
