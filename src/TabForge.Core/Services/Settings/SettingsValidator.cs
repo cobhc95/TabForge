@@ -301,6 +301,8 @@ public static class SettingsValidator
         (value.FretboardWood, value.FretboardBinding, value.FretboardInlayShape, value.FretboardInlayMaterial, value.FretboardCapoLook, value.FretboardStringLook) =
             (look.Wood, look.Binding, look.InlayShape, look.InlayMaterial, look.CapoLook, look.StringLook);
         value.FretboardVibration = FretboardStyles.Pick(FretboardStyles.VibrationLevels, value.FretboardVibration, "Mild");
+        value.FretboardGlowIntensity = Math.Clamp(value.FretboardGlowIntensity, 0, 100);
+        value.FretboardGlowRadius = Math.Clamp(value.FretboardGlowRadius, 110, 250);
         value.FretboardVibrationSpeed = FretboardStyles.Pick(FretboardStyles.VibrationSpeeds, value.FretboardVibrationSpeed, "Normal");
         value.InstrumentView = InstrumentViews.All.FirstOrDefault(v => string.Equals(v, value.InstrumentView, StringComparison.OrdinalIgnoreCase)) ?? InstrumentViews.MatchInstrument;
         if (!InstrumentViews.KeyboardSizes.Contains(value.KeyboardKeys)) value.KeyboardKeys = 88;

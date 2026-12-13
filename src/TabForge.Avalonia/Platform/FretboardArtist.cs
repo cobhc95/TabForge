@@ -203,7 +203,10 @@ internal static class FretboardArtist
             d.Line(new UiStroke(s.Ink("FretboardStringCastSoft"), wire * 2.1), x + wire * 1.05, wood.Y, x + wire * 1.05, wood.Bottom);
             d.Line(new UiStroke(s.Ink("FretboardFretShadow"), wire * 0.8), x + wire * 0.75, wood.Y, x + wire * 0.75, wood.Bottom);
             d.Line(new UiStroke(s.Ink("FretboardWireBody"), wire), x, wood.Y, x, wood.Bottom);
-            d.Line(new UiStroke(s.Ink("FretboardWireHighlight"), Math.Max(0.5, wire * 0.22)), x - wire * 0.22, wood.Y, x - wire * 0.22, wood.Bottom);
+            d.Line(new UiStroke(s.Ink("FretboardWireHighlight"), Math.Max(0.5, wire * 0.32)), x - wire * 0.15, wood.Y, x - wire * 0.15, wood.Bottom);
+            var edge = new UiStroke(s.Ink("FretboardWireHighlight"), wire * .62);
+            d.Line(edge, x, wood.Y + .5, x, wood.Y + wire);
+            d.Line(edge, x, wood.Bottom - wire, x, wood.Bottom - .5);
             d.Line(new UiStroke(s.Ink("FretboardWireShade"), Math.Max(0.7, wire * 0.25)), x + wire * 0.34, wood.Y, x + wire * 0.34, wood.Bottom);
         }
     }
@@ -271,7 +274,7 @@ internal static class FretboardArtist
             var w = FretboardRealRules.StringWidthPx(i, l.Strings, l.StringGap, s.Bass);
             var wound = FretboardRealRules.IsWound(i, l.Strings, s.Bass);
             var body = wound ? woundBody : plain;
-            var drop = w * 0.65 + 0.9;
+            var drop = w * 0.72 + 1.05;
             if (shape.Still)
             {
                 d.Line(new UiStroke(castSoft, w * 2.3, RoundCaps: true), start + 1, y + drop, wood.Right, y + drop);
@@ -289,12 +292,12 @@ internal static class FretboardArtist
             if (wound)
             {
                 StringRun(d, new UiStroke(shade, w * 0.44), shape, start, wood.Right, y + w * 0.28, anchor, offset, l.LeftHanded);
-                StringRun(d, new UiStroke(glint, Math.Max(0.45, w * 0.22)), shape, start, wood.Right, y - w * 0.24, anchor, offset, l.LeftHanded);
+                StringRun(d, new UiStroke(glint, Math.Max(0.6, w * 0.29)), shape, start, wood.Right, y - w * 0.24, anchor, offset, l.LeftHanded);
                 // A pen's dash lengths count in stroke widths; a bowed run breaks at whole coils, so the coils stay in step along it.
                 var pitch = FretboardRealRules.WindingPitchPx(w);
                 StringRun(d, new UiStroke(winding, w, Dash: pitch * WindingLineShare / w, Gap: pitch * (1 - WindingLineShare) / w), shape, start, wood.Right, y, anchor, offset, l.LeftHanded, pitch);
             }
-            else StringRun(d, new UiStroke(glint, Math.Max(0.45, w * 0.22)), shape, start, wood.Right, y - w * 0.26, anchor, offset, l.LeftHanded);
+            else StringRun(d, new UiStroke(glint, Math.Max(0.56, w * 0.32)), shape, start, wood.Right, y - w * 0.26, anchor, offset, l.LeftHanded);
         }
     }
 
@@ -359,7 +362,12 @@ internal static class FretboardArtist
                 y0 = nextY;
             }
         }
-        // The bridge side: back from the finger to the bridge, carrying the ring's bow and the sway.
+        // A held bend is straight on both sides once the pluck decays.
+        if (!open && shape.Sway == 0 && offset == 0)
+        {
+            d.Line(stroke, x0, y0, bridge, y);
+            return;
+        }
         for (var n = 1; n <= BowSegments; n++)
         {
             var t = (double)n / BowSegments;

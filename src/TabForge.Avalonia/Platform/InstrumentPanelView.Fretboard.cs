@@ -191,7 +191,7 @@ public sealed partial class InstrumentPanelView
             var fret = NowFret(i);
             var g = MarkerGeometry(PlaybackMarkerRole.Now, layout);
             if (n.Dead) MarkDead(d, ink, layout, n.StringIndex, fret, g.Radius);
-            else FretboardPlaybackMarkers.DrawNow(d, ink, layout, n.StringIndex, fret, LabelOf(n.StringIndex, fret), g, NumberSize(PlaybackMarkerRole.Now, g), _look.RingDots);
+            else FretboardPlaybackMarkers.DrawNow(d, ink, layout, n.StringIndex, fret, LabelOf(n.StringIndex, fret), g, NumberSize(PlaybackMarkerRole.Now, g), _look.RingDots, _look.GlowIntensity, _look.GlowRadius);
             if (_look.TechniqueTags) FretboardPlaybackMarkers.DrawTag(d, ink, layout, n, fret, g, _look.FretNumberScale, ink("InstrumentCurrent"));
         }
         foreach (var n in _playing.Released)

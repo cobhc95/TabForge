@@ -29,9 +29,6 @@ internal static class FretboardPlaybackMarkers
     public const double NextNumberSize = 12;
     public const double RecentNumberSize = 11;
     public const double UpcomingNumberSize = 10;
-    /// <summary>The halo of a sounding note: its radius plus this grow, at this opacity of the current colour.</summary>
-    public const double HaloGrow = 4;
-    public const double HaloOpacity = 0.20;
     /// <summary>A released sounding note at a rest: a hollow ring in the past colour at this width and opacity.</summary>
     public const double ReleasedRingWidth = 1.4;
     public const double ReleasedRingOpacity = 0.7;
@@ -92,11 +89,16 @@ internal static class FretboardPlaybackMarkers
 
     /// <summary>The sounding note: a tight halo, a solid marker with a background outline.</summary>
     internal static void DrawNow(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout,
-        int stringIndex, int fret, string label, Geometry g, double numberSize, bool ring = false)
+        int stringIndex, int fret, string label, Geometry g, double numberSize, bool ring = false, double glow = .2, double radius = 1.8)
     {
         if (PositionOf(layout, stringIndex, fret) is not { } at) return;
         var colour = ink(IsLight(ink) ? "FretNow" : "InstrumentCurrent");
-        d.Ellipse(colour.WithOpacity(HaloOpacity), null, at.X, at.Y, g.Radius + HaloGrow, g.Radius + HaloGrow);
+        // Five concentric washes share the marker colour and need no blur surface.
+        for (var i = 5; glow > 0 && i > 0; i--)
+        {
+            var size = g.Radius * (1 + (radius - 1) * i / 5);
+            d.Ellipse(colour.WithOpacity(glow * (6 - i) / 15), null, at.X, at.Y, size, size);
+        }
         if (ring) { DrawRing(d, ink, at, label, colour, g, numberSize, bold: true); return; }
         d.Ellipse(colour, new UiStroke(Ring(ink, IsLight(ink), ink("InstrumentBackground")), NowOutlineWidth), at.X, at.Y, g.Radius, g.Radius);
         DrawNumber(d, ink, at, label, colour, numberSize, bold: true);

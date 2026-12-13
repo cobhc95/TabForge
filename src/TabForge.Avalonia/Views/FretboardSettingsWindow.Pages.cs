@@ -94,6 +94,10 @@ public sealed partial class FretboardSettingsWindow
                 Switch(place, "FretboardLockSize", "Lock fretboard size", ap.LockInstrumentSize, v => ap.LockInstrumentSize = v, description: "Prevent automatic resizing of the fretboard panel.", last: true);
                 break;
             case 3:
+                var glow = Card("Playing notes");
+                Switch(glow, "FretboardGlow", "Playing note glow", ed.FretboardGlow, v => ed.FretboardGlow = v);
+                Slide(glow, "Glow intensity", "FretboardGlowIntensity", 0, 100, 5, e => e.FretboardGlowIntensity, v => ed.FretboardGlowIntensity = v, "%");
+                Slide(glow, "Glow radius", "FretboardGlowRadius", 110, 250, 10, e => e.FretboardGlowRadius, v => ed.FretboardGlowRadius = v, "%", description: "Relative to the note marker radius.", last: true);
                 var strings = Card("Strings");
                 Chips(strings, "String finish", "FretboardStringLook", FretboardStyles.StringLooks, () => ed.FretboardStringLook, v => ed.FretboardStringLook = v, description: "Visual metal finish of the strings.");
                 Chips(strings, "String vibration", "FretboardVibration", FretboardStyles.VibrationLevels, () => ed.FretboardVibration, v => ed.FretboardVibration = v, description: "Intensity of string vibration during playback.");
@@ -290,7 +294,8 @@ public sealed partial class FretboardSettingsWindow
                     d.FretUpcomingColour, d.FretDotStyle, d.FretLegendMinimised, d.FretboardTechniqueTags); break;
             case 2: (ed.FretboardFrets, ed.LeftHanded, ed.FretStringSpacing, ap.FretboardPosition, ap.FretboardAtBottom, ap.LockInstrumentSize) =
                     (d.FretboardFrets, d.LeftHanded, d.FretStringSpacing, da.FretboardPosition, da.FretboardAtBottom, da.LockInstrumentSize); break;
-            case 3: (ed.FretboardStringLook, ed.FretboardCapoLook, ed.FretboardVibration, ed.FretboardVibrationSpeed, ed.FretboardStringNumbers, ed.FretboardTechniqueMotion) =
+            case 3: (ed.FretboardGlow, ed.FretboardGlowIntensity, ed.FretboardGlowRadius) = (d.FretboardGlow, d.FretboardGlowIntensity, d.FretboardGlowRadius);
+                (ed.FretboardStringLook, ed.FretboardCapoLook, ed.FretboardVibration, ed.FretboardVibrationSpeed, ed.FretboardStringNumbers, ed.FretboardTechniqueMotion) =
                     (d.FretboardStringLook, d.FretboardCapoLook, d.FretboardVibration, d.FretboardVibrationSpeed, d.FretboardStringNumbers, d.FretboardTechniqueMotion); break;
             default: (ed.ScaleHighlightStyle, ed.ScaleHighlightColour, ed.ScaleHighlightCustomColour, ed.ScaleHighlightOpacity, ed.ScaleEmphasiseRoot, ed.ScaleDimOutside, ed.ScaleOnlyInView) =
                     (d.ScaleHighlightStyle, d.ScaleHighlightColour, d.ScaleHighlightCustomColour, d.ScaleHighlightOpacity, d.ScaleEmphasiseRoot, d.ScaleDimOutside, d.ScaleOnlyInView); break;

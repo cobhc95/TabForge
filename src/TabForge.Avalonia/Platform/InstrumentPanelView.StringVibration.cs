@@ -67,7 +67,9 @@ public sealed partial class InstrumentPanelView
         var elapsed = (_playbackNowMs - note.OnsetMs) + _vibratePhaseMs;
         if (elapsed < 0 || elapsed > note.DurationMs || _look.VibrationPeak <= 0) return 0;
         var curveMs = elapsed * _look.VibrationRate;
-        return FretboardStringRing.Motion(curveMs, _look.VibrationPeak);
+        var muted = note.PalmMuted || note.Technique == TechniqueTag.PalmMute;
+        var damping = muted ? Math.Max(0, 1 - curveMs / 140) : 1;
+        return FretboardStringRing.Motion(curveMs, _look.VibrationPeak) * damping;
     }
 
     /// <summary>The string's blur for a sounding note, from the note's own length and whether it is palm-muted (either spelling, whatever its tag shows).</summary>

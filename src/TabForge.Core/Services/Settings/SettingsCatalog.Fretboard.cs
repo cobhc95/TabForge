@@ -62,6 +62,12 @@ public static partial class SettingsCatalog
                 FretboardStyles.VibrationLevels, "How far a sounding string swings. Mild by default; Off keeps every string still.", "fretboard string vibration shake swing off mild medium strong"),
             Choice(Fretboard, "Appearance","fretboard.vibrationspeed", "String vibration speed", v => ed.FretboardVibrationSpeed = v, () => ed.FretboardVibrationSpeed,
                 FretboardStyles.VibrationSpeeds, "How quickly a sounding string swings.", "fretboard string vibration speed slow normal fast"),
+            Bool(Fretboard, "Appearance", "fretboard.glow", "Playing note glow", v => ed.FretboardGlow = v, () => ed.FretboardGlow,
+                "Show a soft light around sounding notes.", "fretboard glow halo"),
+            Int(Fretboard, "Appearance", "fretboard.glowintensity", "Glow intensity", v => ed.FretboardGlowIntensity = v, () => ed.FretboardGlowIntensity,
+                0, 100, "Brightness of the light around playing notes.", "fretboard glow intensity", unit: "%", step: 5),
+            Int(Fretboard, "Appearance", "fretboard.glowradius", "Glow radius", v => ed.FretboardGlowRadius = v, () => ed.FretboardGlowRadius,
+                110, 250, "Radius relative to the note marker.", "fretboard glow radius", unit: "%", step: 10),
             Bool(Fretboard, "Appearance","fretboard.techniquemotion", "Animate bends, vibrato and the tremolo bar", v => ed.FretboardTechniqueMotion = v, () => ed.FretboardTechniqueMotion,
                 "While a song plays, a bent string is pushed aside at the fret as far as its pitch rises, vibrato gives it a slight shake at the speed you hear, "
                 + "and a tremolo bar dive lets every string sway gently until the bar comes back. On by default; the Animate techniques switch"
