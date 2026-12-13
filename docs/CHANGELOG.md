@@ -15,7 +15,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 - **Notation to TAB spacing:** Added an adjustable gap under **Settings → Score & Notation → Spacing and size** (default **50%**, range **10%–140%**).
 - **GM layering & VSTi:** Kept manual GM layering choices local to each song, reconciled VST availability after load, and skipped plug-in transpose scratch buffers on plain MIDI chains.
-- **UI performance:** Reused piano shading masks and fretboard drawing resources across resize, reused shaped labels in built-in FX graphs, and skipped empty score mark sorting.
+- **UI, scheduler & DSP performance:** Cached the static 88-key keybed and Legend card into bitmaps while keeping full refresh-rate animations, scoped score playhead bounds to `16×700`, removed redundant score lit retention and bar-boundary timeline redraws, batched vibrating fretboard strings with a sine LUT, fixed empty `NoteTimeline.AnyBoundaryBetween` false positives, precomputed repeat passes, locked-free scheduler seek checks, and added idle/settled-bypass SIMD fast paths across `MasterMeter`, `GmSynth`, `TrackChain`, and all 7 built-in effects (Keyboard playback CPU **−85.7%**, 6-FX silent/bypass CPU **−76% to −88%**).
 
 ### ⌨️ File menu shortcuts
 
