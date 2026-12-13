@@ -214,6 +214,8 @@ public sealed partial class InstrumentPanelView
 
             if (travel > 0.01)
                 d.Rect(shadow.WithOpacity(.22 * travel), null, r.X, r.Y, r.Width, r.Height, radius);
+            if (lit is null && !_playbackShown && IsLit(midi))
+                d.Rect(null, new UiStroke(ink("InstrumentText").WithOpacity(.88), Math.Clamp(r.Width * .09, 1.3, 2.2)), r.X + 1.5, r.Y + 1.5, Math.Max(1, r.Width - 3), Math.Max(1, bodyHeight - 3), radius);
             if (lit is null && KeyShade(midi, ink) is { } shade)
                 d.Rect(shade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
             return;
@@ -244,6 +246,8 @@ public sealed partial class InstrumentPanelView
             d.Rect(shadow.WithOpacity(.34 * travel), null, r.X, r.Y, wall, topHeight);
             d.Rect(shadow.WithOpacity(.24 * travel), null, r.Right - wall, r.Y, wall, topHeight);
         }
+        if (lit is null && !_playbackShown && IsLit(midi))
+            d.Rect(null, new UiStroke(ink("InstrumentText").WithOpacity(.88), Math.Clamp(r.Width * .08, 1.4, 2.4)), r.X + 1.5, r.Y + 1.5, Math.Max(1, r.Width - 3), Math.Max(1, topHeight - 3), radius);
         if (lit is null && KeyShade(midi, ink) is { } whiteShade)
             d.Rect(whiteShade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
     }

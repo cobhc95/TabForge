@@ -101,7 +101,7 @@ public class FretboardSettingsBindingTests
         panel.Arrange(new Rect(0, 0, 800, 150));
         var canvas = new InstrumentFretNumberTests.RecordingDrawContext();
         panel.Draw(canvas, light: false);
-        Assert.Contains(canvas.Ellipses, e => e.Fill == AvaloniaPalette.Get("InstrumentCurrent", false));
+        Assert.Contains(canvas.Ellipses, e => e.Fill == AvaloniaPalette.Get("InstrumentBoard", false).WithOpacity(0.75));
         Assert.Contains(AvaloniaPalette.Get(FretboardStyles.InlayToken(settings.Editing.FretboardInlayMaterial), false).WithOpacity(FretboardStyles.InlayTintOpacity), canvas.PathFills);
         Assert.DoesNotContain(AvaloniaPalette.Get("InstrumentCurrent", false).WithOpacity(FretboardStyles.InlayTintOpacity), canvas.PathFills);
     }

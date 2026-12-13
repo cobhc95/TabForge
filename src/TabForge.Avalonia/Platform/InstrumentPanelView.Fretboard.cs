@@ -83,7 +83,7 @@ public sealed partial class InstrumentPanelView
         foreach (var n in _lit)
         {
             if (n.Dead) MarkDead(d, noteInk, layout, n.StringIndex, n.Fret, radius);
-            else MarkDot(d, noteInk, layout, n.StringIndex, n.Fret, noteInk("InstrumentCurrent"), radius);
+            else MarkWrittenRing(d, ink, layout, n.StringIndex, n.Fret, radius);
         }
         DrawHoverGhost(d, ink, layout, radius);
         DrawLandingPreview(d, ink);
@@ -255,6 +255,19 @@ public sealed partial class InstrumentPanelView
         var alpha = FretboardStyles.BrightnessVeil(_look.NoteBrightness);
         if (_look.NoteBrightness >= 100) return ThemeColours.Brighten(colour, alpha);
         return new UiColor(colour.A, (byte)Math.Round(colour.R * (1 - alpha)), (byte)Math.Round(colour.G * (1 - alpha)), (byte)Math.Round(colour.B * (1 - alpha)));
+    }
+
+    /// <summary>A neutral hollow ring for notes written at the score cursor when stopped or paused (distinct from live-playing colours).</summary>
+    private void MarkWrittenRing(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, int stringIndex, int fret, double radius)
+    {
+        if (stringIndex < 0 || stringIndex >= layout.Strings) return;
+        var p = FretboardGeometryRules.PositionOfTab(layout, stringIndex, fret);
+        var ring = ink("InstrumentText").WithOpacity(0.92);
+        var fill = ink("InstrumentBoard").WithOpacity(0.75);
+        d.Ellipse(fill, new UiStroke(ring, 2.2), p.X, p.Y, radius, radius);
+        var label = NoteNameOf(stringIndex, fret) ?? (fret + layout.CapoOf(stringIndex)).ToString();
+        var text = d.Text(label, Font, FretboardMarkerSizeRules.LabelFontSize(radius), ring, d.PixelsPerDip, weight: 700);
+        d.DrawText(text, p.X - text.Width / 2, p.Y - text.Height / 2);
     }
 
     /// <summary>One fret marker: a filled bubble with its label inside (the fret's real place on the neck, its written fret plus its string's capo, unless a note name is given), inked for contrast on the bubble's colour.

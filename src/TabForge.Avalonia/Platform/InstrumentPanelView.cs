@@ -295,7 +295,7 @@ public sealed partial class InstrumentPanelView : Control
     /// <summary>The fill of a key or pad that is lit, or null: the playing notes while playback shows them, else the score cursor's notes.</summary>
     private UiColor? LitFill(int midi, Func<string, UiColor> ink)
     {
-        if (!_playbackShown) return IsLit(midi) ? ink("InstrumentCurrent") : null;
+        if (!_playbackShown) return null;
         if (AnyMidi(_playing.Now, midi) || AnyMidi(_playing.Released, midi)) return ink("InstrumentCurrent");
         // Sounding notes only without the look-ahead (the drum map always, melodic views while preview notes are off):
         // never the next/upcoming colours, whatever the lists still hold.

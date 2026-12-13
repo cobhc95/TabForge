@@ -165,7 +165,11 @@ public sealed class InstrumentPanelStrip : Grid
             written = _score.Edit(editor => FretboardNoteEntry.ToggleDrumSound(editor, drumTrack, pick.Midi));
         else
             written = _score.Edit(editor => FretboardNoteEntry.ToggleKeyboardNote(editor, pick.Midi));
-        if (written) _score.Focus();
+        if (written)
+        {
+            if (_playback is not { IsPlaying: true, IsPaused: false }) { ClearPlaybackNotesKey(); Panel.ShowPlayback(null, 0); }
+            _score.Focus();
+        }
     }
 
     /// <summary>Follows the playback session of the shown tab (called when the tab changes).</summary>
@@ -341,7 +345,8 @@ public sealed class InstrumentPanelStrip : Grid
         Panel.Show(_track, _track is not null && cursor is { } c ? InstrumentLitNotes.At(_track, c.Measure, c.Cell) : System.Array.Empty<InstrumentLitNotes.Lit>());
         ApplyPaneHeightLimits(_track);
         ClearPlaybackNotesKey();
-        ShowPlaybackNotes();
+        if (_playback is { IsPlaying: true, IsPaused: false }) ShowPlaybackNotes();
+        else Panel.ShowPlayback(null, 0);
         // Drum tracks have no scale: the Scales button stays hidden on the drum map.
         _scales.IsVisible = _track is not null && Panel.Kind != InstrumentPanelKind.Drums && !Panel.LegendMinimised;
         PlaceScalesButton();
