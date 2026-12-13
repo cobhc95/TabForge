@@ -218,14 +218,14 @@ public sealed class ColourPickerPopup
         _more.Children.Add(_error);
     }
 
-    /// <summary>Adds a checkbox option above the opacity slider (e.g. "Follow upcoming notes"); Default unchecks it.</summary>
-    public void AddToggle(string label, bool initial, Action<bool> onChanged)
+    /// <summary>Adds a checkbox option above the opacity slider (e.g. "Follow upcoming notes"); Default resets it to <paramref name="defaultChecked"/>.</summary>
+    public void AddToggle(string label, bool initial, Action<bool> onChanged, bool defaultChecked = false)
     {
         var box = new CheckBox { Content = label, IsChecked = initial };
         box.IsCheckedChanged += (_, _) => { if (!_updating) onChanged(box.IsChecked == true); };
         _options.Children.Add(box);
         _options.IsVisible = true;
-        _onDefault += () => { _updating = true; box.IsChecked = false; _updating = false; onChanged(false); };
+        _onDefault += () => { _updating = true; box.IsChecked = defaultChecked; _updating = false; onChanged(defaultChecked); };
     }
 
     private StackPanel ButtonRow()

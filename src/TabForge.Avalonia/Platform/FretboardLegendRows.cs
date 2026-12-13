@@ -112,7 +112,7 @@ internal sealed class FretboardLegendRows
         var follow = storedFollow;
         var picker = new ColourPickerPopup(FretNoteColours.Shown(role, stored, light), FretNoteColours.DefaultHex(role, light), settings.Appearance.RecentColours);
         if (role == FretNoteRole.Next)
-            picker.AddToggle("Follow upcoming notes", storedFollow, next => { follow = next; _panel.Look = _panel.Look with { NextFollowUpcoming = next }; });
+            picker.AddToggle("Follow upcoming notes", storedFollow, next => { follow = next; _panel.Look = _panel.Look with { NextFollowUpcoming = next }; }, defaultChecked: true);
         picker.Applied += hex => Preview(role, hex);   // a live look on the panel only; nothing is stored until the answer
         var answer = await picker.AskAsync(row);       // under the row
         if (role == FretNoteRole.Next) settings.Editing.FretNextFollowUpcoming = answer is null ? storedFollow : follow;

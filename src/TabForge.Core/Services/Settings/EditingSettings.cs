@@ -55,7 +55,7 @@ public sealed class EditingSettings
     /// <summary>The fretboard's playing-note dot colours (now, next, upcoming) as "#RRGGBB"; empty is the theme's default (FretNoteColours).</summary>
     public string FretNowColour { get; set; } = "";
     public string FretNextColour { get; set; } = "";
-    public bool FretNextFollowUpcoming { get; set; }
+    public bool FretNextFollowUpcoming { get; set; } = true;
     public string FretUpcomingColour { get; set; } = "";
     /// <summary>The fretboard's playing-note dots: "Fill" (default) or "Ring" (FretNoteColours.DotStyles).</summary>
     public string FretDotStyle { get; set; } = FretNoteColours.Fill;
