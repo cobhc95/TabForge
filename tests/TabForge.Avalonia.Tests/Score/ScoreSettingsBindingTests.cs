@@ -24,7 +24,7 @@ public class ScoreSettingsBindingTests
         ("ScoreTextBold", s => s.Appearance.ScoreTextBold = true, _ => ScoreText.TextBold),
         ("ScoreTextItalic", s => s.Appearance.ScoreTextItalic = true, _ => ScoreText.TextItalic),
         ("ScoreSpacing", s => s.Appearance.ScoreSpacing = 1.3, v => v.Probe.Appearance.ScoreSpacing),
-        ("NotationTabGapPercent", s => s.Appearance.NotationTabGapPercent = 110, v => v.Probe.Appearance.NotationTabGapPercent),
+        ("NotationTabGapPercent", s => s.Appearance.NotationTabGapPercent = 10, v => v.Probe.Appearance.NotationTabGapPercent),
         ("SystemVerticalSpacing", s => s.Appearance.SystemVerticalSpacing = 1.4, v => v.Probe.Appearance.SystemVerticalSpacing),
         ("MeasureHorizontalSpacing", s => s.Appearance.MeasureHorizontalSpacing = 1.3, v => v.Probe.Appearance.MeasureHorizontalSpacing),
         ("LedgerLines", s => s.Appearance.LedgerLines = "Hidden", v => v.Probe.Appearance.LedgerLines),

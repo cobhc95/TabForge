@@ -99,13 +99,13 @@ internal sealed class ScoreAppearance : IScoreLayoutSettings
         }
     }
 
-    private int _notationTabGapPercent = 85;
+    private int _notationTabGapPercent = 50;
     public int NotationTabGapPercent
     {
         get => _notationTabGapPercent;
         set
         {
-            var percent = Math.Clamp(value, 70, 140);
+            var percent = Math.Clamp(value, 10, 140);
             if (percent == _notationTabGapPercent) return;
             _notationTabGapPercent = percent;
             _host.AppearanceChanged(ScoreAppearanceChange.Layout);

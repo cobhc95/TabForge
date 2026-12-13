@@ -283,9 +283,9 @@ internal sealed class ScoreGeometryProbe : IScoreLayoutHost, IScoreRenderHost, I
     private double StaffToTab => Notation == NotationMode.TabOnly
         ? (IsTight ? TightMarksRoom : TabOnlyMarksRoom) * Appearance.ScoreSpacing * Appearance.SystemVerticalSpacing
         : 4 * StaffGap + (BaseGap + _layout.ExtraBelow * Appearance.SystemVerticalSpacing) * Appearance.ScoreSpacing;
-    // Keep the old minimum even when both spacing controls are at their smallest.
+    // Scale only the base gap. Low notes retain their measured clearance.
     private double BaseGap => StaffToTabRoom * (Notation == NotationMode.TabAndStaff
-        ? Math.Max(.7, Appearance.SystemVerticalSpacing * Appearance.NotationTabGapPercent / 100)
+        ? Appearance.SystemVerticalSpacing * Appearance.NotationTabGapPercent / 100
         : Appearance.SystemVerticalSpacing);
     private const double StaffToTabRoom = 46.0;
     private const double TabOnlyMarksRoom = 30.0, TightMarksRoom = 20.0, TightBelowTab = 10.0;

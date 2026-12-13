@@ -168,7 +168,7 @@ public sealed class AppearanceSettings
     public bool ShowDynamics { get; set; } = true;
     public bool ShowScoreBarNumbers { get; set; } = true;
     public int ScoreBarNumberFrequency { get; set; } = 1;
-    public int NotationTabGapPercent { get; set; } = 85;
+    public int NotationTabGapPercent { get; set; } = 50;
     public double SystemVerticalSpacing { get; set; } = 1.0;
     public double MeasureHorizontalSpacing { get; set; } = 1.0;
     /// <summary>Opacity of the staff lines and the ledger lines (one unit, 0..1); 1.0 shows the staff-line colour as chosen.</summary>

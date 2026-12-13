@@ -10,7 +10,7 @@ TabForge is actively developed; please report anything odd on the Issues page.
 - The fretboard keeps your wood and finish choices. Palm-muted strings settle sooner. Adjust the new playing note glow in Fretboard settings under Strings and capo.
 - GM layering choices stay with each song. Auto-loaded chains no longer import another song's override. The engine checks plug-in availability again after loading.
 - Plain MIDI tracks skip a plug-in transposition buffer to save memory.
-- Under Score & Notation, Spacing and size now includes the gap between notation and TAB. Choose 100% for the previous spacing. The default is 85%.
+- Under Score & Notation, Spacing and size now includes the gap between notation and TAB. Choose 100% for the previous spacing. The default is 50%, adjustable from 10% to 140%.
 
 ### File menu shortcuts
 

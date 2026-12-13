@@ -26,7 +26,7 @@ public static partial class SettingsCatalog
                 "Render score text in italic.", "score notation style"),
             Number(Score, "Layout", "appearance.spacing", "Tablature spacing", v => a.ScoreSpacing = v, () => a.ScoreSpacing, 0.85, 1.6,
                 "Spread the tab lines and fret numbers out or squeeze them together (1 = normal).", "tablature fret size string gap readability", "x", 0.05, 2),
-            Int(Score, "Layout", "score.tabgap", "Space between notation and TAB", v => a.NotationTabGapPercent = v, () => a.NotationTabGapPercent, 70, 140,
+            Int(Score, "Layout", "score.tabgap", "Space between notation and TAB", v => a.NotationTabGapPercent = v, () => a.NotationTabGapPercent, 10, 140,
                 "Move TAB closer to or farther from the staff. 100% restores the previous spacing. Low notes keep their extra room.", "staff tablature gap vertical spacing", unit: "%", step: 5),
             Number(Score, "Layout", "score.systemspacing", "Space between lines of music", v => a.SystemVerticalSpacing = v, () => a.SystemVerticalSpacing, 0.7, 1.6,
                 "Stretch or shrink the gap between lines of music (1 = normal).", "system vertical staff system vertical gap spacing", "x", 0.05, 2),

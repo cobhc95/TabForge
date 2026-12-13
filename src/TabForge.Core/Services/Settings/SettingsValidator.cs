@@ -243,7 +243,7 @@ public static class SettingsValidator
         value.IconSize = InputLimits.ClampFinite(value.IconSize, 10, 22, defaults.IconSize);
         value.SectionBracketThickness = InputLimits.ClampFinite(value.SectionBracketThickness, 1, 24, defaults.SectionBracketThickness);
         value.ScoreSpacing = InputLimits.ClampFinite(value.ScoreSpacing, 0.85, 1.6, defaults.ScoreSpacing);
-        value.NotationTabGapPercent = Math.Clamp(value.NotationTabGapPercent, 70, 140);
+        value.NotationTabGapPercent = Math.Clamp(value.NotationTabGapPercent, 10, 140);
         value.SystemVerticalSpacing = InputLimits.ClampFinite(value.SystemVerticalSpacing, 0.7, 1.6, defaults.SystemVerticalSpacing);
         value.MeasureHorizontalSpacing = InputLimits.ClampFinite(value.MeasureHorizontalSpacing, 0.8, 1.6, defaults.MeasureHorizontalSpacing);
         value.StaffLineOpacity = InputLimits.ClampFinite(value.StaffLineOpacity, 0, 1, defaults.StaffLineOpacity);
