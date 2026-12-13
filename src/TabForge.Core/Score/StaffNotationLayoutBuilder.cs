@@ -347,7 +347,7 @@ internal static partial class StaffNotationLayoutBuilder
 
     internal static void ArrangeChordHeads(StaffNotationBeat beat)
     {
-        var ordered = beat.Notes.OrderBy(n => n.StaffStep).ThenBy(n => n.Source.StringIndex).ToList();
+        var ordered = beat.Notes.Count <= 1 ? beat.Notes : beat.Notes.OrderBy(n => n.StaffStep).ThenBy(n => n.Source.StringIndex).ToList();
         var adjacentRun = 0;
         var previousStep = int.MinValue;
         foreach (var note in ordered)

@@ -360,9 +360,9 @@ internal sealed partial class ScoreRenderer
     /// <summary>Left-hand finger numbers (circled, T = thumb) and right-hand p i m a c letters under the TAB.</summary>
     private static void DrawTabFingering(IDrawContext d, TabCell cell, double cx, double lastStringY, UiColor ink)
     {
+        if (!cell.Notes.Exists(static n => n.LeftHandFinger is >= 0 and <= 4 || n.RightHandFinger is >= 0 and <= 4)) return;
         var left = cell.Notes.Where(n => n.LeftHandFinger is >= 0 and <= 4).OrderBy(n => n.StringIndex).Select(n => n.LeftHandFinger!.Value).ToList();
         var right = cell.Notes.Where(n => n.RightHandFinger is >= 0 and <= 4).OrderByDescending(n => n.StringIndex).Select(n => n.RightHandFinger!.Value).ToList();
-        if (left.Count == 0 && right.Count == 0) return;
         var brush = ink;
         var ringPen = new UiStroke(ink, 0.8);
         if (left.Count > 0)

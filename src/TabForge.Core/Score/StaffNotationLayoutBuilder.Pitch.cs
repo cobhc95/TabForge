@@ -30,6 +30,7 @@ internal static partial class StaffNotationLayoutBuilder
     {
         foreach (var beat in beats)
         {
+            if (!beat.Notes.Exists(static n => n.Accidental is not null)) continue;
             var placed = new List<(int Step, int Column)>();
             foreach (var note in beat.Notes.Where(n => n.Accidental is not null).OrderBy(n => n.StaffStep))
             {

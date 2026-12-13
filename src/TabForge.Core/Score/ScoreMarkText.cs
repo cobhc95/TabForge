@@ -24,7 +24,13 @@ internal static class ScoreMarkText
     };
 
     /// <summary>Text label still printed above a TAB beat (what the geometry does not already show).</summary>
-    internal static string DrawnTechniqueLabel(IEnumerable<TabNote> notes, bool harmonics = true) =>
+    internal static string DrawnTechniqueLabel(IEnumerable<TabNote> notes, bool harmonics = true)
+    {
+        if (notes is List<TabNote> list && !list.Exists(static n => n.Techniques.Count != 0)) return "";
+        return TechniqueText(notes, harmonics);
+    }
+
+    private static string TechniqueText(IEnumerable<TabNote> notes, bool harmonics) =>
         string.Join(" ", notes.SelectMany(note => note.Techniques
                 .Where(t => !IsPalmMute(t) && !GeometryTechniques.Contains(t) && !TabSlideNotation.IsRenderedAsGeometry(t) &&
                             !t.Equals("FadeIn", StringComparison.OrdinalIgnoreCase) && !t.Equals("FadeOut", StringComparison.OrdinalIgnoreCase))

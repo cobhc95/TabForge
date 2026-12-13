@@ -118,8 +118,9 @@ internal static class StaffNotationGeometry
 
     /// <summary>Clusters of ghost heads in one beat (heads closer than a bracket's height share one pair of brackets);
     /// InkY/Half are the brackets' ink centre and half-height, Pad clears ledger lines.</summary>
-    internal static List<(double L, double R, double InkY, double Half, double Pad)> GhostClusters(StaffNotationMeasureLayout layout, StaffNotationBeat beat)
+    internal static IReadOnlyList<(double L, double R, double InkY, double Half, double Pad)> GhostClusters(StaffNotationMeasureLayout layout, StaffNotationBeat beat)
     {
+        if (!beat.Notes.Exists(static n => n.Source.Ghost)) return [];
         var result = new List<(double, double, double, double, double)>();
         var ghosts = beat.Notes.Where(n => n.Source.Ghost).OrderBy(n => n.Y).ToList();
         for (var i = 0; i < ghosts.Count;)
