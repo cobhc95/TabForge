@@ -32,7 +32,7 @@ public static class PreferencesPagePresenter
         "appearance.scoreitalic", "appearance.spacing", "appearance.paper", "appearance.scorepaper.dark",
         "appearance.scorepaper.light", "appearance.scoreink.dark", "appearance.scoreink.light",
         "appearance.scorelines.dark", "appearance.scorelines.light", "appearance.cursor",
-        "score.systemspacing", "score.measurespacing", "score.ledger", "score.staffopacity",
+        "score.systemspacing", "score.tabgap", "score.measurespacing", "score.ledger", "score.staffopacity",
         "score.hoverintensity", "score.selectionintensity", "score.barnumbers", "score.barnumberfrequency",
         "score.sectionheadings",
     };

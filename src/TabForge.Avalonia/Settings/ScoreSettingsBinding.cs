@@ -17,7 +17,7 @@ namespace TabForge.Avalonia.Settings;
 // Tests: TabForge.Avalonia.Tests.ScoreSettingsBindingTests.
 
 /// <summary>The score rows whose change needs the layout again (spacing, text style, labels, staff lines).</summary>
-internal readonly record struct ScoreLayoutRows(double Spacing, double SystemVerticalSpacing, double MeasureHorizontalSpacing,
+internal readonly record struct ScoreLayoutRows(double Spacing, int NotationTabGapPercent, double SystemVerticalSpacing, double MeasureHorizontalSpacing,
     LedgerLineMode LedgerLines, double StaffLineOpacity, bool ShowBarNumbers, int BarNumberFrequency, bool ShowSectionHeadings,
     bool ShowDynamics, string FontFamily, double TextSize, bool TextBold, bool TextItalic);
 
@@ -66,7 +66,7 @@ internal sealed class ScoreSettingsBinding
         look.ShowNoteOutline = appearance.ShowNoteOutline;
         look.SelectionHighlightIntensity = appearance.SelectionHighlightIntensity;
 
-        var layout = new ScoreLayoutRows(appearance.ScoreSpacing, appearance.SystemVerticalSpacing, appearance.MeasureHorizontalSpacing,
+        var layout = new ScoreLayoutRows(appearance.ScoreSpacing, appearance.NotationTabGapPercent, appearance.SystemVerticalSpacing, appearance.MeasureHorizontalSpacing,
             LedgerLinesOf(appearance.LedgerLines), appearance.StaffLineOpacity, appearance.ShowScoreBarNumbers, appearance.ScoreBarNumberFrequency,
             appearance.ShowSectionHeadings, appearance.ShowDynamics, fonts.Map(ScoreText.FontFamily), ScoreText.TextSize, ScoreText.TextBold, ScoreText.TextItalic);
         var layoutChanged = layout != _appliedLayout || textAreasChanged;
@@ -74,6 +74,7 @@ internal sealed class ScoreSettingsBinding
         {
             _appliedLayout = layout;
             look.ScoreSpacing = layout.Spacing;
+            look.NotationTabGapPercent = layout.NotationTabGapPercent;
             look.SystemVerticalSpacing = layout.SystemVerticalSpacing;
             look.MeasureHorizontalSpacing = layout.MeasureHorizontalSpacing;
             look.LedgerLines = layout.LedgerLines;

@@ -99,6 +99,19 @@ internal sealed class ScoreAppearance : IScoreLayoutSettings
         }
     }
 
+    private int _notationTabGapPercent = 85;
+    public int NotationTabGapPercent
+    {
+        get => _notationTabGapPercent;
+        set
+        {
+            var percent = Math.Clamp(value, 70, 140);
+            if (percent == _notationTabGapPercent) return;
+            _notationTabGapPercent = percent;
+            _host.AppearanceChanged(ScoreAppearanceChange.Layout);
+        }
+    }
+
     public double SystemVerticalSpacing
     {
         get => _systemVerticalSpacing;
@@ -168,7 +181,7 @@ internal sealed class ScoreAppearance : IScoreLayoutSettings
         h.Add(DurationGlowOpacity); h.Add(DurationTint); h.Add(PlayheadThickness); h.Add(PlayheadFullRow); h.Add(_highlightBackground); h.Add(HighlightPlayedBeat);
         h.Add(ShowSectionHeadings); h.Add(ShowBarNumbers); h.Add(BarNumberFrequency); h.Add(HoverHighlightIntensity); h.Add(ShowNoteOutline);
         h.Add(DrawEmptyBarRests); h.Add(SelectionHighlightIntensity); h.Add(SelectionColor); h.Add(HoverColor); h.Add(_scoreSpacing);
-        h.Add(_systemVerticalSpacing); h.Add(_measureHorizontalSpacing); h.Add(_centerSystems); h.Add(_showDynamics); h.Add(_barEnabled);
+        h.Add(_notationTabGapPercent); h.Add(_systemVerticalSpacing); h.Add(_measureHorizontalSpacing); h.Add(_centerSystems); h.Add(_showDynamics); h.Add(_barEnabled);
         h.Add(_barColor); h.Add(_barOpacity); h.Add(_barWhenStopped);
         return h.ToHashCode();
     }

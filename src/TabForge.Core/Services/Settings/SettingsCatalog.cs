@@ -218,7 +218,7 @@ public static partial class SettingsCatalog
         (Appearance, "Custom palette", "appearance.background* appearance.panel* appearance.titlebar* appearance.tabactive* appearance.tabhover* appearance.text* appearance.muted* appearance.resetcolours"),
 
         (Score, "What is shown", "score.defaultnotation score.pagelayout score.scrolling score.barnumbers score.sectionheadings score.dynamics score.barnumberfrequency* score.ledger*"),
-        (Score, "Spacing and size", "appearance.spacing score.systemspacing* score.measurespacing*"),
+        (Score, "Spacing and size", "appearance.spacing score.systemspacing* score.tabgap score.measurespacing*"),
         (Score, "Text and fonts", "appearance.scorefont appearance.scorefontsize score.textfonts appearance.scorebold* appearance.scoreitalic*"),
         (Score, "Appearance", "appearance.paper appearance.scorepaper.dark* appearance.scorepaper.light* appearance.scoreink.dark* appearance.scoreink.light* " +
             "appearance.scorelines.dark* appearance.scorelines.light* appearance.cursor* score.staffopacity* appearance.selection* appearance.hover* score.hoverintensity* score.noteoutline* " +

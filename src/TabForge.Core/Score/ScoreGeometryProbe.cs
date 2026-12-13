@@ -282,7 +282,11 @@ internal sealed class ScoreGeometryProbe : IScoreLayoutHost, IScoreRenderHost, I
     // marks stack into (P.M., let ring, technique labels: the highest sits TabOnlyMarksRoom above the strings), with no empty band above it.
     private double StaffToTab => Notation == NotationMode.TabOnly
         ? (IsTight ? TightMarksRoom : TabOnlyMarksRoom) * Appearance.ScoreSpacing * Appearance.SystemVerticalSpacing
-        : 4 * StaffGap + (StaffToTabRoom + _layout.ExtraBelow) * Appearance.ScoreSpacing * Appearance.SystemVerticalSpacing;
+        : 4 * StaffGap + (BaseGap + _layout.ExtraBelow * Appearance.SystemVerticalSpacing) * Appearance.ScoreSpacing;
+    // Keep the old minimum even when both spacing controls are at their smallest.
+    private double BaseGap => StaffToTabRoom * (Notation == NotationMode.TabAndStaff
+        ? Math.Max(.7, Appearance.SystemVerticalSpacing * Appearance.NotationTabGapPercent / 100)
+        : Appearance.SystemVerticalSpacing);
     private const double StaffToTabRoom = 46.0;
     private const double TabOnlyMarksRoom = 30.0, TightMarksRoom = 20.0, TightBelowTab = 10.0;
     private int Strings => Math.Max(1, _track.StringTunings.Count is > 0 and var n ? n : 6);
