@@ -49,10 +49,10 @@ public sealed partial class InstrumentPanelView
     // Relative lighting overlays are shared across sizes, themes and all playback colours.
     private static class KeyLight
     {
-        internal static readonly AvaloniaPaint Ivory = Light((0,-170),(.12,-40),(.48,0),(.96,22),(1,130));
-        internal static readonly AvaloniaPaint Ebony = Light((0,-150),(.18,12),(.69,0),(.82,58),(.84,138),(.88,-60),(1,-160));
-        internal static readonly AvaloniaPaint Lip = Light((0,-92),(.7,-55),(1,-125));
-        internal static readonly AvaloniaPaint Felt = Light((0,-208),(.42,-100),(.63,32),(1,-130));
+        internal static readonly AvaloniaPaint Ivory = Light((0, -145), (.08, -32), (.22, 12), (.75, 0), (.93, 30), (1, -18));
+        internal static readonly AvaloniaPaint Ebony = Light((0, -130), (.18, 20), (.72, 0), (.86, 60), (.89, -70), (1, -170));
+        internal static readonly AvaloniaPaint Lip = Light((0, 28), (.16, 0), (.35, -55), (1, -120));
+        internal static readonly AvaloniaPaint Felt = Light((0, -210), (.40, -95), (.62, 34), (1, -140));
 
         private static AvaloniaPaint Light(params (double Position, int Alpha)[] stops)
         {
@@ -63,20 +63,22 @@ public sealed partial class InstrumentPanelView
         }
     }
 
-    // Three tiny lighting masks per visible keyboard. The live note colour stays beneath the mask.
-    private AvaloniaImage? _ivory, _ebony, _lip;
+    // Five small lighting/shadow masks per visible keyboard (~85 KiB total). The live note colour stays beneath the mask.
+    private AvaloniaImage? _ivory, _lip, _ebonyBody, _ebonyFront, _ebonyShadow;
 
     private bool _maskUnavailable;
 
     private bool HaveKeyMasks()
     {
         if (_maskUnavailable) return false;
-        if (_lip is not null) return true;
+        if (_ebonyShadow is not null) return true;
         try
         {
-            BuildMask(ref _ivory, KeyLight.Ivory, 192);
-            BuildMask(ref _ebony, KeyLight.Ebony, 128);
-            BuildMask(ref _lip, KeyLight.Lip, 16);
+            _ivory = BuildIvoryMask();
+            _lip = BuildLipMask();
+            _ebonyBody = BuildEbonyBodyMask();
+            _ebonyFront = BuildEbonyFrontMask();
+            _ebonyShadow = BuildEbonyShadowMask();
             return true;
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NotSupportedException)
@@ -87,23 +89,88 @@ public sealed partial class InstrumentPanelView
         }
     }
 
-    private static void BuildMask(ref AvaloniaImage? saved, AvaloniaPaint light, int height)
+    private static LinearGradientBrush Grad(bool vertical, params (double Position, int Alpha)[] stops)
     {
-        var bitmap = new RenderTargetBitmap(new PixelSize(32, height));
-        saved = new AvaloniaImage(bitmap);
-        using (var dc = bitmap.CreateDrawingContext())
+        var brush = new LinearGradientBrush
         {
-            var corner = height > 16 ? 2 : 0;
-            dc.DrawRectangle(light.Brush, null, new Rect(0, 0, 32, height), corner, corner);
-        }
+            StartPoint = RelativePoint.TopLeft,
+            EndPoint = new RelativePoint(vertical ? 0 : 1, vertical ? 1 : 0, RelativeUnit.Relative)
+        };
+        foreach (var (position, alpha) in stops)
+            brush.GradientStops.Add(new GradientStop(Color.FromUInt32(((uint)Math.Abs(alpha) << 24) | (alpha < 0 ? 0u : 0xffffffu)), position));
+        return brush;
     }
+
+    private static AvaloniaImage MakeMask(int width, int height, Action<DrawingContext> paint)
+    {
+        var bitmap = new RenderTargetBitmap(new PixelSize(width, height));
+        using (var dc = bitmap.CreateDrawingContext()) paint(dc);
+        return new AvaloniaImage(bitmap);
+    }
+
+    private static AvaloniaImage BuildIvoryMask() => MakeMask(32, 160, dc =>
+    {
+        // Satin vertical shading: felt AO at top, soft satin sheen, and subtle leading-edge catchlight.
+        dc.DrawRectangle(KeyLight.Ivory.Brush, null, new Rect(0, 0, 32, 160), 2, 2);
+        // Subtle horizontal crowning so adjacent white keys read as distinct blocks.
+        dc.DrawRectangle(Grad(false, (0, -34), (.06, 12), (.5, 4), (.94, 8), (1, -38)), null, new Rect(0, 0, 32, 160), 2, 2);
+    });
+
+    private static AvaloniaImage BuildLipMask() => MakeMask(32, 24, dc =>
+    {
+        dc.DrawRectangle(KeyLight.Lip.Brush, null, new Rect(0, 0, 32, 24), 1, 1);
+        dc.DrawRectangle(Grad(false, (0, -28), (.12, 0), (.88, 0), (1, -34)), null, new Rect(0, 0, 32, 24), 1, 1);
+    });
+
+    private static AvaloniaImage BuildEbonyBodyMask() => MakeMask(48, 128, dc =>
+    {
+        // Bevelled side walls (left catches soft top-left light, right is shaded).
+        dc.DrawRectangle(Grad(false, (0, -155), (.04, 24), (.13, -72), (.87, -105), (.95, 8), (1, -180)), null, new Rect(0, 0, 48, 128), 3, 3);
+        // Narrower raised playing surface (inset 6px on left/right = 12.5% each side).
+        var top = new Rect(6, 0, 36, 128);
+        dc.DrawRectangle(Grad(false, (0, 16), (.25, 24), (.68, 2), (1, -34)), null, top, 2.5, 2.5);
+        // Vertical satin sheen + felt AO at rear, tapering cleanly to the front-ridge catchlight.
+        dc.DrawRectangle(Grad(true, (0, -120), (.09, -28), (.28, 18), (.82, 0), (1, 14)), null, top, 2.5, 2.5);
+    });
+
+    private static AvaloniaImage BuildEbonyFrontMask() => MakeMask(48, 32, dc =>
+    {
+        // Outer base shadow/bevel.
+        dc.DrawRectangle(Grad(false, (0, -135), (.12, -80), (.88, -125), (1, -185)), null, new Rect(0, 0, 48, 32), 2.5, 2.5);
+        // Sculpted trapezoidal front face tapering from narrower playing surface (6..42) to wider base (1..47).
+        var trap = new StreamGeometry();
+        using (var g = trap.Open())
+        {
+            g.BeginFigure(new Point(6, 0), true);
+            g.LineTo(new Point(42, 0));
+            g.LineTo(new Point(47, 32));
+            g.LineTo(new Point(1, 32));
+            g.EndFigure(true);
+        }
+        dc.DrawGeometry(Grad(true, (0, 62), (.16, 14), (.34, -95), (1, -185)), null, trap);
+        // Subtle left-to-right bevel shading across the front slope.
+        dc.DrawGeometry(Grad(false, (0, -45), (.18, 14), (.75, -18), (1, -110)), null, trap);
+    });
+
+    private static AvaloniaImage BuildEbonyShadowMask() => MakeMask(64, 128, dc =>
+    {
+        // Soft multi-layered contact shadow with zero runtime blur.
+        var s1 = new SolidColorBrush(Color.FromArgb(24, 0, 0, 0));
+        var s2 = new SolidColorBrush(Color.FromArgb(36, 0, 0, 0));
+        var s3 = new SolidColorBrush(Color.FromArgb(52, 0, 0, 0));
+        dc.DrawRectangle(s1, null, new Rect(1, 0, 62, 126), 10, 10);
+        dc.DrawRectangle(s2, null, new Rect(4, 0, 56, 122), 8, 8);
+        dc.DrawRectangle(s3, null, new Rect(7, 0, 50, 118), 6, 6);
+    });
 
     private void ReleaseKeyMasks()
     {
         (_ivory?.Source as RenderTargetBitmap)?.Dispose();
-        (_ebony?.Source as RenderTargetBitmap)?.Dispose();
         (_lip?.Source as RenderTargetBitmap)?.Dispose();
-        _ivory = _ebony = _lip = null;
+        (_ebonyBody?.Source as RenderTargetBitmap)?.Dispose();
+        (_ebonyFront?.Source as RenderTargetBitmap)?.Dispose();
+        (_ebonyShadow?.Source as RenderTargetBitmap)?.Dispose();
+        _ivory = _lip = _ebonyBody = _ebonyFront = _ebonyShadow = null;
         _maskUnavailable = false;
     }
 
@@ -113,32 +180,69 @@ public sealed partial class InstrumentPanelView
         var down = pressed || (_playbackShown && AnyMidi(_playing.Now, midi));
         var travel = Travel(midi, down, now, host);
         var lit = pressed ? ink("InstrumentCurrent") : LitFill(midi, ink);
-        var baseColour = ink(black ? "KeyboardBlackKey" : _look.WhiteKeyKey);
+        var ebony = TabForge.Platform.Theme.ThemeColours.Blend(ink("KeyboardBlackKey"), new UiColor(0xFF, 0x14, 0x16, 0x1B), 0.72);
+        var baseColour = black ? ebony : ink(_look.WhiteKeyKey);
         var fill = lit ?? ScaleKeyFill(midi, ink, baseColour);
-        var lip = Math.Min(r.Width * .26, r.Height * .059);
-        var height = r.Height - lip * (1 - .84 * travel);
-        var radius = Math.Min(1.7, r.Width * .1);
+        var radius = Math.Clamp(r.Width * (black ? .12 : .09), 1.0, black ? 2.2 : 2.4);
         var shadow = ink("FretboardWireShadow");
+        var edge = new UiStroke(ink("InstrumentBoardEdge"), Math.Min(.85, r.Width * .10));
+
         if (black)
-            d.Rect(shadow, null, r.X - radius, r.Y, r.Width + radius * 2.4, height + radius * (2 - travel), radius);
-        var edge = new UiStroke(ink("InstrumentBoardEdge"), Math.Min(.9, r.Width * .12));
-        d.Rect(baseColour, edge, r.X, r.Y, r.Width, r.Height, radius);
-        if (fill != baseColour) d.Rect(fill, null, r.X, r.Y, r.Width, r.Height, radius);
+        {
+            // Rear stays anchored under the felt; when pressed, front face shrinks and key descends toward white bed.
+            var frontRest = Math.Clamp(r.Height * .165, 4.5, 17.0);
+            var front = frontRest * (1 - .58 * travel);
+            var bodyHeight = Math.Max(4, r.Height - front);
+            var spreadX = r.Width * .21 * (1 - .55 * travel);
+            var spreadY = r.Height * .085 * (1 - .58 * travel);
+
+            if (host is not null && !AvaloniaDrawContext.ClipsAreSkipped && HaveKeyMasks())
+            {
+                d.Image(_ebonyShadow!, r.X - spreadX * .85, r.Y, r.Width + spreadX * 2.1, r.Height + spreadY);
+                d.Rect(fill, edge, r.X, r.Y, r.Width, r.Height, radius);
+                d.Image(_ebonyBody!, r.X, r.Y, r.Width, bodyHeight);
+                d.Image(_ebonyFront!, r.X, r.Y + bodyHeight, r.Width, front);
+            }
+            else
+            {
+                d.Rect(shadow, null, r.X - spreadX * .5, r.Y, r.Width + spreadX * 1.3, r.Height + spreadY * .7, radius);
+                d.Rect(fill, edge, r.X, r.Y, r.Width, r.Height, radius);
+                if (d is AvaloniaDrawContext live) live.Rect(KeyLight.Ebony, null, r.X, r.Y, r.Width, bodyHeight + front, radius, radius);
+            }
+
+            if (travel > 0.01)
+                d.Rect(shadow.WithOpacity(.22 * travel), null, r.X, r.Y, r.Width, r.Height, radius);
+            if (lit is null && KeyShade(midi, ink) is { } shade)
+                d.Rect(shade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
+            return;
+        }
+
+        // White key: visible front face (~8.2% of height for ~9 deg tilt) that shortens as the key pivots down.
+        var lipRest = Math.Clamp(r.Height * .082, 3.0, 14.0);
+        var frontLip = lipRest * (1 - .74 * travel);
+        var topHeight = Math.Max(4, r.Height - frontLip);
+
+        d.Rect(fill, edge, r.X, r.Y, r.Width, r.Height, radius);
         if (host is not null && !AvaloniaDrawContext.ClipsAreSkipped && HaveKeyMasks())
         {
-            d.Image(black ? _ebony! : _ivory!, r.X, r.Y, r.Width, height);
-            d.Image(_lip!, r.X, r.Y + height, r.Width, r.Height - height);
+            d.Image(_ivory!, r.X, r.Y, r.Width, topHeight);
+            d.Image(_lip!, r.X, r.Y + topHeight, r.Width, frontLip);
         }
         else if (d is AvaloniaDrawContext live)
         {
-            live.Rect(black ? KeyLight.Ebony : KeyLight.Ivory, null, r.X, r.Y, r.Width, height, radius, radius);
-            live.Rect(KeyLight.Lip, null, r.X, r.Y + height, r.Width, r.Height - height);
+            live.Rect(KeyLight.Ivory, null, r.X, r.Y, r.Width, topHeight, radius, radius);
+            live.Rect(KeyLight.Lip, null, r.X, r.Y + topHeight, r.Width, frontLip);
         }
-        if (black || travel > 0)
-            d.Rect(shadow, null, r.X, r.Y, radius * (black ? 1 : travel), height, radius);
-        if (black)
-            d.Rect(ink("KeyboardNoteCap").WithOpacity(.26), null, r.Right - radius, r.Y, radius * .5, height * .83);
-        if (lit is null && KeyShade(midi, ink) is { } shade)
-            d.Rect(shade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
+
+        if (travel > 0.01)
+        {
+            // Depressed key sits lower than its neighbours, receiving soft inner side-wall shadows and deeper top AO.
+            var wall = Math.Clamp(r.Width * .15, 1.5, 4.5) * travel;
+            d.Rect(shadow.WithOpacity(.12 * travel), null, r.X, r.Y, r.Width, topHeight, radius);
+            d.Rect(shadow.WithOpacity(.34 * travel), null, r.X, r.Y, wall, topHeight);
+            d.Rect(shadow.WithOpacity(.24 * travel), null, r.Right - wall, r.Y, wall, topHeight);
+        }
+        if (lit is null && KeyShade(midi, ink) is { } whiteShade)
+            d.Rect(whiteShade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
     }
 }

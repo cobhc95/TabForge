@@ -42,7 +42,8 @@ public sealed partial class InstrumentPanelView
             ScaleKeyMark(d, ink, midi, r);
             if (midi % 12 != 0 && !(_look.ShowNoteNames && keyWidth >= KeyNameMinWidth)) continue;
             var label = d.Text(KeyName(midi), Font, KeyNameFontSize, ink("KeyboardKeyLabel"), d.PixelsPerDip);
-            d.DrawText(label, r.X + r.Width / 2 - label.Width / 2, r.Bottom - 16);
+            var labelLift = Math.Clamp(r.Height * .082, 3.0, 14.0) + 12;
+            d.DrawText(label, r.X + r.Width / 2 - label.Width / 2, r.Bottom - labelLift);
         }
         whiteIndex = 0;
         for (var midi = lowest; midi <= highest; midi++)
