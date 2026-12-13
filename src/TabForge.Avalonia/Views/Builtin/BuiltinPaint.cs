@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Collections.Generic;
+using Avalonia.Media.TextFormatting;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -20,7 +22,33 @@ internal static class BuiltinPaint
 
     /// <summary>The brush of a palette key in the theme variant the control is shown in.</summary>
     public static IBrush Palette(Control owner, string key) => AvaloniaPalette.PaletteBrush(key, owner.ActualThemeVariant == ThemeVariant.Light);
+}
 
-    public static FormattedText Label(string text, IBrush brush) =>
-        new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, DialogMetrics.FontSize - 2, brush);
+// Each graph has a fixed set of ticks and band numbers. Reuse their shaped glyphs until the brush changes.
+internal sealed class GraphLabels
+{
+    private readonly Dictionary<(string Format, double Value), (IBrush Ink, TextLayout Layout)> _labels = new();
+
+    public GraphLabels(Control owner) => owner.DetachedFromVisualTree += (_, _) =>
+    {
+        foreach (var item in _labels.Values) item.Layout.Dispose();
+        _labels.Clear();
+    };
+
+    public TextLayout Get(double value, string format, IBrush ink)
+    {
+        var key = (format, value);
+        if (_labels.TryGetValue(key, out var item))
+        {
+            if (ReferenceEquals(item.Ink, ink)) return item.Layout;
+            item.Layout.Dispose();
+        }
+        var text = value.ToString(format, CultureInfo.InvariantCulture);
+        var layout = new TextLayout(text, Typeface.Default, DialogMetrics.FontSize - 2, ink);
+        _labels[key] = (ink, layout);
+        return layout;
+    }
+
+    public TextLayout Frequency(double hz, IBrush ink) =>
+        hz >= 1000 ? Get(hz / 1000, "0'k'", ink) : Get(hz, "0", ink);
 }

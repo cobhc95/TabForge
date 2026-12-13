@@ -15,12 +15,15 @@ namespace TabForge.Avalonia.Views.Builtin;
 // Tests: BuiltinEffectTests (shots).
 public sealed class IrGraphView : Control
 {
+    private readonly GraphLabels _labels;
     private const double TopDb = 6, BottomDb = -54;
     private float[] _peaks = Array.Empty<float>();
     private float[] _curve = Array.Empty<float>();
     private string _hint = "Drop a .wav impulse response here, or choose one above";
     private Size _built;
     private StreamGeometry? _wave, _response;
+
+    public IrGraphView() => _labels = new GraphLabels(this);
 
     /// <summary>Shows a new IR (waveform peaks and response curve in dB); empty arrays show <paramref name="hint"/> instead.</summary>
     public void SetData(float[] peaks, float[] curve, string hint)
@@ -52,13 +55,16 @@ public sealed class IrGraphView : Control
         context.DrawLine(grid, new Point(0, half), new Point(size.Width, half));
         var zero = half + (size.Height - half) * (TopDb / (TopDb - BottomDb));
         context.DrawLine(grid, new Point(0, zero), new Point(size.Width, zero));
-        foreach (var hz in new[] { 100.0, 1000.0, 10000.0 })
+        var muted = Brush("TextMuted");
+        ReadOnlySpan<double> ticks = [100, 1000, 10000];
+        for (var i = 0; i < ticks.Length; i++)
         {
+            var hz = ticks[i];
             var x = Math.Log(hz / IrPictures.LowHz) / Math.Log(IrPictures.HighHz / IrPictures.LowHz) * size.Width;
             context.DrawLine(grid, new Point(x, half), new Point(x, size.Height));
-            context.DrawText(Label(hz >= 1000 ? $"{hz / 1000:0}k" : $"{hz:0}", Brush("TextMuted")), new Point(x + 3, size.Height - DialogMetrics.FontSize - 4));
+            _labels.Frequency(hz, muted).Draw(context, new Point(x + 3, size.Height - DialogMetrics.FontSize - 4));
         }
-        context.DrawText(Label("0 dB", Brush("TextMuted")), new Point(3, zero + 1));
+        _labels.Get(0, "0' dB'", muted).Draw(context, new Point(3, zero + 1));
         if (_wave is not null) context.DrawGeometry(Brush("AccentSoftBrush"), new Pen(Brush("AccentBrush"), DialogMetrics.IrGridStroke), _wave);
         if (_response is not null) context.DrawGeometry(null, new Pen(Brush("AccentBrush"), DialogMetrics.IrCurveStroke), _response);
     }

@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -16,6 +15,7 @@ namespace TabForge.Avalonia.Views.Builtin;
 // Tests: BuiltinEditorWindowTests.
 public sealed class TransferCurveView : Control
 {
+    private readonly GraphLabels _labels;
     private const double FloorDb = -60, DotStepDb = 0.5, GridStepDb = 10, CurveStepDb = 1;
     private double _threshold = -18, _ratio = 4, _knee = 6, _inputDb = double.NegativeInfinity;
     private StreamGeometry? _curve;
@@ -23,6 +23,7 @@ public sealed class TransferCurveView : Control
 
     public TransferCurveView()
     {
+        _labels = new GraphLabels(this);
         Name = "CompressorCurve";
         MinWidth = MinHeight = DialogMetrics.FxTransferMinSize;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
@@ -72,9 +73,9 @@ public sealed class TransferCurveView : Control
         {
             context.DrawLine(grid, At(db, FloorDb), At(db, 0));
             context.DrawLine(grid, At(FloorDb, db), At(0, db));
-            var text = BuiltinPaint.Label(db.ToString("0", CultureInfo.InvariantCulture), muted);
-            context.DrawText(text, new Point(At(db, FloorDb).X - text.Width / 2, plot.Bottom + DialogMetrics.FxLabelInset / 2));
-            context.DrawText(text, new Point(plot.Left - text.Width - DialogMetrics.FxLabelInset, At(FloorDb, db).Y - text.Height / 2));
+            var text = _labels.Get(db, "0", muted);
+            text.Draw(context, new Point(At(db, FloorDb).X - text.Width / 2, plot.Bottom + DialogMetrics.FxLabelInset / 2));
+            text.Draw(context, new Point(plot.Left - text.Width - DialogMetrics.FxLabelInset, At(FloorDb, db).Y - text.Height / 2));
         }
         context.DrawRectangle(grid, plot);
         var unity = new Pen(muted, DialogMetrics.FxGridStroke);

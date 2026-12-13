@@ -18,6 +18,7 @@ namespace TabForge.Avalonia.Views.Builtin;
 // Tests: BuiltinEditorWindowTests.
 public sealed class EqCurveView : Control
 {
+    private readonly GraphLabels _labels;
     private const double DisplayRate = 48000, CurveSpanDb = EqEffect.MaxGainDb, GridStepDb = 6, FreqRatioPerPoint = 1.025;
     private static readonly IReadOnlyList<string> BandColours = ["Accent", "Success", "Warning", "Danger"];
     private static readonly IReadOnlyList<double> GridHz = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
@@ -28,16 +29,16 @@ public sealed class EqCurveView : Control
     private int _selected, _dragging = -1;
     private Pen? _gridPen, _curvePen, _mutedPen, _ringPen;
     private IBrush? _mutedBrush, _paperBrush, _accentBrush, _textBrush;
-    private readonly Dictionary<double, FormattedText> _dbLabels = new();
-    private readonly Dictionary<double, FormattedText> _hzLabels = new();
     internal int RebuildCount { get; private set; }
+
 
     public EqCurveView()
     {
+        _labels = new GraphLabels(this);
         Name = "EqCurve";
         MinHeight = DialogMetrics.FxGraphMinHeight;
         Focusable = true;
-        ActualThemeVariantChanged += (_, _) => { _gridPen = _curvePen = _mutedPen = _ringPen = null; _mutedBrush = _paperBrush = _accentBrush = _textBrush = null; _dbLabels.Clear(); _hzLabels.Clear(); InvalidateVisual(); };
+        ActualThemeVariantChanged += (_, _) => { _gridPen = _curvePen = _mutedPen = _ringPen = null; _mutedBrush = _paperBrush = _accentBrush = _textBrush = null; InvalidateVisual(); };
         DoubleTapped += ResetBandAt;
     }
 
@@ -201,16 +202,14 @@ public sealed class EqCurveView : Control
         for (var db = -CurveSpanDb; db <= CurveSpanDb; db += GridStepDb)
         {
             context.DrawLine(grid, new Point(plot.Left, YOf(db)), new Point(plot.Right, YOf(db)));
-            if (!_dbLabels.TryGetValue(db, out var label))
-                _dbLabels[db] = label = BuiltinPaint.Label(db > 0 ? $"+{db:0}" : $"{db:0}", muted);
-            context.DrawText(label, new Point(DialogMetrics.FxLabelInset, YOf(db) - DialogMetrics.FontSize / 2));
+            var label = _labels.Get(db, "+0;-0;0", muted);
+            label.Draw(context, new Point(DialogMetrics.FxLabelInset, YOf(db) - DialogMetrics.FontSize / 2));
         }
         foreach (var hz in GridHz)
         {
             context.DrawLine(grid, new Point(XOf(hz), plot.Top), new Point(XOf(hz), plot.Bottom));
-            if (!_hzLabels.TryGetValue(hz, out var label))
-                _hzLabels[hz] = label = BuiltinPaint.Label(hz >= 1000 ? $"{hz / 1000:0}k" : $"{hz:0}", muted);
-            context.DrawText(label, new Point(XOf(hz) + DialogMetrics.FxLabelInset, plot.Bottom + DialogMetrics.FxLabelInset / 2));
+            var label = _labels.Frequency(hz, muted);
+            label.Draw(context, new Point(XOf(hz) + DialogMetrics.FxLabelInset, plot.Bottom + DialogMetrics.FxLabelInset / 2));
         }
         context.DrawRectangle(grid, plot);
         context.DrawLine(_mutedPen, new Point(plot.Left, YOf(0)), new Point(plot.Right, YOf(0)));
@@ -253,6 +252,7 @@ public sealed class EqCurveView : Control
             context.DrawEllipse(null, _ringPen, centre, ring, ring);
         }
         _textBrush ??= BuiltinPaint.Theme(this, "TextPrimary");
-        context.DrawText(BuiltinPaint.Label((band + 1).ToString(), on ? _paperBrush : _textBrush), new Point(centre.X - DialogMetrics.FxLabelInset, centre.Y - DialogMetrics.FontSize / 2));
+        var label = _labels.Get(band + 1, "0", on ? _paperBrush : _textBrush);
+        label.Draw(context, new Point(centre.X - DialogMetrics.FxLabelInset, centre.Y - DialogMetrics.FontSize / 2));
     }
 }
