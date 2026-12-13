@@ -301,7 +301,7 @@ public sealed partial class InstrumentPanelView : Control
         // never the next/upcoming colours, whatever the lists still hold.
         if (PreviewEnabled && _kind != InstrumentPanelKind.Drums)
         {
-            if (AnyMidi(_playing.Next, midi)) return ink("InstrumentNext");
+            if (AnyMidi(_playing.Next, midi)) return ink(_look.NextFollowUpcoming ? "InstrumentAccent" : "InstrumentNext");
             for (var i = 0; i < _playing.Upcoming.Count; i++)
                 if (_playing.Upcoming[i].Midi == midi) return ink("InstrumentAccent").WithOpacity(UpcomingBrightness(_playing.UpcomingDepth[i]));
         }

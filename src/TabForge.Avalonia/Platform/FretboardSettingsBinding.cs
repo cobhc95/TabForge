@@ -81,7 +81,8 @@ public sealed class FretboardSettingsBinding
         bool LegendMinimised = false,
         bool TechniqueTags = true,
         bool MovementLine = false,
-        bool TechniqueMotion = true, double GlowIntensity = .5, double GlowRadius = 1.8)
+        bool TechniqueMotion = true, double GlowIntensity = .5, double GlowRadius = 1.8,
+        bool NextFollowUpcoming = false)
     {
         /// <summary>True when the person picked a colour of their own for any playing role (null colours follow the theme).</summary>
         public bool HasNoteColours => NowColour is not null || NextColour is not null || UpcomingColour is not null;
@@ -135,7 +136,8 @@ public sealed class FretboardSettingsBinding
                 MovementLine: editing.FretboardMovementLine,
                 TechniqueMotion: editing.FretboardTechniqueMotion,
                 GlowIntensity: editing.FretboardGlow ? editing.FretboardGlowIntensity / 100.0 : 0,
-                GlowRadius: editing.FretboardGlowRadius / 100.0);
+                GlowRadius: editing.FretboardGlowRadius / 100.0,
+                NextFollowUpcoming: editing.FretNextFollowUpcoming);
         }
     }
 

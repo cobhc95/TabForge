@@ -174,15 +174,19 @@ public sealed partial class InstrumentPanelView
             foreach (var n in _playing.Next)
             {
                 if (FretboardMovementRules.Repeats(_playing.Now, _playing.NowFrets, n)) continue;
-                var g = MarkerGeometry(PlaybackMarkerRole.Next, layout);
-                FretboardPlaybackMarkers.DrawNext(d, ink, layout, n.StringIndex, n.Fret, LabelOf(n.StringIndex, n.Fret), g, NumberSize(PlaybackMarkerRole.Next, g), _look.RingDots);
-                if (_look.TechniqueTags) FretboardPlaybackMarkers.DrawTag(d, ink, layout, n, n.Fret, g, _look.FretNumberScale, ink("InstrumentNext"));
+                var role = _look.NextFollowUpcoming ? PlaybackMarkerRole.Upcoming : PlaybackMarkerRole.Next;
+                var g = MarkerGeometry(role, layout);
+                if (_look.NextFollowUpcoming) FretboardPlaybackMarkers.DrawUpcoming(d, ink, layout, n.StringIndex, n.Fret, LabelOf(n.StringIndex, n.Fret), g, NumberSize(role, g), 1.0, _look.RingDots);
+                else FretboardPlaybackMarkers.DrawNext(d, ink, layout, n.StringIndex, n.Fret, LabelOf(n.StringIndex, n.Fret), g, NumberSize(role, g), _look.RingDots);
+                if (_look.TechniqueTags) FretboardPlaybackMarkers.DrawTag(d, ink, layout, n, n.Fret, g, _look.FretNumberScale, ink(_look.NextFollowUpcoming ? "InstrumentAccent" : "InstrumentNext"));
             }
             foreach (var cue in _playing.Cues)
             {
                 if (cue.Depth != 0) continue;
-                var g = MarkerGeometry(PlaybackMarkerRole.Next, layout);
-                FretboardPlaybackMarkers.DrawNext(d, ink, layout, cue.String, cue.Fret, LabelOf(cue.String, cue.Fret), g, NumberSize(PlaybackMarkerRole.Next, g), _look.RingDots);
+                var role = _look.NextFollowUpcoming ? PlaybackMarkerRole.Upcoming : PlaybackMarkerRole.Next;
+                var g = MarkerGeometry(role, layout);
+                if (_look.NextFollowUpcoming) FretboardPlaybackMarkers.DrawUpcoming(d, ink, layout, cue.String, cue.Fret, LabelOf(cue.String, cue.Fret), g, NumberSize(role, g), 1.0, _look.RingDots);
+                else FretboardPlaybackMarkers.DrawNext(d, ink, layout, cue.String, cue.Fret, LabelOf(cue.String, cue.Fret), g, NumberSize(role, g), _look.RingDots);
             }
         }
         for (var i = 0; i < _playing.Now.Count; i++)
@@ -230,7 +234,7 @@ public sealed partial class InstrumentPanelView
     private Func<string, UiColor>? _baseNoteInk, _adjustedNoteInk;
     private Func<string, UiColor> NoteInk(Func<string, UiColor> ink)
     {
-        if (_look.NoteBrightness == 100 && !_look.HasNoteColours) return ink;
+        if (_look.NoteBrightness == 100 && !_look.HasNoteColours && !_look.NextFollowUpcoming) return ink;
         _baseNoteInk = ink;
         return _adjustedNoteInk ??= AdjustedNoteColour;
     }
@@ -241,7 +245,7 @@ public sealed partial class InstrumentPanelView
         var own = key switch
         {
             "InstrumentCurrent" or "FretNow" => _look.NowColour,
-            "InstrumentNext" => _look.NextColour,
+            "InstrumentNext" => _look.NextFollowUpcoming ? (_look.UpcomingColour ?? _baseNoteInk!("InstrumentAccent")) : _look.NextColour,
             "InstrumentAccent" => _look.UpcomingColour,
             _ => null,
         };

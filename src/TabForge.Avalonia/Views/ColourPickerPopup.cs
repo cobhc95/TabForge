@@ -40,6 +40,8 @@ public sealed class ColourPickerPopup
     private readonly Border _panel = new();
     private readonly WrapPanel _recent = new() { Name = RecentName };
     private readonly StackPanel _more = new() { Name = MoreName, IsVisible = false };
+    private readonly StackPanel _options = new() { IsVisible = false };
+    private Action? _onDefault;
     private readonly Button _moreLink = new() { Name = MoreLinkName, Content = "More colours…", HorizontalAlignment = HorizontalAlignment.Left };
     private readonly ColourSquare _square = new() { Name = SquareName, Width = DialogMetrics.ColourSquareWidth, Height = DialogMetrics.ColourSquareHeight };
     private readonly HueStrip _hue = new() { Name = HueName, Width = DialogMetrics.HueStripWidth, Height = DialogMetrics.ColourSquareHeight };
@@ -82,6 +84,7 @@ public sealed class ColourPickerPopup
             content.Children.Add(_recent);
         }
         BuildMore();
+        content.Children.Add(_options.WithMargin(DialogMetrics.ColourPartGap));
         content.Children.Add(_opacityRow.WithMargin(DialogMetrics.ColourPartGap));
         content.Children.Add(_moreLink.WithMargin(DialogMetrics.ColourPartGap));
         content.Children.Add(_more);
@@ -215,11 +218,21 @@ public sealed class ColourPickerPopup
         _more.Children.Add(_error);
     }
 
+    /// <summary>Adds a checkbox option above the opacity slider (e.g. "Follow upcoming notes"); Default unchecks it.</summary>
+    public void AddToggle(string label, bool initial, Action<bool> onChanged)
+    {
+        var box = new CheckBox { Content = label, IsChecked = initial };
+        box.IsCheckedChanged += (_, _) => { if (!_updating) onChanged(box.IsChecked == true); };
+        _options.Children.Add(box);
+        _options.IsVisible = true;
+        _onDefault += () => { _updating = true; box.IsChecked = false; _updating = false; onChanged(false); };
+    }
+
     private StackPanel ButtonRow()
     {
         var reset = new Button { Content = "Default" }.WithMargin(DialogMetrics.ColourButtonGap);
         var cancel = new Button { Content = CommonText.Cancel }.WithMargin(DialogMetrics.ColourButtonGap);
-        reset.Click += (_, _) => Finish(_presenter.DefaultValue);
+        reset.Click += (_, _) => { _onDefault?.Invoke(); Finish(_presenter.DefaultValue); };
         cancel.Click += (_, _) => Cancel();
         return new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { reset, cancel } };
     }

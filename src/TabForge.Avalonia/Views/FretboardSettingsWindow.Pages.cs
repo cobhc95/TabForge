@@ -290,8 +290,8 @@ public sealed partial class FretboardSettingsWindow
             case 1: ed.FretboardMovementLine = d.FretboardMovementLine;
                 (ed.PreviewNotesEnabled, ed.PreviewHorizon, ed.PreviewPreviousNotesEnabled, ed.ShowNoteNames, ed.FretboardNoteBrightness, ed.FretMarkerSizePercent, ed.FretNumberSize) =
                     (d.PreviewNotesEnabled, d.PreviewHorizon, d.PreviewPreviousNotesEnabled, d.ShowNoteNames, d.FretboardNoteBrightness, d.FretMarkerSizePercent, d.FretNumberSize);
-                (ed.FretNowColour, ed.FretNextColour, ed.FretUpcomingColour, ed.FretDotStyle, ed.FretLegendMinimised, ed.FretboardTechniqueTags) = (d.FretNowColour, d.FretNextColour,
-                    d.FretUpcomingColour, d.FretDotStyle, d.FretLegendMinimised, d.FretboardTechniqueTags); break;
+                (ed.FretNowColour, ed.FretNextColour, ed.FretNextFollowUpcoming, ed.FretUpcomingColour, ed.FretDotStyle, ed.FretLegendMinimised, ed.FretboardTechniqueTags) = (d.FretNowColour, d.FretNextColour,
+                    d.FretNextFollowUpcoming, d.FretUpcomingColour, d.FretDotStyle, d.FretLegendMinimised, d.FretboardTechniqueTags); break;
             case 2: (ed.FretboardFrets, ed.LeftHanded, ed.FretStringSpacing, ap.FretboardPosition, ap.FretboardAtBottom, ap.LockInstrumentSize) =
                     (d.FretboardFrets, d.LeftHanded, d.FretStringSpacing, da.FretboardPosition, da.FretboardAtBottom, da.LockInstrumentSize); break;
             case 3: (ed.FretboardGlow, ed.FretboardGlowIntensity, ed.FretboardGlowRadius) = (d.FretboardGlow, d.FretboardGlowIntensity, d.FretboardGlowRadius);
