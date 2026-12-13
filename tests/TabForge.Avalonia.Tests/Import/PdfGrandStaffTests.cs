@@ -24,6 +24,26 @@ public sealed class PdfGrandStaffTests
     private static List<PdfBar> Bars(int count) => Enumerable.Range(0, count)
         .Select(_ => new PdfBar { Numerator = 4, Denominator = 4, Beats = new[] { Beats(10), Beats(20), Beats(30) } }).ToList();
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OnlyRegularSmallPianoArpeggiosStartTheMelodyAfterTheBass(bool regular)
+    {
+        var upper = Staff(100, true) with { SmallPiano = true };
+        var system = new PdfSystem(1, 1, [new(upper, null), new(Staff(200), null)], [0, 500], 2);
+        var bars = Bars(3);
+        foreach (var bar in bars)
+        {
+            var notes = Enumerable.Range(1, 6).Select(i => new PdfBeat { X = !regular && i == 2 ? 14 : 10 * i }).ToList();
+            foreach (var n in notes) n.Frets.Add(new PdfFret(n.X, 0, 0, false, Pitch: 60));
+            bar.Beats = [notes.Skip(1).ToList(), [notes[0]]];
+        }
+        var meter = SmallPianoRhythm.Infer([system], bars);
+        if (regular) Assert.Equal((6, 8), meter);
+        else Assert.Null(meter);
+        Assert.All(bars, b => Assert.Equal(regular, b.Beats[0]![0].IsRest));
+    }
+
     [Fact]
     public void ABracedPairBecomesOneTrackWithTheLowerStaffBesideIt()
     {

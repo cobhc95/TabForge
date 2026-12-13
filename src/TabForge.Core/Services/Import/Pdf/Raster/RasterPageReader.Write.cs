@@ -17,7 +17,7 @@ internal static partial class RasterPageReader
         foreach (var staff in page.Staves.OrderBy(s => s.Top)) staves[staff] = new PdfStaff(staff.Left * k, staff.Right * k, staff.Ys.Select(Y).ToArray(), staff.IsTab)
             {
                 Pitched = sheet.Pitches.ContainsKey(staff),
-                BracedBelow = sheet.Braced.Contains(staff),
+                SmallPiano = sheet.SmallPiano, BracedBelow = sheet.Braced.Contains(staff),
             };
         pdf.Staves = staves.Values.ToList();
         // A painted page's own drawing is in PDF points, not the picture's: its strokes would cross the staves read here as stray bar lines.
@@ -25,7 +25,7 @@ internal static partial class RasterPageReader
         pdf.Fills.Clear();
         // On a page with no tab, stems through a staff are as tall as bar lines: a vertical beside a head is left out, and so is an upright
         // stroke of a time signature's digits (the 3 over 8 of a change of signature after a bar line).
-        bool Stem(RasterVertical v) => page.TabSpacing <= 0 && sheet.Notations.Any(n => v.Top <= n.Key.Bottom && v.Bottom >= n.Key.Top
+        bool Stem(RasterVertical v) => page.TabSpacing <= 0 && !sheet.SmallPiano && sheet.Notations.Any(n => v.Top <= n.Key.Bottom && v.Bottom >= n.Key.Top
             && (n.Value.Notes.Any(note => Math.Abs(note.X - v.X) <= 0.9 * n.Key.Spacing)
                 || n.Value.Signatures.Any(s => v.X >= s.X - 0.3 * n.Key.Spacing && v.X <= s.X + 2 * n.Key.Spacing)));
         foreach (var v in RasterPage.OneStrokePerBar(page.Verticals.Where(v => !Stem(v)).ToList(), page.TabSpacing))

@@ -27,9 +27,9 @@ internal sealed class HeadNet
 
     /// <summary>The ink round (<paramref name="cx"/>, <paramref name="cy"/>) as the network is given it: a square <see cref="Window"/> spacings
     /// wide cut in 12 x 12 cells, each the mean of 3 x 3 samples of how dark the page is there (0 paper, 1 the page's ink, outside the page paper).</summary>
-    public static float[] Patch(RasterPage page, double cx, double cy, double spacing)
+    public static float[] Patch(RasterPage page, double cx, double cy, double spacing, float[]? buffer = null)
     {
-        var input = new float[Inputs];
+        var input = buffer ?? new float[Inputs];
         var cell = Window * spacing / Side;
         double left = cx - Window * spacing / 2, top = cy - Window * spacing / 2;
         var range = Math.Max(1, page.Paper - page.Ink);
@@ -54,7 +54,7 @@ internal sealed class HeadNet
     public float[] Probabilities(float[] patch) => Forward(patch, new float[Hidden]);
 
     /// <summary>The output probabilities for <paramref name="input"/>; <paramref name="hidden"/> receives the hidden units (after ReLU).</summary>
-    public float[] Forward(float[] input, float[] hidden)
+    public float[] Forward(float[] input, float[] hidden, float[]? buffer = null)
     {
         for (var j = 0; j < Hidden; j++)
         {
@@ -62,7 +62,7 @@ internal sealed class HeadNet
             for (var i = 0; i < Inputs; i++) sum += _w1[j * Inputs + i] * input[i];
             hidden[j] = Math.Max(0, sum);
         }
-        var output = new float[Outputs];
+        var output = buffer ?? new float[Outputs];
         var most = float.MinValue;
         for (var k = 0; k < Outputs; k++)
         {

@@ -56,7 +56,7 @@ internal static class RasterPitch
         return (found, needed);
     }
 
-    public static RasterPitchReading Read(RasterPage page, RasterStaff staff, RasterNotation notation, List<RasterVertical> verticals)
+    public static RasterPitchReading Read(RasterPage page, RasterStaff staff, RasterNotation notation, List<RasterVertical> verticals, bool lowerHand = false)
     {
         var sp = staff.Spacing;
         // The clef may stand left of where the staff lines start (TabForge draws it there).
@@ -64,6 +64,8 @@ internal static class RasterPitch
         var blobs = new RasterBlobs(page, (int)(staff.Left - 3 * sp), (int)(staff.Top - 4.5 * sp), (int)staff.Right, (int)(staff.Bottom + 4.5 * sp), staff: dark?.Staff);
         var notes = notation.Notes.Where(n => n.HeadSpans is { Length: > 0 }).OrderBy(n => n.X).ToList();
         var (clef, found, clefRight) = Clef(blobs, staff);
+        if (lowerHand && (!found || !blobs.Blobs.Any(b => b.Left < staff.Left + 3.5 * sp && b.Width >= sp && b.Height > 5 * sp)))
+            clef = RasterClef.Bass;
         var heads = notes.SelectMany(n => n.HeadSpans!.Select(h => (n.X, Y: (h.Top + h.Bottom) / 2))).ToList();
         var boxes = notes.SelectMany(n => n.HeadSpans!.Select(h => (n.X, h.Top, h.Bottom))).ToList();
         var signatureXs = notation.Signatures.Select(s => s.X).ToList();

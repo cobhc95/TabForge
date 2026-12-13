@@ -324,7 +324,7 @@ internal sealed class RasterPage
                 var step = next.Y - group[^1].Y;
                 // Lines at least 1.5 times their thickness apart (a small picture's staff is about 5 pixels a space, its lines 1 to 3 thick).
                 if (gap == 0 && step >= Math.Max(3, 1.5 * LineThickness) && step <= Height / 4.5) gap = step;   // a cut-out of one staff is barely taller than it
-                else if (gap == 0 || Math.Abs(step - gap) > 0.2 * gap) break;
+                else if (gap == 0 || Math.Abs(step - gap) > (Scale >= 3 && gap <= 5.3 * Scale ? Math.Max(Scale, 0.2 * gap) : 0.2 * gap)) break;
                 group.Add(next);
                 if (group.Count > 2) gap = (next.Y - group[0].Y) / (group.Count - 1);
                 if (group.Count == 8) break;

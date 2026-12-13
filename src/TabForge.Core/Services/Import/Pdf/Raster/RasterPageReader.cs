@@ -30,6 +30,7 @@ internal static partial class RasterPageReader
         /// <summary>Its 5-line staves were made tab because they hold letters (LetterStaves).</summary>
         public bool LettersMade { get; init; }
         public required List<RasterStaff> Staves { get; init; }
+        public bool SmallPiano { get; init; }
         public required List<RasterVertical> Verticals { get; init; }
         public Dictionary<RasterStaff, (List<RasterDigit> Digits, List<double> Unknown)> Tabs { get; } = new(ReferenceEqualityComparer.Instance);
         public Dictionary<RasterStaff, List<(int String, int Left, int Right, int Kind)>> Legatos { get; } = new(ReferenceEqualityComparer.Instance);
@@ -213,10 +214,11 @@ internal static partial class RasterPageReader
     {
         var letterNet = nets.Letters;
         var (all, tabSpacing, byLetters) = LetterStaves(page, letterNet);
+        var piano = PianoLines(page, all);
         var sheet = new Sheet
         {
             Height = page.Height, TabSpacing = tabSpacing, Scale = page.Scale, StaffSpacing = page.StaffSpacing, KindGuessed = page.KindGuessed, Staves = all,
-            Verticals = page.Verticals, LettersMade = byLetters,
+            SmallPiano = piano != null, Verticals = piano ?? page.Verticals, LettersMade = byLetters,
         };
         var staves = all.OrderBy(s => s.Top).ToList();
         var (legatoNet, techNet, rhythmNet) = (nets.Legato, nets.Tech, nets.Rhythm);
@@ -243,14 +245,14 @@ internal static partial class RasterPageReader
                 var below = i + 1 < staves.Count ? staves[i + 1].Top - (staves[i + 1].IsTab ? 0.7 : 0.5) * staves[i + 1].Spacing : page.Height;
                 sheet.Notations[staff] = RasterRhythm.Read(page, staff, above, below, context, staves, rhythmNet);
                 // A page with no tab: the notes' pitches are read, and the fingering engine chooses their frets.
-                if (tabSpacing <= 0) sheet.Pitches[staff] = RasterPitch.Read(page, staff, sheet.Notations[staff], page.Verticals);
+                if (tabSpacing <= 0) sheet.Pitches[staff] = RasterPitch.Read(page, staff, sheet.Notations[staff], sheet.Verticals, piano != null && i % 2 == 1);
                 // The first page's notes over a tab whose tuning the header did not give: their pitches tell the strings' (TuningFromNotes).
                 else if (first && sheet.Tuning?.HighToLow is not { Length: > 0 } && i + 1 < staves.Count && staves[i + 1].IsTab)
                     sheet.TabPitches[staves[i + 1]] = RasterPitch.Read(page, staff, sheet.Notations[staff], page.Verticals);
             }
             if (i == 0 || staves[i - 1].IsTab) sheet.Tempos.AddRange(Tempos(page, staff, above));
             sheet.Repeats[staff] = Repeats(page, staff);
-            if (tabSpacing <= 0 && i + 1 < staves.Count && !staff.IsTab && !staves[i + 1].IsTab && Braced(page, staff, staves[i + 1])) sheet.Braced.Add(staff);
+            if (tabSpacing <= 0 && i + 1 < staves.Count && !staff.IsTab && !staves[i + 1].IsTab && (piano != null ? i % 2 == 0 : Braced(page, staff, staves[i + 1]))) sheet.Braced.Add(staff);
         }
         return sheet;
     }

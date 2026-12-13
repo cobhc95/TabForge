@@ -271,7 +271,7 @@ internal static class PdfScoreImport
         // it, and only the song is flagged; with no such length the bars stay at 4/4 and the first bar is flagged.
         if (!signatureRead && bars.Count > 0 && set.Pages.Any(p => p.Raster is not null))
         {
-            if (MeterFromBars(bars) is { } meter)
+            if ((SmallPianoRhythm.Infer(systems, bars) ?? MeterFromBars(bars)) is { } meter)
             {
                 foreach (var bar in bars) (bar.Numerator, bar.Denominator) = meter;
                 review.Add(new PdfReviewItem(0, 0, bars[0].Page, bars[0].System, meter == (4, 4) ? SignatureGuessed

@@ -106,6 +106,8 @@ internal sealed partial class RasterRhythm
         if (RasterPitch.Clef(reader._blobs, staff) is { Found: true } clef) reader._clefRight = clef.Right;
         reader.ReadSignatures();
         reader.ReadNotes();
+        if (page.TabSpacing <= 0 && page.Scale >= 3 && staff.Spacing / page.Scale is >= 2.6 and <= 5.3)
+            SmallPrint.Read(page, staff, reader._result, context, staves);
         var others = staves?.Where(s => !s.IsTab && s != staff).ToList() ?? new List<RasterStaff>();
         reader._result.Notes.RemoveAll(n => n.HeadSpans is { Length: > 0 } spans && spans.All(h => others.Any(o => Theirs(page, o, staff, n.X, (h.Top + h.Bottom) / 2))));
         // The value network, where it is sure, reads each note's value and dots from the column round it (beams, flags, hollow heads, dots).

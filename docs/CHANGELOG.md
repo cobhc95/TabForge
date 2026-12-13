@@ -2,6 +2,30 @@
 
 TabForge is actively developed; please report anything odd on the Issues page.
 
+## 0.9.16 (local preview)
+
+### File menu shortcuts
+
+All commands under **File → Import** and **File → Export** have editable defaults under **Settings → Hotkeys**. Audio export keeps its existing shortcut.
+
+| Command | Default |
+| --- | --- |
+| Import PDF or picture | Ctrl+Alt+I |
+| Import drums to tab | Ctrl+Alt+K |
+| Import MIDI | Ctrl+Alt+M |
+| Export audio | Ctrl+Alt+R |
+| Export video | Ctrl+Alt+Shift+V |
+| Export PDF | Ctrl+Alt+Shift+P |
+| Export MIDI | Ctrl+Alt+Shift+M |
+| Export MusicXML | Ctrl+Alt+X |
+| Export ASCII tab | Ctrl+Alt+T |
+| Export Guitar Pro | Ctrl+Alt+G |
+| Export GP3, GP4 or GP5 | Ctrl+Alt+3, 4 or 5 respectively |
+
+### Reading small sheet music
+
+A new local neural network helps distinguish noteheads from other marks in small pictures of sheet music. The importer also follows faint barlines between piano staves. Check the result against the page before playing it back. Entire staves can still be missed, and pitches, rhythms and tempo can be wrong.
+
 ## 0.9.15
 
 ### 🎸 New since 0.9.14

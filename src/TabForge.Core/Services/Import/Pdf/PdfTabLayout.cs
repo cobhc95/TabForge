@@ -6,6 +6,8 @@ internal sealed record PdfStaff(double Left, double Right, double[] Ys, bool IsT
     /// <summary>A notation staff whose heads were read as pitches (a notation-only page picture): it gives a track of its own.</summary>
     public bool Pitched { get; init; }
 
+    public bool SmallPiano { get; init; }
+
     /// <summary>A brace joins this staff to the next one down: the two are one instrument's grand staff (PdfGrandStaff).</summary>
     public bool BracedBelow { get; init; }
 
@@ -96,6 +98,7 @@ internal static class PdfTabLayout
     /// <summary>Two staves belong to one system when a vertical stroke at their left edge joins them, or a notation staff sits right above a tab staff.</summary>
     private static bool Joined(PdfStaff above, PdfStaff below, List<PdfLine> verticals)
     {
+        if (above.SmallPiano && above.BracedBelow && above.Pitched && below.Pitched) return true;
         if (Math.Abs(above.Left - below.Left) > 3) return false;
         if (verticals.Any(v => Math.Abs(v.X1 - below.Left) <= 2 && v.MaxY >= above.Bottom - 0.5 && v.MinY <= below.Top + 0.5)) return true;
         return !above.IsTab && below.IsTab && above.Bottom - below.Top < 12 * above.Spacing;
