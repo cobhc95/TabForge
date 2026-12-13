@@ -91,7 +91,7 @@ public sealed class EditingSettings
     /// <summary>Show the string numbers in the gutter left of the nut; off by default, as on a real neck.</summary>
     public bool FretboardStringNumbers { get; set; }
     public bool FretboardGlow { get; set; } = true;
-    public int FretboardGlowIntensity { get; set; } = 20;
+    public int FretboardGlowIntensity { get; set; } = 50;
     public int FretboardGlowRadius { get; set; } = 180;
     /// <summary>Move the strings with the techniques that change their pitch while they sound (bends, vibrato, the tremolo bar); on by default, and a file without the key loads as on.</summary>
     public bool FretboardTechniqueMotion { get; set; } = true;

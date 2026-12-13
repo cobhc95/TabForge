@@ -89,7 +89,7 @@ internal static class FretboardPlaybackMarkers
 
     /// <summary>The sounding note: a tight halo, a solid marker with a background outline.</summary>
     internal static void DrawNow(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout,
-        int stringIndex, int fret, string label, Geometry g, double numberSize, bool ring = false, double glow = .2, double radius = 1.8)
+        int stringIndex, int fret, string label, Geometry g, double numberSize, bool ring = false, double glow = .5, double radius = 1.8)
     {
         if (PositionOf(layout, stringIndex, fret) is not { } at) return;
         var colour = ink(IsLight(ink) ? "FretNow" : "InstrumentCurrent");
