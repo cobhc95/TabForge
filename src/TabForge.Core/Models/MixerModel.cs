@@ -370,9 +370,8 @@ public static class MixerGroups
         // The user unticked both "Through chain" and "GM sound" on a track with plug-ins: silence is what they asked for.
         if (IsSilentRoute(track)) return TrackRoute.Silent;
         if (track.SoundSource != SoundSources.Plugins) return playAll ? TrackRoute.MidiThroughEffects : TrackRoute.WindowsMidi;
-        var plugins = track.Rig.Plugins.Where(p => p.Plays).ToList();
-        if (plugins.Any(p => p.Type == TabForge.Plugins.PluginSlotType.Instrument && !p.Unavailable)) return TrackRoute.Instrument;
-        return plugins.Count > 0 || playAll ? TrackRoute.MidiThroughEffects : TrackRoute.WindowsMidi;
+        if (InstrumentPlays(track)) return TrackRoute.Instrument;
+        return playAll || track.Rig.Plugins.Any(p => p.Plays) ? TrackRoute.MidiThroughEffects : TrackRoute.WindowsMidi;
     }
 
     /// <summary>
@@ -382,7 +381,7 @@ public static class MixerGroups
     public static bool IsSilentRoute(TrackModel track)
     {
         if (track.IsAudio) return !InstrumentPlays(track);
-        if (track.SoundSource != SoundSources.Plugins) return track.MidiSoundManualOff && !track.MidiSound && track.Rig.Plugins.Count > 0;
+        if (track.SoundSource != SoundSources.Plugins) return track.MidiSoundManualOff && !track.MidiSound;
         var instrumentPlays = track.Rig.Plugins.Any(p => p.Plays && p.Type == TabForge.Plugins.PluginSlotType.Instrument && !p.Unavailable);
         return !instrumentPlays && !track.MidiSound;
     }
@@ -406,7 +405,7 @@ public static class MixerGroups
     /// <summary>The track's General MIDI sound is heard (for a track in the engine: its GM synth is on). Never with <see cref="MixerOptions.SoundNone"/>.</summary>
     public static bool GmSounds(TrackModel track, MixerOptions options) => options.SoundNone ? false : !track.IsAudio && RouteOf(track, options) switch
     {
-        TrackRoute.Instrument => track.MidiSound,
+        TrackRoute.Instrument => track.MidiSound && track.MidiSoundManualOn,
         TrackRoute.Silent => false,
         _ => true,
     };

@@ -67,14 +67,29 @@ public class AutoGmRuleTests
     }
 
     [Fact]
-    public void AutoLoadKeepsAManualGmChoiceSavedWithTheChain()
+    public void AutoLoadIgnoresAnotherSongsManualGmChoice()
     {
         var settings = new PluginSettings();
         settings.AutoChains.Add(new AutoChain { Key = "drums", MidiSound = true, GmBesideInstrument = true, Plugins = new List<PluginSlot> { new() { Name = "SD3", Type = PluginSlotType.Instrument } } });
         var track = new TrackModel { Name = "Drums", Kind = TrackKind.Drums, MidiChannel = 9 };
         AutoChains.Apply(settings, track);
         MixerGroups.ApplyAutoGm(track, new MixerOptions());
-        Assert.True(track.MidiSound);
+        Assert.False(track.MidiSound);
+        Assert.False(track.MidiSoundManualOn);
+    }
+
+    [Fact]
+    public void StaleGmFlagCannotLayerBeforeTheNextSync()
+    {
+        var track = Track(instrument: true);
+        track.MidiSound = true;
+        Assert.False(MixerGroups.GmSounds(track, new MixerOptions()));
+        MixerGroups.SetGmByHand(track, true);
+        Assert.True(MixerGroups.GmSounds(track, new MixerOptions()));
+        MixerGroups.SetGmByHand(track, false);
+        track.Rig.Plugins.Clear();
+        track.SoundSource = SoundSources.Midi;
+        Assert.True(MixerGroups.IsSilentRoute(track));
     }
 
     // ---- Root cause of the recurring bug: a GM tick with no instrument loaded used to become a permanent "GM beside the instrument" override. ----

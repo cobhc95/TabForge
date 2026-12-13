@@ -111,6 +111,7 @@ public sealed partial class FxChainWindow
         foreach (var part in new Control[] { _autoPitch, _remeasure, _autoPitchLabel }) pitch.Children.Add(part);
         popup.Children.Add(pitch);
         _optionsButton.Flyout = new Flyout { Content = popup };
+        popup.AttachedToVisualTree += (_, _) => ShowOptions();
         _optionsButton.WithMargin(0, 0, 0, 0).WithPadding(ChromeMetrics.LiveStripGroupGap, 0);
         _optionsButton.VerticalAlignment = VerticalAlignment.Center;
         _optionsButton.VerticalContentAlignment = VerticalAlignment.Center;

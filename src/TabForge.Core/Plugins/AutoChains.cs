@@ -7,12 +7,9 @@ namespace TabForge.Plugins;
 public sealed class AutoChain
 {
     public string Key { get; set; } = "";
-    /// <summary>GM sound as it was when the chain was saved (older settings files). Not applied: only <see cref="MidiSoundManualOn"/> is the user's choice.</summary>
+    // Legacy preset fields. Only the song track can opt into layering or opt out of fallback.
     public bool MidiSound { get; set; } = true;
-    /// <summary>Older settings files only, never applied: before the fix any GM tick (even with no instrument loaded) was saved here, so most
-    /// drum chains carry it by mistake and brought GM back beside the plug-in on every auto-load. <see cref="GmBesideInstrument"/> replaces it.</summary>
     public bool MidiSoundManualOn { get; set; }
-    /// <summary>The explicit manual override: the user ticked GM sound while the instrument played, so tracks that get this chain keep GM beside it.</summary>
     public bool GmBesideInstrument { get; set; }
     public List<PluginSlot> Plugins { get; set; } = new();
 }
@@ -37,7 +34,7 @@ public static class AutoChains
         var plugins = Clone(track.Rig.Plugins);
         ChainTree.Pack(plugins, track.Rig.Containers);   // on the copy: the containers travel with the list
         ChainStateStore.Externalise(plugins);   // states go to their own files, not into settings.json
-        settings.AutoChains.Add(new AutoChain { Key = KeyOf(track), MidiSound = track.MidiSound, GmBesideInstrument = track.MidiSound && track.MidiSoundManualOn && MixerGroups.InstrumentPlays(track), Plugins = plugins });
+        settings.AutoChains.Add(new AutoChain { Key = KeyOf(track), Plugins = plugins });
     }
 
     public static void Remove(PluginSettings settings, TrackModel track) => settings.AutoChains.RemoveAll(a => a.Key == KeyOf(track));
@@ -50,10 +47,7 @@ public static class AutoChains
         ChainStateStore.Resolve(track.Rig.Plugins);
         ChainTree.Refresh(track.Rig);
         track.SoundSource = SoundSources.Plugins;
-        // GM sound follows the instrument (off while it plays, see MixerGroups.ApplyAutoGm) unless the user ticked it on for this chain.
-        track.MidiSound = auto.GmBesideInstrument;
-        track.MidiSoundManualOn = auto.GmBesideInstrument;
-        track.MidiSoundManualOff = false;
+        track.MidiSound = track.MidiSoundManualOn && !track.MidiSoundManualOff;
         track.MidiSoundAuto = false;
         return true;
     }

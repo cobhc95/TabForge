@@ -180,7 +180,9 @@ public sealed class AvaloniaEngineEvents : IDisposable
         {
             _gmCheck = null;
             if (_disposed) return;
-            if (AvaloniaEngineRouting.EnforceNoDoubleSound(_host.Active.Project, "after plug-in load")) _host.SyncActive();
+            var song = _host.Active;
+            var changed = _engine.RefreshAvailability(song.Project.Tracks, _host.Plugins, song.SkippedPlugins);
+            if (changed || AvaloniaEngineRouting.EnforceNoDoubleSound(song.Project, "after plug-in load")) _host.SyncActive();
         }, GmCheckDelay);
     }
 
