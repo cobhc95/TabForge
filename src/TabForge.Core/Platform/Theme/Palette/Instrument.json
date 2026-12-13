@@ -29,6 +29,7 @@
   { "name": "FretLabel", "dark": "#A5ACB6", "light": "#464646" },
   { "name": "FretInlay", "dark": "#C8CED8", "light": "#6E5A46" },
   { "name": "FretNow", "dark": "#3FB950", "light": "#2E9F45" },
+  { "name": "PianoFelt", "dark": "#85152A", "light": "#85152A" },
   { "name": "KeyboardGreyKey", "dark": "#9AA2AC", "light": "#C8CDD3" },
   { "name": "KeyboardWhiteKeyBright", "dark": "#FFFFFF", "light": "#FFFFFF" },
   { "name": "FretboardWireHighlight", "dark": "#FFD6D9DE", "light": "#FFE4E7EB" },

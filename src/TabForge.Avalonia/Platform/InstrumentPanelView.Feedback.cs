@@ -72,7 +72,9 @@ public sealed partial class InstrumentPanelView
         base.OnDetachedFromVisualTree(e);
         _flashTimer?.Stop();
         _flashTimer = null;   // a later press makes a fresh one
-        _flashKey = null;
+        _flashKey = _pressedKey = null;
+        _travel = null;
+        _keyFramePending = false;
         ReleaseBoardBitmap();   // a hidden pane holds no pixels; the next draw makes them again
         _assets.Clear();
     }

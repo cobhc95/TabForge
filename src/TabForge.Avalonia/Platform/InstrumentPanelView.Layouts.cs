@@ -30,16 +30,15 @@ public sealed partial class InstrumentPanelView
         var area = KeysArea();
         var (lowest, highest) = KeyRange();
         var keyWidth = area.Width / Math.Max(1, KeyboardGeometryRules.WhiteKeysIn(lowest, highest));
-        var edge = new UiStroke(ink("InstrumentBoardEdge"), 1);
-        var white = ink(_look.WhiteKeyKey);
+        if (area.Height <= 0 || keyWidth <= 0) return;
+        var host = d is AvaloniaDrawContext && IsEffectivelyVisible ? TopLevel.GetTopLevel(this) : null;
+        var now = Environment.TickCount64;
         var whiteIndex = 0;
         for (var midi = lowest; midi <= highest; midi++)
         {
             if (!KeyboardGeometryRules.IsWhite(midi)) continue;
             var r = KeyboardGeometryRules.WhiteKeyRect(area, keyWidth, whiteIndex++);
-            var litFill = LitFill(midi, ink);
-            d.Rect(litFill ?? ScaleKeyFill(midi, ink, white), edge, r.X, r.Y, r.Width, r.Height);
-            if (litFill is null && KeyShade(midi, ink) is { } shade) d.Rect(shade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height);
+            DrawKey(d, ink, midi, r, false, now, host);
             ScaleKeyMark(d, ink, midi, r);
             if (midi % 12 != 0 && !(_look.ShowNoteNames && keyWidth >= KeyNameMinWidth)) continue;
             var label = d.Text(KeyName(midi), Font, KeyNameFontSize, ink("KeyboardKeyLabel"), d.PixelsPerDip);
@@ -50,10 +49,11 @@ public sealed partial class InstrumentPanelView
         {
             if (KeyboardGeometryRules.IsWhite(midi)) { whiteIndex++; continue; }
             var r = KeyboardGeometryRules.BlackKeyRect(area, keyWidth, whiteIndex);
-            var litBlack = LitFill(midi, ink);
-            d.Rect(litBlack ?? ScaleKeyFill(midi, ink, ink("KeyboardBlackKey")), new UiStroke(ink("InstrumentBackground"), 1), r.X, r.Y, r.Width, r.Height);
-            if (litBlack is null && KeyShade(midi, ink) is { } shade) d.Rect(shade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height);
+            DrawKey(d, ink, midi, r, true, now, host);
         }
+        var felt = Math.Min(5, area.Height * .04);
+        d.Rect(ink("PianoFelt"), null, area.X, area.Y, area.Width, felt);
+        if (d is AvaloniaDrawContext live) live.Rect(KeyLight.Felt, null, area.X, area.Y, area.Width, felt);
         DrawLegend(d, ink, area);   // the same legend card as the fretboard's, beside the keys
     }
 
