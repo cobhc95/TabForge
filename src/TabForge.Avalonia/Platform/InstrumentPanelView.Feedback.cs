@@ -73,6 +73,7 @@ public sealed partial class InstrumentPanelView
         _flashTimer?.Stop();
         _flashTimer = null;   // a later press makes a fresh one
         _flashKey = _pressedKey = null;
+        ReleaseKeyMasks();
         _travel = null;
         _keyFramePending = false;
         ReleaseBoardBitmap();   // a hidden pane holds no pixels; the next draw makes them again

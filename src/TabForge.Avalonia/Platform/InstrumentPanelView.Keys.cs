@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.Media.Imaging;
 using TabForge.Platform;
 
 namespace TabForge.Avalonia.Platform;
@@ -62,6 +63,50 @@ public sealed partial class InstrumentPanelView
         }
     }
 
+    // Three tiny lighting masks per visible keyboard. The live note colour stays beneath the mask.
+    private AvaloniaImage? _ivory, _ebony, _lip;
+
+    private bool _maskUnavailable;
+
+    private bool HaveKeyMasks()
+    {
+        if (_maskUnavailable) return false;
+        if (_lip is not null) return true;
+        try
+        {
+            BuildMask(ref _ivory, KeyLight.Ivory, 192);
+            BuildMask(ref _ebony, KeyLight.Ebony, 128);
+            BuildMask(ref _lip, KeyLight.Lip, 16);
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NotSupportedException)
+        {
+            ReleaseKeyMasks();
+            _maskUnavailable = true;
+            return false;
+        }
+    }
+
+    private static void BuildMask(ref AvaloniaImage? saved, AvaloniaPaint light, int height)
+    {
+        var bitmap = new RenderTargetBitmap(new PixelSize(32, height));
+        saved = new AvaloniaImage(bitmap);
+        using (var dc = bitmap.CreateDrawingContext())
+        {
+            var corner = height > 16 ? 2 : 0;
+            dc.DrawRectangle(light.Brush, null, new Rect(0, 0, 32, height), corner, corner);
+        }
+    }
+
+    private void ReleaseKeyMasks()
+    {
+        (_ivory?.Source as RenderTargetBitmap)?.Dispose();
+        (_ebony?.Source as RenderTargetBitmap)?.Dispose();
+        (_lip?.Source as RenderTargetBitmap)?.Dispose();
+        _ivory = _ebony = _lip = null;
+        _maskUnavailable = false;
+    }
+
     private void DrawKey(IDrawContext d, Func<string, UiColor> ink, int midi, UiRect r, bool black, long now, TopLevel? host)
     {
         var pressed = _pressedKey == midi || _flashKey == midi;
@@ -79,7 +124,12 @@ public sealed partial class InstrumentPanelView
         var edge = new UiStroke(ink("InstrumentBoardEdge"), Math.Min(.9, r.Width * .12));
         d.Rect(baseColour, edge, r.X, r.Y, r.Width, r.Height, radius);
         if (fill != baseColour) d.Rect(fill, null, r.X, r.Y, r.Width, r.Height, radius);
-        if (d is AvaloniaDrawContext live)
+        if (host is not null && !AvaloniaDrawContext.ClipsAreSkipped && HaveKeyMasks())
+        {
+            d.Image(black ? _ebony! : _ivory!, r.X, r.Y, r.Width, height);
+            d.Image(_lip!, r.X, r.Y + height, r.Width, r.Height - height);
+        }
+        else if (d is AvaloniaDrawContext live)
         {
             live.Rect(black ? KeyLight.Ebony : KeyLight.Ivory, null, r.X, r.Y, r.Width, height, radius, radius);
             live.Rect(KeyLight.Lip, null, r.X, r.Y + height, r.Width, r.Height - height);

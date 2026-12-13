@@ -24,6 +24,8 @@ public sealed partial class InstrumentPanelView
     /// <summary>How many times the still board bitmap was built; a vibration frame never rebuilds it (a test/dev counter).</summary>
     internal int BoardBuildCount { get; private set; }
 
+    // Share shaped fret labels across a resize burst, then drop them with the source textures.
+    private AvaloniaDrawContext? _resizeDraw;
     private BoardKey? _boardKey;
     private RenderTargetBitmap? _boardBitmap;
     private AvaloniaImage? _boardImage;
@@ -44,7 +46,7 @@ public sealed partial class InstrumentPanelView
             ActualThemeVariant == global::Avalonia.Styling.ThemeVariant.Light, AvaloniaPalette.PublishVersion, _look.FretNumberScale, _look.StringNumbers, _look.ShowNoteNames, tuningHash);
         if (_boardKey != key || _boardImage is null)
         {
-            ReleaseBoardBitmap();
+            ReleaseBoardBitmap(resizing: true);
             try { BuildBoardBitmap(ink, layout, pixels, scale); }
             catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NotSupportedException)
             {
@@ -63,9 +65,10 @@ public sealed partial class InstrumentPanelView
     {
         var size = new PixelSize(Math.Max(1, (int)Math.Round(Bounds.Width * pixels)), Math.Max(1, (int)Math.Round(Bounds.Height * pixels)));
         var bitmap = new RenderTargetBitmap(size, new Vector(96, 96));   // 96 with the scale drawn in below: a bitmap at another dpi misplaces images and loses what follows a clip
+        _boardBitmap = bitmap;
         using (var context = bitmap.CreateDrawingContext())
         {
-            var draw = new AvaloniaDrawContext().Use(context);
+            var draw = (_resizeDraw ??= new AvaloniaDrawContext()).Use(context);
             draw.PushScale(scale * pixels, scale * pixels);
             var scene = new FretboardScene(draw, ink, layout, _look.Style, FretInput.Bass, _assets, _inlays, _look.MarkerBrightness);
             FretboardArtist.DrawBackdrop(scene);
@@ -74,7 +77,6 @@ public sealed partial class InstrumentPanelView
             DrawStaticLabels(draw, ink, layout);
             draw.Pop();
         }
-        _boardBitmap = bitmap;
         _boardImage = new AvaloniaImage(bitmap);
         BoardBuildCount++;
     }
@@ -102,6 +104,7 @@ public sealed partial class InstrumentPanelView
     internal void ReleaseStillTextures()
     {
         _textureRelease?.Stop();
+        _resizeDraw = null;
         _assets.ReleaseStill();
     }
 
@@ -109,8 +112,9 @@ public sealed partial class InstrumentPanelView
     internal bool TextureReleasePending => _textureRelease?.IsEnabled == true;
     internal bool HoldsStillTextures => _assets.HoldsStill;
 
-    private void ReleaseBoardBitmap()
+    private void ReleaseBoardBitmap(bool resizing = false)
     {
+        if (!resizing) _resizeDraw = null;
         _textureRelease?.Stop();
         _boardBitmap?.Dispose();
         _boardBitmap = null;
