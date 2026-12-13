@@ -18,6 +18,10 @@ internal static class FretboardNoteEntry
     internal static bool Toggle(ScorePreviewEditor editor, int stringIndex, int fret) =>
         editor.Effects.ToggleFretAtPosition(stringIndex, fret);
 
+    /// <summary>Toggles a keyboard note by MIDI pitch at the cursor's cell.</summary>
+    internal static bool ToggleKeyboardNote(ScorePreviewEditor editor, int midi) =>
+        editor.Effects.ToggleMidiNote(midi);
+
     /// <summary>Toggles a drum sound at the cursor's cell, on the drum-map line the track's drum map gives it.</summary>
     internal static bool ToggleDrumSound(ScorePreviewEditor editor, TrackModel drumTrack, int percussion) =>
         editor.Effects.ToggleFretAtPosition(PercussionLine(drumTrack, percussion), percussion);

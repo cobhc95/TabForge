@@ -219,6 +219,51 @@ public sealed partial class ScoreEditCommands
         return true;
     }
 
+    /// <summary>Toggles a note by MIDI pitch in the selected beat (for keyboard/piano entry).</summary>
+    public bool ToggleMidiNote(int midi)
+    {
+        var track = _c.Track;
+        var cell = CurrentCell(create: true);
+        if (track is null || cell is null || track.IsAudio || track.IsDrumTrack || midi <= 0)
+            return false;
+
+        RunEdit(() =>
+        {
+            var existing = cell.Notes.FirstOrDefault(n =>
+                !n.Dead && (n.MidiValue > 0 ? n.MidiValue : MidiOf(track, n.StringIndex, n.Fret)) == midi);
+            if (existing is not null)
+            {
+                cell.Notes.Remove(existing);
+            }
+            else
+            {
+                ApplyPendingDuration(cell);
+                cell.IsRest = false;
+                var used = cell.Notes.Select(n => n.StringIndex).ToHashSet();
+                var stringIndex = 0;
+                var fret = 0;
+                if (track.StringTunings.Count > 0 && Services.Instruments.InstrumentViewRules.For(track) != Services.Instruments.InstrumentViewKind.Keyboard
+                    && Services.Midi.MidiClipToTab.StringNote(track, midi, used) is { } placed)
+                {
+                    stringIndex = placed.StringIndex;
+                    fret = placed.Fret;
+                }
+                else
+                {
+                    while (used.Contains(stringIndex)) stringIndex++;
+                }
+                var note = new TabNote { StringIndex = stringIndex, Fret = fret, MidiValue = midi, Velocity = _c.Tools.Velocity };
+                cell.Notes.Add(note);
+                _c.PreviewNote(note);
+                FillBarAfterWrite();
+            }
+
+            _lastDigitMeasure = _lastDigitCell = _lastDigitString = -1;
+            return true;
+        });
+        return true;
+    }
+
     // Drum tracks: the number typed is the GM percussion note itself (as in the reference); otherwise tuning + capo + fret.
     internal static int MidiOf(TrackModel track, int stringIndex, int fret) => Services.Editing.EditCommands.NoteMidi(track, stringIndex, fret);
 

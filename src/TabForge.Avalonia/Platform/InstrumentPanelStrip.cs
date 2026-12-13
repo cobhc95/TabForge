@@ -155,7 +155,7 @@ public sealed class InstrumentPanelStrip : Grid
     }
 
     /// <summary>A fretboard click writes or removes that note at the cursor's cell; a drum-pad click writes its sound on the drum track's line; a
-    /// key click edits nothing. Through the score's own edit path, as a typed note is: the score repaints and reports the cursor change.</summary>
+    /// key click auditions the note on the track's instrument without editing the score. Through the score's own edit/preview path, as a typed note is.</summary>
     private void OnNotePicked(InstrumentNotePick pick)
     {
         bool written;
@@ -164,7 +164,7 @@ public sealed class InstrumentPanelStrip : Grid
         else if (_track is { } drumTrack && KindOf(drumTrack) == InstrumentPanelKind.Drums)
             written = _score.Edit(editor => FretboardNoteEntry.ToggleDrumSound(editor, drumTrack, pick.Midi));
         else
-            return;
+            written = _score.Edit(editor => FretboardNoteEntry.ToggleKeyboardNote(editor, pick.Midi));
         if (written) _score.Focus();
     }
 
@@ -223,7 +223,7 @@ public sealed class InstrumentPanelStrip : Grid
         }
         var project = _score.Editor.Project;
         var index = _track is null || project is null ? -1 : project.Tracks.IndexOf(_track);
-        if (_playback is not { } session || index < 0 || session.Transport.Timeline is not { } timeline)
+        if (_playback is not { } session || !session.IsPlaying || index < 0 || session.Transport.Timeline is not { } timeline)
         {
             ClearPlaybackNotesKey();
             Panel.ShowPlayback(null, 0);

@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using TabForge.Platform;
+using TabForge.Services.Instruments;
 
 namespace TabForge.Avalonia.Platform;
 
@@ -183,6 +184,7 @@ public sealed partial class InstrumentPanelView
         var ebony = TabForge.Platform.Theme.ThemeColours.Blend(ink("KeyboardBlackKey"), new UiColor(0xFF, 0x14, 0x16, 0x1B), 0.72);
         var baseColour = black ? ebony : ink(_look.WhiteKeyKey);
         var fill = lit ?? ScaleKeyFill(midi, ink, baseColour);
+        if (fill.A < 255) fill = TabForge.Platform.Theme.ThemeColours.Blend(baseColour, fill.WithOpacity(1), fill.A / 255.0);
         var radius = Math.Clamp(r.Width * (black ? .12 : .09), 1.0, black ? 2.2 : 2.4);
         var shadow = ink("FretboardWireShadow");
         var edge = new UiStroke(ink("InstrumentBoardEdge"), Math.Min(.85, r.Width * .10));
@@ -244,5 +246,34 @@ public sealed partial class InstrumentPanelView
         }
         if (lit is null && KeyShade(midi, ink) is { } whiteShade)
             d.Rect(whiteShade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
+    }
+
+    private void DrawKeyboardGlow(IDrawContext d, Func<string, UiColor> ink, UiRect area, int lowest, int highest, double keyWidth)
+    {
+        var hasNow = _pressedKey is not null || _flashKey is not null || (_playbackShown && _playing.Now.Count > 0);
+        if (!hasNow) return;
+        var glow = _look.GlowIntensity;
+        var colour = ink("InstrumentCurrent");
+        var spreadMax = Math.Clamp(keyWidth * .42 * (_look.GlowRadius / 1.8), 3.0, 18.0);
+        var whiteIndex = 0;
+        for (var midi = lowest; midi <= highest; midi++)
+        {
+            var white = KeyboardGeometryRules.IsWhite(midi);
+            var down = _pressedKey == midi || _flashKey == midi || (_playbackShown && AnyMidi(_playing.Now, midi));
+            if (down)
+            {
+                var r = white
+                    ? KeyboardGeometryRules.WhiteKeyRect(area, keyWidth, whiteIndex)
+                    : KeyboardGeometryRules.BlackKeyRect(area, keyWidth, whiteIndex);
+                var radius = Math.Clamp(r.Width * (white ? .09 : .12), 1.0, white ? 2.4 : 2.2);
+                // Four concentric washes share the playing colour and need no blur surface.
+                for (var i = 4; i > 0; i--)
+                {
+                    var pad = spreadMax * i / 4.0;
+                    d.Rect(colour.WithOpacity(glow * (5 - i) / 22.0), null, r.X - pad, r.Y, r.Width + pad * 2, r.Height + pad * .75, radius + pad * .5);
+                }
+            }
+            if (white) whiteIndex++;
+        }
     }
 }

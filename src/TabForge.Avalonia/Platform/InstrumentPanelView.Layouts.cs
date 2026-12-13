@@ -32,13 +32,14 @@ public sealed partial class InstrumentPanelView
         var keyWidth = area.Width / Math.Max(1, KeyboardGeometryRules.WhiteKeysIn(lowest, highest));
         if (area.Height <= 0 || keyWidth <= 0) return;
         var host = d is AvaloniaDrawContext && IsEffectivelyVisible ? TopLevel.GetTopLevel(this) : null;
+        var noteInk = NoteInk(ink);
         var now = Environment.TickCount64;
         var whiteIndex = 0;
         for (var midi = lowest; midi <= highest; midi++)
         {
             if (!KeyboardGeometryRules.IsWhite(midi)) continue;
             var r = KeyboardGeometryRules.WhiteKeyRect(area, keyWidth, whiteIndex++);
-            DrawKey(d, ink, midi, r, false, now, host);
+            DrawKey(d, noteInk, midi, r, false, now, host);
             ScaleKeyMark(d, ink, midi, r);
             if (midi % 12 != 0 && !(_look.ShowNoteNames && keyWidth >= KeyNameMinWidth)) continue;
             var label = d.Text(KeyName(midi), Font, KeyNameFontSize, ink("KeyboardKeyLabel"), d.PixelsPerDip);
@@ -50,12 +51,13 @@ public sealed partial class InstrumentPanelView
         {
             if (KeyboardGeometryRules.IsWhite(midi)) { whiteIndex++; continue; }
             var r = KeyboardGeometryRules.BlackKeyRect(area, keyWidth, whiteIndex);
-            DrawKey(d, ink, midi, r, true, now, host);
+            DrawKey(d, noteInk, midi, r, true, now, host);
         }
+        if (_look.GlowIntensity > 0) DrawKeyboardGlow(d, noteInk, area, lowest, highest, keyWidth);
         var felt = Math.Min(5, area.Height * .04);
         d.Rect(ink("PianoFelt"), null, area.X, area.Y, area.Width, felt);
         if (d is AvaloniaDrawContext live) live.Rect(KeyLight.Felt, null, area.X, area.Y, area.Width, felt);
-        DrawLegend(d, ink, area);   // the same legend card as the fretboard's, beside the keys
+        DrawLegend(d, noteInk, area);   // the same legend card as the fretboard's, beside the keys
     }
 
     /// <summary>A key's label: C keys carry their octave; with the note names setting every key carries its name, when the key is wide enough.</summary>
