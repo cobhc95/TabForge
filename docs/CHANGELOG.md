@@ -8,14 +8,14 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 - **3D piano keyboard:** Refined black and white keys with narrower raised ebony playing surfaces, bevelled side walls, sculpted trapezoidal front faces, soft contact shadows, satin white-key shading, ~8–10° overhead tilt, 40 ms / 85 ms key depression, and a concentric playing-note glow.
 - **Interactive editing & shared Legend:** Fixed translucent black-key fills, shared `NoteInk` colour mapping across Piano and Fretboard, added click-to-write/audition on piano keys, added **Follow upcoming notes** (ticked by default) for the `Next` role, and switched written-at-cursor notes (when stopped or paused) to neutral hollow rings / outlines.
-- **Fretboard & glow:** Refined string/fret lighting and muted-pluck damping; default **Playing note glow** intensity is **50%** (radius **180%**) under **Fretboard settings → Strings and capo**.
+- **Fretboard & glow:** Refined string vibration, string/fret lighting and muted-pluck damping; default **Playing note glow** intensity is **50%** (radius **180%**) under **Fretboard settings → Strings and capo**.
 - **App & installer icon:** Updated `TabForge.ico` to a tilted rosewood/maple fretboard icon and added a post-install `SHChangeNotify` shell icon refresh in the Windows installer.
 
 ### 🎼 Score, audio and shortcuts
 
-- **Notation to TAB spacing:** Added an adjustable gap under **Settings → Score & Notation → Spacing and size** (default **50%**, range **10%–140%**).
+- **Notation to TAB spacing:** Added an adjustable gap under **Settings → Score & Notation → Spacing and size** (default **50%**, range **10%–140%** in **5% increments**, preserving staff sizes and low-note clearance).
 - **GM layering & VSTi:** Kept manual GM layering choices local to each song, reconciled VST availability after load, and skipped plug-in transpose scratch buffers on plain MIDI chains.
-- **UI, scheduler & DSP performance:** Cached the static 88-key keybed and Legend card into bitmaps while keeping full refresh-rate animations, scoped score playhead bounds to `16×700`, removed redundant score lit retention and bar-boundary timeline redraws, batched vibrating fretboard strings with a sine LUT, fixed empty `NoteTimeline.AnyBoundaryBetween` false positives, precomputed repeat passes, locked-free scheduler seek checks, and added idle/settled-bypass SIMD fast paths across `MasterMeter`, `GmSynth`, `TrackChain`, and all 7 built-in effects (Keyboard playback CPU **−85.7%**, 6-FX silent/bypass CPU **−76% to −88%**).
+- **UI, scheduler & DSP performance:** Cached the static 88-key keybed and Legend card into bitmaps while keeping full refresh-rate animations, scoped score playhead bounds to `16×700`, removed redundant score lit retention and bar-boundary timeline redraws, batched vibrating fretboard strings with a sine LUT, fixed empty `NoteTimeline.AnyBoundaryBetween` false positives, precomputed repeat passes, locked-free scheduler seek checks, and added idle/settled-bypass SIMD fast paths across `MasterMeter`, `GmSynth`, `TrackChain`, and all 7 built-in effects (Keyboard playback CPU **−85.7%**, allocations **−99.0%** Keyboard / **−91.4%** Fretboard resize / **−90.5%** Compressor / **−88.2%** EQ / **−73.3%** IR / **−53.4%** Score redraw / **−53.1%** Score scroll; 6-FX silent/bypass CPU **−76% to −88%**).
 
 ### ⌨️ File menu shortcuts
 
