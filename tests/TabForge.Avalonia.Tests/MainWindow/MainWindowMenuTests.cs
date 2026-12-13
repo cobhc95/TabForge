@@ -11,6 +11,7 @@ using TabForge.Avalonia.Views;
 using TabForge.Avalonia.Views.Docking;
 using TabForge.Presenters;
 using TabForge.Services.Settings;
+using TabForge.Services.Hotkeys;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -155,7 +156,7 @@ public class MainWindowMenuTests
     }
 
     // File > Import sits right before Export, in the same group (the owner: import and export belong next to each other), and Open in new tab
-    // follows Open; Import's commands have catalogue entries without a default key.
+    // follows Open.
     [Fact]
     public void FileImportSitsBesideExportAndOpenInNewTabFollowsOpen()
     {
@@ -165,10 +166,18 @@ public class MainWindowMenuTests
         Assert.True(import.IsSubmenu);
         Assert.Equal("Import", import.Header);
         Assert.Equal("File.OpenInNewTab", rows[rows.FindIndex(r => r.CommandId == TabForge.Menus.CommandIds.File.Open) + 1].CommandId);
-        Assert.Equal(new[] { "File.ImportPdf", "File.ImportMidi" }, import.Children!.Select(r => r.CommandId));   // PDF or picture, then MIDI
-        var action = TabForge.Services.Hotkeys.HotkeyCatalog.ById("File.ImportPdf");
-        Assert.NotNull(action);
-        Assert.Equal("", action!.DefaultGesture);
+        Assert.Equal(new[] { "File.ImportPdf", "File.ImportDrums", "File.ImportMidi" }, import.Children!.Select(r => r.CommandId));
+        var settings = new HotkeySettings();
+        var map = HotkeyCatalog.BuildMap(settings);
+        foreach (var row in import.Children!.Concat(rows[exportAt].Children!))
+        {
+            var action = HotkeyCatalog.ById(row.CommandId!)!;
+            var gesture = HotkeyCatalog.Canonical(action.DefaultGesture);
+            Assert.False(string.IsNullOrWhiteSpace(gesture));
+            Assert.Equal(action.Id, map[gesture]);
+            Assert.Single(HotkeyCatalog.All, a => HotkeyCatalog.Canonical(a.DefaultGesture) == gesture ||
+                HotkeyCatalog.Canonical(a.DefaultGesture2) == gesture);
+        }
     }
 
     [AvaloniaFact]
