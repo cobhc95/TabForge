@@ -90,7 +90,7 @@ public sealed partial class TrackChain : IDisposable
 
     /// <summary>A pitch measurement in progress (engine thread sets / clears; audio thread runs it). Null: none.</summary>
     public volatile PitchProbe? Probe;
-    private readonly BlockMidi[] _xpose = new BlockMidi[2048];
+    private readonly BlockMidi[] _xpose;
 
     /// <summary>Scales _b by a linear ramp from <paramref name="from"/> to <paramref name="to"/> across the block.</summary>
     private void ScaleRamp(int frames, float from, float to)
@@ -216,6 +216,7 @@ public sealed partial class TrackChain : IDisposable
         _effects = effects.ToArray();
         _a = new[] { new float[maxBlock], new float[maxBlock] };
         var hasEffects = _effects.Length > 0;
+        _xpose = hasEffects ? new BlockMidi[2048] : Array.Empty<BlockMidi>();
         _b = hasEffects ? new[] { new float[maxBlock], new float[maxBlock] } : Array.Empty<float[]>();
         _silence = hasEffects || midiSynth is not null ? new[] { new float[maxBlock], new float[maxBlock] } : Array.Empty<float[]>();
         _inL = new float[maxBlock];
