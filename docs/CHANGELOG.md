@@ -4,6 +4,14 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ## 0.9.16 (local preview)
 
+### Instruments and playback
+
+- Piano keys depress and return with playback and clicks. Shaded keys and a felt strip add depth.
+- The fretboard keeps your wood and finish choices. Palm-muted strings settle sooner. Adjust the new playing note glow in Fretboard settings under Strings and capo.
+- GM layering choices stay with each song. Auto-loaded chains no longer import another song's override. The engine checks plug-in availability again after loading.
+- Plain MIDI tracks skip a plug-in transposition buffer to save memory.
+- Under Score & Notation, Spacing and size now includes the gap between notation and TAB. Choose 100% for the previous spacing. The default is 85%.
+
 ### File menu shortcuts
 
 All commands under **File → Import** and **File → Export** have editable defaults under **Settings → Hotkeys**. Audio export keeps its existing shortcut.

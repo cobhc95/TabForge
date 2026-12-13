@@ -230,7 +230,7 @@ public static partial class SettingsCatalog
         (Fretboard, "Practice aids", "editing.horizon.enabled editing.scale follow.fretboard editing.horizon*"),   // audio.fretboardstyle: unbuilt, row hidden
         (Fretboard, "Appearance", "fretboard.scalestyle* fretboard.scalecolour* fretboard.scalestrength* fretboard.scaleroot* fretboard.scaledimoutside* fretboard.scaleonlyinview* " +
             "fretboard.markerbrightness* fretboard.numbersize* fretboard.markersize* fretboard.notecolour.now* fretboard.notecolour.next* fretboard.notecolour.upcoming* fretboard.dotstyle* " +
-                "fretboard.stringspacing*"),
+                "fretboard.stringspacing* fretboard.glow*"),
         (Fretboard, "Scale readout", "scalereadout.readfrom scalereadout.listento scalereadout.prefercommon scalereadout.fretboard scalereadout.family.major* scalereadout.family.minor* " +
             "scalereadout.family.pentatonic* scalereadout.family.blues* scalereadout.family.harmonic-minor* scalereadout.family.melodic-minor* scalereadout.family.modes* scalereadout.family.exotic*"),
 
