@@ -2,17 +2,22 @@
 
 TabForge is actively developed; please report anything odd on the Issues page.
 
-## 0.9.16 (local preview)
+## 0.9.16
 
-### Instruments and playback
+### 🎹 Instruments, playback and icon
 
-- Piano keys depress and return with playback and clicks. Shaded keys and a felt strip add depth.
-- The fretboard keeps your wood and finish choices. Palm-muted strings settle sooner. Adjust the new playing note glow in Fretboard settings under Strings and capo.
-- GM layering choices stay with each song. Auto-loaded chains no longer import another song's override. The engine checks plug-in availability again after loading.
-- Plain MIDI tracks skip a plug-in transposition buffer to save memory.
-- Under Score & Notation, Spacing and size now includes the gap between notation and TAB. Choose 100% for the previous spacing. The default is 50%, adjustable from 10% to 140%.
+- **3D piano keyboard:** Refined black and white keys with narrower raised ebony playing surfaces, bevelled side walls, sculpted trapezoidal front faces, soft contact shadows, satin white-key shading, ~8–10° overhead tilt, 40 ms / 85 ms key depression, and a concentric playing-note glow.
+- **Interactive editing & shared Legend:** Fixed translucent black-key fills, shared `NoteInk` colour mapping across Piano and Fretboard, added click-to-write/audition on piano keys, added **Follow upcoming notes** (ticked by default) for the `Next` role, and switched written-at-cursor notes (when stopped or paused) to neutral hollow rings / outlines.
+- **Fretboard & glow:** Refined string/fret lighting and muted-pluck damping; default **Playing note glow** intensity is **50%** (radius **180%**) under **Fretboard settings → Strings and capo**.
+- **App & installer icon:** Updated `TabForge.ico` to a tilted rosewood/maple fretboard icon and added a post-install `SHChangeNotify` shell icon refresh in the Windows installer.
 
-### File menu shortcuts
+### 🎼 Score, audio and shortcuts
+
+- **Notation to TAB spacing:** Added an adjustable gap under **Settings → Score & Notation → Spacing and size** (default **50%**, range **10%–140%**).
+- **GM layering & VSTi:** Kept manual GM layering choices local to each song, reconciled VST availability after load, and skipped plug-in transpose scratch buffers on plain MIDI chains.
+- **UI performance:** Reused piano shading masks and fretboard drawing resources across resize, reused shaped labels in built-in FX graphs, and skipped empty score mark sorting.
+
+### ⌨️ File menu shortcuts
 
 All commands under **File → Import** and **File → Export** have editable defaults under **Settings → Hotkeys**. Audio export keeps its existing shortcut.
 
@@ -30,7 +35,7 @@ All commands under **File → Import** and **File → Export** have editable def
 | Export Guitar Pro | Ctrl+Alt+G |
 | Export GP3, GP4 or GP5 | Ctrl+Alt+3, 4 or 5 respectively |
 
-### Reading small sheet music
+### 📖 Reading small sheet music
 
 A new local neural network helps distinguish noteheads from other marks in small pictures of sheet music. The importer also follows faint barlines between piano staves. Check the result against the page before playing it back. Entire staves can still be missed, and pitches, rhythms and tempo can be wrong.
 
