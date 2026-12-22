@@ -116,6 +116,8 @@ public enum EngineCommand : byte
     SetParam = 49,
     /// <summary>Wakes a parked output; no payload.</summary>
     Wake = 50,
+    /// <summary>The network folders the IR Loader may read (count, folders): those the user chose a file from. Sent before any chain; see <c>ImpulseFileRules</c>.</summary>
+    SetImpulseFolders = 51,
     Shutdown = 99,
 }
 

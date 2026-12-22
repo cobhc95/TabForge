@@ -4,7 +4,9 @@ namespace TabForge.Features.DrumsToTab;
 //   (40 to 280 BPM, 24 steps an octave), lane by lane (kick, snare, hats and cymbals, toms), near that moment, in a wider stretch around
 //   it and over the whole song, and gives per tempo how likely a tab writer counts that beat there. A path through those answers (one
 //   tempo per moment, changing only when the answers clearly ask) is the song's tempo map. Trained offline on rendered tabs, with drift,
-//   loose timing and tempo changes added (work/drum-eval, modes tempomapdata and traintempomap). Weights: DrumTempoNet.Weights.cs.
+//   loose timing and tempo changes added (work/drum-eval, modes tempomapdata and traintempomap). Weights: Networks/DrumTempoNet.bin.
+// Does not own: the older tempo search used beside it (DrumGrid).
+// Tests: TestNetworksLoad (self-test: the network loads and matches its input layout).
 internal static partial class DrumTempoNet
 {
     public const int Bins = 68;
@@ -17,7 +19,7 @@ internal static partial class DrumTempoNet
     public const int PerGram = (Lanes + 1) * Bins;
     public const int FeatureCount = 3 * PerGram + 3;
 
-    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load(Packed, FeatureCount, Bins));
+    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load("DrumTempoNet", FeatureCount, Bins));
 
     public static bool IsAvailable => Net.Value is not null;
 

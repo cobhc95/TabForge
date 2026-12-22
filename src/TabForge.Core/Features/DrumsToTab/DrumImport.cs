@@ -16,11 +16,13 @@ public sealed record DrumImportOptions(bool MatchTempo, int Track, int StartBar)
 //   the chosen one (its bars from the start bar replaced), each beat's hits as one cell on the bar's sixteenth slots (triplets and finer
 //   placed by their exact position), with velocity, ghost notes (soft hits) and accents (hard hits).
 // Does not own: finding the hits (DrumHitDetector, DrumGrid) or the window (DrumsToTabWindow).
+// Tests: DrumRestTests (the rests it writes).
 public static class DrumImport
 {
     public const string NewTrackName = "Drums (imported)";
     public const string UndoLabel = "Import drums";
     private const int GhostBelow = 45, AccentFrom = 120;
+    private const int KickLine = 36;
 
     /// <summary>The song's drum tracks as (index, name), the choices for "Put the notes on" besides a new track.</summary>
     public static IReadOnlyList<(int Index, string Name)> DrumTracks(SongProject song) =>
@@ -68,7 +70,7 @@ public static class DrumImport
             track = new TrackModel
             {
                 Name = NewTrackName, Kind = TrackKind.Drums, MidiChannel = 9, MidiProgram = 0,
-                StringTunings = new List<int> { 49, 46, 42, 38, 36 },
+                StringTunings = new List<int> { 49, 42, 48, 38, 43, KickLine },   // the six lines GuitarProImporter.DrumLine writes to
                 Rig = new RigPreset { Name = "Acoustic Kit", ArticulationMap = "GM Drums" },
             };
             var bars = Math.Max(1, project.Tracks.Count == 0 ? 0 : project.Tracks.Max(t => t.Measures.Count));
@@ -77,6 +79,9 @@ public static class DrumImport
                 track.Measures.Add(new MeasureModel { Number = i + 1, TimeSigNum = template?.ElementAtOrDefault(i)?.TimeSigNum, TimeSigDenom = template?.ElementAtOrDefault(i)?.TimeSigDenom });
             project.Tracks.Add(track);
         }
+
+        // A five-line drum track has no line for the kick, so its number would not show in the tab.
+        if (track.StringTunings.Count == 5) track.StringTunings.Add(KickLine);
 
         if (options.MatchTempo && found.BarMap.Count > 0) WriteBarMap(project, found, start);
 

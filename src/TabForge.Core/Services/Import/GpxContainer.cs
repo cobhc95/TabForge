@@ -4,6 +4,7 @@ namespace TabForge.Services.Import;
 
 // Owns: the GPX (Guitar Pro 6) container: BCFZ decompression and the BCFS sector table, checked and, when needed, rebuilt before alphaTab reads it.
 // Does not own: the declared-size cap (GuitarProPreParse) and the score parse itself (AlphaTabBoundary).
+// Tests: none of its own.
 /// <summary>
 /// alphaTab walks a GPX's BCFS sector table with one cursor that it also uses as the data pointer: after reading a file it continues
 /// from the sector after that file's last data block. A file whose data block lies before its own header sends the cursor back to that

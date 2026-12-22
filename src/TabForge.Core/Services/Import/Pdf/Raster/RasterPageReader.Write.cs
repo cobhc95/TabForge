@@ -1,5 +1,8 @@
 namespace TabForge.Services.Import;
 
+// Owns: writing one read page into its PdfPage: staves, frets, bar lines, rhythm and the page's review items, in points.
+// Does not own: reading the picture (RasterPageReader.cs) or building the song (PdfSongBuilder).
+// Tests: none of its own.
 internal static partial class RasterPageReader
 {
     /// <summary>Writes one page's reading into its <see cref="PdfPage"/> in points (y up), with its page-level review items.</summary>

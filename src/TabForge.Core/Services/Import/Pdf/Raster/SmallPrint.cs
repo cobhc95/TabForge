@@ -1,5 +1,8 @@
 namespace TabForge.Services.Import;
 
+// Owns: finding the note heads of small printed notation in the original grey pixels.
+// Does not own: the network itself (HeadNet, SmallHeadNetWeights) or normal-size heads (RasterNotation).
+// Tests: none of its own.
 // Small print loses stems and joins accidentals to staff lines. Search the original grey pixels for heads.
 internal static class SmallPrint
 {

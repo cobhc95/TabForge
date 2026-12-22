@@ -5,13 +5,15 @@ namespace TabForge.Features.DrumsToTab;
 //   pattern repeats every bar), how sharply the bar-line network's downbeat chances fall at one place in every so many beats, and how
 //   crashes and kicks line up that way. The bar-line path (DrumBeatModel.BarLines) adds it for every bar, so soft downbeat chances no
 //   longer let six- or seven-beat bars win in a song played in four. Trained on rendered tabs, labelled with the tab's most common bar
-//   length (work/drum-eval, modes meterdata and trainmeter). Weights: DrumMeterModel.Weights.cs.
+//   length (work/drum-eval, modes meterdata and trainmeter). Weights: Networks/DrumMeterModel.bin.
+// Does not own: the bar-line path that uses its answer (DrumBeatModel.BarLines).
+// Tests: TestNetworksLoad (self-test: the network loads and matches its input layout).
 internal static partial class DrumMeterModel
 {
     public const int Lengths = DrumBeatModel.MaxBar - DrumBeatModel.MinBar + 1;
     public const int FeatureCount = 8 + 4 * Lengths;
 
-    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load(Packed, FeatureCount, Lengths));
+    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load("DrumMeterModel", FeatureCount, Lengths));
 
     public static bool IsAvailable => Net.Value is not null;
 

@@ -5,7 +5,8 @@ using TabForge.Presenters;
 
 namespace TabForge.Score;
 
-// Owns: a headless score host with the editor's page metrics at zoom 1, dark paper unless Light is set, an optional cursor, selection and hover (EditorSelectionState) and the editor's hit rule, no playback; it lays out a track
+// Owns: a headless score host with the editor's page metrics at zoom 1, dark paper unless Light is set, an optional cursor, selection and hover
+//   (EditorSelectionState) and the editor's hit rule, no playback; it lays out a track
 // and draws the header and the systems that hold its first bars through a GeometryRecorder, so the adapters can be compared.
 // Does not own: the layout or drawing (ScoreLayoutEngine, ScoreRenderer) or the toolkit adapters.
 // Tests: --score-geometry, ScoreGeometryProofTests (Avalonia).
@@ -33,7 +34,8 @@ internal sealed class ScoreGeometryProbe : IScoreLayoutHost, IScoreRenderHost, I
         UseDefaultSettingsPaper(Appearance);
         _layout = new ScoreLayoutEngine(this, new ScoreTextWidths(measure));
         _renderer = new ScoreRenderer(this, _layout, new StaffNotationRenderer(), new NoColourText());
-        // The probe is the drawing host and keeps no voice of its own: it draws and hit-tests the first voice. The active voice, the clipboard and the edits belong to ScorePreviewEditor (its CellsFor).
+        // The probe is the drawing host and keeps no voice of its own: it draws and hit-tests the first voice. The active voice, the clipboard and
+        //   the edits belong to ScorePreviewEditor (its CellsFor).
         Selection.CellsOf = m => m >= 0 && m < _track.Measures.Count ? _track.Measures[m].CellsForVoice(0) : null;
     }
 

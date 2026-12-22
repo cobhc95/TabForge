@@ -162,7 +162,7 @@ ASIO is a trademark and software of Steinberg Media Technologies GmbH.
 
 ## ONNX Runtime (MIT, Windows)
 
-"Drums to tab" runs its drum separation model with the `Microsoft.ML.OnnxRuntime` NuGet package (1.32.0), unmodified
+"Drums to tab" runs its drum separation model and its hit network with the `Microsoft.ML.OnnxRuntime` NuGet package (1.32.0), unmodified
 (`onnxruntime.dll`, about 20.6 MB). TabForge turns off ONNX Runtime's usage telemetry before it loads a model, so it sends nothing.
 
 - Copyright (c) Microsoft Corporation.
@@ -178,6 +178,12 @@ ASIO is a trademark and software of Steinberg Media Technologies GmbH.
 - Copyright (c) Meta Platforms, Inc. and affiliates.
 - Source: https://github.com/adefossez/demucs
 - Licence: MIT. Text: [licenses/MIT_HT-Demucs.txt](../src/TabForge.Avalonia/licenses/MIT_HT-Demucs.txt)
+
+## Drum hit network (TabForge's own, Windows)
+
+`Models\drums-onsets.onnx` (2.7 MB) finds the drum hits for "Drums to tab". The network is TabForge's own work. Its making used, among other
+material, the Expanded Groove MIDI Dataset (E-GMD) by Google LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/);
+no part of the dataset is included. Source: https://magenta.tensorflow.org/datasets/e-gmd
 
 ## MeltySynth (MIT)
 

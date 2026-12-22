@@ -47,7 +47,7 @@ public abstract partial class BuiltinEffect
         }
         foreach (var key in _textKeys)
         {
-            if (!parsed.Text.TryGetValue(key, out var text) || text == Text(key)) continue;
+            if (!parsed.Text.TryGetValue(key, out var text) || (text == Text(key) && !TakesSameText)) continue;
             _text[key] = text;
             OnTextChanged(key);
             changed = true;

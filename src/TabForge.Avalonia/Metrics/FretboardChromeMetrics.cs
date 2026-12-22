@@ -28,6 +28,4 @@ public static class FretboardChromeMetrics
     public const double FooterGap = 8, PreviewLabelSize = 11, PageTitleSize = 20, PageCardGap = 12;
     /// <summary>The Fretboard settings footer band's top edge.</summary>
     public static Thickness FooterBandBorder => new(0, 1, 0, 0);
-    /// <summary>The rail row's columns: the glyph, the label gap, the label.</summary>
-    public static ColumnDefinitions NavColumns => new($"{ChromeMetrics.SettingsRailIconSize},{ChromeMetrics.SettingsRailLabelGap},*");
 }

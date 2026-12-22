@@ -157,9 +157,10 @@ internal static class TimelineRepeatPicker
     internal static RepeatRegion? RegionOfSlice(TimelineView view, RepeatRegion region, RepeatSlice slice)
     {
         if (region.PassCount != slice.PartCount) return null;
-        var (first, _) = AudioClipTimelineRules.BarAtSeconds(view.Song, slice.WrittenStartSec);
+        var (timing, bars) = (view.RenderTiming(), AudioClipTimelineRules.BarCount(view.Song));
+        var (first, _) = AudioClipTimelineRules.BarAtSeconds(timing, bars, slice.WrittenStartSec);
         var probe = Math.Max(slice.WrittenStartSec, slice.WrittenEndSec - RepeatPasses.OverlapEpsilonSec);
-        var (last, _) = AudioClipTimelineRules.BarAtSeconds(view.Song, probe);
+        var (last, _) = AudioClipTimelineRules.BarAtSeconds(timing, bars, probe);
         return last < region.StartBar || first > region.EndBar ? null : region;
     }
 

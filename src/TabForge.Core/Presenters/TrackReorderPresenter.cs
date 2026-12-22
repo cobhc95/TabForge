@@ -7,12 +7,6 @@ namespace TabForge.Presenters;
 /// <summary>Pure track-drag preview rules. Static and allocation-free so the per-frame caller stays light. Thread: UI thread.</summary>
 public static class TrackReorderPresenter
 {
-    /// <summary>Time constant of the passed rows' easing, in seconds.</summary>
-    private const double EaseSeconds = 0.025;
-
-    /// <summary>A frame is never treated as longer than this, so a stall does not make rows jump.</summary>
-    private const double MaxFrameSeconds = 0.05;
-
     /// <summary>Distance in pixels under which an easing row snaps to its target.</summary>
     private const double SnapDistance = 0.25;
 

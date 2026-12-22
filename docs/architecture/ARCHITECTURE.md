@@ -2,7 +2,7 @@
 
 ## Quick lookup
 
-Paths below start in `Source/src/TabForge.Core/` or `Source/src/TabForge.Avalonia/`. Search the named symbol first. Default ripgrep searches omit generated network weights. Use `git ls-files '*Weights.cs' '*.Context.cs'` for the payload inventory.
+Paths below start in `Source/src/TabForge.Core/` or `Source/src/TabForge.Avalonia/`. Search the named symbol first. Default ripgrep searches omit generated network weights. Use `git ls-files '*NetWeights.cs' '*/Networks/*.bin'` for the payload inventory.
 
 | Symptom | Start here | Next boundary |
 | --- | --- | --- |
@@ -247,10 +247,11 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 
 ## Built-in networks
 
-- Drums to tab and the PDF picture reader use small networks whose weights are generated C# files (`*.Weights.cs`, `*.Context.cs`, `*NetWeights.cs`): never edit them by hand. They are trained by private training tools kept outside this repository: the drum ones in TinyNet format (means, scales, then two dense layers, float32, base64), the PDF ones as int8 with a magic and a scale. The tools read Core internals through InternalsVisibleTo.
+- Drums to tab and the PDF picture reader use small networks whose weights are generated files (the drum ones embedded from `Features/DrumsToTab/Networks/*.bin`, the PDF ones in `*NetWeights.cs`): never edit them by hand. They are trained by private training tools kept outside this repository: the drum ones in TinyNet format (means, scales, then two dense layers, little-endian float32), the PDF ones as int8 with a magic and a scale. The tools read Core internals through InternalsVisibleTo.
 - A network's input layout is defined once, in its own class (FeatureCount and the feature function); the harness calls that same code. A weights file for another layout loads as null and that stage falls back (the hit finder then finds nothing), so TestNetworksLoad fails the self-test on any mismatch. Retrain after any layout change.
 - Accuracy is measured only by those tools on rendered tabs (never in the app); choose a change by its validation sets, report sealed sets once.
 - Full-song drum separation ships HT-Demucs (`Models/drums-separator.onnx.br`, Brotli) on ONNX Runtime with telemetry off; TestDrumSeparatorLoads runs it from the published folder.
+- On Windows the drum hits come from `Models/drums-onsets.onnx` (DrumOnsetNet, also on ONNX Runtime; toms are named by DrumTomNames). Its input is defined twice, in `DrumOnsetNet.Features` and in the private trainer (`work/drum-net/model.py`): change both together. The cuts travel in the file's metadata. Without the file, and off Windows, DrumHitDetector's own small networks find the hits. TestDrumSeparatorLoads checks this model too.
 
 ## Built-in self-tests
 

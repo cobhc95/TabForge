@@ -14,7 +14,8 @@ public static class FfmpegLocator
     /// <summary>The ffmpeg executable of this machine (looked up once per process), or null.</summary>
     public static string? Find() => Found.Value;
 
-    /// <summary>The lookup with its inputs given, so it can be tested: an explicit file, then the app folder (and its ffmpeg subfolder), then each PATH folder.</summary>
+    /// <summary>The lookup with its inputs given, so it can be tested: an explicit file, then the app folder (and its ffmpeg subfolder), then each PATH folder
+    /// (an entry without a root is skipped: it would mean the current folder, where a stranger's file may lie).</summary>
     internal static string? FindIn(string? explicitPath, string appFolder, string? pathVariable, bool windows, Func<string, bool> exists)
     {
         if (!string.IsNullOrWhiteSpace(explicitPath) && exists(explicitPath.Trim())) return explicitPath.Trim();
@@ -24,7 +25,7 @@ public static class FfmpegLocator
         foreach (var folder in (pathVariable ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
             var dir = folder.Trim().Trim('"');
-            if (dir.Length > 0 && Path.Combine(dir, name) is var candidate && exists(candidate)) return candidate;
+            if (Path.IsPathRooted(dir) && Path.Combine(dir, name) is var candidate && exists(candidate)) return candidate;
         }
         return null;
     }

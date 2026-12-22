@@ -38,7 +38,7 @@ public sealed class PreferencesFolderListTests
         var folder = Directory.CreateTempSubdirectory().FullName;
         try
         {
-            var settings = new PluginSettings { Folders = { $"\"{folder}\"", folder.ToUpperInvariant(), "  " } };
+            var settings = new PluginSettings { ScanStandardFolders = false, Folders = { $"\"{folder}\"", folder.ToUpperInvariant(), "  " } };
             Assert.Equal(new[] { folder }, VstScannerService.RootsFor(settings).ToArray());
         }
         finally { Directory.Delete(folder); }

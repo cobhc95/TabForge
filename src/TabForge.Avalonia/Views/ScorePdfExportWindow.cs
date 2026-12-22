@@ -90,8 +90,6 @@ public sealed class ScorePdfExportWindow : Window
 
     internal Slider SizeSlider => _size;
 
-    internal CheckBox AttachSongBox => _attachSong;
-
     /// <summary>Page 1 as last drawn (null before the first draw or without a preview).</summary>
     internal Bitmap? PreviewImage => _shown;
 

@@ -15,7 +15,8 @@ using TabForge.Platform.Theme;
 namespace TabForge.Avalonia.Features.Recording.View;
 
 // Owns: the live recording take overlay of the arrangement timeline: one growing red box per take in its lane (one live lane per lap,
-//   folded onto the loop range, once a looped take wraps), the input-peak envelope (audio) or the notes heard so far (MIDI), the "● REC" label and the per-take clip to the track rows. Drawn on its own layer only, so a
+//   folded onto the loop range, once a looped take wraps), the input-peak envelope (audio) or the notes heard so far (MIDI), the "● REC" label and
+//   the per-take clip to the track rows. Drawn on its own layer only, so a
 //   recording frame repaints this layer and never the timeline body.
 // Does not own: the take's state and lane rules (LiveTakes), the per-frame feed (RecordingPresenter), the timeline geometry
 //   (TimelineView), the clip drawing (TimelineAudioClips) or the playhead (TimelinePlayheadLayer).

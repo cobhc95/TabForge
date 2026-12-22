@@ -194,7 +194,7 @@ public class FxChainSupportTests
             var asked = new List<string>();
             var track = FxTestKit.Track();
             // One known plug-in and a finished scan: the import does not walk this machine's real VST and Reaper folders (a fresh profile does), so the run is the same everywhere.
-            var settings = new PluginSettings { LastScan = new[] { new VstPluginInfo("Known", @"C:\known.vst3") } };
+            var settings = new PluginSettings { ScanStandardFolders = false, LastScan = new[] { new VstPluginInfo("Known", @"C:\known.vst3") } };
             window = FxTestKit.Window(track, FxTestKit.Host(track, null, settings), files: new FxTestKit.PickFile(file));
             window.Dialogs.Ask = (_, text, _, _, _) => { asked.Add(text); return System.Threading.Tasks.Task.FromResult(MessageBoxAnswer.No); };
             window.Show();

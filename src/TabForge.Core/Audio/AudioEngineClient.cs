@@ -236,6 +236,7 @@ public sealed partial class AudioEngineClient : IDisposable
     private int? _pathOffsetSentTo;
     private (int Pid, int Ms) _tunerWindowSent;   // tuner analysis window the running engine was last told
     private (int Pid, string Path) _bankSent;   // sound bank the running engine was last told
+    private (int Pid, string Folders) _impulseFoldersSent;   // network folders the IR Loader of the running engine may read
     private (int Pid, bool On) _limiterSent;   // live safety limiter state the running engine was last told
 
     private readonly Dictionary<int, string> _sentWiring = new();

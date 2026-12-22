@@ -9,7 +9,8 @@ using TabForge.Features.LiveInput;
 namespace TabForge.Avalonia.Features.LiveInput;
 
 // Owns: the slim line under the menu row of the live input FX window: the caption with the meters, the tuner and the levels (Gain, Vol, Pan, M, S) as whole groups in a
-//   wrapping panel (one rounded row of one control height when wide; groups drop to the next row, never overlapping, when narrow); it wires them to the live input session and the engine, and runs the frame loop (one callback per screen refresh) that moves the
+//   wrapping panel (one rounded row of one control height when wide; groups drop to the next row, never overlapping, when narrow); it wires them to
+//   the live input session and the engine, and runs the frame loop (one callback per screen refresh) that moves the
 //   meters and the tuner while the window shows.
 // Does not own: the parts (LiveStripMeters, LiveStripTuner, LiveStripKnobs), the rules (LiveStripRules, LiveTunerReadout, PeakHold), the stored values
 //   (LiveInputSession) or the engine side (AudioEngineClient).

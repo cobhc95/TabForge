@@ -3,12 +3,14 @@ namespace TabForge.Features.DrumsToTab;
 // Owns: the half-beat model, a small network that scores a beat grid against the same grid moved half a beat, so a song whose beats
 //   locked onto the "and"s (every bar line half a beat out) is put back on the beat. It reads, over the whole recording, how much of
 //   each lane (kick, snare, hats/ride, crash) falls on each quarter of the beat, plus toms and hit counts. Trained listwise on rendered
-//   tabs against the tab's own beats (work/drum-eval, modes halfdata and trainhalf). Weights: DrumHalfModel.Weights.cs.
+//   tabs against the tab's own beats (work/drum-eval, modes halfdata and trainhalf). Weights: Networks/DrumHalfModel.bin.
+// Does not own: building the beat grids it compares (DrumGrid).
+// Tests: TestNetworksLoad (self-test: the network loads and matches its input layout).
 internal static partial class DrumHalfModel
 {
     public const int FeatureCount = 16 + 2;
 
-    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load(Packed, FeatureCount, 1));
+    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load("DrumHalfModel", FeatureCount, 1));
 
     public static bool IsAvailable => Net.Value is not null;
 

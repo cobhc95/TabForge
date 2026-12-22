@@ -7,6 +7,7 @@ namespace TabForge.Features.DrumsToTab;
 //   heard against its source. One stretch at a time; Stop or Dispose ends it. Outside the song's audio engine on purpose: nothing is in the
 //   song yet.
 // Does not own: the playhead drawn over the preview (the window, from Position).
+// Tests: none of its own.
 public sealed class DrumPreviewPlayer : IDisposable
 {
     private WaveOutEvent? _out;

@@ -10,7 +10,6 @@ namespace TabForge.Audio.Contracts;
 public static class NoteNames
 {
     private static readonly string[] Sharps = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
-    private static readonly string[] Marker = { "C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" };
 
     /// <summary>A new array of the twelve sharp pitch-class names, C first.</summary>
     public static string[] SharpPitchClasses() => (string[])Sharps.Clone();

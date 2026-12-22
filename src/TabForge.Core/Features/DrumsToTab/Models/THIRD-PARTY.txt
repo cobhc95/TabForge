@@ -24,3 +24,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Drums to tab: drum hit network (drums-onsets.onnx)
+
+TabForge's own network. Its making used, among other material, the Expanded Groove MIDI Dataset (E-GMD) by Google LLC, licensed under
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). No part of the dataset is included.
+https://magenta.tensorflow.org/datasets/e-gmd

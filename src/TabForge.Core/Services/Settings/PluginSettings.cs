@@ -95,8 +95,10 @@ public sealed class PluginSettings
     public List<string> Folders { get; set; } = new();
     /// <summary>Plug-ins installed under Program Files (where only an administrator can write) load without asking; off: every plug-in needs a scan or an approval first.</summary>
     public bool AllowInstalledPlugins { get; set; } = true;
-    /// <summary>Also scan the standard VST folders (off: only the folders above, as in Equalizer APO).</summary>
-    public bool ScanStandardFolders { get; set; }
+    /// <summary>Also scan the standard VST folders (on by default, so installed plug-ins are found; off: only the folders above).</summary>
+    public bool ScanStandardFolders { get; set; } = true;
+    /// <summary>1 once <see cref="ScanStandardFolders"/> defaults on: a file without it stored the old off default, which is moved once.</summary>
+    public int ScanStandardVersion { get; set; } = 1;
     /// <summary>Also list CLAP plug-ins (.clap) in the scan and offer them in the plug-in browser. Off by default: CLAP is a newer format and loading it is opt-in.</summary>
     public bool ScanClap { get; set; }
     /// <summary>The "common folders" the Add plug-in window's "Scan common folders" (and the standard-folders option) scan; may use %ENV% variables. Empty = the built-in list (<see cref="TabForge.Plugins.VstScannerService.DefaultCommonFolders"/>).</summary>
@@ -106,6 +108,17 @@ public sealed class PluginSettings
     /// <summary>The impulse-response files the IR Loader opened last (newest first, at most <see cref="MaxRecentImpulseFiles"/>).</summary>
     public List<string> RecentImpulseFiles { get; set; } = new();
     public const int MaxRecentImpulseFiles = 10;
+    /// <summary>The network folders the user chose an impulse response from: the only ones the IR Loader reads (see <see cref="TabForge.Audio.Contracts.Builtin.ImpulseFileRules"/>).</summary>
+    public List<string> ImpulseFolders { get; set; } = new();
+
+    /// <summary>The user chose <paramref name="path"/> in the IR Loader: on a network folder, that folder may be read from now on.</summary>
+    public void AllowImpulseFile(string path)
+    {
+        if (!TabForge.Audio.Contracts.Builtin.ImpulseFileRules.IsNetwork(path) || Path.GetDirectoryName(path) is not { Length: > 0 } folder) return;
+        ImpulseFolders.RemoveAll(f => string.Equals(f, folder, StringComparison.OrdinalIgnoreCase));
+        ImpulseFolders.Insert(0, folder);
+        if (ImpulseFolders.Count > TabForge.Audio.Contracts.Builtin.ImpulseFileRules.MaxFolders) ImpulseFolders.RemoveAt(ImpulseFolders.Count - 1);
+    }
     /// <summary>Plug-ins switched off after they crashed (full paths).</summary>
     public List<string> Quarantined { get; set; } = new();
     /// <summary>
@@ -125,6 +138,8 @@ public sealed class PluginSettings
     public int RememberScanVersion { get; set; } = 1;
     /// <summary>The remembered plug-in list (when <see cref="RememberScan"/> is on).</summary>
     public List<KnownPlugin> ScanCache { get; set; } = new();
+    /// <summary>The folders <see cref="ScanCache"/> was read from; another folder choice makes the list stale, so the next open scans again.</summary>
+    public string ScanCacheRoots { get; set; } = "";
     /// <summary>Result of the most recent completed scan in this run, so the arrangement view can offer VST instruments. Not saved.</summary>
     [JsonIgnore]
     public IReadOnlyList<TabForge.Plugins.VstPluginInfo> LastScan { get; set; } = Array.Empty<TabForge.Plugins.VstPluginInfo>();

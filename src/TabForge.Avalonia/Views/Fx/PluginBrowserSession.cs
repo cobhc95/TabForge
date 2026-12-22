@@ -66,15 +66,15 @@ public sealed class PluginBrowserSession
     /// <summary>Some folders or the standard folders are chosen (the window scans them when it opens).</summary>
     public bool FoldersChosen => _settings.Folders.Count > 0 || _settings.ScanStandardFolders;
 
-    /// <summary>True when the window should scan on opening: folders are chosen and no remembered list stands in for the scan.</summary>
-    public bool ScansOnOpen => FoldersChosen && !(_settings.RememberScan && _settings.ScanCache.Count > 0);
+    /// <summary>True when the window should scan on opening: folders are chosen and no remembered list of those same folders stands in for the scan.</summary>
+    public bool ScansOnOpen => FoldersChosen && !VstScannerService.RememberedListIsCurrent(_settings);
 
     public List<(string Path, string Vendor, string Role)> KnownRoles() => _settings.Probed.Select(k => (k.Path, k.Vendor, k.Role)).ToList();
 
     public void SetRemember(bool on)
     {
         _settings.RememberScan = on;
-        _settings.ScanCache = on ? CacheOfAll() : new List<KnownPlugin>();
+        _settings.ScanCache = on ? CacheOfAll() : new List<KnownPlugin>(); _settings.ScanCacheRoots = on ? VstScannerService.ChosenFoldersKey(_settings) : "";
         _save();
         Changed?.Invoke();
     }
@@ -193,6 +193,7 @@ public sealed class PluginBrowserSession
         var roots = commonRoots ?? VstScannerService.RootsFor(_settings).ToList();
         var report = new Progress<(int Found, string Folder)>(p => Status?.Invoke($"Scanning… {p.Found} found · {p.Folder}"));
         var before = _all.Count;
+        var cachedRoots = _settings.ScanCacheRoots;
         try
         {
             var found = await Task.Run(() => VstScannerService.Scan(roots, CancellationToken.None, report, _trust, _files, _settings));
@@ -207,6 +208,7 @@ public sealed class PluginBrowserSession
         if (_settings.RememberScan)
         {
             _settings.ScanCache = CacheOfAll();
+            if (commonRoots is not null) _settings.ScanCacheRoots = cachedRoots;   // a common-folder scan does not stand in for the chosen folders
             _save();
         }
         Changed?.Invoke();

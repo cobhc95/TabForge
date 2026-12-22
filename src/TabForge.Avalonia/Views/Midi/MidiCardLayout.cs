@@ -218,9 +218,6 @@ internal sealed class MidiHeaderRow : Panel
     public Control Lead { get; }
     public Control Trail { get; }
 
-    /// <summary>True while the preset row sits on the name's line (tests).</summary>
-    internal bool IsOneLine => _oneLine;
-
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = availableSize.Width;

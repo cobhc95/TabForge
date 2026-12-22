@@ -13,10 +13,12 @@ using TabForge.Services.Export;
 
 namespace TabForge.Avalonia;
 
-// Owns: File > Save, Save As (its list also offers .gp5 / .gp4 / .gp3 copies for older programs), Export compatible .gp file and Export .gp5 / .gp4 / .gp3 file of the Avalonia window: the path (the song's own .tforge / .gp, else the save dialog) and the write through
+// Owns: File > Save, Save As (its list also offers .gp5 / .gp4 / .gp3 copies for older programs), Export compatible .gp file and Export .gp5 / .gp4 /
+//   .gp3 file of the Avalonia window: the path (the song's own .tforge / .gp, else the save dialog) and the write through
 //   DocumentSaveFlow; a failure is reported and leaves the song unsaved. The .gp export asks the lossy-export preflight question first (when
 //   GpExportPreflight finds losses) and hands the answer to DocumentSaveFlow.ExportGuitarProAsync; the song itself is never changed by an export.
-// Does not own: the media copy offered before a write (MediaSaveStep), the file format and the save sequence (DocumentSaveFlow, DocumentController), the plug-in states (SongPluginStates), the dialog (IFileDialogs), the tabs (MainWindowTabs).
+// Does not own: the media copy offered before a write (MediaSaveStep), the file format and the save sequence (DocumentSaveFlow, DocumentController),
+//   the plug-in states (SongPluginStates), the dialog (IFileDialogs), the tabs (MainWindowTabs).
 // Tests: TabForge.Avalonia.Tests.MainWindowSaveTests.
 /// <summary>The window's save commands. UI thread only.</summary>
 public sealed class MainWindowSaving

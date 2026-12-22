@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace TabForge.Services.Import;
 
 // Owns: the trained note-technique reader: a small network given two patches of a page round one fret glyph of a tab staff (the glyph
@@ -12,7 +14,8 @@ namespace TabForge.Services.Import;
 internal sealed class TechNet
 {
     /// <summary>The techniques read, in output order.</summary>
-    public static readonly string[] Names = { "Accent", "Staccato", "Vibrato", "Harmonic", "BrushDown", "BrushUp", "SlideIn", "SlideOut", "Bend", "Tied" };
+    public static readonly ImmutableArray<string> Names =
+        ["Accent", "Staccato", "Vibrato", "Harmonic", "BrushDown", "BrushUp", "SlideIn", "SlideOut", "Bend", "Tied"];
     public const int NoteColumns = 16, NoteRows = 10, BeatColumns = 8, BeatRows = 48;
     public const int Inputs = NoteColumns * NoteRows + BeatColumns * BeatRows, Hidden = 48;
     public static int Outputs => Names.Length;
@@ -22,7 +25,7 @@ internal sealed class TechNet
     /// <summary>The probability each technique must reach to stand, chosen on the training songs: vibrato, harmonics and slides into a note
     /// only, as the others (accents, staccato, brushes, slides out of a note) added more false marks than they found; bends and ties are left
     /// to the rules.</summary>
-    private static readonly float[] Sure = { 2, 2, 0.97f, 0.95f, 2, 2, 0.9f, 2, 2, 2 };
+    private static readonly ImmutableArray<float> Sure = [2, 2, 0.97f, 0.95f, 2, 2, 0.9f, 2, 2, 2];
 
     private readonly float[] _w1, _b1, _w2, _b2;
 

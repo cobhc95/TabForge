@@ -1,6 +1,8 @@
 namespace TabForge.Services.Import;
 
-// Quantised HeadNet for small printed staves, trained on low-resolution piano pages.
+// Owns: the weights of the note-head network for small printed staves as embedded text (same layout as HeadNetWeights).
+// Does not own: reading them (HeadNet) or using them (SmallPrint).
+// Tests: none of its own.
 internal static class SmallHeadNetWeights
 {
     public const string Text =

@@ -170,8 +170,10 @@ public static partial class FilePathPolicy
         return Path.Combine(folder, fileName);
     }
 
-    /// <summary>Test seam: called at each write stage ("staged:&lt;file name&gt;", "commit:&lt;file name&gt;"); a throw simulates a failure there.</summary>
-    internal static Action<string>? FaultInjection { get; set; }
+    /// <summary>Test seam: called at each write stage ("staged:&lt;file name&gt;", "commit:&lt;file name&gt;"); a throw simulates a failure there.
+    /// It holds only for the flow that set it, so a test's failure never reaches a save running beside it.</summary>
+    internal static Action<string>? FaultInjection { get => Fault.Value; set => Fault.Value = value; }
+    private static readonly AsyncLocal<Action<string>?> Fault = new();
 
     /// <summary>Writes beside the destination and replaces it only after a complete flushed write.</summary>
     public static void WriteAtomically(string path, Action<Stream> write, bool createDirectory = false)

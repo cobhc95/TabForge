@@ -3,6 +3,8 @@ namespace TabForge.Features.DrumsToTab;
 // Owns: songs that change tempo or time signature part way: tempo sections (a steady pulse per section, found window by window and joined
 //   by a Viterbi path that only switches tempo when the hits clearly ask for it), bar lines that may change length (a path over the beats
 //   that prefers the song's main bar length and only changes it where downbeats and bar-to-bar likeness agree), and each bar's tempo.
+// Does not own: a song in one steady tempo and metre (DrumGrid.cs) or the networks it asks (DrumTempoNet, DrumBeatModel).
+// Tests: none of its own.
 public static partial class DrumGrid
 {
     private const double SectionWindow = 8, SectionHop = 2, SectionStep = 1 / 96.0;
@@ -98,7 +100,8 @@ public static partial class DrumGrid
             var to = r == spans.Count - 1 ? double.PositiveInfinity : spans[r + 1].From;
             var slice = hits.Where(h => h.Seconds >= from && h.Seconds < to).ToList();
             if (slice.Count < 8) return null;
-            var (fine, phase) = FinePeriod(slice, spans[r].Period);
+            var (fine, pull) = FinePeriod(slice, spans[r].Period);
+            var phase = SnapPhase(slice, fine, pull);
             double t;
             if (beats.Count == 0)
             {

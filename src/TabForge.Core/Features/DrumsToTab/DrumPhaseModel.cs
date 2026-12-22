@@ -5,12 +5,14 @@ namespace TabForge.Features.DrumsToTab;
 //   against the others, whether a tom fill ends just before it, and whether the song's first hit and first crash fall on it. Its log
 //   chance is added to every beat of that phase in the bar-line path (DrumBeatModel.BarLines), so bars stop starting a beat or two late
 //   when single downbeats are unclear. Trained listwise on rendered tabs (work/drum-eval, modes phasedata and trainphase).
-//   Weights: DrumPhaseModel.Weights.cs.
+//   Weights: Networks/DrumPhaseModel.bin.
+// Does not own: the bar-line path that uses its answer (DrumBeatModel.BarLines).
+// Tests: TestNetworksLoad (self-test: the network loads and matches its input layout).
 internal static partial class DrumPhaseModel
 {
     public const int FeatureCount = 16 + DrumMeterModel.Lengths;
 
-    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load(Packed, FeatureCount, 1));
+    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load("DrumPhaseModel", FeatureCount, 1));
 
     public static bool IsAvailable => Net.Value is not null;
 

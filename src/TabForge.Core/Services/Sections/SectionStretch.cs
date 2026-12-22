@@ -46,10 +46,13 @@ public static class SectionStretchChoice
 /// <summary>A section being stretched: its first bar, the bar its right edge can reach without bars being added (the next section's start, or the song end) and that next section (null for the last one).</summary>
 public sealed record SectionStretchPlan(MarkerModel Section, MarkerModel? Next, int Start, int NextStart);
 
-// Owns: the rule of "Stretch a section" (dragging a section's right edge past the next section): the bars the pointer asks for beyond the bump, the plan for a section, the repeat-sign conflict check and the
-//   one edit for each choice (add empty bars / repeat the last bars / add a repeat sign / stop at the next section) as steps of ONE model edit; the new bars go in through the shared BarInsert, so every track gets
+// Owns: the rule of "Stretch a section" (dragging a section's right edge past the next section): the bars the pointer asks for beyond the bump, the
+//   plan for a section, the repeat-sign conflict check and the
+//   one edit for each choice (add empty bars / repeat the last bars / add a repeat sign / stop at the next section) as steps of ONE model edit; the
+//   new bars go in through the shared BarInsert, so every track gets
 //   them at the same index and sections, markers, tempo, repeats and clips after the point move later.
-// Does not own: the drag, the preview and the prompt (TimelineInputController.SectionStretch, TimelineView.SectionStretch, SectionStretchPromptWindow), the undo step (DocumentEdits) or the words (SectionStretchPromptPresenter).
+// Does not own: the drag, the preview and the prompt (TimelineInputController.SectionStretch, TimelineView.SectionStretch,
+//   SectionStretchPromptWindow), the undo step (DocumentEdits) or the words (SectionStretchPromptPresenter).
 // Tests: TabForge.Avalonia.Tests.SectionStretchTests.
 /// <summary>Pure model code: no UI, no undo.</summary>
 public static class SectionStretch

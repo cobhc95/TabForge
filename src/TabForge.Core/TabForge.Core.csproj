@@ -31,7 +31,7 @@
     <None Include="Features\DrumsToTab\Models\*" Link="Models\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)'=='net10.0'">
-    <Compile Remove="Features\DrumsToTab\DrumSeparator*.cs" />
+    <Compile Remove="Features\DrumsToTab\DrumSeparator*.cs;Features\DrumsToTab\DrumOnsetNet.cs;Features\DrumsToTab\DrumTomNames.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Platform\Theme\Looks\*.json" />
@@ -40,6 +40,8 @@
     <!-- Open-font digit and label-text templates of the PDF picture import, written by PdfRasterTemplateTests. -->
     <EmbeddedResource Include="Services\Import\Pdf\Raster\RasterDigits.bin" LogicalName="TabForge.RasterDigits.bin" />
     <EmbeddedResource Include="Services\Import\Pdf\Raster\RasterLetters.bin" LogicalName="TabForge.RasterLetters.bin" Condition="Exists('Services\Import\Pdf\Raster\RasterLetters.bin')" />
+    <!-- The small networks of "Drums to tab", written by the training tool (work/drum-eval). -->
+    <EmbeddedResource Include="Features\DrumsToTab\Networks\*.bin" LogicalName="TabForge.Drums.%(Filename).bin" />
     <!-- Same packages and wire contracts as the app and the audio engine (see their csproj files). -->
     <PackageReference Include="TabForge.AlphaTab" Version="1.8.4-tabforge.4" />
     <PackageReference Include="NAudio" Version="2.2.1" />

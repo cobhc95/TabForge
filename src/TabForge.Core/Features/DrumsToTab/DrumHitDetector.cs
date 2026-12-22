@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using TabForge.Audio.Contracts.Builtin;
 
 namespace TabForge.Features.DrumsToTab;
@@ -9,6 +10,7 @@ public readonly record struct DrumHit(double Seconds, DrumPiece Piece, float Str
 //   split into kit pieces by non-negative least squares against piece spectra that start from built-in priors and adapt to the recording; the
 //   high-band decay after the hit splits closed from open hi-hat and crash from ride. Strength becomes velocity against each piece's loudest hits.
 // Does not own: tempo, metre or bars (DrumGrid), reading files (the caller).
+// Tests: none of its own.
 public static class DrumHitDetector
 {
     internal const int Bands = 40;
@@ -74,7 +76,7 @@ public static class DrumHitDetector
 
     // Onsets are found in three band groups (kick, body, metal) with their own thresholds, so a kick that only rises in the low bands is
     // judged against other kicks rather than against crashes that rise across the whole spectrum.
-    private static readonly double[] GroupTopHz = { 180, 3000, double.MaxValue };
+    private static readonly ImmutableArray<double> GroupTopHz = [180, 3000, double.MaxValue];
 
     /// <summary>The onset strength per band group and frame: the summed rise of log band energy above the last few frames.</summary>
     internal static float[][] Novelty(Spectrogram s)
@@ -195,10 +197,14 @@ public static class DrumHitDetector
         return Bands - 1;
     }
 
-    /// <summary>Finds the hits in <paramref name="mono"/>. <paramref name="progress"/> gets 0..1. <see cref="DrumMethod.Classic"/> reads each
-    /// onset on its own, without the context network.</summary>
+    /// <summary>Finds the hits in <paramref name="mono"/>. <paramref name="progress"/> gets 0..1. <see cref="DrumMethod.Neural"/> uses the
+    /// bundled network where it runs (Windows) and this class with its context network elsewhere; <see cref="DrumMethod.Classic"/> reads each
+    /// onset on its own.</summary>
     public static List<DrumHit> Detect(float[] mono, int rate, IProgress<double>? progress = null, CancellationToken cancel = default, DrumMethod method = DrumMethod.Neural)
     {
+#if WINDOWS
+        if (method == DrumMethod.Neural && DrumOnsetNet.IsAvailable) return DrumOnsetNet.Detect(mono, rate, progress, cancel);
+#endif
         var c = Candidates(mono, rate, progress, cancel);
         var hits = new List<DrumHit>();
         var seconds = c.Onsets.Select(o => o / c.Spec.FrameRate + c.Spec.LatencySec).ToArray();
@@ -234,10 +240,10 @@ public static class DrumHitDetector
     internal const int TailCount = 4 * Bands / 2;
     // Top-band level 40 and 80 ms after the onset against the level just before it, in five pairs of the ten highest bands: a kick's click
     // falls back to the cymbal wash it hit into, a cymbal struck with it stays above (the attack-relative tail cannot tell these apart).
-    private static readonly int[] SustainFrames = [8, 16];   // two frames: FeatureCount counts 2 * SustainGroups
+    private static readonly ImmutableArray<int> SustainFrames = [8, 16];   // two frames: FeatureCount counts 2 * SustainGroups
     private const int SustainGroups = 5;
     // Frames after the onset (5 ms each) whose band levels describe how each part of the spectrum decays.
-    private static readonly int[] TailFrames = [2, 4, 8, 16];
+    private static readonly ImmutableArray<int> TailFrames = [2, 4, 8, 16];
 
     internal static OnsetCandidates Candidates(float[] mono, int rate, IProgress<double>? progress, CancellationToken cancel)
     {

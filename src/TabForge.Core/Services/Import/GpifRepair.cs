@@ -20,7 +20,6 @@ internal static class GpifRepair
     /// <summary>alphaTab's Guitar Pro 6 drum table: 17 elements (kick ... china) of 3 variations each.</summary>
     private const int DrumElements = 17, DrumVariations = 3;
 
-    private static readonly Regex NoteElement = new(@"<Note id=""(\d+)""[^>]*>(.*?)</Note>", RegexOptions.Singleline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(10));
     private static readonly Regex NegativeString = new(@"<Property name=""String"">\s*<String>\s*-\d+\s*</String>", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(10));
     private static readonly Regex ElementValue = new(@"<Element>\s*(-?\d+)\s*</Element>", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(10));
     private static readonly Regex VariationValue = new(@"<Variation>\s*(-?\d+)\s*</Variation>", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(10));
@@ -35,7 +34,7 @@ internal static class GpifRepair
         // alphaTab's XML reader refuses the whole file for them.
         trimmed = false;
         var end = xml.IndexOf("</GPIF>", StringComparison.Ordinal);
-        if (end >= 0 && !string.IsNullOrWhiteSpace(xml[(end + "</GPIF>".Length)..]))
+        if (end >= 0 && !xml.AsSpan(end + "</GPIF>".Length).IsWhiteSpace())
         {
             xml = xml[..(end + "</GPIF>".Length)];
             trimmed = true;
@@ -45,24 +44,30 @@ internal static class GpifRepair
 
         var drop = new HashSet<string>(StringComparer.Ordinal);
         var clampedCount = 0;
-        var repaired = NoteElement.Replace(xml, match =>
+        // The notes are looked at in place: a score holds tens of thousands and almost none needs a change, so no note is copied to be read.
+        StringBuilder? changed = null;
+        var copiedTo = 0;
+        for (var at = 0; NextNote(xml, at) is { } note; at = note.End)
         {
-            var body = match.Groups[2].Value;
-            if (NegativeString.IsMatch(body)) { drop.Add(match.Groups[1].Value); return match.Value; }
+            var body = xml.AsSpan(note.BodyStart, note.BodyLength);
+            if (NegativeString.IsMatch(body)) { drop.Add(note.Id); continue; }
             // A Guitar Pro 7/8 drum note names its sound by articulation, which alphaTab reads instead of the element table.
-            if (body.Contains("\"InstrumentArticulation\"", StringComparison.Ordinal)) return match.Value;
-            var element = ElementValue.Match(body);
-            if (!element.Success) return match.Value;
+            if (body.IndexOf("\"InstrumentArticulation\"", StringComparison.Ordinal) >= 0 || body.IndexOf("<Element>", StringComparison.Ordinal) < 0) continue;
+            var element = ElementValue.Match(body.ToString());
+            if (!element.Success) continue;
             if (!int.TryParse(element.Groups[1].Value, out var elementIndex) || elementIndex is < 0 or >= DrumElements)
             {
-                drop.Add(match.Groups[1].Value);
-                return match.Value;
+                drop.Add(note.Id);
+                continue;
             }
-            var variation = VariationValue.Match(body);
-            if (!variation.Success || (int.TryParse(variation.Groups[1].Value, out var v) && v is >= 0 and < DrumVariations)) return match.Value;
+            var variation = VariationValue.Match(body.ToString());
+            if (!variation.Success || (int.TryParse(variation.Groups[1].Value, out var v) && v is >= 0 and < DrumVariations)) continue;
             clampedCount++;
-            return match.Value.Replace(variation.Value, "<Variation>0</Variation>", StringComparison.Ordinal);
-        });
+            changed ??= new StringBuilder(xml.Length);
+            changed.Append(xml, copiedTo, note.Start - copiedTo).Append(xml[note.Start..note.End].Replace(variation.Value, "<Variation>0</Variation>", StringComparison.Ordinal));
+            copiedTo = note.End;
+        }
+        var repaired = changed is null ? xml : changed.Append(xml, copiedTo, xml.Length - copiedTo).ToString();
         clamped = clampedCount;
         if (drop.Count > 0)
         {
@@ -78,6 +83,23 @@ internal static class GpifRepair
             dropped = droppedCount;
         }
         return dropped == 0 && clamped == 0 && !trimmed ? null : repaired;
+    }
+
+    /// <summary>The next Note element with a number as its id at or after <paramref name="from"/>: its place, its id and the text between its tags.</summary>
+    private static (int Start, int End, string Id, int BodyStart, int BodyLength)? NextNote(string xml, int from)
+    {
+        const string open = "<Note id=\"", close = "</Note>";
+        while ((from = xml.IndexOf(open, from, StringComparison.Ordinal)) >= 0)
+        {
+            var id = from + open.Length;
+            var idEnd = id;
+            while (idEnd < xml.Length && char.IsDigit(xml[idEnd])) idEnd++;
+            var tagEnd = idEnd > id && idEnd < xml.Length && xml[idEnd] == '"' ? xml.IndexOf('>', idEnd) : -1;
+            var bodyEnd = tagEnd < 0 ? -1 : xml.IndexOf(close, tagEnd + 1, StringComparison.Ordinal);
+            if (bodyEnd >= 0) return (from, bodyEnd + close.Length, xml[id..idEnd], tagEnd + 1, bodyEnd - tagEnd - 1);
+            from = id;
+        }
+        return null;
     }
 
     /// <summary>Repairs score.gpif bytes; null when nothing changed.</summary>
@@ -171,7 +193,7 @@ internal static class GpifRepair
     private static byte[] ReadAll(ZipArchiveEntry entry)
     {
         using var stream = entry.Open();
-        using var buffer = new MemoryStream();
+        using var buffer = new MemoryStream((int)Math.Clamp(entry.Length, 0, GuitarProPreParse.MaxZipEntryBytes));
         stream.CopyTo(buffer);   // within the per-entry limit: GuitarProPreParse inflated every entry against it before this runs
         return buffer.ToArray();
     }

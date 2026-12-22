@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System;
 using TabForge.Platform;
 using TabForge.Presenters;
@@ -30,7 +31,7 @@ internal static class FretboardArtist
 
     /// <summary>How many straight pieces the bowed part of a vibrating string is drawn in.</summary>
     private const int BowSegments = 16;
-    private static readonly double[] BowSin = BuildBowSin();
+    private static readonly ImmutableArray<double> BowSin = [.. BuildBowSin()];
 
     private static double[] BuildBowSin()
     {

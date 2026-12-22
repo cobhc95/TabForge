@@ -58,17 +58,18 @@ public sealed class PianoRollTimeMap
     public static PianoRollTimeMap Written(SongProject song)
     {
         var count = AudioClipTimelineRules.BarCount(song);
+        var timing = SongExtent.Timing(song);
         var bars = new List<PianoRollBar>(count);
         var beat = 0.0;
         for (var bar = 0; bar < count; bar++)
         {
             var beats = BeatsOf(song, bar);
-            var start = AudioClipTimelineRules.SecondsAtBar(song, bar, 0);
-            var end = AudioClipTimelineRules.SecondsAtBar(song, bar, 1);
+            var start = AudioClipTimelineRules.SecondsAtBar(timing, bar, 0);
+            var end = AudioClipTimelineRules.SecondsAtBar(timing, bar, 1);
             bars.Add(new PianoRollBar(bar, beat, beats, start, Math.Max(start, end)));
             beat += beats;
         }
-        return new PianoRollTimeMap(bars, TailBeats(song), SongExtent.Timing(song).BarSec);
+        return new PianoRollTimeMap(bars, TailBeats(song), timing.BarSec);
     }
 
     private static double BeatsOf(SongProject song, int bar) => Math.Max(1, MusicTime.BarSlots(song, Math.Max(0, bar))) / SnapCore.SlotsPerBeat;

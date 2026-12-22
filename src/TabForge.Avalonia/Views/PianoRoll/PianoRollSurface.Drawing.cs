@@ -24,7 +24,7 @@ namespace TabForge.Avalonia.Views.PianoRoll;
 public sealed partial class PianoRollSurface
 {
     private const double Line = 1, StrongLine = 1.5, SelectedOutline = 1.5, MutedDash = 2, MutedGap = 1.5, NoteRadius = 2;
-    private const double LabelSize = 10, LabelGap = 4, MinSubPixels = 6, QuietShare = 0.65, LoopBracket = 3, StemWidth = 3, HeadRadius = 2.5;
+    private const double LabelSize = 10, LabelGap = 4, MinSubPixels = 6, QuietShare = 0.65, StemWidth = 3, HeadRadius = 2.5;
     private const double MutedBar = 0.45, ValueLineRows = 10;
     internal const double LaneLabelSize = 10;
     private const double ScaleTint = 0.10;

@@ -64,6 +64,8 @@ public sealed class AudioEngineFxAdapter : IFxChainEngine
     public void SetParameter(TrackModel track, PluginSlot slot, uint id, double value) => _client.SetParameter(track, slot, id, value);
     /// <summary>The plug-in's parameter list arrived.</summary>
     public event Action<int, int, IReadOnlyList<PluginParameterInfo>>? ParametersReceived { add => _client.ParametersReceived += value; remove => _client.ParametersReceived -= value; }
+    /// <summary>The network folders the IR Loader may read.</summary>
+    public void SendImpulseFolders(TabForge.Services.Settings.PluginSettings settings) => _client.SendImpulseFolders(settings);
     /// <summary>Sets the plug-in's state.</summary>
     public void SetState(TrackModel track, PluginSlot slot, string state) => _client.SetState(track, slot, state);
     /// <summary>Collects the plug-in states of the tracks.</summary>

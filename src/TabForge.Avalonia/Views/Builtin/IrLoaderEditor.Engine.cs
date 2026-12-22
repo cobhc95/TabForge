@@ -92,6 +92,8 @@ public sealed partial class IrLoaderEditor
     {
         if (!path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase)) { _status.Text = "Choose a .wav file."; return; }
         var partial = Convert.ToBase64String(BuiltinState.OneText(key, path));
+        _host.PluginSettings.AllowImpulseFile(path);   // the user chose it here: a network folder may be read from now on
+        _host.Engine?.SendImpulseFolders(_host.PluginSettings);
         _host.Edit(_track, () =>
         {
             Slot.State = Merged(Slot.State, key, path);
@@ -127,6 +129,7 @@ public sealed partial class IrLoaderEditor
         _pictureOf = shown;
         var generation = ++_pictureGeneration;
         if (shown.Length == 0) { _graph.SetData(Array.Empty<float>(), Array.Empty<float>(), "Drop a .wav impulse response here, or choose one above"); return; }
+        if (!ImpulseFileRules.IsAllowed(shown, _host.PluginSettings.ImpulseFolders, out var refused)) { _graph.SetData(Array.Empty<float>(), Array.Empty<float>(), "This file " + refused); return; }
         _ = Task.Run(() =>
         {
             float[] peaks = Array.Empty<float>(), curve = Array.Empty<float>();

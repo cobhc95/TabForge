@@ -16,8 +16,10 @@ using TabForge.Plugins;
 
 namespace TabForge.Avalonia.Views.Builtin;
 
-// Owns: what the editors of the built-in effects (EQ, Compressor, Limiter, Delay, Noise Gate) share: a panel that the FX chain window embeds (BuiltinEditorHost) or a BuiltinEditorWindow holds (title, preferred size),
-//   the poll of the effect parameters at ChromeMetrics.BuiltinPollMs (about 30 times a second, the master meter's rate: the readouts move with the sound) (one question at a time, asked again after FxParameterPane.LostAfterTicks), handing each answer to the
+// Owns: what the editors of the built-in effects (EQ, Compressor, Limiter, Delay, Noise Gate) share: a panel that the FX chain window embeds
+//   (BuiltinEditorHost) or a BuiltinEditorWindow holds (title, preferred size),
+//   the poll of the effect parameters at ChromeMetrics.BuiltinPollMs (about 30 times a second, the master meter's rate: the readouts move with the
+//   sound) (one question at a time, asked again after FxParameterPane.LostAfterTicks), handing each answer to the
 //   registered controls and to the window (meters), sending a changed value to the engine, and applying a partial state (a factory preset) as one undo step.
 // Does not own: the controls (BuiltinParamControls), the graphs and meters, each effect window (EqEditor and the others), the effects (TabForge.AudioEngine.Builtin).
 // Tests: BuiltinEditorWindowTests.

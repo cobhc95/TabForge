@@ -120,9 +120,12 @@ public static class ClipAutoBars
     private static bool IsFine(string token) => PlaybackOrder.DirectionTokens(token) is [var name] && string.Equals(name, "Fine", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>True when the performed order stops before the last written bar, so a bar appended after it would never play.</summary>
-    public static bool EndsInJump(SongProject project)
+    public static bool EndsInJump(SongProject project) => EndsInJump(project, SongExtent.Timing(project));
+
+    /// <summary>As above on a timing already measured (the timeline asks at every pointer move of a clip drag).</summary>
+    public static bool EndsInJump(SongProject project, SongTimingMeasure timing)
     {
-        var performed = SongExtent.Timing(project).Performed;
+        var performed = timing.Performed;
         return performed.Length > 0 && performed[^1].Bar < BarRangeEditor.MaxMeasures(project) - 1;
     }
 

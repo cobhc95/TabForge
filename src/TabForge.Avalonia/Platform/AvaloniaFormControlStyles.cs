@@ -50,9 +50,8 @@ public static partial class AvaloniaFormControlStyles
 
     private const double BorderThickness = 1;
     // Every field and button is 24 DIP high with a 1 DIP margin; buttons pad 8,3, text boxes 5,3, combo boxes 6,2, list rows 5,3.
-    private const double ControlMinHeight = 24;
     private static readonly Thickness ControlMargin = new(1);
-    private const double TabHeaderFontSize = 13, TabHeaderHeight = 34, TabHeaderAccentWidth = 2;
+    private const double TabHeaderFontSize = 13, TabHeaderAccentWidth = 2;
     // A list row sits 4 DIP inside the pane edge, so its selected tile is inset and rounded.
     private static readonly Thickness ListBoxItemMargin = new(4, 0);
     // The separator is a 1 DIP rule in the soft border colour, inset 8 DIP at the sides.

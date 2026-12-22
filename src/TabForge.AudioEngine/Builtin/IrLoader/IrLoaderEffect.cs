@@ -30,8 +30,11 @@ public sealed partial class IrLoaderEffect : BuiltinEffect
     private Task? _building;
     private volatile string _statusText = "No IR file chosen";
 
-    public IrLoaderEffect(double sampleRate, int maxBlock)
-        : base(BuiltinEffects.Find(BuiltinEffects.IrLoaderId)!, Descriptors, [FileKey, LeftKey, RightKey], sampleRate, maxBlock) { }
+    private readonly Func<IReadOnlyList<string>> _folders;
+
+    /// <param name="folders">The network folders a file may be read from (<see cref="ImpulseFileRules"/>), asked at each load; null: none.</param>
+    public IrLoaderEffect(double sampleRate, int maxBlock, Func<IReadOnlyList<string>>? folders = null)
+        : base(BuiltinEffects.Find(BuiltinEffects.IrLoaderId)!, Descriptors, [FileKey, LeftKey, RightKey], sampleRate, maxBlock) => _folders = folders ?? (static () => []);
 
     /// <summary>Main thread (tests, offline renders): the build started last, done or not.</summary>
     public Task Ready => _building ?? Task.CompletedTask;
@@ -42,6 +45,8 @@ public sealed partial class IrLoaderEffect : BuiltinEffect
     }
 
     protected override void OnTextChanged(string key) => Rebuild();
+
+    protected override bool TakesSameText => Value(Status) >= StatusProblem;
 
     protected override void OnReconfigured() => Rebuild();
 
@@ -110,6 +115,7 @@ public sealed partial class IrLoaderEffect : BuiltinEffect
     private IrAudio? Load(string path)
     {
         if (path.Length == 0) return null;
+        if (!ImpulseFileRules.IsAllowed(path, _folders(), out var refused)) throw new InvalidDataException("This file " + refused);   // before anything asks the disk about it
         var written = File.GetLastWriteTimeUtc(path);
         lock (_cacheGate)
         {

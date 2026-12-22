@@ -424,7 +424,7 @@ internal static class PdfSongBuilder
                     if (fret.SlideTo >= 0 && fret.Pitch == 0 && !drums && firstPiece) { note.Techniques.Add(fret.SlideLegato ? TechniqueNames.LegatoSlide : TechniqueNames.ShiftSlide); note.SlideTargetMidi = track.NoteMidi(fret.String, fret.SlideTo); }
                     if (!drums && firstPiece && fret.Marks != 0)
                     {
-                        bool Has(string name) => (fret.Marks & (1 << Array.IndexOf(TechNet.Names, name))) != 0;
+                        bool Has(string name) => (fret.Marks & (1 << TechNet.Names.IndexOf(name))) != 0;
                         if (Has("Vibrato")) note.Techniques.Add(TechniqueNames.Vibrato);
                         if (Has("Harmonic") && !note.Techniques.Contains(TechniqueNames.Harmonic)) note.Techniques.Add(TechniqueNames.Harmonic);
                         if (Has("SlideIn")) note.Techniques.Add("SlideInBelow");

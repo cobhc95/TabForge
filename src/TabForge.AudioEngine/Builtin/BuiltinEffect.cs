@@ -89,6 +89,8 @@ public abstract partial class BuiltinEffect : IPluginInstance, IPluginParameters
 
     protected virtual void OnChanged(BuiltinParameter parameter) { }
     protected virtual void OnTextChanged(string key) { }
+    /// <summary>True while a text value set again to what it already is still counts as a change (a file that could not be opened is tried again when it is chosen again).</summary>
+    protected virtual bool TakesSameText => false;
 
     /// <summary>The value text the generic controls show; an effect may say more for a readout.</summary>
     protected virtual string TextOf(BuiltinParameter parameter, double value) => parameter.Format(value);

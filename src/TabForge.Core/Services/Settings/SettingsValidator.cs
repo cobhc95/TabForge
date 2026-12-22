@@ -109,6 +109,8 @@ public static class SettingsValidator
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(64).ToList();
         plugins.RecentImpulseFiles = (plugins.RecentImpulseFiles ?? new()).Where(f => f is { Length: > 0 and <= InputLimits.MaxPathLength } && Path.IsPathFullyQualified(f))
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(PluginSettings.MaxRecentImpulseFiles).ToList();
+        plugins.ImpulseFolders = (plugins.ImpulseFolders ?? new()).Where(f => f is { Length: > 0 and <= InputLimits.MaxPathLength } && Path.IsPathFullyQualified(f))
+            .Distinct(StringComparer.OrdinalIgnoreCase).Take(TabForge.Audio.Contracts.Builtin.ImpulseFileRules.MaxFolders).ToList();
         static List<KnownPlugin> CleanList(List<KnownPlugin>? list) => (list ?? new())
             .Where(k => k is not null && k.Path is { Length: > 0 and <= InputLimits.MaxPathLength } && (k.Name ?? "").Length <= 256 && (k.Vendor ?? "").Length <= 256)
             .Select(k =>

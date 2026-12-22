@@ -50,10 +50,13 @@ public sealed record SectionStretchBackPlan(MarkerModel Section, MarkerModel? Pr
     public int Takeable => Previous is null ? 0 : Math.Max(0, Boundary - PreviousStart - 1);
 }
 
-// Owns: the rule of stretching a section BACK (dragging its left edge past the previous section): the plan and the one edit for each choice (add empty bars at its start / repeat its first bars as a lead-in /
-//   take the previous section's last bars / stop / put the new bars in a new named section) as steps of ONE model edit. New bars go in through the shared BarInsert at the section's start; the section keeps its start bar and grows, everything from
+// Owns: the rule of stretching a section BACK (dragging its left edge past the previous section): the plan and the one edit for each choice (add
+//   empty bars at its start / repeat its first bars as a lead-in /
+//   take the previous section's last bars / stop / put the new bars in a new named section) as steps of ONE model edit. New bars go in through the
+//   shared BarInsert at the section's start; the section keeps its start bar and grows, everything from
 //   the old start moves later, the previous section is unchanged.
-// Does not own: the drag, the preview and the prompt (TimelineInputController.SectionStretch, TimelineView.SectionStretch, SectionStretchPromptWindow), the forward stretch (SectionStretch) or the undo step.
+// Does not own: the drag, the preview and the prompt (TimelineInputController.SectionStretch, TimelineView.SectionStretch,
+//   SectionStretchPromptWindow), the forward stretch (SectionStretch) or the undo step.
 // Tests: TabForge.Avalonia.Tests.SectionStretchTests.
 public static class SectionStretchBack
 {

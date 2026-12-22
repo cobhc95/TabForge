@@ -8,8 +8,10 @@ using TabForge.Services.Timeline;
 namespace TabForge.Avalonia.Views;
 
 // Owns: the loop region gestures on the bar-number ruler: a drag on empty ruler makes a loop (Shift extends the existing one), a drag on an edge resizes
-//   it, a drag inside moves it; the pointer turns to the resize arrow only over the end handles and the section chip edges (whole bars; a loop made from notes keeps its cells). The drag only draws a preview (TimelineView.LoopPreview); the release
-//   writes the model once as one undo step (DocumentEdits.EditLoop), so the engine hears one change; a lost capture drops the preview. A click without a drag only moves the playhead (TimelineInputController.Released).
+//   it, a drag inside moves it; the pointer turns to the resize arrow only over the end handles and the section chip edges (whole bars; a loop made
+//   from notes keeps its cells). The drag only draws a preview (TimelineView.LoopPreview); the release
+//   writes the model once as one undo step (DocumentEdits.EditLoop), so the engine hears one change; a lost capture drops the preview. A click
+//   without a drag only moves the playhead (TimelineInputController.Released).
 // Does not own: the loop state and its rules (SelectionModel, LoopRulerRules), its drawing (TimelineLoopMarks) or the transport (SelectionLoopLink).
 // Tests: TabForge.Avalonia.Tests.LoopModelTests.
 public sealed partial class TimelineInputController

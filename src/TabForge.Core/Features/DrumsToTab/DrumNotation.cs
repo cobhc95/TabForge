@@ -1,17 +1,21 @@
+using System.Collections.Immutable;
+
 namespace TabForge.Features.DrumsToTab;
 
 // Owns: the note-length network, which writes drum hits the way people write them in tabs. For each hit (its place in the beat and bar,
 //   the gaps to the hits around it, what sounds there and next) it gives how likely a tab writer would write each length: whole to
 //   sixty-fourth, plain or dotted. The likeliest length that ends by the next hit is used, so a writer's habits (a crash held as a
 //   quarter, a kick as an eighth and a rest) come through instead of always the longest value that fits. Trained on the drum parts of
-//   tabs themselves (work/drum-eval, modes notationdata and trainnotation). Weights: DrumNotation.Weights.cs.
+//   tabs themselves (work/drum-eval, modes notationdata and trainnotation). Weights: Networks/DrumNotation.bin.
+// Does not own: which hits there are and where they fall (DrumGrid), or writing the bars (DrumImport).
+// Tests: TestNetworksLoad (self-test: the network loads and matches its input layout).
 internal static partial class DrumNotation
 {
-    public static readonly int[] Denominators = { 1, 2, 4, 8, 16, 32, 64 };
+    public static readonly ImmutableArray<int> Denominators = [1, 2, 4, 8, 16, 32, 64];
     public const int Classes = 14;   // each denominator plain, then dotted
     public const int FeatureCount = 14 + 2 * DrumPieces.Count;
 
-    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load(Packed, FeatureCount, Classes));
+    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load("DrumNotation", FeatureCount, Classes));
 
     public static bool IsAvailable => Net.Value is not null;
 
@@ -21,7 +25,7 @@ internal static partial class DrumNotation
     /// <summary>The class of a written length, or -1 when it is none of them.</summary>
     public static int ClassOf(int denominator, int dots)
     {
-        var i = Array.IndexOf(Denominators, denominator);
+        var i = Denominators.IndexOf(denominator);
         return i < 0 || dots > 1 ? -1 : i + 7 * dots;
     }
 

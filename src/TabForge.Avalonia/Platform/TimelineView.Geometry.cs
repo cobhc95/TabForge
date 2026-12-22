@@ -151,7 +151,7 @@ public sealed partial class TimelineView
     /// <summary>The x of a song time in seconds: the bar that holds it, at the same fraction of the bar's width as the playhead uses.</summary>
     public double XOfSeconds(double seconds)
     {
-        var (bar, fraction) = AudioClipTimelineRules.BarAtSeconds(_song, seconds);
+        var (bar, fraction) = AudioClipTimelineRules.BarAtSeconds(RenderTiming(), AudioClipTimelineRules.BarCount(_song), seconds);
         if (bar >= BarCount) return ContinuesPastEnd ? ExtraXOfSeconds(seconds) : _boundaries[^1];
         var left = BarX(bar);
         return left + (_boundaries[bar + 1] - left) * fraction;
@@ -165,7 +165,7 @@ public sealed partial class TimelineView
         var bar = Math.Clamp(BarAtX(x), 0, BarCount - 1);
         var left = BarX(bar);
         var width = _boundaries[bar + 1] - left;
-        return AudioClipTimelineRules.SecondsAtBar(_song, bar, width > 0 ? (x - left) / width : 0);
+        return AudioClipTimelineRules.SecondsAtBar(RenderTiming(), bar, width > 0 ? (x - left) / width : 0);
     }
     /// <summary>
     /// <see cref="SecondsOfX"/> at the pass nearest to <paramref name="referenceSec"/> (performed seconds) instead of the first one: a repeated bar is drawn once,
@@ -178,7 +178,7 @@ public sealed partial class TimelineView
         var bar = Math.Clamp(BarAtX(x), 0, BarCount - 1);
         var left = BarX(bar);
         var width = _boundaries[bar + 1] - left;
-        return AudioClipTimelineRules.SecondsAtBarNear(_song, bar, width > 0 ? (x - left) / width : 0, referenceSec);
+        return AudioClipTimelineRules.SecondsAtBarNear(RenderTiming(), bar, width > 0 ? (x - left) / width : 0, referenceSec);
     }
     /// <summary>
     /// <see cref="SecondsOfX"/> read along the pass that holds <paramref name="referenceSec"/>, continuous across repeat signs and volta bars (see
@@ -191,7 +191,7 @@ public sealed partial class TimelineView
         var bar = Math.Clamp(BarAtX(x), 0, BarCount - 1);
         var left = BarX(bar);
         var width = _boundaries[bar + 1] - left;
-        return AudioClipTimelineRules.SecondsAtBarAlong(_song, bar, width > 0 ? (x - left) / width : 0, referenceSec);
+        return AudioClipTimelineRules.SecondsAtBarAlong(RenderTiming(), bar, width > 0 ? (x - left) / width : 0, referenceSec);
     }
     /// <summary>The audio clips the timeline has selected (the white outlines), in the order they were added; the selection model holds them.</summary>
     public IReadOnlyList<TimelineClipSelection> SelectedClips => FocusModel.Clips;
@@ -251,6 +251,7 @@ public sealed partial class TimelineView
     private SongTimingMeasure? _renderTiming;
     private int _renderTimingRevision;
 
+    /// <summary>The song's timing, kept while the song is unchanged: every clip edge of a paint and every pointer move of a drag asks for it.</summary>
     internal SongTimingMeasure RenderTiming()
     {
         var revision = Song.ContentRevision;

@@ -193,7 +193,7 @@ public static partial class SelfTest
                 (EngineCommand.SetPluginWiring, "SetPluginWiring"), (EngineCommand.SetSynth, "SetSynth"),
                 (EngineCommand.SetMidiLogWatch, "SetMidiLogWatch"), (EngineCommand.SetTunerWindow, "SetTunerWindow"),
                 (EngineCommand.SetWindowsPathOffset, "SetWindowsPathOffset"), (EngineCommand.SetLiveLimiter, "SetLiveLimiter"),
-                (EngineCommand.SetInputGain, "SetInputGain"), (EngineCommand.Ping, "Ping"),
+                (EngineCommand.SetInputGain, "SetInputGain"), (EngineCommand.SetImpulseFolders, "SetImpulseFolders"), (EngineCommand.Ping, "Ping"),
             };
             for (var i = 0; i < cases.Length; i++)
             {

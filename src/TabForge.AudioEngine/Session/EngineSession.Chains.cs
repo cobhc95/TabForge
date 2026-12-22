@@ -206,7 +206,7 @@ internal sealed partial class EngineSession
                 int.TryParse(Environment.GetEnvironmentVariable("TABFORGE_TEST_OPEN_DELAY_MS"), out var delay) ? Math.Clamp(delay, 0, 60_000) : 0);
 #endif
         // TabForge's own effects (C#, no file) always run here, never in a plug-in process.
-        if (TabForge.Audio.Contracts.Builtin.BuiltinEffects.IsBuiltin(spec.Path)) return Builtin.BuiltinEffectFactory.Create(spec.Path, SampleRate, maxBlock);
+        if (TabForge.Audio.Contracts.Builtin.BuiltinEffects.IsBuiltin(spec.Path)) return Builtin.BuiltinEffectFactory.Create(spec.Path, SampleRate, maxBlock, () => ImpulseFolders);
         Isolation.RemotePlugin Remote(PluginHostLaunch? launch = null)
         {
             // A plug-in in its own process (the existing 64-bit isolation or a bitness helper): a crash there loses only this plug-in.

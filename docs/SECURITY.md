@@ -11,9 +11,10 @@ what it does not protect against. Process layout and IPC details are in `ARCHITE
   audio callback path.
 - **Audio engine process.** A separate process (`TabForge.exe --audio-engine ...`) that owns the audio
   device, mixer and plug-in hosting. It talks to the UI over a named pipe created with
-  `PipeOptions.CurrentUserOnly`, plus a shared-memory block (default security descriptor) for MIDI, meters
-  and a breadcrumb naming the plug-in call in progress. A watchdog ends a hung engine and the UI restarts it
-  with the plug-in named by the breadcrumb switched off (quarantined for the session).
+  `PipeOptions.CurrentUserOnly`, plus a shared-memory block for MIDI, meters and a breadcrumb naming the
+  plug-in call in progress (on Windows only the current user may write it; elsewhere the file is private to the
+  user). A watchdog ends a hung engine and the UI restarts it with the plug-in named by the breadcrumb switched off
+  (quarantined for the session).
 - **Plug-in host processes (optional).** A plug-in can run in its own process (`--plugin-host`, control pipe
   also `CurrentUserOnly`), so a crash or hang there loses only that plug-in.
 
@@ -21,6 +22,13 @@ what it does not protect against. Process layout and IPC details are in `ARCHITE
 user with the same rights as TabForge, with no restricted token, AppContainer or file / network limits. A
 malicious native plug-in can read and write anything the user can. Load only plug-ins you trust; a separate
 process is used for crashes and hangs, not for safety against hostile code.
+
+## Libraries and helper programs
+
+System libraries are loaded from System32 and TabForge's own from its folder, never from the current folder (which is
+the song's folder when a song is opened in Explorer) or from `PATH`; `Directory.Build.props` sets this for every
+TabForge assembly. Third-party libraries keep their own rules. An external `ffmpeg` is taken from `TABFORGE_FFMPEG`, the
+app folder or a rooted `PATH` entry.
 
 ## Plug-ins
 
@@ -36,9 +44,10 @@ Songs, presets, rigs and auto-load chains only name plug-in paths; they cannot m
 `PluginTrust` decides what is sent to the engine as loadable; everything else is sent as `Skip` and shown to
 the user as blocked, with an explicit Allow action.
 
-- **What an approval covers: this binary.** Outside Program Files / Common Files, a scan or an explicit
-  approval records the file's size, last-write time, SHA-256 and signing identity. It does not approve a
-  folder or a publisher. A file whose content differs is "changed since you approved it" and is not loaded
+- **What an approval covers: this binary.** The usual plug-in folders are searched by default. Finding a plug-in
+  there is not approving it: outside Program Files / Common Files a scan only records a fingerprint, and nothing
+  loads until the user approves the plug-in once. The fingerprint is the file's size, last-write time, SHA-256 and
+  signing identity. An approval never covers a folder or a publisher. A file whose content differs is "changed since you approved it" and is not loaded
   until approved again.
 - **Where the hash is checked.** Routine checks in the UI compare size and time and hash only on a
   difference. The engine hashes the exact file before every real load, through a handle that denies
@@ -61,6 +70,9 @@ the user as blocked, with an explicit Allow action.
   links are resolved to their real target before judging. The only network access TabForge starts on its own is the update
   check; linked media on a network path is read only after that approval. Waveform reading is bounded (2 GiB, 2 h,
   queue of 64, time limit, memory budget) and cancellable, and the engine refuses non-plain clip paths as a last line.
+- **Impulse responses** (the IR Loader's files, named by a song, preset or FX chain) follow `ImpulseFileRules`: device paths, relative paths and
+  non-audio files are refused, and a file on a network folder (UNC or mapped) is opened only when the user has chosen a file from that folder in the
+  IR Loader. The folders are kept in the settings (at most 64, cleared by Reset with the recent lists), and the engine checks before it asks the disk anything.
 - An unreadable or in-use binary is refused with a message saying so (nothing is loaded on a failed check);
   a missing one is reported by the loader as not found.
 - Quarantined plug-ins (blamed for an engine crash or hang) are also sent as `Skip`.

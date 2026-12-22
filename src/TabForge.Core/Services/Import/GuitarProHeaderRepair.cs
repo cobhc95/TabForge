@@ -3,7 +3,8 @@ using System.Buffers.Binary;
 namespace TabForge.Services.Import;
 
 // Owns: the score-information strings at the top of a Guitar Pro 3-5 file (title ... instructions, then the notice lines), rewritten
-// before alphaTab reads them when alphaTab would misread them. Does not own: the header signature check (GuitarProPreParse).
+// before alphaTab reads them when alphaTab would misread them.
+// Does not own: the header signature check (GuitarProPreParse).
 // Tests: no dedicated test class.
 /// <summary>
 /// Guitar Pro 3-5 store each header string as a 4-byte block size, then a length byte, then the text. Guitar Pro reads the block size and

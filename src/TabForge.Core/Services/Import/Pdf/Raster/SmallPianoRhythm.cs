@@ -1,5 +1,8 @@
 namespace TabForge.Services.Import;
 
+// Owns: the metre and note lengths of a small-print piano piece built on a repeated broken chord.
+// Does not own: any other rhythm (RasterRhythm).
+// Tests: PdfGrandStaffTests.
 // A repeated broken chord can span both hands. Reading each in isolation starts the second note too early.
 internal static class SmallPianoRhythm
 {

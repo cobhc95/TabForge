@@ -29,6 +29,7 @@ public static partial class SelfTest
         new("SetInputGain", w => { w.Write(2); w.Write(-6.5f); }, w => new SetInputGainMessage(2, -6.5f).Write(w), r => SetInputGainMessage.Read(r) == new SetInputGainMessage(2, -6.5f), "020000000000D0C0"),
         new("SetTunerWindow", w => w.Write(100), w => new SetTunerWindowMessage(100).Write(w), r => SetTunerWindowMessage.Read(r) == new SetTunerWindowMessage(100), "64000000"),
         new("SetLiveLimiter", w => w.Write(true), w => new SetLiveLimiterMessage(true).Write(w), r => SetLiveLimiterMessage.Read(r) == new SetLiveLimiterMessage(true), "01"),
+        new("SetImpulseFolders", w => { w.Write(1); w.Write(@"\\nas\ir"); }, w => new SetImpulseFoldersMessage([@"\\nas\ir"]).Write(w), r => SetImpulseFoldersMessage.Read(r).Folders is [@"\\nas\ir"], "01000000085C5C6E61735C6972"),
         new("SetWindowsPathOffset", w => w.Write(-3.5f), w => new SetWindowsPathOffsetMessage(-3.5f).Write(w), r => SetWindowsPathOffsetMessage.Read(r) == new SetWindowsPathOffsetMessage(-3.5f), "000060C0"),
         new("RemoveTrack", w => w.Write(9), w => new RemoveTrackMessage(9).Write(w), r => RemoveTrackMessage.Read(r) == new RemoveTrackMessage(9), "09000000"),
         new("GetStates", w => { w.Write(2); w.Write(5); }, w => new GetStatesMessage(2, 5).Write(w), r => GetStatesMessage.Read(r) == new GetStatesMessage(2, 5), "0200000005000000"),

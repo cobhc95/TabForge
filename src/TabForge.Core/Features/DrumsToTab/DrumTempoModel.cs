@@ -3,12 +3,14 @@ namespace TabForge.Features.DrumsToTab;
 // Owns: the tempo-octave model, a small network trained offline on rendered tab drum parts (work/drum-eval, modes tempodata and
 //   traintempo). For each candidate beat (the detected pulse, its half, double, 2:3 and 3:2) it reads how the drums lay out on that beat:
 //   the earlier hand-made measures, the average beat and the average pair of beats (what falls on each sixteenth, by lane), and the tempo.
-//   It gives how likely a tab writer would count that beat; the likeliest wins. Weights: DrumTempoModel.Weights.cs.
+//   It gives how likely a tab writer would count that beat; the likeliest wins. Weights: Networks/DrumTempoModel.bin.
+// Does not own: finding the pulse it is given (DrumGrid).
+// Tests: TestNetworksLoad (self-test: the network loads and matches its input layout).
 internal static partial class DrumTempoModel
 {
     public const int FeatureCount = DrumGrid.OctaveFeatureCount + 3 * DrumBeatModel.PerBeat + 1;
 
-    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load(Packed, FeatureCount, 1));
+    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load("DrumTempoModel", FeatureCount, 1));
 
     public static bool IsAvailable => Net.Value is not null;
 

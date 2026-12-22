@@ -16,10 +16,10 @@ internal static class FfmpegProbe
         {
             using var process = Process.Start(info) ?? throw new VideoEncoderException("ffmpeg could not be started.");
             var error = process.StandardError.ReadToEndAsync();
-            var output = process.StandardOutput.ReadToEnd();
+            var output = process.StandardOutput.ReadToEndAsync();   // not read to the end here: that would wait for a hung ffmpeg without a limit
             if (!process.WaitForExit(15000)) { process.Kill(true); throw new VideoEncoderException("ffmpeg did not answer."); }
             error.Wait(1000);
-            return output;
+            return output.Wait(1000) ? output.Result : throw new VideoEncoderException("ffmpeg did not answer.");
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { throw new VideoEncoderException("ffmpeg could not be started: " + e.Message, e); }
     }

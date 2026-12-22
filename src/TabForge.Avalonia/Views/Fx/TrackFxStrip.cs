@@ -10,9 +10,11 @@ using TabForge.Platform.Theme;
 
 namespace TabForge.Avalonia.Views.Fx;
 
-// Owns: the slim strip in the menu row of a track's FX window: the track name with its meters, the Options dropdown (given by the window), the tuner (LiveStripTuner, as in the live input strip), the Vol and Pan sliders and the M and S buttons
+// Owns: the slim strip in the menu row of a track's FX window: the track name with its meters, the Options dropdown (given by the window), the tuner
+//   (LiveStripTuner, as in the live input strip), the Vol and Pan sliders and the M and S buttons
 //   (the track's own values: the same model fields the track list shows), and the frame loop (one callback per screen refresh) that moves the meters and the tuner while the window shows.
-//   The engine runs one tuner on the armed audio input; every window that wants it counts for itself, and all read that one reading. A track that is not armed on an audio input has none: the block shows "--" and the switch is off.
+//   The engine runs one tuner on the armed audio input; every window that wants it counts for itself, and all read that one reading. A track that is
+//   not armed on an audio input has none: the block shows "--" and the switch is off.
 // Does not own: the options and what they do (FxChainWindow.Options.cs), the parts (LiveStripMeters, LiveStripKnobs), the frame (StripFrame) or the edit path (the host).
 // Tests: TabForge.Avalonia.Tests.TrackFxStripTests.
 // Thread: UI thread only. A frame allocates nothing; a slider drag changes the model live and syncs the engine at the preview interval, and makes one undo step on release.

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.IO.Compression;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
@@ -9,6 +10,7 @@ namespace TabForge.Features.DrumsToTab;
 // Owns: pulling the drums out of a full song before transcription, with the bundled HT-Demucs model (MIT, Meta Platforms;
 //   weights quantised to 4/8 bits, see Models/THIRD-PARTY.txt) run by ONNX Runtime: 7.8 s chunks, 25 % overlap-add.
 // Does not own: finding hits (DrumHitDetector) or deciding whether a file is a full song (the window asks the user).
+// Tests: TestDrumSeparatorLoads (self-test: the bundled model loads and runs).
 // Memory: the model (~41 MB), its four STFT tables (4 x 33.5 MB) and the run (~2.3 GB peak) live only for one Separate call.
 public static class DrumSeparator
 {
@@ -16,10 +18,10 @@ public static class DrumSeparator
     private const int Rate = 44100, Segment = 343980, Bins = 2049, Fft = 4096;
 
     // The four STFT/iSTFT tables the exported graph takes as inputs, in this order (see the model build notes).
-    private static readonly string[] TableInputs =
-    {
+    private static readonly ImmutableArray<string> TableInputs =
+    [
         "/real_stft/Constant_14_output_0", "/real_stft/Constant_15_output_0", "/real_istft/Constant_7_output_0", "/real_istft/Constant_8_output_0",
-    };
+    ];
 
     public static string ModelPath => Path.Combine(AppContext.BaseDirectory, "Models", ModelFile);
 
@@ -27,13 +29,13 @@ public static class DrumSeparator
     public const long PeakMemory = 2_300_000_000;
 
     /// <summary>True when less physical memory is free than one separation peaks at (with a margin), so the window can warn.</summary>
-    public static bool LowMemory
+    public static bool LowMemory => FreeMemory() < (ulong)(PeakMemory * 1.3);
+
+    // Unknown counts as plenty, so no warning shows for a reading that failed.
+    private static ulong FreeMemory()
     {
-        get
-        {
-            var status = new MemoryStatus { Length = (uint)System.Runtime.InteropServices.Marshal.SizeOf<MemoryStatus>() };
-            return GlobalMemoryStatusEx(ref status) && status.AvailablePhysical < (ulong)(PeakMemory * 1.3);
-        }
+        var status = new MemoryStatus { Length = (uint)System.Runtime.InteropServices.Marshal.SizeOf<MemoryStatus>() };
+        return GlobalMemoryStatusEx(ref status) ? status.AvailablePhysical : ulong.MaxValue;
     }
 
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
@@ -134,7 +136,7 @@ public static class DrumSeparator
         return tables;
     }
 
-    private static float[] Resample(float[] mono, int rate)
+    internal static float[] Resample(float[] mono, int rate)
     {
         var source = new ArraySource(mono, rate);
         var resampler = new WdlResamplingSampleProvider(source, Rate);

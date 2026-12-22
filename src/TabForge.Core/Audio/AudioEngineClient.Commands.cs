@@ -4,6 +4,7 @@ using TabForge.Audio.Contracts;
 using TabForge.Models;
 using TabForge.Plugins;
 using TabForge.Services.Files;
+using TabForge.Services.Settings;
 
 namespace TabForge.Audio;
 
@@ -233,6 +234,15 @@ public sealed partial class AudioEngineClient : IDisposable
     {
         if (!IsRunning || !_slots.TryGetValue(track, out var engineSlot)) return;
         Send(EngineCommand.SetAutoPitch, new SetAutoPitchMessage(engineSlot, list).Write);
+    }
+
+    /// <summary>Tells the running engine which network folders the IR Loader may read, when that list is not the one it has.</summary>
+    public void SendImpulseFolders(PluginSettings settings)
+    {
+        if (!IsRunning || EngineProcessId is not int pid) return;
+        var key = string.Join('|', settings.ImpulseFolders);
+        if (_impulseFoldersSent == (pid, key)) return;
+        _impulseFoldersSent = Send(EngineCommand.SetImpulseFolders, new SetImpulseFoldersMessage(settings.ImpulseFolders.ToArray()).Write) ? (pid, key) : default;
     }
 
     /// <summary>Loads a saved state (a preset) into the running plug-in without reloading it.</summary>

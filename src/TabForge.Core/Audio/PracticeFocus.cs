@@ -7,10 +7,12 @@ using TabForge.Services.Settings;
 
 namespace TabForge.Audio;
 
-// Owns: Focus Track, the opt-in practice aid: while on, the selected track plays louder by the user's rule (decibels, percent or a level); the other tracks play by the template the user chose for their group (lowered like the boost, left alone, or lowered or raised by an amount of their own).
+// Owns: Focus Track, the opt-in practice aid: while on, the selected track plays louder by the user's rule (decibels, percent or a level); the other
+//   tracks play by the template the user chose for their group (lowered like the boost, left alone, or lowered or raised by an amount of their own).
 //   The selected track is never lowered: it is the boosted one. A listening aid only: it
 //   never changes a fader, the saved song, an export or a render.
-// Does not own: the toggle, its saved state, the rules and the selection (the app, FocusTrackSettings), or sending the levels (PlaybackEngine.Outgoing for every MIDI channel volume, EngineMixLevels for the audio engine's track levels).
+// Does not own: the toggle, its saved state, the rules and the selection (the app, FocusTrackSettings), or sending the levels
+//   (PlaybackEngine.Outgoing for every MIDI channel volume, EngineMixLevels for the audio engine's track levels).
 // Tests: TabForge.Avalonia.Tests.PracticeFocusTests.
 // Threads: set and refreshed on the UI thread, read on the scheduler and audio threads through one volatile reference.
 // One instance per playback host (AvaloniaPlaybackSessions.Focus); engines and the engine sync read it, nothing is global.
@@ -24,9 +26,6 @@ public sealed class PracticeFocus
 
     /// <summary>True while Focus Track is on.</summary>
     public bool IsOn => Volatile.Read(ref _state) is not null;
-
-    /// <summary>The focused track's id while on, else <see cref="Guid.Empty"/>.</summary>
-    public Guid FocusedTrack => Volatile.Read(ref _state)?.Track ?? Guid.Empty;
 
     /// <summary>
     /// Turns Focus Track on or off for <paramref name="selected"/>, one of <paramref name="project"/>'s tracks, by <paramref name="rules"/> (no track: nothing changes).

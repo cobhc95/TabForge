@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace TabForge.Services.Import;
 
 /// <summary>A note column of a notation staff in pixels: its x (the heads' centre), written value (1 ... 32, 0 = not read), dots, head count
@@ -493,7 +495,7 @@ internal sealed partial class RasterRhythm
 
     /// <summary>Dead notes' cross heads (an X a head wide and tall at a line or space, the staff's own lines or ledger heights): ink along both
     /// diagonals and at the middle, paper straight over and under the middle; one per run of columns, clear of the heads found.</summary>
-    private static readonly double[] Diagonals = { 0.2, 0.38 };
+    private static readonly ImmutableArray<double> Diagonals = [0.2, 0.38];
 
     private List<Head> CrossHeads(List<Head> found)
     {

@@ -7,10 +7,13 @@ using TabForge.Services.Sections;
 
 namespace TabForge.Avalonia.Views;
 
-// Owns: stretching a section by dragging its right edge past the next section's start: the bump (12 px of resistance), the whole bars under the pointer beyond it while the edge is dragged (the preview is
-//   TimelineView.SectionStretchBars, no model edit until the release), and the release: the remembered choice (EditingSettings.SectionStretch) or the prompt, then the one edit (SectionStretch.Apply) as one undo
+// Owns: stretching a section by dragging its right edge past the next section's start: the bump (12 px of resistance), the whole bars under the
+//   pointer beyond it while the edge is dragged (the preview is
+//   TimelineView.SectionStretchBars, no model edit until the release), and the release: the remembered choice (EditingSettings.SectionStretch) or the
+//   prompt, then the one edit (SectionStretch.Apply) as one undo
 //   step. Cancel on the prompt, Escape during the drag and "Stop at the next section" stretch nothing.
-// Does not own: the edge drag itself (TimelineInputController.SectionResize), the bars rule and the edits (SectionStretch in Core), the prompt window (SectionStretchPromptWindow) or the preview drawing (TimelineView.SectionStretch).
+// Does not own: the edge drag itself (TimelineInputController.SectionResize), the bars rule and the edits (SectionStretch in Core), the prompt window
+//   (SectionStretchPromptWindow) or the preview drawing (TimelineView.SectionStretch).
 // Tests: TabForge.Avalonia.Tests.SectionStretchTests.
 public sealed partial class TimelineInputController
 {

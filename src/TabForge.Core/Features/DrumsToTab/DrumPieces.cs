@@ -4,6 +4,8 @@ namespace TabForge.Features.DrumsToTab;
 public enum DrumPiece { Kick, Snare, HatClosed, HatOpen, Crash, Ride, TomHigh, TomMid, TomLow, TomFloor }
 
 // Owns: the piece list, the GM note each piece is written as, and the GM notes folded into each piece when results are scored.
+// Does not own: finding the pieces (DrumOnsetNet, DrumHitDetector) or writing them (DrumImport).
+// Tests: none of its own.
 public static class DrumPieces
 {
     public const int Count = 10;

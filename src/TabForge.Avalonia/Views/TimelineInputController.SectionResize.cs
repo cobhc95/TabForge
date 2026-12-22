@@ -7,8 +7,10 @@ using TabForge.Services.Sections;
 
 namespace TabForge.Avalonia.Views;
 
-// Owns: dragging a section chip's edge (6 px zone inside its left/right side): the boundary follows the pointer bar by bar, clamped at the neighbour (a gap may open when shrinking, one bar at least), shown as a preview
-//   (TimelineView.SectionResizePreview, one repaint per bar change) and written once on release as one undo step. Only the section's start or length changes; no bars or notes move. The pointer turns to the
+// Owns: dragging a section chip's edge (6 px zone inside its left/right side): the boundary follows the pointer bar by bar, clamped at the neighbour
+//   (a gap may open when shrinking, one bar at least), shown as a preview
+//   (TimelineView.SectionResizePreview, one repaint per bar change) and written once on release as one undo step. Only the section's start or length
+//   changes; no bars or notes move. The pointer turns to the
 //   resize arrow only over an edge zone. A right edge held past the next section stretches it (TimelineInputController.SectionStretch).
 // Does not own: the rule (SectionLayout.EdgeRange/ResizeClamped), the edge hit-test (TimelineView.SectionEdgeAt) or the section move drag (TimelineInputController.Drag).
 // Tests: TabForge.Avalonia.Tests.SectionResizeTests.
@@ -62,7 +64,8 @@ public sealed partial class TimelineInputController
         _view.InvalidateVisual();
     }
 
-    // The release writes the previewed edge as one undo step; a release on the starting bar changes nothing and records nothing. An edge held past the next section stretches it instead (SectionStretch.cs).
+    // The release writes the previewed edge as one undo step; a release on the starting bar changes nothing and records nothing. An edge held past
+    //   the next section stretches it instead (SectionStretch.cs).
     // True when the stretch prompt is open: the preview stays until it is answered.
     private bool CommitSectionResize()
     {

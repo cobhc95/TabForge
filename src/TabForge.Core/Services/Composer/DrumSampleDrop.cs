@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TabForge.Models;
 using TabForge.Ports;
 using TabForge.Services.Bars;
+using TabForge.Services.Clips;
 using TabForge.Services.Editing;
 using TabForge.Services.Midi;
 using TabForge.Services.Timeline;
@@ -88,13 +89,14 @@ public static class DrumSampleDrop
         // The same lane rule as an audio-file drop: an empty track takes lane 0, an occupied one a new lane after its current ones.
         var lane = target.AudioClips.Count == 0 ? 0 : ClipLanes.Count(target);
         ClipLanes.Ensure(target, lane + 1);
-        var startSec = AudioClipTimelineRules.SecondsAtBar(project, bar, 0);
-        var endSec = AudioClipTimelineRules.SecondsAtBar(project, bar + sample.Bars, 0);
+        var timing = SongExtent.Timing(project);   // measured once for every hit of the sample
+        var startSec = AudioClipTimelineRules.SecondsAtBar(timing, bar, 0);
+        var endSec = AudioClipTimelineRules.SecondsAtBar(timing, bar + sample.Bars, 0);
         var notes = new List<ClipNote>();
         foreach (var (hitBar, step, midi, velocity) in sample.Hits())
             notes.Add(new ClipNote(
-                AudioClipTimelineRules.SecondsAtBar(project, bar + hitBar, step / (double)DrumSample.StepsPerBar) - startSec,
-                StepLength(project, bar + hitBar, step),
+                AudioClipTimelineRules.SecondsAtBar(timing, bar + hitBar, step / (double)DrumSample.StepsPerBar) - startSec,
+                StepLength(timing, bar + hitBar, step),
                 midi, velocity, Channel: 9));
         notes.Sort((a, b) => a.StartSec.CompareTo(b.StartSec));
         var clip = new AudioClip
@@ -111,10 +113,10 @@ public static class DrumSampleDrop
             $"Added '{sample.Name}' to {target.Name} at bar {bar + 1} (MIDI lane)");
     }
 
-    private static double StepLength(SongProject project, int bar, int step)
+    private static double StepLength(SongTimingMeasure timing, int bar, int step)
     {
-        var from = AudioClipTimelineRules.SecondsAtBar(project, bar, step / (double)DrumSample.StepsPerBar);
-        var to = AudioClipTimelineRules.SecondsAtBar(project, bar, (step + 1) / (double)DrumSample.StepsPerBar);
+        var from = AudioClipTimelineRules.SecondsAtBar(timing, bar, step / (double)DrumSample.StepsPerBar);
+        var to = AudioClipTimelineRules.SecondsAtBar(timing, bar, (step + 1) / (double)DrumSample.StepsPerBar);
         return Math.Max(0.01, to - from);
     }
 

@@ -9,6 +9,9 @@ using TabForge.Services.Instruments;
 
 namespace TabForge.Avalonia.Platform;
 
+// Owns: the piano keyboard's keys: their press travel, the shading masks of ivory and ebony, and the glow behind sounding keys.
+// Does not own: which notes sound or where the keys lie (InstrumentPanelView.cs).
+// Tests: none of its own.
 public sealed partial class InstrumentPanelView
 {
     private struct KeyTravel

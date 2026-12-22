@@ -65,7 +65,7 @@ public sealed partial class AudioEngineClient
         _sentAudio.Clear(); _sentTrackMix.Clear();
         _sentRoutes.Clear(); _sentProcessors.Clear(); _sentWiring.Clear(); _sentBypass.Clear(); _sentGain.Clear(); _sentSynth.Clear();
         _sentGraph = "";
-        _tunerWindowSent = default; _bankSent = default; _limiterSent = default; _pathOffsetSentTo = null;
+        _tunerWindowSent = default; _bankSent = default; _impulseFoldersSent = default; _limiterSent = default; _pathOffsetSentTo = null;
         lock (_posCoalesceGate) _lastPosSent.Clear();
         if (!includeChains) return;
         _sentChains.Clear(); _sentChainIds.Clear();

@@ -20,7 +20,7 @@ public static partial class DlsToSoundFont
             (uint)(s[0] | (s[1] << 8) | (s[2] << 16) | (s[3] << 24));
 
         private static readonly uint IdRiff = FourCC("RIFF"), IdList = FourCC("LIST"), IdDls = FourCC("DLS "),
-            IdColh = FourCC("colh"), IdLins = FourCC("lins"), IdIns = FourCC("ins "), IdInsh = FourCC("insh"),
+            IdLins = FourCC("lins"), IdIns = FourCC("ins "), IdInsh = FourCC("insh"),
             IdLrgn = FourCC("lrgn"), IdRgn = FourCC("rgn "), IdRgn2 = FourCC("rgn2"), IdRgnh = FourCC("rgnh"),
             IdWsmp = FourCC("wsmp"), IdWlnk = FourCC("wlnk"), IdLart = FourCC("lart"), IdLar2 = FourCC("lar2"),
             IdArt1 = FourCC("art1"), IdArt2 = FourCC("art2"), IdPtbl = FourCC("ptbl"), IdWvpl = FourCC("wvpl"),

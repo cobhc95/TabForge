@@ -100,8 +100,8 @@ public static class ChromeMetrics
     /// <summary>The experimental left strip: its width, the Composer panel's width, and the gap between the panel's rows, in DIPs.</summary>
     public const double LeftStripWidth = 36, ComposerPanelWidth = 220, ComposerRowGap = 6;
 
-    /// <summary>The Composer panel's category cards: the instrument badge edge, the accent dot edge, and the least card height, in DIPs.</summary>
-    public const double ComposerBadgeSize = 40, ComposerAccentSize = 10, ComposerCardMinHeight = 96;
+    /// <summary>The Composer panel's category cards: the accent dot edge and the least card height, in DIPs.</summary>
+    public const double ComposerAccentSize = 10, ComposerCardMinHeight = 96;
 
     /// <summary>The Composer drum-sample rows: a step cell's height, the gap between steps and the wider gap between beats, the voice-label column,
     /// the audition button's edge and its icon size, in DIPs.</summary>

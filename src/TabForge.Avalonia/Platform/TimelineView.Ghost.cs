@@ -34,13 +34,13 @@ public sealed partial class TimelineView
     private double GhostWidth => _ghostBars * BarWidthAtEnd;
 
     /// <summary>True while a clip drag may run past the end (<see cref="PastEnd"/>) and time past the song's end continues as bars of the last bar's length: the performed order reaches the last written bar.</summary>
-    internal bool ContinuesPastEnd => PastEnd && BarCount > 0 && !ClipAutoBars.EndsInJump(_song) && SongExtent.Timing(_song).BarSec > 0;
+    internal bool ContinuesPastEnd => PastEnd && BarCount > 0 && !ClipAutoBars.EndsInJump(_song, RenderTiming()) && RenderTiming().BarSec > 0;
 
     private double ExtraXOfSeconds(double seconds) =>
-        _boundaries[^1] + Math.Max(0, seconds - SongExtent.Timing(_song).EndSec) / SongExtent.Timing(_song).BarSec * BarWidthAtEnd;
+        _boundaries[^1] + Math.Max(0, seconds - RenderTiming().EndSec) / RenderTiming().BarSec * BarWidthAtEnd;
 
     private double ExtraSecondsOfX(double x) =>
-        SongExtent.Timing(_song).EndSec + (x - _boundaries[^1]) / BarWidthAtEnd * SongExtent.Timing(_song).BarSec;
+        RenderTiming().EndSec + (x - _boundaries[^1]) / BarWidthAtEnd * RenderTiming().BarSec;
 
     /// <summary>Draws the ghost bars' ticks and numbers in the ruler, after the last bar.</summary>
     private void DrawGhostRuler(IDrawContext d, Func<string, UiColor> ink, UiStroke edge)

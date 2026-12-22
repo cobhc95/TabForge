@@ -40,6 +40,8 @@ public interface IFxChainEngine
     void RequestPrograms(TrackModel track, PluginSlot slot);
     void SetProgram(TrackModel track, PluginSlot slot, int program);
     void SetState(TrackModel track, PluginSlot slot, string state);
+    /// <summary>Tells the engine which network folders the IR Loader may read (after the user chose a file there, before its state is set).</summary>
+    void SendImpulseFolders(TabForge.Services.Settings.PluginSettings settings) { }
     /// <summary>Asks for the plug-in's parameter list (the generic parameter panel); the answer arrives as <see cref="ParametersReceived"/>.</summary>
     void RequestParameters(TrackModel track, PluginSlot slot) { }
     /// <summary>Sets one plug-in parameter to a plain value in the running plug-in.</summary>

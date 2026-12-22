@@ -33,7 +33,9 @@ public sealed record DrumsToTabResult(DrumTranscription Found, DrumImportOptions
 /// (match the song to the recording's tempo, or notes only), which track (a new drum track or a drum track of the song, its bars replaced)
 /// and the start bar; Back returns, Import closes with a <see cref="DrumsToTabResult"/>. Cancel, Esc and close give null and stop a running
 /// analysis.
-/// Owns: the window's controls and reading them back. Does not own: the analysis (DrumTranscriber) or the song edit (DrumImport).
+/// Owns: the window's controls and reading them back.
+/// Does not own: the analysis (DrumTranscriber) or the song edit (DrumImport).
+/// Tests: none of its own.
 /// </summary>
 public sealed class DrumsToTabWindow : Window
 {

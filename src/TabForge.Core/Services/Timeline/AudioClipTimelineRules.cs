@@ -16,10 +16,12 @@ public static class AudioClipTimelineRules
     private const double MillisecondsPerSecond = 1000;
 
     /// <summary>The bar that holds <paramref name="seconds"/> on the performed clock and how far through it (0 to 1). A time past the song's end gives (bar count, 0).</summary>
-    public static (int Bar, double Fraction) BarAtSeconds(SongProject song, double seconds)
+    public static (int Bar, double Fraction) BarAtSeconds(SongProject song, double seconds) => BarAtSeconds(SongExtent.Timing(song), BarCount(song), seconds);
+
+    /// <summary>As above on a timing already measured. Asking the song itself walks all its notes to see whether the timing still holds, so a loop or a paint measures once.</summary>
+    public static (int Bar, double Fraction) BarAtSeconds(SongTimingMeasure timing, int bars, double seconds)
     {
-        var bars = BarCount(song);
-        var performed = SongExtent.Timing(song).Performed;
+        var performed = timing.Performed;
         var ms = Math.Max(0, seconds) * MillisecondsPerSecond;
         var index = PerformedBar.LastStartingAtOrBefore(performed, ms);
         if (index < 0 || ms >= performed[^1].EndMs) return (bars, 0);
@@ -32,9 +34,11 @@ public static class AudioClipTimelineRules
     /// The song time in seconds at <paramref name="fraction"/> (0 to 1) through <paramref name="bar"/>, at its first performance: the inverse of
     /// <see cref="BarAtSeconds"/>. A bar that no playback order performs (a jump skips it) takes the time of the next bar that is performed.
     /// </summary>
-    public static double SecondsAtBar(SongProject song, int bar, double fraction)
+    public static double SecondsAtBar(SongProject song, int bar, double fraction) => SecondsAtBar(SongExtent.Timing(song), bar, fraction);
+
+    /// <summary>As above on a timing already measured (loops and paints).</summary>
+    public static double SecondsAtBar(SongTimingMeasure timing, int bar, double fraction)
     {
-        var timing = SongExtent.Timing(song);
         var clamped = Math.Clamp(fraction, 0, 1);
         foreach (var performed in timing.Performed)
             if (performed.Bar == bar) return (performed.StartMs + (performed.EndMs - performed.StartMs) * clamped) / MillisecondsPerSecond;
@@ -57,17 +61,17 @@ public static class AudioClipTimelineRules
     /// The timeline draws every pass of a repeat on the same written bar, so a clip drag reads the pointer through this with the grabbed time as the reference:
     /// the clip then moves in performed time (by the exact delta) and never jumps to the first pass of a repeat. A bar played once gives its one time.
     /// </summary>
-    public static double SecondsAtBarNear(SongProject song, int bar, double fraction, double referenceSec)
+    public static double SecondsAtBarNear(SongTimingMeasure timing, int bar, double fraction, double referenceSec)
     {
         var clamped = Math.Clamp(fraction, 0, 1);
         var best = double.NaN;
-        foreach (var performed in SongExtent.Timing(song).Performed)
+        foreach (var performed in timing.Performed)
         {
             if (performed.Bar != bar) continue;
             var sec = (performed.StartMs + (performed.EndMs - performed.StartMs) * clamped) / MillisecondsPerSecond;
             if (double.IsNaN(best) || Math.Abs(sec - referenceSec) < Math.Abs(best - referenceSec)) best = sec;
         }
-        return double.IsNaN(best) ? SecondsAtBar(song, bar, fraction) : best;
+        return double.IsNaN(best) ? SecondsAtBar(timing, bar, fraction) : best;
     }
 
     /// <summary>
@@ -76,10 +80,10 @@ public static class AudioClipTimelineRules
     /// performance's). The result is continuous and increasing in the written position, so a pointer crossing a repeat sign or a volta bar moves a clip by the
     /// pointer's distance and never lands on another pass (or on 0) because the bar there is not performed next to the reference.
     /// </summary>
-    public static double SecondsAtBarAlong(SongProject song, int bar, double fraction, double referenceSec)
+    public static double SecondsAtBarAlong(SongTimingMeasure timing, int bar, double fraction, double referenceSec)
     {
-        var performed = SongExtent.Timing(song).Performed;
-        if (performed.Length == 0) return SecondsAtBar(song, bar, fraction);
+        var performed = timing.Performed;
+        if (performed.Length == 0) return SecondsAtBar(timing, bar, fraction);
         var clamped = Math.Clamp(fraction, 0, 1);
         var index = Math.Max(0, PerformedBar.LastStartingAtOrBefore(performed, Math.Max(0, referenceSec) * MillisecondsPerSecond));
         var (low, high) = (index, index);

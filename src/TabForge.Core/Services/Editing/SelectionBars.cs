@@ -1,4 +1,5 @@
 ﻿using TabForge.Models;
+using TabForge.Services.Clips;
 using TabForge.Services.Timeline;
 
 namespace TabForge.Services.Editing;
@@ -33,13 +34,15 @@ public static class SelectionBars
         if (selection.ClipCount == 0) return null;
         int first = int.MaxValue, last = -1;
         var tracks = new SortedSet<int>();
+        var timing = SongExtent.Timing(project);
+        var bars = AudioClipTimelineRules.BarCount(project);
         foreach (var (track, clip) in selection.Clips)
         {
             var index = project.Tracks.IndexOf(track);
             if (index < 0) continue;
             tracks.Add(index);
-            first = Math.Min(first, AudioClipTimelineRules.BarAtSeconds(project, clip.StartSec).Bar);
-            var (endBar, fraction) = AudioClipTimelineRules.BarAtSeconds(project, clip.EndSec);
+            first = Math.Min(first, AudioClipTimelineRules.BarAtSeconds(timing, bars, clip.StartSec).Bar);
+            var (endBar, fraction) = AudioClipTimelineRules.BarAtSeconds(timing, bars, clip.EndSec);
             last = Math.Max(last, fraction > 0 || endBar == 0 ? endBar : endBar - 1);   // a clip ending on a bar line does not touch the next bar
         }
         if (tracks.Count == 0) return null;

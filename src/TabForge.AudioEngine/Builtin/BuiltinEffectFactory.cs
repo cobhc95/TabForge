@@ -8,9 +8,10 @@ namespace TabForge.AudioEngine.Builtin;
 public static class BuiltinEffectFactory
 {
     /// <summary>A new instance of the built-in <paramref name="id"/>; throws <see cref="InvalidDataException"/> for an id this version does not have.</summary>
-    public static BuiltinEffect Create(string id, double sampleRate, int maxBlock) => BuiltinEffects.Find(id)?.Id switch
+    /// <param name="impulseFolders">The network folders an IR may be read from, asked at each load; null: none.</param>
+    public static BuiltinEffect Create(string id, double sampleRate, int maxBlock, Func<IReadOnlyList<string>>? impulseFolders = null) => BuiltinEffects.Find(id)?.Id switch
     {
-        BuiltinEffects.IrLoaderId => new IrLoader.IrLoaderEffect(sampleRate, maxBlock),
+        BuiltinEffects.IrLoaderId => new IrLoader.IrLoaderEffect(sampleRate, maxBlock, impulseFolders),
         BuiltinEffects.EqId => new Eq.EqEffect(sampleRate, maxBlock),
         BuiltinEffects.CompressorId => new Compressor.CompressorEffect(sampleRate, maxBlock),
         BuiltinEffects.LimiterId => new Limiter.LimiterEffect(sampleRate, maxBlock),

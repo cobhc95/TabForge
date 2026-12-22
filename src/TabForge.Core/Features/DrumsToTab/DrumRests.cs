@@ -5,7 +5,9 @@ using TabForge.Services.Music;
 
 namespace TabForge.Features.DrumsToTab;
 
-// Only the drum writer needs to fill gaps between predicted notes on both straight and triplet grids.
+// Owns: the rests between written drum notes, on straight and triplet grids: each gap is filled so the bar adds up.
+// Does not own: the notes and their lengths (DrumImport, DrumNotation).
+// Tests: DrumRestTests.
 internal static class DrumRests
 {
     private const int TicksPerSlot = 240;

@@ -230,6 +230,8 @@ public static class SettingsMigration
 
         // Remembering the plug-in list became the default: a file without RememberScanVersion stored the old off default.
         if (!Has(Find(root, "Plugins"), "RememberScanVersion")) { settings.Plugins.RememberScan = true; settings.Plugins.RememberScanVersion = 1; }
+        // Scanning the standard VST folders became the default in the same way.
+        if (!Has(Find(root, "Plugins"), "ScanStandardVersion")) { settings.Plugins.ScanStandardFolders = true; settings.Plugins.ScanStandardVersion = 1; }
 
         // The single BufferSize / SampleRate of an older file belong to its current output: keep them as that output's profile, so leaving it and coming back finds them.
         if (!Has(Find(root, "Plugins"), "OutputProfilesVersion"))

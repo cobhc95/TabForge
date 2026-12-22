@@ -133,11 +133,6 @@ public static class BeatMix
         return best is { } b ? (b.Track, b.Cell) : null;
     }
 
-    /// <summary>True when the beat carries a mix point or a tempo, from any track.</summary>
-    public static bool BeatHasChange(SongProject project, int track, int bar, int cell) =>
-        MixAt(project, track, bar, cell) is not null || (track >= 0 && track < project.Tracks.Count && bar < project.Tracks[track].Measures.Count
-            && TempoAt(project, bar, SlotOf(project.Tracks[track].Measures[bar], cell)) is not null);
-
     /// <summary>True when any track changes sound, effects or tempo anywhere in the bar.</summary>
     public static bool BarHasChange(SongProject project, int bar)
     {

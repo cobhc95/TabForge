@@ -1,1 +1,4 @@
 * text=auto
+# Network weights: never touched by line-ending conversion.
+*.onnx binary
+**/Networks/*.bin binary

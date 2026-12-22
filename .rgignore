@@ -4,6 +4,4 @@ work/archive/
 build/
 dist/
 # Generated network payloads. Use rg -uuu with an explicit feature path to inspect them.
-src/TabForge.Core/Features/DrumsToTab/*.Weights.cs
-src/TabForge.Core/Features/DrumsToTab/DrumOnsetModel.Context.cs
 src/TabForge.Core/Services/Import/Pdf/Raster/*NetWeights.cs

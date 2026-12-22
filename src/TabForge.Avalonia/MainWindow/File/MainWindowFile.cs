@@ -21,11 +21,13 @@ using TabForge.Services.Project;
 
 namespace TabForge.Avalonia;
 
-// Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File > Import > PDF or picture, File > Import > Drums to tab
+// Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File >
+//   Import > PDF or picture, File > Import > Drums to tab
 //   (several files read one by one in the import worker under the import progress window, their notation read with the MIDI import's fingering and
 //   tuning settings, then the Import PDF prompt, where a PDF's TabForge song can be swapped for its printed pages, then a new song or the open song),
 //   File > Import > MIDI and a MIDI file opened any way (the Import MIDI question with its fingering and tuning, or the remembered choice, then the worker import),
-//   File > Export MIDI, File > Export ASCII tab and File > Export MusicXML (the save dialog, then the Core exporter of that format), File > New from template (the template picker, then UserTemplates.Create as an
+//   File > Export MIDI, File > Export ASCII tab and File > Export MusicXML (the save dialog, then the Core exporter of that format), File > New from
+//   template (the template picker, then UserTemplates.Create as an
 //   untitled tab) and File > Save as template (the name prompt, then UserTemplates.Save) of the Avalonia window; a failure is reported and opens nothing.
 // Does not own: reading the files (DocumentController, GuitarProImporter, ProjectService), writing MIDI (MidiExportService), the template list and
 //   files (UserTemplates), the dialogs (IFileDialogs, TemplatePickerWindow, TextPromptWindow, ImportProgressWindow), the tabs (MainWindowTabs), saving (MainWindowSaving).

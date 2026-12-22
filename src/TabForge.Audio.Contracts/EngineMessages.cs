@@ -234,6 +234,24 @@ public readonly record struct AsioProbedMessage(int RequestId, int PreferredBuff
     }
 }
 
+/// <summary><see cref="EngineCommand.SetImpulseFolders"/>: the network folders the IR Loader may read (at most <see cref="Builtin.ImpulseFileRules.MaxFolders"/>).</summary>
+public readonly record struct SetImpulseFoldersMessage(IReadOnlyList<string> Folders)
+{
+    public void Write(BinaryWriter w)
+    {
+        var count = Math.Min(Folders.Count, Builtin.ImpulseFileRules.MaxFolders);
+        w.Write(count);
+        for (var i = 0; i < count; i++) w.Write(Folders[i]);
+    }
+
+    public static SetImpulseFoldersMessage Read(BinaryReader r)
+    {
+        var folders = new string[Math.Clamp(r.ReadInt32(), 0, Builtin.ImpulseFileRules.MaxFolders)];
+        for (var i = 0; i < folders.Length; i++) folders[i] = r.ReadBoundedString(Frames.MaxPathChars);
+        return new(folders);
+    }
+}
+
 /// <summary>An ASIO driver's channel names on the wire (the probe answer and the Ready event): a count, then that many names. The writer keeps to
 /// <see cref="Max"/> names of <see cref="MaxNameChars"/> characters and the reader accepts exactly that, so the two always agree on how many bytes belong to
 /// the list.</summary>

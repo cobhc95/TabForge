@@ -57,7 +57,7 @@ internal static class DialogMetrics
 
     public static readonly Thickness HairlineAll = new(1), HairlineTop = new(0, 1, 0, 0), HairlineBottom = new(0, 0, 0, 1);
     /// <summary>Focus track settings: a row's padding, the gap above a section, under a section label, and between footer buttons.</summary>
-    public static readonly Thickness FocusRowPad = new(12, 8), FocusSectionTop = new(0, 12, 0, 0), FocusLabelGap = new(0, 0, 0, 6), FocusButtonGap = new(0, 0, 8, 0), FocusValueGap = new(10, 0, 0, 0);
+    public static readonly Thickness FocusSectionTop = new(0, 12, 0, 0), FocusLabelGap = new(0, 0, 0, 6), FocusButtonGap = new(0, 0, 8, 0), FocusValueGap = new(10, 0, 0, 0);
     /// <summary>The Focus track window's insets: segment strip, value badge, a segment, the thumb ring, the amount rule and its inset and margin, the mix track and a mix column.</summary>
     public static readonly Thickness FocusStripPad = new(2), FocusValuePad = new(8, 3), FocusSegmentPad = new(8, 4), FocusThumbRing = new(2),
         FocusAmountRule = new(2, 0, 0, 0), FocusAmountPad = new(10, 4, 0, 6), FocusAmountMargin = new(12, 0, 12, 6), FocusMixTrackPad = new(2), FocusMixColumnGap = new(3, 0);
@@ -414,7 +414,7 @@ internal static class DialogMetrics
         ResetAppSpacing = 8, ResetAppConfirmWidth = 150;
 
     /// <summary>The "Reset entire app" dialog: the gap before the keep/wiped lists and above the footer.</summary>
-    public static readonly Thickness ResetAppBackupGap = new(0, 12, 0, 0), ResetAppConfirmGap = new(0, 10, 0, 0);
+    public static readonly Thickness ResetAppConfirmGap = new(0, 10, 0, 0);
 
     /// <summary>The MIDI processing window and its sibling editors (MidiParamEditors, MidiNoteMapRows, MidiPresetBars, Articulations pane/row):
     /// adaptive widths so narrow windows wrap instead of clipping. The two list columns shrink first to their minimums while the editor

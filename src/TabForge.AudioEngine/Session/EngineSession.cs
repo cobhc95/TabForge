@@ -285,6 +285,10 @@ internal sealed partial class EngineSession
     /// <summary>The sound bank choice shared by this session's General MIDI synths.</summary>
     public readonly Synth.GmBank SoundBank = new();
 
+    /// <summary>The network folders the IR Loader may read (the user chose a file there); read by its worker, so a new list replaces the old one whole.</summary>
+    public IReadOnlyList<string> ImpulseFolders { get => Volatile.Read(ref _impulseFolders); set => Volatile.Write(ref _impulseFolders, value); }
+    private IReadOnlyList<string> _impulseFolders = [];
+
     /// <summary>Selects the General MIDI synths' sound bank (a .sf2 path, empty = Windows GM); an unreadable file keeps the bank as it was.</summary>
     public void SetSoundBank(string path)
     {

@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace TabForge.Features.DrumsToTab;
 
 /// <summary>One hit placed on the bar grid: bar (from 0), beat in the bar (from 0), and its place in the beat as <paramref name="Step"/> of
@@ -34,6 +36,7 @@ public enum DrumMethod { Neural, Classic }
 //   tempo octave chosen by the snare back-beat), a drifting beat when no steady pulse fits (dynamic programming), the metre and the first
 //   downbeat (bar-to-bar likeness and where kicks and crashes fall), and each hit's place in its beat (the simplest division that fits).
 // Does not own: finding the hits (DrumHitDetector) or writing the song (DrumImport).
+// Tests: none of its own.
 public static partial class DrumGrid
 {
     public static DrumTranscription Build(IReadOnlyList<DrumHit> hits, DrumMethod method = DrumMethod.Neural)
@@ -43,7 +46,7 @@ public static partial class DrumGrid
         var period = CoarsePeriod(sorted);
         period = ChooseOctave(sorted, period, method == DrumMethod.Neural);
         var (fine, phase) = FinePeriod(sorted, period);
-        var beats = SteadyBeats(sorted, fine, phase);
+        var beats = SteadyBeats(sorted, fine, SnapPhase(sorted, fine, phase));
         var share = OnGridShare(sorted, beats);
         var steady = share >= 0.9;
         List<(double Start, double Bpm)>? sectionBpm = null;
@@ -101,7 +104,7 @@ public static partial class DrumGrid
         var sorted = hits.OrderBy(h => h.Seconds).ToList();
         var period = ChooseOctave(sorted, CoarsePeriod(sorted), neural: true);
         var (fine, phase) = FinePeriod(sorted, period);
-        var beats = SteadyBeats(sorted, fine, phase);
+        var beats = SteadyBeats(sorted, fine, SnapPhase(sorted, fine, phase));
         var share = OnGridShare(sorted, beats);
         if (Sections(sorted, fine) is { } sec && OnGridShare(sorted, sec.Beats) > share + 0.03) return sec.Beats;
         if (share < 0.9) { var tracked = TrackBeats(sorted, fine); if (OnGridShare(sorted, tracked) > share) return tracked; }
@@ -187,7 +190,8 @@ public static partial class DrumGrid
     }
 
     internal const int OctaveFeatureCount = 15;
-    private static readonly double[] OctaveWeights = { -1.574, -2.223, -1.19, -1.062, -1.07, 3.807, 2.071, 1.547, 0.8273, 1.126, -0.155, -0.2614, -1.13, -0.3445, 0.4765, 0 };
+    private static readonly ImmutableArray<double> OctaveWeights =
+        [-1.574, -2.223, -1.19, -1.062, -1.07, 3.807, 2.071, 1.547, 0.8273, 1.126, -0.155, -0.2614, -1.13, -0.3445, 0.4765, 0];
 
     internal static double[] OctaveFeatures(List<DrumHit> hits, double p)
     {
@@ -276,8 +280,22 @@ public static partial class DrumGrid
         var round = Math.Round(bpm * 2) / 2;
         if (Math.Abs(bpm - round) / bpm < 0.0005 && Fit(60 / round, out _) >= bestFit * 0.995) best = 60 / round;
         Fit(best, out var ph);
-        // Phase is where beat 0 falls; refine it so the strongest hits sit on beats, not between them.
         return (best, ph);
+    }
+
+    // The pull of all hits says roughly where the beat falls, but hits between the beats drag it early or late (by tens of milliseconds in a
+    // busy song). The sixteenths (or eighth triplets, when the hits sit tighter on those) have no such pull: the beat is the one nearest to it.
+    internal static double SnapPhase(List<DrumHit> hits, double period, double phase)
+    {
+        (double Size, double Phase) Pull(int parts)
+        {
+            double c = 0, s = 0;
+            foreach (var h in hits) { var w = Weight(h); var a = 2 * Math.PI * parts * h.Seconds / period; c += w * Math.Cos(a); s += w * Math.Sin(a); }
+            return (Math.Sqrt(c * c + s * s), Math.Atan2(s, c) / (2 * Math.PI * parts) * period);
+        }
+        var (four, three) = (Pull(4), Pull(3));
+        var (step, fine) = four.Size >= three.Size ? (period / 4, four.Phase) : (period / 3, three.Phase);
+        return fine + Math.Round((phase - fine) / step) * step;
     }
 
     private static List<double> SteadyBeats(List<DrumHit> hits, double period, double phase)
@@ -404,7 +422,7 @@ public static partial class DrumGrid
     internal const double TomLead = 0.5;
     internal const double FirstHitBonus = 0.3;
 
-    private static readonly int[] Divisions = { 1, 2, 4, 3, 8, 6, 12, 16 };
+    private static readonly ImmutableArray<int> Divisions = [1, 2, 4, 3, 8, 6, 12, 16];
 
     // Each hit on its bar, beat and step. starts holds every bar's first beat (an index into beats), ascending.
     private static List<GridHit> Place(List<DrumHit> hits, List<double> beats, List<int> starts, out int bars, out double firstBar, out List<(int First, int Beats)> map)
@@ -474,9 +492,12 @@ public static partial class DrumGrid
                 last = Math.Max(last, bar);
             }
         }
-        bars = last + 1;
+        // The tab opens with the bar of the first note: a first hit a hair before its beat would otherwise leave an empty bar in front.
+        var empty = placed.Count == 0 ? 0 : placed.Values.Min(n => n.Bar);
+        if (empty > 0) { map.RemoveRange(0, empty); firstBar = beats[map[0].First]; }
+        bars = last + 1 - empty;
         if (map.Count > bars) map.RemoveRange(bars, map.Count - bars);
-        return placed.Values.OrderBy(n => n.Bar).ThenBy(n => n.Beat).ThenBy(n => n.Step / (double)n.Division).ThenBy(n => n.Piece).ToList();
+        return placed.Values.Select(n => n with { Bar = n.Bar - empty }).OrderBy(n => n.Bar).ThenBy(n => n.Beat).ThenBy(n => n.Step / (double)n.Division).ThenBy(n => n.Piece).ToList();
     }
 
     private static int Gcd(int a, int b) { while (b != 0) (a, b) = (b, a % b); return Math.Max(1, a); }

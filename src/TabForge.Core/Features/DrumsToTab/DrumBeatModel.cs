@@ -3,7 +3,9 @@ namespace TabForge.Features.DrumsToTab;
 // Owns: the bar-line model, a small network trained offline on rendered tab drum parts (work/drum-eval, modes beatdata and trainbeat).
 //   It reads the hits around one beat (what plays on each sixteenth of the beats before and after it) and gives how likely that beat starts
 //   a bar. A path over the beats then places bar lines where the model is confident, letting a bar change length only where that pays clearly
-//   (a 3/4 or 5/4 bar inside 4/4), so time-signature changes come from the drums, not from a fixed rule. Weights: DrumBeatModel.Weights.cs.
+//   (a 3/4 or 5/4 bar inside 4/4), so time-signature changes come from the drums, not from a fixed rule. Weights: Networks/DrumBeatModel.bin.
+// Does not own: the beats it reads (DrumGrid) or finding hits (DrumHitDetector, DrumOnsetNet).
+// Tests: TestNetworksLoad (self-test: the network loads and matches its input layout).
 internal static partial class DrumBeatModel
 {
     /// <summary>Beats the model sees on each side of the beat it judges.</summary>
@@ -12,7 +14,7 @@ internal static partial class DrumBeatModel
     public const int FeatureCount = (2 * Reach + 1) * PerBeat;
     public const int MinBar = 2, MaxBar = 7;
 
-    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load(Packed, FeatureCount, 1));
+    private static readonly Lazy<TinyNet?> Net = new(() => TinyNet.Load("DrumBeatModel", FeatureCount, 1));
 
     public static bool IsAvailable => Net.Value is not null;
 

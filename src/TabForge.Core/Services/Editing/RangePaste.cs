@@ -117,7 +117,8 @@ public static class RangePaste
         return new RangePasteResult(true, atBar, last, notices, cut, mismatches);
     }
 
-    // Opens a gap of total bars before atBar on every track (later bars and clips move right). Bars that were only added to give the gap a template trail the song again: they go once nothing reaches them.
+    // Opens a gap of total bars before atBar on every track (later bars and clips move right). Bars that were only added to give the gap a template
+    //   trail the song again: they go once nothing reaches them.
     private static void InsertGap(SongProject project, int atBar, int total, int added)
     {
         // A clip that spans the insertion point is split there first: its right part moves right with the gap (the DAW rule), its left part stays.
@@ -217,7 +218,8 @@ public static class RangePaste
         if (skipped > 0) notices.Add($"{skipped} {(skipped == 1 ? "clip" : "clips")} skipped: the spot is not empty");
     }
 
-    // The take-lane rule of a recording: the clip takes the first lane that is free under it; when that is not the first lane, or it overlaps a clip of its kind, its lane plays and the older takes grey out.
+    // The take-lane rule of a recording: the clip takes the first lane that is free under it; when that is not the first lane, or it overlaps a clip
+    //   of its kind, its lane plays and the older takes grey out.
     private static void PlaceOnNewLane(TrackModel track, AudioClip clip)
     {
         clip.Lane = ClipLanes.FreeLane(track, clip.StartSec, clip.EndSec);

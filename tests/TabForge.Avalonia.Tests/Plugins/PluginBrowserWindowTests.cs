@@ -43,7 +43,7 @@ public class PluginBrowserWindowTests
 
     private static PluginBrowserSession Session(IReadOnlyList<VstPluginInfo> plugins, out PluginSettings settings)
     {
-        settings = new PluginSettings { LastScan = plugins.ToList(), RememberScan = false };
+        settings = new PluginSettings { ScanStandardFolders = false, LastScan = plugins.ToList(), RememberScan = false };
         var session = new PluginBrowserSession(settings, new TabForge.Plugins.PluginTrust(), new TabForge.Platform.Windows.WindowsPluginFileTrust(), () => { });
         foreach (var path in NotIdentified) session.NotIdentified.Add(path);
         return session;

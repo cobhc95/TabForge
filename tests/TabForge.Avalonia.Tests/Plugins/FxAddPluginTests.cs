@@ -165,7 +165,7 @@ public class FxAddPluginTests
     [AvaloniaFact]
     public void SessionListsTheLastScanAndKnowsWhenToScanOnOpen()
     {
-        var settings = new PluginSettings { LastScan = new[] { new VstPluginInfo("A", @"C:\a.vst3", "VST3", "V", "Effect") } };
+        var settings = new PluginSettings { ScanStandardFolders = false, LastScan = new[] { new VstPluginInfo("A", @"C:\a.vst3", "VST3", "V", "Effect") } };
         var session = new PluginBrowserSession(settings, new TabForge.Plugins.PluginTrust(), new TabForge.Platform.Windows.WindowsPluginFileTrust(), () => { });
         Assert.Single(session.All);
         Assert.False(session.FoldersChosen);

@@ -16,7 +16,7 @@ namespace TabForge.Avalonia.Views.Fx;
 // Tests: TabForge.Avalonia.Tests.PluginBrowserWindowTests.
 public sealed class CommonFoldersWindow : Window
 {
-    private const double WindowWidth = 560, WindowHeight = 380, Gap = 6;
+    private const double WindowWidth = 560, WindowHeight = 380;
     private readonly TextBox _box = new()
     {
         AcceptsReturn = true, Name = "FolderLines", Margin = new Thickness(0, 4, 0, 8), FontFamily = TabForge.Avalonia.Platform.AvaloniaFonts.Family("Consolas"),

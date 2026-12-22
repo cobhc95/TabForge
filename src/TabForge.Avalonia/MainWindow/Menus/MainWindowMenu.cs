@@ -16,7 +16,8 @@ using TabForge.Avalonia.Metrics;
 namespace TabForge.Avalonia;
 
 // Owns: the menu row (the menu bar plus MenuRowToggles docked right): the top-level menus in the app's order, filled from MainMenuTable.Groups, each item tagged with its
-//   command id, enabled when MainWindowCommands has a handler for it, showing its hotkey as gesture text (re-read from the live hotkeys when a menu opens); the View menu's Layouts and Panels items (DockViewMenus) above
+//   command id, enabled when MainWindowCommands has a handler for it, showing its hotkey as gesture text (re-read from the live hotkeys when a menu
+//   opens); the View menu's Layouts and Panels items (DockViewMenus) above
 //   its Reset all panels row; submenus (a row with Children) built from the same table, any depth.
 // Does not own: the rows (MainMenuTable in Core), the handlers (MainWindowCommands), the dialogs, or the Layouts and Panels rows (DockViewMenus).
 // Tests: TabForge.Avalonia.Tests.MainWindowMenuTests.
@@ -66,7 +67,8 @@ public static class MainWindowMenu
         menuRow[!Border.BorderBrushProperty] = new DynamicResourceExtension("SoftBorder");
         foreach (var name in TopLevelOrder)
         {
-            // Vertical padding 0 keeps the bar height; the side insets are the shared top-level inset (AvaloniaMenuTemplates). The menu itself starts 8 DIP in so File's text stays 16 DIP from the window edge.
+            // Vertical padding 0 keeps the bar height; the side insets are the shared top-level inset (AvaloniaMenuTemplates). The menu itself starts
+            //   8 DIP in so File's text stays 16 DIP from the window edge.
             var top = new MenuItem { Header = name, Padding = new global::Avalonia.Thickness(0), VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Stretch };
             TabForge.Avalonia.Platform.HoverShade.Attach(top, hovered => top.Background = hovered ? TabForge.Avalonia.Platform.HoverShade.Brush(top) : global::Avalonia.Media.Brushes.Transparent);
             foreach (var row in groups.Where(g => g.Menu == name).SelectMany(g => g.Rows))

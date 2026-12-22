@@ -1,5 +1,8 @@
 namespace TabForge.Services.Import;
 
+// Owns: a small-print piano page's bar lines, found in the gap between the hands of each pair of staves.
+// Does not own: the staves (RasterPageReader.cs) or the reading of the notes (RasterNotation).
+// Tests: none of its own.
 internal static partial class RasterPageReader
 {
     // A thin piano barline may be broken on either staff yet visible in the gap between the hands.

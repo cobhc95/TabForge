@@ -54,28 +54,8 @@ internal sealed class HeadNet
     public float[] Probabilities(float[] patch) => Forward(patch, new float[Hidden]);
 
     /// <summary>The output probabilities for <paramref name="input"/>; <paramref name="hidden"/> receives the hidden units (after ReLU).</summary>
-    public float[] Forward(float[] input, float[] hidden, float[]? buffer = null)
-    {
-        for (var j = 0; j < Hidden; j++)
-        {
-            var sum = _b1[j];
-            for (var i = 0; i < Inputs; i++) sum += _w1[j * Inputs + i] * input[i];
-            hidden[j] = Math.Max(0, sum);
-        }
-        var output = buffer ?? new float[Outputs];
-        var most = float.MinValue;
-        for (var k = 0; k < Outputs; k++)
-        {
-            var sum = _b2[k];
-            for (var j = 0; j < Hidden; j++) sum += _w2[k * Hidden + j] * hidden[j];
-            output[k] = sum;
-            most = Math.Max(most, sum);
-        }
-        var total = 0f;
-        for (var k = 0; k < Outputs; k++) total += output[k] = MathF.Exp(output[k] - most);
-        for (var k = 0; k < Outputs; k++) output[k] /= total;
-        return output;
-    }
+    public float[] Forward(float[] input, float[] hidden, float[]? buffer = null) =>
+        TwoLayerNet.Forward(input, Inputs, _w1, _b1, _w2, _b2, hidden, buffer ?? new float[Outputs]);
 
     /// <summary>The weights as embedded text: base64 of the magic, four layer scales, then every weight and bias as a signed byte of its
     /// layer's scale; cut into lines of 160 characters.</summary>

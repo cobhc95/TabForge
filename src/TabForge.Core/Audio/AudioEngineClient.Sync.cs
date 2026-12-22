@@ -65,6 +65,7 @@ public sealed partial class AudioEngineClient : IDisposable
             block.ParkWhenIdle = settings.ReleaseDeviceWhenIdle;
             if (!settings.ReleaseDeviceWhenIdle && block.ClaimParkedWake()) Send(EngineCommand.Wake);   // switched off while parked
         }
+        SendImpulseFolders(settings);   // before any chain: a loaded IR Loader opens its file at once
         // Group buses and the master chain run only alongside real engine tracks (they never start the engine themselves).
         if (project is not null && !ownIdle) wanted.AddRange(SongRigs.Running(project, null, SongRigKind.Bus | SongRigKind.Master).Select(r => r.AsTrack()));
         // Monitor FX (speaker calibration): after the master, live output only; the app-wide chain or the song's own. Global slot: wanted while any document's tracks are live.

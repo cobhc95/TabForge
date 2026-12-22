@@ -6,6 +6,7 @@ namespace TabForge.Features.DrumsToTab;
 //   separate the drums first. Sustained pitched sound draws horizontal lines in a spectrogram, drums vertical ones: the share of
 //   energy that is "horizontal" (median over time beats median over frequency, as in harmonic/percussive separation) is the measure.
 // Does not own: the separation (DrumSeparator) or the choice itself (the person can switch it).
+// Tests: none of its own.
 public static class DrumMixDetector
 {
     private const int Size = 2048, Hop = 1024, Span = 9;   // ~46 ms frames at 44.1 kHz, medians over 9 frames / 9 bins

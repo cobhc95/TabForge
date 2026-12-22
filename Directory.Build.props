@@ -35,5 +35,10 @@
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="PreRelease" Value="$(PreRelease)" />
+    <!-- System libraries come from System32 and TabForge's own from its folder: never from the current folder (that of a song opened in Explorer) or PATH. -->
+    <AssemblyAttribute Include="System.Runtime.InteropServices.DefaultDllImportSearchPathsAttribute">
+      <_Parameter1>System.Runtime.InteropServices.DllImportSearchPath.AssemblyDirectory | System.Runtime.InteropServices.DllImportSearchPath.System32</_Parameter1>
+      <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+    </AssemblyAttribute>
   </ItemGroup>
 </Project>

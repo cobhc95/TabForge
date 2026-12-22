@@ -74,6 +74,7 @@ public sealed class VideoEncoderPortTests
         Assert.Equal(Path.Combine("/opt/tf", "ffmpeg"), FfmpegLocator.FindIn(null, "/opt/tf", "/usr/bin", false, existing.Contains));
         Assert.Equal(Path.Combine("/usr/bin", "ffmpeg"), FfmpegLocator.FindIn("/missing", "/app", "/bin" + Path.PathSeparator + "/usr/bin", false, existing.Contains));
         Assert.Null(FfmpegLocator.FindIn(null, "/app", "/bin", false, existing.Contains));
+        Assert.Null(FfmpegLocator.FindIn(null, "/app", "." + Path.PathSeparator + "tools", false, p => !p.StartsWith("/app", StringComparison.Ordinal)));   // never from the current folder
         Assert.Equal(Path.Combine("/app", "ffmpeg.exe"), FfmpegLocator.FindIn(null, "/app", null, true, p => p == Path.Combine("/app", "ffmpeg.exe")));
     }
 

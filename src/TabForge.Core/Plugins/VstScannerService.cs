@@ -44,6 +44,15 @@ public static class VstScannerService
         return string.Join('\n', list);
     }
 
+    private static string CacheKey(IEnumerable<string> roots, PluginSettings settings) => SessionKey(roots) + (settings.ScanClap ? "|clap" : "");
+
+    /// <summary>The folders chosen now, as <see cref="PluginSettings.ScanCacheRoots"/> stores them.</summary>
+    public static string ChosenFoldersKey(PluginSettings settings) => CacheKey(RootsFor(settings), settings);
+
+    /// <summary>True when the remembered list was read from the folders chosen now.</summary>
+    public static bool RememberedListIsCurrent(PluginSettings settings) =>
+        settings.RememberScan && settings.ScanCache.Count > 0 && settings.ScanCacheRoots == ChosenFoldersKey(settings);
+
     /// <summary>Bounded entry point with an explicit refresh flag (additive; existing overloads cache transparently).</summary>
     public static IReadOnlyList<VstPluginInfo> Scan(IEnumerable<string> roots, CancellationToken cancellationToken, PluginTrust trust, IPluginFileTrust files, bool forceRefresh) =>
         Scan(roots, cancellationToken, null, trust, files, null, forceRefresh);
@@ -55,7 +64,7 @@ public static class VstScannerService
         ArgumentNullException.ThrowIfNull(roots);
         // RememberScan on with a populated persisted cache: serve it without touching the disk
         // (default off stays safe by always scanning). Bounded by MaxVstPlugins; Rescan bypasses via forceRefresh.
-        if (!forceRefresh && remember is { RememberScan: true } && remember.ScanCache is { Count: > 0 } persisted)
+        if (!forceRefresh && remember is { RememberScan: true } && remember.ScanCache is { Count: > 0 } persisted && remember.ScanCacheRoots == CacheKey(roots, remember))
         {
             var cached = persisted.Where(k => k is not null && !string.IsNullOrWhiteSpace(k.Path))
                 .Take(InputLimits.MaxVstPlugins)
@@ -122,7 +131,7 @@ public static class VstScannerService
         var list = scan.Results.Values.OrderBy(plugin => plugin.Name, StringComparer.OrdinalIgnoreCase)
             .ThenBy(plugin => plugin.Path, StringComparer.OrdinalIgnoreCase).ToList();
         trust.RecordScan(list, cancellationToken, progress, files);   // fingerprint every find in user-writable folders: the trust baseline (a 32-bit DLL is fingerprinted, never executed)
-        RememberScanResult(remember, list);
+        RememberScanResult(remember, list, roots);
         return list;
     }
 
@@ -242,7 +251,7 @@ public static class VstScannerService
     }
 
     /// <summary>RememberScan on: persists a bounded copy of the list for next time (off: nothing is written). The list itself is always kept as the last scan.</summary>
-    private static void RememberScanResult(PluginSettings? remember, List<VstPluginInfo> list)
+    private static void RememberScanResult(PluginSettings? remember, List<VstPluginInfo> list, IEnumerable<string> roots)
     {
         if (remember is null) return;
         remember.LastScan = list;
@@ -252,6 +261,7 @@ public static class VstScannerService
             remember.ScanCache = list.Take(InputLimits.MaxVstPlugins)
                 .Select(p => new KnownPlugin { Name = p.Name ?? "", Path = p.Path ?? "", Format = p.Format ?? "", Vendor = p.Vendor ?? "", Role = p.Role ?? "", ClassId = p.ClassId ?? "" })
                 .ToList();
+            remember.ScanCacheRoots = CacheKey(roots, remember);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { Services.Log.Trace.Error(Services.Log.Trace.Engine, "VST scan: remember list: " + ex.Message); }
     }
@@ -284,7 +294,7 @@ public static class VstScannerService
     /// <summary>The standard CLAP folders as shown to the user.</summary>
     public static IReadOnlyList<string> ClapFolderLabels => PluginScanFolders.ClapLabels(HostSystem.Current);
 
-    /// <summary>The Add plug-in window's "Scan the standard VST folders" button: turns the option on (the user's choice, off by default).</summary>
+    /// <summary>The Add plug-in window's "Scan the standard VST folders" button: turns the option on (on by default).</summary>
     public static void EnableStandardFolders(PluginSettings settings) => settings.ScanStandardFolders = true;
 
     /// <summary>The built-in list of usual VST folders (environment variables are expanded when scanning).</summary>
@@ -293,6 +303,12 @@ public static class VstScannerService
         @"%PROGRAMFILES(X86)%\Steinberg\VstPlugins", @"%PROGRAMFILES%\Steinberg\VstPlugins", @"%COMMONPROGRAMFILES%\VST3", @"%COMMONPROGRAMFILES(X86)%\VST3",
         @"%LOCALAPPDATA%\Programs\Common\VST3", @"C:\Program Files\VSTPlugins", @"C:\Program Files\Steinberg", @"C:\Program Files (x86)\VSTPlugIns",
         @"C:\Program Files (x86)\Steinberg", @"C:\Program Files\Common Files\VST2", @"C:\Program Files\VstPlugins",
+        @"%PROGRAMFILES%\VST", @"%PROGRAMFILES%\VST3", @"%PROGRAMFILES(X86)%\VST", @"%PROGRAMFILES(X86)%\VST3",
+        @"%COMMONPROGRAMFILES%\Steinberg\VST2", @"%COMMONPROGRAMFILES(X86)%\Steinberg\VST2", @"%COMMONPROGRAMFILES(X86)%\VST2",
+        @"%PROGRAMFILES%\Native Instruments\VSTPlugins 64 bit", @"%PROGRAMFILES%\Native Instruments\VSTPlugins 32 bit",
+        @"%PROGRAMFILES%\Cakewalk\VstPlugins", @"%PROGRAMFILES(X86)%\Cakewalk\VstPlugins",
+        @"%LOCALAPPDATA%\Programs\Common\VST2", @"%LOCALAPPDATA%\Programs\VST3", @"%LOCALAPPDATA%\VST3", @"%APPDATA%\VST3", @"%APPDATA%\VstPlugins",
+        @"%USERPROFILE%\Documents\VST3", @"%USERPROFILE%\Documents\VstPlugins", @"%PUBLIC%\Documents\VST3", @"C:\VST3", @"C:\VstPlugins",
     };
 
     /// <summary>Expands %VARS%, drops blanks, missing folders and duplicates.</summary>

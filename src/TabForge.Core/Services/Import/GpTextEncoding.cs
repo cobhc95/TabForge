@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Text;
 
 namespace TabForge.Services.Import;
@@ -92,16 +93,16 @@ internal static class GpTextEncoding
 
     // ---- Cyrillic, Greek and Hebrew ----
 
-    private static readonly Dictionary<char, double> Russian = Frequencies("оеаинтсрвлкмдпуяыьгзбчйхжшюцщэфёіїєўґ",
+    private static readonly FrozenDictionary<char, double> Russian = Frequencies("оеаинтсрвлкмдпуяыьгзбчйхжшюцщэфёіїєўґ",
         110, 84, 80, 74, 67, 63, 55, 47, 45, 44, 35, 32, 30, 28, 26, 20, 19, 17, 17, 16, 16, 14, 12, 10, 9, 7, 6, 5, 4, 3, 3, 2, 20, 5, 5, 3, 1);
-    private static readonly Dictionary<char, double> Greek = Frequencies("αοιετνσςρκυπμληίάέήόύώγδχθφβωξζψϊϋΐΰ",
+    private static readonly FrozenDictionary<char, double> Greek = Frequencies("αοιετνσςρκυπμληίάέήόύώγδχθφβωξζψϊϋΐΰ",
         120, 98, 90, 80, 80, 65, 45, 50, 50, 42, 40, 40, 33, 27, 45, 20, 15, 12, 12, 18, 7, 7, 17, 18, 12, 12, 8, 7, 17, 4, 4, 1, 1, 1, 1, 1);
 
-    private static readonly Dictionary<char, double> Hebrew = Frequencies("יוהלארמבתשנעכדקםחפסגצזטןךףץ",
+    private static readonly FrozenDictionary<char, double> Hebrew = Frequencies("יוהלארמבתשנעכדקםחפסגצזטןךףץ",
         110, 103, 90, 75, 63, 56, 46, 49, 50, 44, 22, 32, 23, 26, 22, 27, 25, 17, 15, 13, 11, 9, 12, 20, 6, 3, 2);
 
-    private static Dictionary<char, double> Frequencies(string letters, params double[] perMille) =>
-        letters.Select((c, i) => (c, perMille[i])).ToDictionary(p => p.c, p => p.Item2);
+    private static FrozenDictionary<char, double> Frequencies(string letters, params double[] perMille) =>
+        letters.Select((c, i) => (c, perMille[i])).ToFrozenDictionary(p => p.c, p => p.Item2);
 
     private static bool IsAlphabetByte(byte b) => b >= 0xC0 || b is 0xA2 or 0xA8 or 0xAA or 0xAF or 0xB2 or 0xB3 or 0xB4 or 0xB8 or 0xB9 or 0xBA or 0xBC or 0xBE or 0xBF;
 
@@ -137,7 +138,7 @@ internal static class GpTextEncoding
     /// Mean letter frequency of the high bytes read in this code page, less penalties for what its writing does not do:
     /// a capital inside a word, a byte with no letter, a word-final letter form inside a word (or the plain form at its end).
     /// </summary>
-    private static double Plausibility(List<byte[]> strings, int codePage, Dictionary<char, double> frequencies)
+    private static double Plausibility(List<byte[]> strings, int codePage, FrozenDictionary<char, double> frequencies)
     {
         var encoding = Encoding.GetEncoding(codePage);
         double sum = 0;

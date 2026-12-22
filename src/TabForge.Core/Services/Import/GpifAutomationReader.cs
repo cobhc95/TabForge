@@ -24,10 +24,7 @@ internal static class GpifAutomationReader
         {
             var part = GuitarProExporter.ReadZip(file).FirstOrDefault(p => p.Name.Equals(GuitarProExporter.ScoreEntry, StringComparison.OrdinalIgnoreCase));
             if (part.Data is not { Length: > 0 }) return;
-            var bom = part.Data.Length >= 3 && part.Data[0] == 0xEF && part.Data[1] == 0xBB && part.Data[2] == 0xBF;
-            var text = new UTF8Encoding(false).GetString(part.Data, bom ? 3 : 0, part.Data.Length - (bom ? 3 : 0));
-            using var reader = System.Xml.XmlReader.Create(new StringReader(text), new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null });
-            var tracks = XDocument.Load(reader).Root?.Element("Tracks")?.Elements("Track").ToList() ?? new();
+            var tracks = ReadTracks(part.Data);
             var applied = new List<List<Applied>>();
             for (var t = 0; t < tracks.Count && t < project.Tracks.Count; t++)
                 applied.Add(ApplyTrack(tracks[t].Element("RSE")?.Element("ChannelStrip"), project, project.Tracks[t]));
@@ -37,6 +34,25 @@ internal static class GpifAutomationReader
         {
             Trace.Error(Trace.Import, "gpif mix automations: " + ex.Message);   // the changes are lost, the rest of the import stands
         }
+    }
+
+    /// <summary>
+    /// The score's Track elements. Reading stops after the track list, which stands before the bars and notes: those are most of the file
+    /// (tens of MB as text) and a document tree of them costs more than everything else here.
+    /// </summary>
+    private static List<XElement> ReadTracks(byte[] gpif)
+    {
+        using var text = new StreamReader(new MemoryStream(gpif, writable: false), new UTF8Encoding(false));
+        using var reader = System.Xml.XmlReader.Create(text, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null });
+        reader.MoveToContent();
+        reader.Read();
+        while (!reader.EOF && reader.Depth > 0)
+        {
+            if (reader.NodeType == System.Xml.XmlNodeType.Element && reader.Name == "Tracks")
+                return ((XElement)System.Xml.Linq.XNode.ReadFrom(reader)).Elements("Track").ToList();
+            reader.Skip();
+        }
+        return new();
     }
 
     /// <summary>A change applied to a cell: where the file put it, which value and the cell that took it.</summary>

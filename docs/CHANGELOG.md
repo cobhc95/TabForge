@@ -2,6 +2,58 @@
 
 TabForge is actively developed; please report anything odd on the Issues page.
 
+## Next version
+
+### 🥁 Drums to tab: a new hit finder for real recordings (Windows)
+
+The 0.9.15 hit finder did very well on General MIDI drums and much worse on real ones. A new neural network of TabForge's own replaces it. It was measured on music never used to train it, against reference notes:
+
+| F1 of single hits | Before | Now |
+| --- | ---: | ---: |
+| 12 metal recordings | 84.7% | **98.9%** |
+| 23 real drum recordings | 69.1% | **90.6%** |
+| The same 23 as whole songs, drums separated first | 66.0% | **86.0%** |
+| 175 General MIDI drum renders | **98.9%** | 96.6% |
+| The same 175, finished tab played back | 90.3% | **90.7%** |
+
+F1 balances missed hits against extra ones; a hit counts when the drum (kick, snare, tom or cymbal family) is right and it falls within 30 ms (50 ms for the metal songs). Finer names, such as crash against ride, and toms in General MIDI recordings are harder and will need a check; for a General MIDI recording **Classic** may be the better choice. Classic still uses the earlier rules, and Linux and macOS keep the earlier networks.
+
+- **On the beat.** The grid could sit up to 25 ms early in a busy song; it now locks to the sixteenths or triplets themselves.
+- **No empty first bar.** A recording that starts on the beat no longer gets an empty bar in front, which put every bar number one too high.
+- **Every drum shows.** A new drum track gets six lines including the kick (36), so all pieces are written as numbers in the tab.
+- **Toms keep their names.** All toms of a song are named together by pitch, so one drum keeps one name and higher drums get the higher one.
+- The Windows package grows by 2.7 MB (the network, `Models\drums-onsets.onnx`). It runs on the ONNX Runtime that is already included; nothing is downloaded or sent.
+
+### 🔌 Plug-in folders
+
+- A plug-in folder added in Settings is searched by itself the next time the Add plug-in window opens; no separate scan is needed. The usual VST folders are now searched by default, and more of them are known.
+
+### ⚡ Faster editing and import
+
+Measured outside the app on a 9-track, 242-bar song (the `.gp` file: 5 tracks, 145 bars):
+
+| What | Before | Now |
+| --- | ---: | ---: |
+| Redraw the arrangement with 24 clips | 29 ms | **6 ms** |
+| Open the piano roll on a tab track | 202 ms | **4 ms** |
+| Quantize a recorded take of 500 notes | 498 ms | **4 ms** |
+| Import a large `.gp` file | 918 ms | **677 ms** |
+
+- Dragging, trimming and fading clips no longer re-checks the whole song at every pointer move.
+- 660 real `.gp` and `.gpx` files import to exactly the same songs as before.
+
+### 🔒 Security
+
+- **IR files on a network folder:** A song, preset or FX chain can no longer make TabForge contact another computer through its IR Loader file. A file on a network folder loads only after you choose one from that folder in the IR Loader. Songs that already use such a file say so; choose it once more to allow the folder.
+- System libraries are loaded only from Windows' own folder, never from the folder of the song being opened, and an external `ffmpeg` is no longer taken from the current folder.
+
+### 🔧 Fixes and upkeep
+
+- An IR file that was missing now loads when you choose it again.
+- An `ffmpeg` that does not answer is given up after 15 seconds; before, it could hang the start of a video recording.
+- The core library is 5.6 MB smaller: the small drum networks are stored as plain data instead of text. Drum import no longer sorts a second copy of the recording.
+- Unused and repeated code was removed.
+
 ## 0.9.16
 
 ### 🎹 Instruments, playback and icon
@@ -47,7 +99,7 @@ A new local neural network helps distinguish noteheads from other marks in PDFs 
 
 Choose **File → Import → Drums to tab**. Drop in a WAV, MP3, FLAC, OGG, AIFF, M4A or WMA file. TabForge suggests **Drums only** or **Full song**. You can override the choice. On Windows, a separate bundled HT-Demucs model isolates drums from a full mix.
 
-TabForge’s own drum transcription networks were trained on drum parts from thousands of song tabs and audio rendered from those parts. Eight small networks work together to find hits, follow tempo changes, locate beats and bar lines, and choose written note lengths. Analysis runs locally. Choose **Classic** to try the earlier rule-based method.
+TabForge’s own drum transcription networks run on your computer. Eight small networks work together to find hits, follow tempo changes, locate beats and bar lines, and choose written note lengths. Analysis runs locally. Choose **Classic** to try the earlier rule-based method.
 
 - **Preview** the first two bars as text tab and use **Listen** to check the result.
 - **Import** into a new drum track or replace part of an existing drum track, starting at a bar you choose. Take the recording’s tempo and time signatures or keep the song’s timing.

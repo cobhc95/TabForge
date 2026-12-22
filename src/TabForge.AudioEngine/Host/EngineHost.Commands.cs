@@ -5,7 +5,8 @@ using TabForge.AudioEngine.Mixing;
 
 namespace TabForge.AudioEngine;
 
-// Owns: the command frames of the engine host: one command is parsed on the reader thread (bounded reads) and its work is posted to the main thread, in groups (lifecycle, chain, plug-in settings, mix, transport).
+// Owns: the command frames of the engine host: one command is parsed on the reader thread (bounded reads) and its work is posted to the main thread,
+//   in groups (lifecycle, chain, plug-in settings, mix, transport).
 // Does not own: the run loop, the pipe and the watchdog (EngineHost.cs) or the handlers the commands post (EngineSession).
 // Tests: TestEngineMessagesRoundTrip, TestEngineOwnerTransports.
 public static partial class EngineHost
@@ -65,6 +66,7 @@ public static partial class EngineHost
             case EngineCommand.SetWindowsPathOffset: { var db = Math.Clamp(SetWindowsPathOffsetMessage.Read(r).Db, -60f, 12f); Threads.Post(() => _session.SetWindowsPathOffset(db)); break; }
             case EngineCommand.SetLiveLimiter: { var on = SetLiveLimiterMessage.Read(r).On; Threads.Post(() => _session.SetLiveLimiter(on)); break; }
             case EngineCommand.SetSoundBank: { var path = SetSoundBankMessage.Read(r).Path; Threads.Post(() => _session.SetSoundBank(path)); break; }
+            case EngineCommand.SetImpulseFolders: { var folders = SetImpulseFoldersMessage.Read(r).Folders; Threads.Post(() => _session.ImpulseFolders = folders); break; }
             case EngineCommand.SetMasterTap: { var on = SetMasterTapMessage.Read(r).On; Threads.Post(() => { _session.Tap.Sink ??= SendMasterAudio; _session.Tap.Enable(on, _session.SampleRate); }); break; }
             default: return false;
         }

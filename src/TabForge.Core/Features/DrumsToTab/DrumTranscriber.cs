@@ -1,22 +1,29 @@
+using System.Collections.Immutable;
 using TabForge.Audio;
 
 namespace TabForge.Features.DrumsToTab;
 
 // Owns: audio decoding, optional separation and transcription off the UI thread.
 // Does not own: the analysis (DrumHitDetector, DrumGrid) or writing the song (DrumImport).
+// Tests: none of its own.
 public static partial class DrumTranscriber
 {
     /// <summary>Longest recording read (a song with a long tail, not a whole album).</summary>
     public const double MaxSeconds = 20 * 60;
 
-    public static readonly string[] Extensions = { ".wav", ".mp3", ".flac", ".ogg", ".aif", ".aiff", ".m4a", ".wma" };
+    public static readonly ImmutableArray<string> Extensions = [".wav", ".mp3", ".flac", ".ogg", ".aif", ".aiff", ".m4a", ".wma"];
 
     /// <summary>Stages reported with progress (0..1 over the whole run).</summary>
-    public const string Reading = "Reading the recording…", Separating = "Separating the drums from the song…", FindingHits = "Finding hits…", FindingBeat = "Finding the beat and tempo…", Placing = "Placing hits on the grid…";
+    public const string Reading = "Reading the recording…", Separating = "Separating the drums from the song…", FindingHits = "Finding hits…",
+        FindingBeat = "Finding the beat and tempo…", Placing = "Placing hits on the grid…";
 
     /// <summary>A recording as read: mono samples, its length and loudness outline (peaks 0..1) for the file row, and whether it sounds
     /// like a full song (other instruments present) rather than drums alone.</summary>
-    public sealed record Recording(float[] Mono, int Rate, double Seconds, float[] Peaks, bool LooksLikeFullSong);
+    public sealed record Recording(float[] Mono, int Rate, double Seconds, float[] Peaks, bool LooksLikeFullSong)
+    {
+        // The separated drums, once a run made them: kept here so they live exactly as long as the window keeps its recording.
+        internal float[]? Drums { get; set; }
+    }
 
     /// <summary>What a run found, with the recording's length and an outline of its loudness (peaks 0..1) for the file row.</summary>
     public sealed record Result(DrumTranscription Found, double Seconds, float[] Peaks);
@@ -39,11 +46,11 @@ public static partial class DrumTranscriber
         if (fullSong && CanSeparate)
         {
             // Separation is slow: done once per recording and kept, so switching the method re-reads only the drums.
-            if (!Separated.TryGetValue(recording, out var drums))
+            if (recording.Drums is not { } drums)
             {
                 progress?.Report((Separating, 0));
                 drums = SeparateDrums(mono, rate, new Progress<double>(f => progress?.Report((Separating, 0.65 * f))), cancel);
-                Separated.AddOrUpdate(recording, drums);
+                recording.Drums = drums;
             }
             mono = drums;
             rate = 44100;
@@ -57,9 +64,6 @@ public static partial class DrumTranscriber
         progress?.Report((Placing, 1));
         return new Result(found, recording.Seconds, recording.Peaks);
     }
-
-    // Weak: the separated drums live exactly as long as the window keeps its Recording, so no song stays in memory after it closes.
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Recording, float[]> Separated = new();
 
     /// <summary>Read then analyse in one call; a null <paramref name="fullSong"/> follows what the recording sounds like.</summary>
     public static Result Run(string file, bool? fullSong, IProgress<(string Stage, double Fraction)>? progress, CancellationToken cancel)
