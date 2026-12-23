@@ -1,17 +1,17 @@
-# TabForge 0.9.15
+# TabForge 0.9.17
 
 **A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, transcribes drum recordings, imports MIDI files and printed music (tab and notation PDFs, scans, photos and pictures), and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
 
 [![TabForge with a drum plug-in](docs/media/screenshots/github-main.jpg)](docs/media/screenshots/github-main.jpg)
 
-**🥁 New in 0.9.15** · [Turn audio into drum tab](#drums-to-tab) with TabForge’s own neural networks. On 313 rendered drum tracks they scored **98.99% F1 for hits** and **95.04% F1 on the grid**. Also new are animated strings, a redesigned fretboard Legend, improved PDF rhythm reading and fixes for previously rejected Guitar Pro files. [Full release notes](https://github.com/cobhc95/TabForge/releases/tag/v0.9.15)
+**🥁 New in 0.9.17** · [Drums to tab](#drums-to-tab) now works on real recordings: a new neural network of TabForge’s own scores **98.9% F1** for hits on 12 metal recordings, up from 84.7%, and **90.6% F1** on 23 real drum recordings, up from 69.1%. Also new: plug-in folders are searched by themselves, songs with many clips, the piano roll and MIDI quantize respond much faster, and song files can no longer reach network folders through the IR Loader. [Full release notes](https://github.com/cobhc95/TabForge/releases/tag/v0.9.17)
 
 ## Download
 
 > [!TIP]
-> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-win-setup.exe)** · installs for all users, one administrator prompt
+> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-win-setup.exe)** · installs for all users, one administrator prompt
 >
-> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-win-x64-portable.zip)** · extract and run `TabForge.exe`
+> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-win-x64-portable.zip)** · extract and run `TabForge.exe`
 
 Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify your download](#verify-your-download). Older versions: [Releases](https://github.com/cobhc95/TabForge/releases).
 
@@ -20,7 +20,7 @@ Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify 
 
 ### Linux packages (experimental)
 
-The main Linux download is the AppImage ([`TabForge-0.9.15-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.15-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
+The main Linux download is the AppImage ([`TabForge-0.9.17-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.17-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
 
 ```bash
 chmod +x TabForge-*-linux-x86_64.AppImage
@@ -33,7 +33,7 @@ chmod +x TabForge-*-linux-x86_64.AppImage
 
 ### macOS packages (experimental)
 
-For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`TabForge-0.9.15-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.15-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.15/TabForge-0.9.15-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont.
+For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`TabForge-0.9.17-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.17-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont.
 
 **First launch.** TabForge has no Apple Developer ID signature or notarization, so macOS may block it the first time or say *"TabForge is damaged and can't be opened"*. To open it:
 

@@ -2,7 +2,7 @@
 
 TabForge is actively developed; please report anything odd on the Issues page.
 
-## Next version
+## 0.9.17
 
 ### 🥁 Drums to tab: a new hit finder for real recordings (Windows)
 
