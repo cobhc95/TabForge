@@ -1,0 +1,69 @@
+# Plug-ins on a real Mac: builds TabForge.app, then loads plug-ins with the packaged program (--native-editor), plays through them, opens their editor windows,
+# closes them as the close button does and opens them again. The plug-ins: Steinberg's own sample "again" (VST3, built from the SDK the helper uses) and
+# Dexed (an open-source synthesizer made with JUCE, like many real plug-ins) as VST3 and CLAP. Run by hand; publishes nothing; the plug-ins stay on the build machine.
+name: mac-plugins
+
+on:
+  push:
+    branches: [parity-0.9.17]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  SDK_COMMIT: 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
+  DEXED_URL: https://github.com/asb2m10/dexed/releases/download/v1.1.1/Dexed-1.1.1-macOS.zip
+  DEXED_SHA256: d65ec1deea4172dc993aa60e5a96e439702be19e18b72050c4a2243bc7e1fba6
+
+jobs:
+  trial:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+      - name: Build TabForge.app and the sample plug-in
+        run: |
+          brew install lame
+          (git clone -q https://github.com/steinbergmedia/vst3sdk.git "$RUNNER_TEMP/sdk" && cd "$RUNNER_TEMP/sdk" && git checkout -q "$SDK_COMMIT" \
+            && git submodule update -q --init base cmake pluginterfaces public.sdk vstgui4 \
+            && cmake -G Xcode -S . -B "$RUNNER_TEMP/again" -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DSMTG_RUN_VST_VALIDATOR=OFF -DSMTG_CREATE_PLUGIN_LINK=OFF \
+            && cmake --build "$RUNNER_TEMP/again" --config Release --target again) > "$RUNNER_TEMP/again.log" 2>&1 &
+          again=$!
+          bash tools/package-mac.sh
+          wait $again || { tail -60 "$RUNNER_TEMP/again.log"; exit 1; }
+      - name: Load, play and show the plug-ins
+        env:
+          TABFORGE_INTERNAL: '1'
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/dexed.zip" "$DEXED_URL"
+          printf '%s  %s\n' "$DEXED_SHA256" "$RUNNER_TEMP/dexed.zip" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/dexed" trial && ditto -xk "$RUNNER_TEMP/dexed.zip" "$RUNNER_TEMP/dexed"
+          find "$RUNNER_TEMP/dexed" -maxdepth 3
+          failed=0
+          try() {   # name, plug-in, instrument 0|1
+            local out="trial/$1"; mkdir -p "$out"
+            echo "== $1: $2"
+            dist/mac/TabForge.app/Contents/MacOS/TabForge --native-editor "$2" "$3" "$out" 12000 > "$out/run.log" 2>&1 & local run=$!
+            sleep 5; screencapture -x "$out/open.png" || true
+            wait $run || { failed=1; echo "::error::$1 failed"; }
+            cat "$out/run.log"; grep -v "editor rate" "$out/engine.log" | tail -20 || true
+          }
+          AGAIN="$(find "$RUNNER_TEMP/again" -name 'again.vst3' -type d | sed -n '1p')"
+          VST3="$(find "$RUNNER_TEMP/dexed" -name 'Dexed.vst3' -type d | sed -n '1p')"
+          CLAP="$(find "$RUNNER_TEMP/dexed" -name 'Dexed.clap' | sed -n '1p')"
+          try again-vst3 "$AGAIN" 0
+          try dexed-vst3 "$VST3" 1
+          if [ -n "$CLAP" ]; then try dexed-clap "$CLAP" 1; fi
+          exit $failed
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: mac-plugins
+          path: trial
+          if-no-files-found: ignore

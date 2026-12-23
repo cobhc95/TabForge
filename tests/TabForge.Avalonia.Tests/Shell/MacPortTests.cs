@@ -16,7 +16,7 @@ namespace TabForge.Avalonia.Tests;
 // Owns: the macOS port checks that run on Windows: Cmd as the primary key, the ⌘ key labels, the app menu rows, songs from Finder and the window
 //   they open in, the package's Info.plist (the exported .tforge type), the VST3 helper it bundles (switched off in the app), and the logs folder.
 // Does not own: the Windows key mapping's callers (MainWindowKeyboard, ShortcutsPage) or the title bar (ChromeModeTests).
-// Tests: PrimaryModifier, HotkeyCatalog.Display, MacAppEvents, Vst3Plugin.ShimAllowed, AppFolderLayout, AvaloniaCrashLog, tools/package-mac.sh, package-macos.yml.
+// Tests: PrimaryModifier, HotkeyCatalog.Display, MacAppEvents, AppFolderLayout, AvaloniaCrashLog, tools/package-mac.sh, package-macos.yml.
 public sealed class MacPortTests
 {
     private static string PackageScript => File.ReadAllText(Path.Combine(ArchitectureScan.RepoRoot(), "Source", "tools", "package-mac.sh"));
@@ -94,23 +94,10 @@ public sealed class MacPortTests
         Assert.Contains("cmake -S \"$SRC/native/tfvst3/posix\" -B \"$WORK/tfvst3-build\" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64", script);
         Assert.Contains("lipo \"$TFVST3_LIB\" -verify_arch arm64", script);
         Assert.Contains("cp \"$TFVST3_LIB\" \"$APP/Contents/MacOS/\"", script);
-        Assert.Contains("TABFORGE_REQUIRE_TFVST3", script);   // best effort while VST3 is off on macOS; the trial can make a failed build fatal
         Assert.True(script.IndexOf("cp \"$TFVST3_LIB\"", System.StringComparison.Ordinal) < script.IndexOf("adhoc_sign() {", System.StringComparison.Ordinal), "the helper is copied before signing");
         var workflow = File.ReadAllText(Path.Combine(ArchitectureScan.RepoRoot(), "Source", ".github", "workflows", "package-macos.yml"));
-        Assert.Contains("test -s dist/mac/TabForge.app/Contents/MacOS/libtfvst3.dylib || echo \"::warning::", workflow);   // missing helper only warns (VST3 off)
+        Assert.Contains("test -s dist/mac/TabForge.app/Contents/MacOS/libtfvst3.dylib\n", workflow.ReplaceLineEndings("\n"));   // VST3 plug-ins need it: a package without it fails
         Assert.Contains("UTExportedTypeDeclarations.0.UTTypeIdentifier", workflow);
-    }
-
-    [Fact]
-    public void Vst3StaysOffOnAMacUntilTheTrialSwitchIsOn()
-    {
-        Assert.False(TabForge.AudioEngine.Plugins.Vst3Plugin.ShimAllowed(mac: true, trial: null));
-        Assert.False(TabForge.AudioEngine.Plugins.Vst3Plugin.ShimAllowed(mac: true, trial: "0"));
-        Assert.True(TabForge.AudioEngine.Plugins.Vst3Plugin.ShimAllowed(mac: true, trial: "1"));
-        Assert.True(TabForge.AudioEngine.Plugins.Vst3Plugin.ShimAllowed(mac: false, trial: null));
-        var off = Assert.IsType<System.PlatformNotSupportedException>(TabForge.AudioEngine.Plugins.Vst3Plugin.Unavailable(mac: true, trial: null));
-        Assert.Equal(TabForge.AudioEngine.Plugins.Vst3Plugin.MacOffText, off.Message);
-        Assert.IsType<System.DllNotFoundException>(TabForge.AudioEngine.Plugins.Vst3Plugin.Unavailable(mac: false, trial: null));   // Windows and Linux: as before
     }
 
     [Fact]

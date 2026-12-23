@@ -41,10 +41,10 @@ internal static partial class DrumHalfModel
         var moved = Shifted(beats);
         var keep = net.Run(Features(hits, beats))[0];
         var move = net.Run(Features(hits, moved))[0];
-        return Logit(move) - Logit(keep) > Margin ? moved : beats;
+        return Logit(move) - Logit(keep) > MoveLead ? moved : beats;
     }
 
-    internal const double Margin = 1.0;
+    internal const double MoveLead = 1.0;
 
     private static float Logit(float p) => MathF.Log(Math.Clamp(p, 1e-6f, 1 - 1e-6f) / (1 - Math.Clamp(p, 1e-6f, 1 - 1e-6f)));
 }

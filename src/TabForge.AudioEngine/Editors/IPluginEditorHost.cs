@@ -1,9 +1,10 @@
 using TabForge.Audio.Contracts.Midi;
+using TabForge.Audio.Contracts.Platform;
 
 namespace TabForge.AudioEngine.Editors;
 
-// Owns: the seam between the engine and the window system that shows plug-in editors (Windows: Win32 windows; Linux: X11 windows; macOS: not supported yet).
-// Does not own: any one window system (EditorWindows is the Windows host, X11EditorHost the Linux one), what a plug-in draws.
+// Owns: the seam between the engine and the window system that shows plug-in editors (Windows: Win32 windows; Linux: X11 windows; macOS: Cocoa windows).
+// Does not own: any one window system (EditorWindows is the Windows host, X11EditorHost the Linux one, MacEditorHost the macOS one), what a plug-in draws.
 // Tests: no dedicated test class.
 
 /// <summary>Shows plug-in editors in windows of the host system. One per message-loop owner (the engine session, the isolated plug-in host); main thread only.</summary>
@@ -37,12 +38,12 @@ public interface IPluginEditorHost
 }
 
 /// <summary>
-/// The editor host of macOS (until NSView parenting exists) and of Linux without an X11 display: it reports "editor not supported yet" cleanly,
+/// The editor host of Linux without an X11 display and of macOS without the native window library: it reports "editor not supported" cleanly,
 /// never throws, and keeps the main loop ticking. Plug-ins still load, process and save their state; parameters are the way to edit them.
 /// </summary>
 public sealed class UnsupportedEditorHost : IPluginEditorHost
 {
-    public const string Reason = "Plug-in editors are not supported yet on this system.";
+    public const string Reason = "Plug-in editors are not available here: no display was found.";
     private readonly EngineLogWriter? _log;
     private bool _reported;
 
@@ -76,9 +77,11 @@ public sealed class UnsupportedEditorHost : IPluginEditorHost
     }
 }
 
-/// <summary>Picks the editor host of a system: the Win32 windows on Windows (exactly as before), X11 windows on Linux when an X server is named, else the "not supported yet" host.</summary>
+/// <summary>Picks the editor host of a system: the Win32 windows on Windows (exactly as before), Cocoa windows on macOS, X11 windows on Linux when an X server is named, else the host that opens none.</summary>
 public static class PluginEditorHosts
 {
     public static IPluginEditorHost Create(EngineLogWriter log) =>
-        OperatingSystem.IsWindows() ? new EditorWindows(log) : X11Native.Available() ? new X11EditorHost(log) : new UnsupportedEditorHost(log);
+        OperatingSystem.IsWindows() ? new EditorWindows(log)
+        : OperatingSystem.IsMacOS() ? TfPortable.Current is { HasWindows: true } library ? new MacEditorHost(library, log) : new UnsupportedEditorHost(log)
+        : X11Native.Available() ? new X11EditorHost(log) : new UnsupportedEditorHost(log);
 }

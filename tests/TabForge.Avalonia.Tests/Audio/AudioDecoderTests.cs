@@ -151,6 +151,22 @@ public class AudioDecoderTests
         finally { File.Delete(made.File); }
     }
 
+    /// <summary>macOS reads FLAC with its own decoder. A wrong buffer layout once made every FLAC and M4A silent there.</summary>
+    [Fact]
+    public void Mac_ReadsAFlacExactlyAndSeeksToTheSample()
+    {
+        if (!OperatingSystem.IsMacOS() || MakeFlac() is not { } made) return;
+        try
+        {
+            using var d = new Contracts.MacAudioFileDecoder(made.File);
+            Assert.Equal((44100, 2, 1.5), (d.SampleRate, d.Channels, Math.Round(d.TotalTime.TotalSeconds, 2)));
+            Assert.Equal(made.Samples, ReadAll(d.Read));
+            d.Seek(TimeSpan.FromSeconds(1));
+            Assert.Equal(made.Samples[88200..], ReadAll(d.Read));
+        }
+        finally { File.Delete(made.File); }
+    }
+
     [Fact]
     public void Ffmpeg_RefusesAFileThatIsNotWhatItsNameSays()
     {

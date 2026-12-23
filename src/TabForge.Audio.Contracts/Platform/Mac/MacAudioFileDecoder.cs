@@ -7,7 +7,7 @@ namespace TabForge.Audio.Contracts.Platform;
 // Owns: decoding FLAC and M4A (AAC, ALAC) on macOS through the system's AudioToolbox (ExtAudioFile), as interleaved 32-bit float at the file's own rate.
 // Does not own: which files come here (AudioDecoders), Windows decoding (Media Foundation through NAudio), resampling.
 // Threads: one reader per instance, used by one thread at a time, like the managed decoders.
-// Tests: none in the suite (macOS only; the Windows test host cannot load AudioToolbox). AudioDecoderTests cover the routing.
+// Tests: AudioDecoderTests (the buffer layout everywhere, a real FLAC on macOS); the packaged program's TestCompressedAudioReads.
 
 /// <summary>The macOS system decoder behind <see cref="IAudioDecoder"/>; the constructor throws when macOS cannot open or decode the file.</summary>
 [SupportedOSPlatform("macos")]
@@ -28,13 +28,14 @@ internal sealed unsafe class MacAudioFileDecoder : IAudioDecoder
         public uint FormatId, FormatFlags, BytesPerPacket, FramesPerPacket, BytesPerFrame, ChannelsPerFrame, BitsPerChannel, Reserved;
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct BufferList
+    // AudioBufferList with one AudioBuffer: the buffer holds a pointer, so C puts it at offset 8, four bytes after the count ends.
+    [StructLayout(LayoutKind.Explicit, Size = 24)]
+    internal struct BufferList
     {
-        public uint NumberBuffers;
-        public uint NumberChannels;
-        public uint DataByteSize;
-        public void* Data;
+        [FieldOffset(0)] public uint NumberBuffers;
+        [FieldOffset(8)] public uint NumberChannels;
+        [FieldOffset(12)] public uint DataByteSize;
+        [FieldOffset(16)] public void* Data;
     }
 
     [DllImport(CoreFoundation)] private static extern IntPtr CFURLCreateFromFileSystemRepresentation(IntPtr allocator, byte* path, nint length, byte isDirectory);
@@ -110,7 +111,9 @@ internal sealed unsafe class MacAudioFileDecoder : IAudioDecoder
             {
                 var frames = (uint)(wanted - done);
                 var list = new BufferList { NumberBuffers = 1, NumberChannels = (uint)Channels, DataByteSize = frames * 4 * (uint)Channels, Data = samples + offset + done * Channels };
-                if (ExtAudioFileRead(_file, ref frames, &list) != 0 || frames == 0) break;
+                var status = ExtAudioFileRead(_file, ref frames, &list);
+                if (status != 0 && _position == 0 && done == 0) Check(status, "decode");   // nothing at all: an error, not a silent song
+                if (status != 0 || frames == 0) break;
                 done += (int)frames;
             }
         }

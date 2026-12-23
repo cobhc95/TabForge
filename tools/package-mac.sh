@@ -79,26 +79,18 @@ if [ ! -f "$TFPORTABLE_LIB" ] || ! lipo "$TFPORTABLE_LIB" -verify_arch arm64; th
 fi
 lipo "$PUBLISH/TabForge" -verify_arch arm64
 
-# 2b2. libtfvst3 (VST3 host helper, native/tfvst3/posix, module_mac.mm). It ships in the bundle, but the app keeps VST3 switched off on macOS
-#      until it has been tried on a real Mac (TABFORGE_MAC_VST3=1 switches it on for that trial). Needs git (pinned SDK fetch) unless TABFORGE_VST3SDK is set.
-#      Best effort while VST3 is off on macOS: the helper has never been built on a Mac, so a failed build only warns and the package
-#      ships without it (TABFORGE_REQUIRE_TFVST3=1 makes a failure fatal, for the trial).
-TFVST3_LIB=""
-tfvst3_skip() { if [ "${TABFORGE_REQUIRE_TFVST3:-}" = 1 ]; then echo "ERROR: $1" >&2; exit 1; fi; echo "warning: $1; the package ships without the VST3 helper" >&2; }
+# 2b2. libtfvst3 (VST3 host helper, native/tfvst3/posix, module_mac.mm), built unless a built one is given with --tfvst3. Needs git (pinned SDK fetch) unless
+#      TABFORGE_VST3SDK is set.
 if [ -z "$TFVST3_DIR" ]; then
-  if ! command -v cmake >/dev/null 2>&1; then tfvst3_skip "cmake not found (install it or pass --tfvst3)"
-  elif cmake -S "$SRC/native/tfvst3/posix" -B "$WORK/tfvst3-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=$MACOS_MIN       ${TABFORGE_VST3SDK:+-DVST3SDK_DIR="$TABFORGE_VST3SDK"} && cmake --build "$WORK/tfvst3-build" --config Release; then
-    TFVST3_DIR="$(dirname "$(find "$WORK/tfvst3-build" -name 'libtfvst3.dylib' | head -n1)")"
-  else tfvst3_skip "the VST3 helper did not build"
-  fi
+  cmake -S "$SRC/native/tfvst3/posix" -B "$WORK/tfvst3-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=$MACOS_MIN \
+    ${TABFORGE_VST3SDK:+-DVST3SDK_DIR="$TABFORGE_VST3SDK"}
+  cmake --build "$WORK/tfvst3-build" --config Release
+  TFVST3_DIR="$(dirname "$(find "$WORK/tfvst3-build" -name 'libtfvst3.dylib' | sed -n '1p')")"
 fi
-if [ -n "$TFVST3_DIR" ]; then
-  TFVST3_LIB="$TFVST3_DIR/libtfvst3.dylib"
-  VST3_SYMS="$(nm -gU "$TFVST3_LIB" 2>/dev/null || true)"   # not piped into grep -q: with pipefail an early grep exit would SIGPIPE nm
-  if [ ! -f "$TFVST3_LIB" ] || ! lipo "$TFVST3_LIB" -verify_arch arm64; then tfvst3_skip "missing arm64 VST3 helper library: $TFVST3_LIB"; TFVST3_LIB=""
-  else case "$VST3_SYMS" in *_tfv3_create*) ;; *) tfvst3_skip "libtfvst3.dylib does not export tfv3_create"; TFVST3_LIB="" ;; esac
-  fi
-fi
+TFVST3_LIB="$TFVST3_DIR/libtfvst3.dylib"
+if [ ! -f "$TFVST3_LIB" ] || ! lipo "$TFVST3_LIB" -verify_arch arm64; then echo "Missing arm64 VST3 helper library: $TFVST3_LIB" >&2; exit 1; fi
+VST3_SYMS="$(nm -gU "$TFVST3_LIB" 2>/dev/null || true)"   # not piped into grep -q: with pipefail an early grep exit would SIGPIPE nm
+case "$VST3_SYMS" in *_tfv3_create*) ;; *) echo "ERROR: libtfvst3.dylib does not export tfv3_create" >&2; exit 1 ;; esac
 
 # 2c. libmp3lame (LAME, LGPL-2.1+): a separate, replaceable shared library next to the program, never linked in. Give it with --lame <file> or TABFORGE_LAME,
 #     else the system copy is used (brew install lame). Its licence text is in THIRD_PARTY.md; the source is at https://lame.sourceforge.io/.

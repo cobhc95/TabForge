@@ -30,7 +30,7 @@ public static partial class SelfTest
             foreach (var (extension, codec) in new[] { (".flac", "flac"), (".m4a", "aac"), (".wma", "wmav2") })
             {
                 var file = Path.Combine(folder, "tone" + extension);
-                RunFfmpeg(ffmpeg, "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", raw, "-c:a", codec, file);
+                RunFfmpeg(ffmpeg, "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", raw, "-c:a", codec, "-b:a", "192k", file);   // at the lowest rates the encoder rings where the tone stops
                 Exception? failure = null;
                 var peak = 0f;
                 var length = 0.0;

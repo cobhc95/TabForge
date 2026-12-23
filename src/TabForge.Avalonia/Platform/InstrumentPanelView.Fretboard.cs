@@ -262,8 +262,8 @@ public sealed partial class InstrumentPanelView
     {
         if (stringIndex < 0 || stringIndex >= layout.Strings) return;
         var p = FretboardGeometryRules.PositionOfTab(layout, stringIndex, fret);
-        var ring = ink("InstrumentText").WithOpacity(0.92);
-        var fill = ink("InstrumentBoard").WithOpacity(0.75);
+        var ring = ink("InstrumentText").WithOpacity(KeyboardInk.WrittenRing);
+        var fill = ink("InstrumentBoard").WithOpacity(KeyboardInk.WrittenFill);
         d.Ellipse(fill, new UiStroke(ring, 2.2), p.X, p.Y, radius, radius);
         var label = NoteNameOf(stringIndex, fret) ?? (fret + layout.CapoOf(stringIndex)).ToString();
         var text = d.Text(label, Font, FretboardMarkerSizeRules.LabelFontSize(radius), ring, d.PixelsPerDip, weight: 700);

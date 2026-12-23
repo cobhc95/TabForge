@@ -11,7 +11,7 @@ namespace TabForge.Audio.Contracts.Platform;
 /// The tfportable native library. <see cref="Current"/> is null when the library is not next to the program (the Windows build never ships it;
 /// the Linux and macOS builds do). Every method is a thin call; strings are UTF-8.
 /// </summary>
-public sealed unsafe class TfPortable
+public sealed unsafe partial class TfPortable
 {
     /// <summary>The ABI version this code was written for (tfportable.h TF_ABI_VERSION).</summary>
     public const int AbiVersion = 1;

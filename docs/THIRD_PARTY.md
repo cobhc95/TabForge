@@ -254,7 +254,7 @@ program beside it. TabForge starts it as a separate process and pipes pictures a
 Windows does all of this itself, and an installed ffmpeg is an opt-in choice there (Preferences > Video encoder: "FFmpeg (found at ...)").
 
 - Linux package: the `linux64-lgpl` build of https://github.com/FFmpeg-Builds/FFmpeg-Builds, unmodified. Licence: LGPL-3.0-or-later for this build.
-- macOS package: FFmpeg 8.1.4, built unmodified by `tools/package-mac.sh` from https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz with only the parts TabForge
+- macOS package: FFmpeg 8.1.4, built unmodified by the macOS packaging script from https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz with only the parts TabForge
   uses. Licence: LGPL-2.1-or-later. H.264 is encoded by Apple's VideoToolbox.
 - `ThirdParty/ffmpeg/` in both packages holds the licence text, the exact build and how to replace the program with your own (or name another one in the
   `TABFORGE_FFMPEG` variable). Neither build contains GPL or nonfree parts; the packagers refuse one that does.

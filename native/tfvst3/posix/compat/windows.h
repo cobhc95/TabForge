@@ -12,7 +12,7 @@
 #include <cwchar>
 
 /* The editor handle the shim stores for a plug-in view. On Linux it is the X11 window id passed to
-   kPlatformTypeX11EmbedWindowID (the engine's X11EditorHost owns that window); macOS does not host editors yet. */
+   kPlatformTypeX11EmbedWindowID (the engine's X11EditorHost owns that window), on macOS the NSView of the engine's MacEditorHost window. */
 typedef void* HWND;
 
 #define CP_UTF8 65001u

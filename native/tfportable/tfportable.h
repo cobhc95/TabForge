@@ -58,6 +58,24 @@ TF_API void* tf_midi_out_open(int index);
 TF_API int tf_midi_out_send(void* port, const unsigned char* message, int length);
 TF_API void tf_midi_out_close(void* port);
 
+/* ---- Plug-in editor windows (macOS only: the other builds do not export these) ---- */
+
+/* Main thread only. Starts the Cocoa application object of this process (no Dock icon); 1 when windows can be opened. */
+TF_API int tf_window_begin(void);
+/* A hidden window with a content area of width x height points, or NULL. x, y: its place from the top left of the main screen, used when hasPlace != 0 and a screen shows it. */
+TF_API void* tf_window_open(const char* title, int width, int height, int dark, int onTop, int hasPlace, int x, int y);
+/* The NSView a plug-in attaches its own view to. */
+TF_API void* tf_window_view(void* window);
+TF_API void tf_window_show(void* window);
+TF_API void tf_window_size(void* window, int width, int height);
+/* Fills the content size and the place; 1 when the user pressed the close button (the window stays until tf_window_close). */
+TF_API int tf_window_state(void* window, int* width, int* height, int* x, int* y);
+/* As the close button does (tests). */
+TF_API void tf_window_ask_close(void* window);
+TF_API void tf_window_close(void* window);
+/* Handles the events that wait, then returns; waits up to waitMilliseconds for the first one. Works without any window: plug-ins need the main run loop. */
+TF_API void tf_window_pump(int waitMilliseconds);
+
 #ifdef __cplusplus
 }
 #endif

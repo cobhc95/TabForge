@@ -4,7 +4,7 @@ using System.Text;
 namespace TabForge.AudioEngine.Plugins.Clap;
 
 // Owns: the CLAP editor (clap.gui, embedded in a window the caller hands over: HWND on Windows) and its resize handshake.
-// Does not own: the window itself (IPluginEditorHost); macOS (cocoa) and Linux (x11) parents are passed through, but no editor host exists there yet, so no editor opens.
+// Does not own: the window itself (IPluginEditorHost); an NSView (cocoa) on macOS and an X11 window id on Linux are passed through the same way.
 // Tests: ClapHostTests (fake gui extension).
 public sealed unsafe partial class ClapPlugin
 {

@@ -78,7 +78,7 @@ jobs:
           dotnet test tests/TabForge.Avalonia.Tests/TabForge.Avalonia.Tests.csproj -c Release -p:EnableWindowsTargeting=true -p:RestoreLockedMode=false
           --filter "FullyQualifiedName~PortabilityGuardTests|FullyQualifiedName~ThemeArchitecture|FullyQualifiedName~LayoutArchitecture|FullyQualifiedName~StaticStateOnlyShrinks"
 
-      # ffmpeg is the portable video encoder (an external program, never bundled): install it so the pipe smoke test runs for real.
+      # ffmpeg writes video and reads compressed audio on these systems (the packages bring their own): install one so those tests run for real.
       - name: Install ffmpeg (Linux)
         if: runner.os == 'Linux'
         continue-on-error: true
@@ -88,11 +88,12 @@ jobs:
         continue-on-error: true
         run: brew install ffmpeg
 
-      - name: Stage 5 tests (video encoder port, Unix path rules, process guard)
-        continue-on-error: true
+      - name: Stage 5 tests (video encoder port, audio readers, Listen, file associations, Unix path rules, process guard)
+        env:
+          TABFORGE_TFPORTABLE: ${{ github.workspace }}/native/tfportable/bin
         run: >
           dotnet test tests/TabForge.Avalonia.Tests/TabForge.Avalonia.Tests.csproj -c Release -p:EnableWindowsTargeting=true -p:RestoreLockedMode=false
-          --filter "FullyQualifiedName~VideoEncoderPortTests|FullyQualifiedName~UnixPathRulesTests|FullyQualifiedName~CrossPlatformStage5Tests"
+          --filter "FullyQualifiedName~VideoEncoderPortTests|FullyQualifiedName~UnixPathRulesTests|FullyQualifiedName~AudioDecoderTests|FullyQualifiedName~DrumPreviewPlayerTests|FullyQualifiedName~SystemMemoryTests|FullyQualifiedName~LinuxFileAssociationsTests|FullyQualifiedName~MacPortTests|FullyQualifiedName~PluginPortabilityTests|FullyQualifiedName~CrossPlatformStage5Tests"
 
       # libtfportable (miniaudio + RtMidi) built per OS with CMake; Linux needs the ALSA headers.
       - name: Build libtfportable (Linux)

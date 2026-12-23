@@ -13,6 +13,15 @@ public sealed class KeyboardInk
     /// <summary>Alphas of the derived shades: the octave line, the white-key guide line, the backdrop ground and the backdrop edge.</summary>
     private const byte OctaveAlpha = 0x70, GuideAlpha = 0x28, BackdropAlpha = 0xE6, BackdropEdgeAlpha = 0x80;
 
+    /// <summary>Strengths of the 3D piano's shades: the ring of a lit key, the shadows on a pressed key, and the written-note ring and fill on the fretboard.</summary>
+    public const double LitRing = .88, EbonyPress = .22, IvoryPress = .12, IvoryPressLeft = .34, IvoryPressRight = .24, WrittenRing = .92, WrittenFill = .75;
+
+    /// <summary>The near-black the 3D piano's black keys are mixed towards.</summary>
+    public static UiColor Ebony { get; } = new(0xFF, 0x14, 0x16, 0x1B);
+
+    /// <summary>One layer of the contact shadow under a black key.</summary>
+    public static global::Avalonia.Media.SolidColorBrush ContactShadow(byte alpha) => new(global::Avalonia.Media.Color.FromArgb(alpha, 0, 0, 0));
+
     private static readonly KeyboardInk Dark = new(false), Light = new(true);
 
     private KeyboardInk(bool light)

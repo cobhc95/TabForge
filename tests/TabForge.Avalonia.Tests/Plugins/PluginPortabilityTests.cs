@@ -233,7 +233,7 @@ public sealed class PluginPortabilityTests
     {
         var host = new UnsupportedEditorHost();
         Assert.False(host.IsSupported);
-        Assert.Contains("not supported yet", host.UnsupportedReason);
+        Assert.Contains("no display", host.UnsupportedReason);
         var plugin = new Fake();
         Assert.False(host.Show(plugin, "x", IntPtr.Zero, dark: true));
         Assert.False(host.Show(plugin, "x", IntPtr.Zero, dark: true, docked: true));
@@ -265,10 +265,11 @@ public sealed class PluginPortabilityTests
     }
 
     [Fact]
-    public void TheEditorHostIsTheWin32OneOnWindowsAndTheCleanStubElsewhere()
+    public void EverySystemGetsItsOwnEditorHost()
     {
         var host = PluginEditorHosts.Create(new TabForge.AudioEngine.EngineLogWriter());
         if (OperatingSystem.IsWindows()) { Assert.IsType<EditorWindows>(host); Assert.True(host.IsSupported); }
+        else if (host is MacEditorHost) Assert.True(OperatingSystem.IsMacOS() && host.IsSupported);   // macOS with the native window library beside the tests
         else if (host is X11EditorHost) Assert.True(OperatingSystem.IsLinux() && host.IsSupported);   // Linux with an X server named (DISPLAY)
         else { Assert.IsType<UnsupportedEditorHost>(host); Assert.False(host.IsSupported); }
         host.CloseAll();

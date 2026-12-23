@@ -8,7 +8,7 @@ project(tfvst3 LANGUAGES C CXX)
 #   * tfvst3_posix.cpp exports tfv3_list_classes / tfv3_create with the plug-in path as UTF-16 (what the C# side passes), see that file.
 #   * Linux: views attach to an X11 window id (kPlatformTypeX11EmbedWindowID) that the engine creates with libX11 (managed, no build dependency here);
 #     tfv3_runloop_linux.cpp is the host run loop (IRunLoop) the view gets from its frame, run by the export tfv3_run_loop_wait. No X11 headers needed.
-# macOS: the editor (NSView) is not hosted yet: tfv3_has_editor answers 0 for every plug-in there.
+#   * macOS: views attach to an NSView (kPlatformTypeNSView) that libtfportable (tfwindow_mac.mm) creates; no Cocoa dependency here.
 if(WIN32)
     message(FATAL_ERROR "Use Source/native/tfvst3/CMakeLists.txt on Windows.")
 endif()

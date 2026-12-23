@@ -146,7 +146,7 @@ public sealed class DrumsToTabWindow : Window
         browse.HorizontalAlignment = HorizontalAlignment.Center;
         browse.Click += async (_, _) => { if (await _browse() is { } f) await Analyse(f); };
         var heading = new TextBlock { Text = "Drop an audio file here", FontWeight = FontWeight.SemiBold, FontSize = DialogMetrics.PromptHeadingSize - 2, HorizontalAlignment = HorizontalAlignment.Center };
-        var kinds = new TextBlock { Text = "WAV, MP3, FLAC, OGG, AIFF, M4A or WMA", HorizontalAlignment = HorizontalAlignment.Center }.UseMutedText().WithMargin(new Thickness(0, 2, 0, 14));
+        var kinds = new TextBlock { Text = "WAV, MP3, FLAC, OGG, AIFF, M4A or WMA", HorizontalAlignment = HorizontalAlignment.Center }.UseMutedText().WithMargin(DialogMetrics.DrumsToTabKindsGap);
         var dashed = new Rectangle
         {
             StrokeThickness = 2, StrokeDashArray = new AvaloniaList<double> { 4, 3 }, RadiusX = DialogMetrics.DrumsToTabCorner, RadiusY = DialogMetrics.DrumsToTabCorner,
@@ -211,7 +211,7 @@ public sealed class DrumsToTabWindow : Window
         _found = null;
         _importNext.IsEnabled = false;
         var stage = new TextBlock { Name = "DrumsStage", Text = _fullSong ? DrumTranscriber.Separating : DrumTranscriber.FindingHits };
-        var bar = new ProgressBar { Name = "DrumsProgress", Minimum = 0, Maximum = 1, Height = 6 }.WithMargin(new Thickness(0, 6, 0, 2));
+        var bar = new ProgressBar { Name = "DrumsProgress", Minimum = 0, Maximum = 1, Height = 6 }.WithMargin(DialogMetrics.DrumsToTabProgressGap);
         var panel = new StackPanel { Children = { FileRow(file, recording.Seconds, recording.Peaks) } };
         AddKindRow(panel, recording);
         panel.Children.Add(stage);
@@ -311,14 +311,14 @@ public sealed class DrumsToTabWindow : Window
         var icon = _recording is { LooksLikeFullSong: true } ? "🎵 " : "🥁 ";
         var name = new TextBlock { Text = icon + System.IO.Path.GetFileName(file) + length, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
-        row.Children.Add(name.WithMargin(new Thickness(0, 0, 12, 0)));
+        row.Children.Add(name.WithMargin(DialogMetrics.DrumsToTabNameGap));
         if (peaks is not null)
         {
             var wave = Waveform(peaks);
             Grid.SetColumn(wave, 1);
             row.Children.Add(wave);
         }
-        return new Border { Name = "DrumsFileRow", BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(DialogMetrics.DrumsToTabCorner), Child = row, MinHeight = DialogMetrics.DrumsToTabWaveHeight + 16 }
+        return new Border { Name = "DrumsFileRow", BorderThickness = DialogMetrics.DrumsToTabEdge, CornerRadius = new CornerRadius(DialogMetrics.DrumsToTabCorner), Child = row, MinHeight = DialogMetrics.DrumsToTabWaveHeight + 16 }
             .Themed(Border.BorderBrushProperty, "BorderSoftBrush").WithPadding(DialogMetrics.DrumsToTabPreviewInset).WithMargin(DialogMetrics.DrumsToTabRowGap);
     }
 
@@ -361,7 +361,7 @@ public sealed class DrumsToTabWindow : Window
             _listen = PromptChrome.Action("DrumsListen", "▶ Listen", primary: false);
             _listen.Click += async (_, _) => await Listen();
             var caption = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = $"Preview, bars 1–{Math.Min(PreviewBars, found.Bars)}", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center } } }
-                .WithMargin(new Thickness(0, 0, 0, 4));
+                .WithMargin(DialogMetrics.DrumsToTabHeadingGap);
             Grid.SetColumn(_listen, 1);
             caption.Children.Add(_listen);
             panel.Children.Add(caption);
@@ -375,14 +375,14 @@ public sealed class DrumsToTabWindow : Window
                 .Themed(Shape.FillProperty, "AccentBrush");
             panel.Children.Add(new Border
             {
-                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(DialogMetrics.DrumsToTabCorner), ClipToBounds = true,
+                BorderThickness = DialogMetrics.DrumsToTabEdge, CornerRadius = new CornerRadius(DialogMetrics.DrumsToTabCorner), ClipToBounds = true,
                 Child = new ScrollViewer { HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, Content = new Grid { Children = { _previewText, _playheadMark } } },
             }.Themed(Border.BorderBrushProperty, "BorderSoftBrush").WithPadding(DialogMetrics.DrumsToTabPreviewInset));
             panel.Children.Add(new TextBlock
             {
                 Text = "X accent · x/o normal · g ghost note · O open hi-hat · CC crash · RD ride · HH hi-hat · SD snare · T1–T3, FT toms · BD kick",
                 FontSize = DialogMetrics.PromptMutedSize, TextWrapping = TextWrapping.Wrap,
-            }.UseMutedText().WithMargin(new Thickness(0, 6, 0, 0)));
+            }.UseMutedText().WithMargin(DialogMetrics.DrumsToTabNoteGap));
         }
         _body.Content = panel;
         _importNext.IsEnabled = found.Notes.Count > 0;
@@ -398,10 +398,10 @@ public sealed class DrumsToTabWindow : Window
         if (note is not null) line.Inlines.Add(new global::Avalonia.Controls.Documents.Run("  " + note) { FontSize = DialogMetrics.PromptMutedSize }.Themed(global::Avalonia.Controls.Documents.TextElement.ForegroundProperty, "AccentBrush"));
         var card = new Border
         {
-            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(DialogMetrics.DrumsToTabCorner),
+            BorderThickness = DialogMetrics.DrumsToTabEdge, CornerRadius = new CornerRadius(DialogMetrics.DrumsToTabCorner),
             Child = new StackPanel { Children = { new TextBlock { Text = caption, FontSize = DialogMetrics.PromptMutedSize }.UseMutedText(), line } },
         }.Themed(Border.BorderBrushProperty, "BorderSoftBrush").WithPadding(DialogMetrics.DrumsToTabFactInset);
-        if (column < 3) card.Margin = DialogMetrics.DrumsToTabFactGap;
+        if (column < 3) card.WithMargin(DialogMetrics.DrumsToTabFactGap);
         Grid.SetColumn(card, column);
         grid.Children.Add(card);
     }
@@ -428,11 +428,11 @@ public sealed class DrumsToTabWindow : Window
         var charWidth = _previewText.Bounds.Width / Math.Max(1, line.Length);
         _playhead = new DispatcherTimer(TimeSpan.FromMilliseconds(33), DispatcherPriority.Render, (_, _) =>
         {
-            var t = _player.Position / seconds;
+            var t = _player.Seconds / seconds;
             if (!_player.Playing || t >= 1) { StopListening(); return; }
             var cell = t * bars * cellsPerBar;
             var col = 4 + cell + Math.Floor(cell / cellsPerBar);
-            _playheadMark.Margin = new Thickness(col * charWidth, 0, 0, 0);
+            _playheadMark.WithMargin(DialogMetrics.DrumsToTabPlayheadAt(col * charWidth));
         });
         _playhead.Start();
     }
@@ -458,7 +458,7 @@ public sealed class DrumsToTabWindow : Window
                 new TextBlock { Name = detailName, FontSize = DialogMetrics.PromptMutedSize, TextWrapping = TextWrapping.Wrap }.UseMutedText(),
             },
         };
-        return new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(DialogMetrics.DrumsToTabCorner), Child = radio }
+        return new Border { BorderThickness = DialogMetrics.DrumsToTabEdge, CornerRadius = new CornerRadius(DialogMetrics.DrumsToTabCorner), Child = radio }
             .Themed(Border.BorderBrushProperty, "BorderSoftBrush").WithPadding(DialogMetrics.DrumsToTabOptionInset).WithMargin(DialogMetrics.DrumsToTabOptionGap);
     }
 

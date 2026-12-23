@@ -163,9 +163,9 @@ public sealed partial class InstrumentPanelView
     private static AvaloniaImage BuildEbonyShadowMask() => MakeMask(64, 128, dc =>
     {
         // Soft multi-layered contact shadow with zero runtime blur.
-        var s1 = new SolidColorBrush(Color.FromArgb(24, 0, 0, 0));
-        var s2 = new SolidColorBrush(Color.FromArgb(36, 0, 0, 0));
-        var s3 = new SolidColorBrush(Color.FromArgb(52, 0, 0, 0));
+        var s1 = KeyboardInk.ContactShadow(24);
+        var s2 = KeyboardInk.ContactShadow(36);
+        var s3 = KeyboardInk.ContactShadow(52);
         dc.DrawRectangle(s1, null, new Rect(1, 0, 62, 126), 10, 10);
         dc.DrawRectangle(s2, null, new Rect(4, 0, 56, 122), 8, 8);
         dc.DrawRectangle(s3, null, new Rect(7, 0, 50, 118), 6, 6);
@@ -188,7 +188,7 @@ public sealed partial class InstrumentPanelView
         var down = !restOnly && (pressed || (_playbackShown && AnyMidi(_playing.Now, midi)));
         var travel = restOnly ? 0 : Travel(midi, down, now, host);
         var lit = restOnly ? (UiColor?)null : (pressed ? ink("InstrumentCurrent") : LitFill(midi, ink));
-        var ebony = TabForge.Platform.Theme.ThemeColours.Blend(ink("KeyboardBlackKey"), new UiColor(0xFF, 0x14, 0x16, 0x1B), 0.72);
+        var ebony = TabForge.Platform.Theme.ThemeColours.Blend(ink("KeyboardBlackKey"), KeyboardInk.Ebony, 0.72);
         var baseColour = black ? ebony : ink(_look.WhiteKeyKey);
         var fill = lit ?? ScaleKeyFill(midi, ink, baseColour);
         if (fill.A < 255) fill = TabForge.Platform.Theme.ThemeColours.Blend(baseColour, fill.WithOpacity(1), fill.A / 255.0);
@@ -220,9 +220,9 @@ public sealed partial class InstrumentPanelView
             }
 
             if (travel > 0.01)
-                d.Rect(shadow.WithOpacity(.22 * travel), null, r.X, r.Y, r.Width, r.Height, radius);
+                d.Rect(shadow.WithOpacity(KeyboardInk.EbonyPress * travel), null, r.X, r.Y, r.Width, r.Height, radius);
             if (!restOnly && lit is null && !_playbackShown && IsLit(midi))
-                d.Rect(null, new UiStroke(ink("InstrumentText").WithOpacity(.88), Math.Clamp(r.Width * .09, 1.3, 2.2)), r.X + 1.5, r.Y + 1.5, Math.Max(1, r.Width - 3), Math.Max(1, bodyHeight - 3), radius);
+                d.Rect(null, new UiStroke(ink("InstrumentText").WithOpacity(KeyboardInk.LitRing), Math.Clamp(r.Width * .09, 1.3, 2.2)), r.X + 1.5, r.Y + 1.5, Math.Max(1, r.Width - 3), Math.Max(1, bodyHeight - 3), radius);
             if (!restOnly && lit is null && KeyShade(midi, ink) is { } shade)
                 d.Rect(shade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
             return;
@@ -249,12 +249,12 @@ public sealed partial class InstrumentPanelView
         {
             // Depressed key sits lower than its neighbours, receiving soft inner side-wall shadows and deeper top AO.
             var wall = Math.Clamp(r.Width * .15, 1.5, 4.5) * travel;
-            d.Rect(shadow.WithOpacity(.12 * travel), null, r.X, r.Y, r.Width, topHeight, radius);
-            d.Rect(shadow.WithOpacity(.34 * travel), null, r.X, r.Y, wall, topHeight);
-            d.Rect(shadow.WithOpacity(.24 * travel), null, r.Right - wall, r.Y, wall, topHeight);
+            d.Rect(shadow.WithOpacity(KeyboardInk.IvoryPress * travel), null, r.X, r.Y, r.Width, topHeight, radius);
+            d.Rect(shadow.WithOpacity(KeyboardInk.IvoryPressLeft * travel), null, r.X, r.Y, wall, topHeight);
+            d.Rect(shadow.WithOpacity(KeyboardInk.IvoryPressRight * travel), null, r.Right - wall, r.Y, wall, topHeight);
         }
         if (!restOnly && lit is null && !_playbackShown && IsLit(midi))
-            d.Rect(null, new UiStroke(ink("InstrumentText").WithOpacity(.88), Math.Clamp(r.Width * .08, 1.4, 2.4)), r.X + 1.5, r.Y + 1.5, Math.Max(1, r.Width - 3), Math.Max(1, topHeight - 3), radius);
+            d.Rect(null, new UiStroke(ink("InstrumentText").WithOpacity(KeyboardInk.LitRing), Math.Clamp(r.Width * .08, 1.4, 2.4)), r.X + 1.5, r.Y + 1.5, Math.Max(1, r.Width - 3), Math.Max(1, topHeight - 3), radius);
         if (!restOnly && lit is null && KeyShade(midi, ink) is { } whiteShade)
             d.Rect(whiteShade.WithOpacity(HoverShade.OverlayOpacity), null, r.X, r.Y, r.Width, r.Height, radius);
     }

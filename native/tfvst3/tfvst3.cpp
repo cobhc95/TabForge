@@ -43,6 +43,9 @@
 // Linux: views attach to an X11 window id and get the host run loop from their frame (posix/tfv3_runloop_linux.h).
 #include "tfv3_runloop_linux.h"
 #define TFV3_VIEW_PLATFORM kPlatformTypeX11EmbedWindowID
+#elif defined(__APPLE__)
+// macOS: views attach to the NSView the engine's editor window hands over (tfportable, tfwindow_mac.mm).
+#define TFV3_VIEW_PLATFORM kPlatformTypeNSView
 #else
 #define TFV3_VIEW_PLATFORM kPlatformTypeHWND
 #endif

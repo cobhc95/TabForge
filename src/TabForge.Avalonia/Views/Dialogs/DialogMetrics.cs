@@ -513,7 +513,12 @@ internal static class DialogMetrics
     /// <summary>Audio to drum tab: the gap under the file row and the facts, between fact cards, inside a fact card and the preview, between option
     /// cards, inside an option card, and above a choice row.</summary>
     public static readonly Thickness DrumsToTabRowGap = new(0, 0, 0, 10), DrumsToTabFactGap = new(0, 0, 8, 0), DrumsToTabFactInset = new(10, 6),
-        DrumsToTabPreviewInset = new(10, 8), DrumsToTabOptionGap = new(0, 0, 0, 8), DrumsToTabOptionInset = new(12, 10), DrumsToTabChoiceGap = new(0, 12, 0, 4);
+        DrumsToTabPreviewInset = new(10, 8), DrumsToTabOptionGap = new(0, 0, 0, 8), DrumsToTabOptionInset = new(12, 10), DrumsToTabChoiceGap = new(0, 12, 0, 4),
+        DrumsToTabKindsGap = new(0, 2, 0, 14), DrumsToTabProgressGap = new(0, 6, 0, 2), DrumsToTabNameGap = new(0, 0, 12, 0), DrumsToTabHeadingGap = new(0, 0, 0, 4),
+        DrumsToTabNoteGap = new(0, 6, 0, 0), DrumsToTabEdge = new(1);
+
+    /// <summary>Where the playhead of the drum preview stands: that far from the left edge.</summary>
+    public static Thickness DrumsToTabPlayheadAt(double x) => new(x, 0, 0, 0);
 
     /// <summary>The Import PDF prompt: its width, the file list's tallest height before it scrolls, the check box column, the Instrument and Lands on
     /// columns, the file icon, the chip and card corners, and the divider line.</summary>

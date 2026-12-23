@@ -23,7 +23,7 @@ public sealed class DrumPreviewPlayer : IDisposable
     public bool Playing => _out?.PlaybackState == PlaybackState.Playing && _stretch is { Done: false };
 
     /// <summary>Seconds played since the stretch started (0 when stopped).</summary>
-    public double Position => Playing ? _stretch!.Seconds : 0;
+    public double Seconds => Playing ? _stretch!.Seconds : 0;
 
     /// <summary>Plays <paramref name="seconds"/> of <paramref name="file"/> from <paramref name="startSec"/>; throws when the file cannot be read.</summary>
     public void Play(string file, double startSec, double seconds)

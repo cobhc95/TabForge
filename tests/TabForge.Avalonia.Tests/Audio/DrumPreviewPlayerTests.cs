@@ -48,7 +48,7 @@ public class DrumPreviewPlayerTests
             var block = new float[4000];
             Assert.Equal(4000, output!.Source.Read(block, 0, 4000));
             Assert.InRange(block[0], 0.124f, 0.126f);
-            Assert.Equal(0.5, player.Position, 3);
+            Assert.Equal(0.5, player.Seconds, 3);
             Assert.Equal(4000, output.Source.Read(block, 0, 4000));
             Assert.Equal(0, output.Source.Read(block, 0, 4000));
             Assert.False(player.Playing);
