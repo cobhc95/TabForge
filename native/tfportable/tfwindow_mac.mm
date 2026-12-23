@@ -17,6 +17,7 @@
 @property (strong) NSWindow* window;
 @property (strong) TFEditorView* view;
 @property BOOL closeAsked;
+@property BOOL placed; // at the stored place; otherwise the window is centred until it is first shown
 @end
 @implementation TFEditorWindow
 - (BOOL)windowShouldClose:(NSWindow*)sender
@@ -121,6 +122,7 @@ TF_API void* tf_window_open (const char* title, int width, int height, int dark,
                     if (NSPointInRect (NSMakePoint (topLeft.x + 40, topLeft.y - 10), screen.visibleFrame))
                     {
                         [window setFrameTopLeftPoint:topLeft];
+                        editor.placed = YES;
                         break;
                     }
             }
@@ -158,6 +160,8 @@ TF_API void tf_window_size (void* window, int width, int height)
         NSRect frame = [target frameRectForContentRect:NSMakeRect (0, 0, width, height)];
         frame.origin = NSMakePoint (before.origin.x, NSMaxY (before) - frame.size.height);
         [target setFrame:frame display:YES];
+        if (!target.visible && !editorOf (window).placed)
+            [target center]; // its real size is known only now
     }
 }
 
