@@ -89,6 +89,7 @@ jobs:
         run: brew install ffmpeg
 
       - name: Stage 5 tests (video encoder port, audio readers, Listen, file associations, Unix path rules, process guard)
+        if: ${{ !cancelled() }}   # also when a guard test above failed
         env:
           TABFORGE_TFPORTABLE: ${{ github.workspace }}/native/tfportable/bin
         run: >
