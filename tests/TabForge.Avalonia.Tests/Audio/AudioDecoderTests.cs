@@ -123,9 +123,10 @@ public class AudioDecoderTests
     {
         if (Contracts.FfmpegLocator.Find() is not { } ffmpeg) return null;
         var wav = Scratch(".wav"); var flac = Scratch(".flac");
-        var samples = new float[66150 * 2];
-        for (var i = 0; i < samples.Length; i++) samples[i] = (short)(i / 5) / 32768f;
-        using (var w = new WaveFileWriter(wav, new WaveFormat(44100, 16, 2))) w.WriteSamples(samples, 0, samples.Length);
+        // The 16-bit values are written as they are: WriteSamples scales by 32767 and cuts off, so the file would not hold these samples.
+        var values = Enumerable.Range(0, 66150 * 2).Select(i => (short)(i / 5)).ToArray();
+        var samples = values.Select(v => v / 32768f).ToArray();
+        using (var w = new WaveFileWriter(wav, new WaveFormat(44100, 16, 2))) w.Write(values.SelectMany(BitConverter.GetBytes).ToArray(), 0, values.Length * 2);
         var info = new System.Diagnostics.ProcessStartInfo(ffmpeg) { UseShellExecute = false, CreateNoWindow = true };
         foreach (var a in new[] { "-loglevel", "error", "-nostdin", "-y", "-i", wav, flac }) info.ArgumentList.Add(a);
         using (var p = System.Diagnostics.Process.Start(info)!) p.WaitForExit(30000);

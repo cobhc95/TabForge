@@ -18,6 +18,7 @@
 @property (strong) TFEditorView* view;
 @property BOOL closeAsked;
 @property BOOL placed; // at the stored place; otherwise the window is centred until it is first shown
+@property BOOL shown;
 @end
 @implementation TFEditorWindow
 - (BOOL)windowShouldClose:(NSWindow*)sender
@@ -31,6 +32,20 @@ static CGFloat mainScreenTop (void)
 {
     NSScreen* first = NSScreen.screens.firstObject;
     return first ? NSMaxY (first.frame) : 0;
+}
+
+// The middle of the main screen, a little high as macOS does it, with the title bar and the left edge always on the screen. Worked out here because
+// NSWindow's own center kept the place of the first, provisional size.
+static void centreWindow (NSWindow* window)
+{
+    NSScreen* first = NSScreen.screens.firstObject;
+    if (!first)
+        return;
+    const NSRect area = first.visibleFrame;
+    const NSSize size = window.frame.size;
+    const CGFloat left = NSMinX (area) + MAX (0, (NSWidth (area) - size.width) / 2);
+    const CGFloat top = NSMaxY (area) - MAX (0, (NSHeight (area) - size.height) / 3);
+    [window setFrameTopLeftPoint:NSMakePoint (left, top)];
 }
 
 static TFEditorWindow* editorOf (void* window) { return (__bridge TFEditorWindow*)window; }
@@ -113,7 +128,7 @@ TF_API void* tf_window_open (const char* title, int width, int height, int dark,
             editor.view = [[TFEditorView alloc] initWithFrame:content];
             window.contentView = editor.view;
             window.delegate = editor;
-            [window center];
+            centreWindow (window);
             if (hasPlace)
             {
                 const NSPoint topLeft = NSMakePoint (x, mainScreenTop () - y);
@@ -143,6 +158,7 @@ TF_API void tf_window_show (void* window)
         return;
     @autoreleasepool
     {
+        editorOf (window).shown = YES;
         [editorOf (window).window makeKeyAndOrderFront:nil];
         [NSApp activateIgnoringOtherApps:YES];
     }
@@ -160,8 +176,8 @@ TF_API void tf_window_size (void* window, int width, int height)
         NSRect frame = [target frameRectForContentRect:NSMakeRect (0, 0, width, height)];
         frame.origin = NSMakePoint (before.origin.x, NSMaxY (before) - frame.size.height);
         [target setFrame:frame display:YES];
-        if (!target.visible && !editorOf (window).placed)
-            [target center]; // its real size is known only now
+        if (!editorOf (window).shown && !editorOf (window).placed)
+            centreWindow (target); // its real size is known only now
     }
 }
 
