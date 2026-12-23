@@ -7,7 +7,7 @@ using TabForge.Services.Music;
 
 namespace TabForge.Features.DrumsToTab;
 
-/// <summary>How File > Import > Drums to tab lands: whether the song takes the recording's tempo and time signature, which track gets the
+/// <summary>How File > Import > Audio to drum tab lands: whether the song takes the recording's tempo and time signature, which track gets the
 /// notes (-1 = a new drum track) and the first bar (from 0).</summary>
 public sealed record DrumImportOptions(bool MatchTempo, int Track, int StartBar);
 

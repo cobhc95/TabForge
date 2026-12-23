@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using NAudio.MediaFoundation;
 using NAudio.Wave;
+using System.Linq;
 using TabForge.Audio.Contracts;
+using Contracts = TabForge.Audio.Contracts.Platform;
 using Xunit;
 
 namespace TabForge.Avalonia.Tests;
@@ -115,4 +117,65 @@ public class AudioDecoderTests
         try { Assert.Null(AudioDecoders.TryOpenManaged(path)); }
         finally { File.Delete(path); }
     }
+
+    /// <summary>A second and a half of a rising stereo ramp as FLAC, made by ffmpeg; null when this machine has none.</summary>
+    private static (string Ffmpeg, string File, float[] Samples)? MakeFlac()
+    {
+        if (Contracts.FfmpegLocator.Find() is not { } ffmpeg) return null;
+        var wav = Scratch(".wav"); var flac = Scratch(".flac");
+        var samples = new float[66150 * 2];
+        for (var i = 0; i < samples.Length; i++) samples[i] = (short)(i / 5) / 32768f;
+        using (var w = new WaveFileWriter(wav, new WaveFormat(44100, 16, 2))) w.WriteSamples(samples, 0, samples.Length);
+        var info = new System.Diagnostics.ProcessStartInfo(ffmpeg) { UseShellExecute = false, CreateNoWindow = true };
+        foreach (var a in new[] { "-loglevel", "error", "-nostdin", "-y", "-i", wav, flac }) info.ArgumentList.Add(a);
+        using (var p = System.Diagnostics.Process.Start(info)!) p.WaitForExit(30000);
+        File.Delete(wav);
+        return (ffmpeg, flac, samples);
+    }
+
+    [Fact]
+    public void Ffmpeg_ReadsAFlacExactlyAndSeeksToTheSample()
+    {
+        if (MakeFlac() is not { } made) return;
+        try
+        {
+            using var d = new Contracts.FfmpegAudioDecoder(made.Ffmpeg, made.File);
+            Assert.Equal((44100, 2, 1.5), (d.SampleRate, d.Channels, Math.Round(d.TotalTime.TotalSeconds, 2)));
+            Assert.Equal(made.Samples, ReadAll(d.Read));
+            d.Seek(TimeSpan.FromSeconds(1));
+            Assert.Equal(1, d.Time.TotalSeconds, 3);
+            Assert.Equal(made.Samples[88200..], ReadAll(d.Read));
+            d.Seek(TimeSpan.FromSeconds(9));
+            Assert.Empty(ReadAll(d.Read));
+        }
+        finally { File.Delete(made.File); }
+    }
+
+    [Fact]
+    public void Ffmpeg_RefusesAFileThatIsNotWhatItsNameSays()
+    {
+        if (Contracts.FfmpegLocator.Find() is not { } ffmpeg) return;
+        var path = Scratch(".flac");
+        File.WriteAllText(path, "#EXTM3U\nhttp://example.invalid/a.mp3\n");
+        try { Assert.ThrowsAny<Exception>(() => new Contracts.FfmpegAudioDecoder(ffmpeg, path)); }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Ffmpeg_IsToldTheContainerAndGivenOnlyFiles()
+    {
+        var args = Contracts.FfmpegAudioDecoder.Arguments("flac", "-odd name.flac", TimeSpan.FromSeconds(1.25)).ToList();
+        Assert.Equal("file", args[args.IndexOf("-protocol_whitelist") + 1]);
+        Assert.Equal("flac", args[args.IndexOf("-f") + 1]);
+        Assert.StartsWith("file:", args[args.IndexOf("-i") + 1]);
+        Assert.Equal("1.25", args[args.IndexOf("-ss") + 1]);
+        Assert.Null(Contracts.FfmpegAudioDecoder.ContainerOf("list.m3u8"));
+    }
+
+    [Theory]
+    [InlineData("  Duration: 00:03:25.04, start: 0.000000, bitrate: 900 kb/s", 205.04)]
+    [InlineData("  Duration: 01:00:00.50, bitrate: 1 kb/s", 3600.5)]
+    [InlineData("  Duration: N/A, bitrate: N/A", null)]
+    [InlineData("Stream #0:0: Audio: flac", null)]
+    public void Ffmpeg_LengthLine(string line, double? seconds) => Assert.Equal(seconds, Contracts.FfmpegAudioDecoder.DurationOf(line)?.TotalSeconds);
 }

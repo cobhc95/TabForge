@@ -23,7 +23,7 @@ public sealed class GeneralSettings
     /// <summary>Where copied audio goes: "One song folder" (default; the song moves into its own folder with an Audio folder) or "Media folder beside" (see MediaLayouts).</summary>
     public string CollectedAudioLayout { get; set; } = MediaLayouts.SongFolderText;
     /// <summary>
-    /// Windows integration: open .gp/.gp5/.gpx/.tforge files with TabForge (per-user registration, on by default).
+    /// System integration: open .gp/.gp5/.gpx/.tforge files with TabForge (per-user registration, on by default).
     /// Mirrors the registry: read from it at start-up, applied to it on Apply/OK.
     /// </summary>
     public bool AssociateFiles { get; set; } = true;

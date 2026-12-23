@@ -54,6 +54,7 @@ public static class FfmpegArguments
             "-an", "-c:v", encoder, "-b:v", VideoEncoderRules.VideoBitrate(width, height, fps).ToString(CultureInfo.InvariantCulture), "-pix_fmt", "yuv420p",
         };
         if (encoder == "libx264") args.AddRange(new[] { "-preset", "veryfast" });
+        if (encoder == "h264_videotoolbox") args.AddRange(new[] { "-allow_sw", "1" });   // Apple's software encoder where a Mac has no free hardware one (a virtual Mac)
         args.AddRange(new[] { "-movflags", "+faststart", "-f", "mp4", outputPath });
         return args;
     }

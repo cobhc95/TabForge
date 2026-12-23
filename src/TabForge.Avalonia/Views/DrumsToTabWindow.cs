@@ -23,11 +23,11 @@ using AvPath = Avalonia.Controls.Shapes.Path;
 
 namespace TabForge.Avalonia.Views;
 
-/// <summary>What File > Import > Drums to tab closed with: the transcription and how it lands.</summary>
+/// <summary>What File > Import > Audio to drum tab closed with: the transcription and how it lands.</summary>
 public sealed record DrumsToTabResult(DrumTranscription Found, DrumImportOptions Options);
 
 /// <summary>
-/// File > Import > Drums to tab, two steps in one window. First: a drop zone ("Drop an audio file here", Browse…); a dropped or chosen
+/// File > Import > Audio to drum tab, two steps in one window. First: a drop zone ("Drop an audio file here", Browse…); a dropped or chosen
 /// recording shows as a file row (name, length, loudness outline) over the analysis stage and a bar; then the facts (tempo, time signature,
 /// grid, hits in bars), the first two bars as text tab with Listen, and the legend. Import… goes to the second step: how the notes land
 /// (match the song to the recording's tempo, or notes only), which track (a new drum track or a drum track of the song, its bars replaced)
@@ -39,8 +39,8 @@ public sealed record DrumsToTabResult(DrumTranscription Found, DrumImportOptions
 /// </summary>
 public sealed class DrumsToTabWindow : Window
 {
-    public const string TitleText = "Drums to tab", ImportTitle = "Import drums";
-    private const string Lead = "Drop a drum recording or a full song here, or browse for one. TabForge finds the hits, the tempo and the time signature.";
+    public const string TitleText = "Audio to drum tab", ImportTitle = "Import the drum tab";
+    private const string Lead = "Works with full songs and drum-only recordings. Drop one here or browse for it; TabForge finds the drum hits, the tempo and the time signature.";
     private const string FullSongNote = "Detected: guitars, bass or vocals are present. The drums are separated out first.", DrumsNote = "Detected: drums only.";
     private const string NeuralTip = "Trained networks read the hits in context and place the bar lines, time-signature changes included. Recommended.",
         ClassicTip = "The earlier engine: each hit read on its own, bars placed by fixed rules. Try it when Neural gets a song wrong.";
@@ -244,7 +244,7 @@ public sealed class DrumsToTabWindow : Window
     private void Failed(string file, Exception ex)
     {
         ShowDropZone();
-        TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, $"drums to tab: {ex.GetType().Name}: {ex.Message}");
+        TabForge.Services.Log.Trace.Error(TabForge.Services.Log.Trace.Ui, $"audio to drum tab: {ex.GetType().Name}: {ex.Message}");
         _lead.Text = $"Could not read {System.IO.Path.GetFileName(file)}: {ex.Message}";
     }
 
@@ -359,7 +359,6 @@ public sealed class DrumsToTabWindow : Window
             panel.Children.Add(facts);
 
             _listen = PromptChrome.Action("DrumsListen", "▶ Listen", primary: false);
-            _listen.IsVisible = DrumPreviewPlayer.Available;
             _listen.Click += async (_, _) => await Listen();
             var caption = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { new TextBlock { Text = $"Preview, bars 1–{Math.Min(PreviewBars, found.Bars)}", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center } } }
                 .WithMargin(new Thickness(0, 0, 0, 4));

@@ -29,25 +29,7 @@ public static class DrumSeparator
     public const long PeakMemory = 2_300_000_000;
 
     /// <summary>True when less physical memory is free than one separation peaks at (with a margin), so the window can warn.</summary>
-    public static bool LowMemory => FreeMemory() < (ulong)(PeakMemory * 1.3);
-
-    // Unknown counts as plenty, so no warning shows for a reading that failed.
-    private static ulong FreeMemory()
-    {
-        var status = new MemoryStatus { Length = (uint)System.Runtime.InteropServices.Marshal.SizeOf<MemoryStatus>() };
-        return GlobalMemoryStatusEx(ref status) ? status.AvailablePhysical : ulong.MaxValue;
-    }
-
-    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-    private struct MemoryStatus
-    {
-        public uint Length, MemoryLoad;
-        public ulong TotalPhysical, AvailablePhysical, TotalPageFile, AvailablePageFile, TotalVirtual, AvailableVirtual, AvailableExtendedVirtual;
-    }
-
-    [System.Runtime.InteropServices.DllImport("kernel32", SetLastError = true)]
-    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
-    private static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
+    public static bool LowMemory => TabForge.Platform.SystemMemory.Available() < (ulong)(PeakMemory * 1.3);
 
     /// <summary>True when the separation model ships with this build.</summary>
     public static bool IsAvailable => Present.Value;

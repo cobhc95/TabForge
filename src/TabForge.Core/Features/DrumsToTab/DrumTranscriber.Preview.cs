@@ -3,7 +3,7 @@ using System.Text;
 
 namespace TabForge.Features.DrumsToTab;
 
-// Owns: the text drum tab the Drums to tab window shows before the import, and the name of its grid.
+// Owns: the text drum tab the Audio to drum tab window shows before the import, and the name of its grid.
 // Does not own: the transcription it prints (DrumTranscriber.cs, DrumGrid).
 // Tests: none of its own.
 public static partial class DrumTranscriber

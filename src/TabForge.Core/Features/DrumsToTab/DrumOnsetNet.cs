@@ -7,7 +7,7 @@ namespace TabForge.Features.DrumsToTab;
 
 // Owns: finding drum hits with the bundled network (Models/drums-onsets.onnx, TabForge's own, trained offline), run by ONNX Runtime: two log
 //   spectra every 10 ms in, the chance and loudness of nine kit pieces out, and the chance of any cymbal and of any tom.
-// Does not own: the older onset engine (DrumHitDetector: the Classic method, and the only one off Windows) or the beat grid (DrumGrid).
+// Does not own: the older onset engine (DrumHitDetector: the Classic method, and the fallback when the network file is missing) or the beat grid (DrumGrid).
 // Tests: TestDrumSeparatorLoads (self-test: the bundled network loads and answers).
 internal static class DrumOnsetNet
 {
@@ -158,7 +158,7 @@ internal static class DrumOnsetNet
     }
 
     // Two views of the sound every 10 ms, [view, frame, band]: a 46 ms window that tells pitches apart and a 12 ms one that shows attacks, as
-    // log levels in 84 bands. The recording is first scaled to its own peak level. Must match work/drum-net/model.py (Features and bank).
+    // log levels in 84 bands. The recording is first scaled to its own peak level. Must match the training tool (its Features and bank).
     private static float[] Features(float[] mono, CancellationToken cancel)
     {
         var gain = 0.9f / (PeakLevel(mono) + 1e-6f);

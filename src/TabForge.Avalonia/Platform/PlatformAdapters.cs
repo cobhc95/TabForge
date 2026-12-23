@@ -12,7 +12,8 @@ namespace TabForge.Avalonia.Platform;
 // Tests: PortabilityGuardTests (no Windows-only call outside the adapter files).
 internal static class PlatformAdapters
 {
-    public static IFileAssociations FileAssociations() => OperatingSystem.IsWindows() ? new WindowsFileAssociations() : new NullFileAssociations();
+    public static IFileAssociations FileAssociations() => OperatingSystem.IsWindows() ? new WindowsFileAssociations()
+        : OperatingSystem.IsLinux() ? new Linux.LinuxFileAssociations(System.IO.Path.GetDirectoryName(Audio.Contracts.Platform.AppFolders.Current.Data)!) : new NullFileAssociations();
 
     /// <summary>The audio device lists Settings shows: the Windows endpoints, or miniaudio's devices off Windows (and on Windows when the miniaudio driver is chosen with the dev switch).</summary>
 #if WINDOWS

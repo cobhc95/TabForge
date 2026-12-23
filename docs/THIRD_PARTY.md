@@ -160,28 +160,28 @@ The audio engine uses the `NAudio` NuGet packages (2.2.1) for audio output (WASA
 
 ASIO is a trademark and software of Steinberg Media Technologies GmbH.
 
-## ONNX Runtime (MIT, Windows)
+## ONNX Runtime (MIT)
 
-"Drums to tab" runs its drum separation model and its hit network with the `Microsoft.ML.OnnxRuntime` NuGet package (1.32.0), unmodified
-(`onnxruntime.dll`, about 20.6 MB). TabForge turns off ONNX Runtime's usage telemetry before it loads a model, so it sends nothing.
+"Audio to drum tab" runs its drum separation model and its hit network with the `Microsoft.ML.OnnxRuntime` NuGet package (1.32.0), unmodified
+(`onnxruntime.dll`, about 20.6 MB; `libonnxruntime.so`, about 34.8 MB; `libonnxruntime.dylib`, about 47.6 MB, which needs macOS 14). TabForge turns off ONNX Runtime's usage telemetry before it loads a model, so it sends nothing.
 
 - Copyright (c) Microsoft Corporation.
 - Source: https://github.com/microsoft/onnxruntime
 - Licence: MIT. Text: [licenses/MIT_OnnxRuntime.txt](../src/TabForge.Avalonia/licenses/MIT_OnnxRuntime.txt);
   its own third-party notices: [licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt](../src/TabForge.Avalonia/licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt)
 
-## HT-Demucs drum separation model (MIT, Windows)
+## HT-Demucs drum separation model (MIT)
 
 `Models\drums-separator.onnx.br` (27.8 MB) is HT-Demucs (htdemucs) from Demucs 4.1.0, exported to ONNX and quantised
-(transformer weights 4-bit, other weights 8-bit) for TabForge. "Drums to tab" uses it to take the drums out of a full song.
+(transformer weights 4-bit, other weights 8-bit) for TabForge. "Audio to drum tab" uses it to take the drums out of a full song.
 
 - Copyright (c) Meta Platforms, Inc. and affiliates.
 - Source: https://github.com/adefossez/demucs
 - Licence: MIT. Text: [licenses/MIT_HT-Demucs.txt](../src/TabForge.Avalonia/licenses/MIT_HT-Demucs.txt)
 
-## Drum hit network (TabForge's own, Windows)
+## Drum hit network (TabForge's own)
 
-`Models\drums-onsets.onnx` (2.7 MB) finds the drum hits for "Drums to tab". The network is TabForge's own work. Its making used, among other
+`Models\drums-onsets.onnx` (2.7 MB) finds the drum hits for "Audio to drum tab". The network is TabForge's own work. Its making used, among other
 material, the Expanded Groove MIDI Dataset (E-GMD) by Google LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/);
 no part of the dataset is included. Source: https://magenta.tensorflow.org/datasets/e-gmd
 
@@ -247,23 +247,20 @@ replaceable shared library and never linked into TabForge. The packager sets `$O
   machine-readable copy of the corresponding mpg123 source, for a charge no more than the cost of physically performing the distribution. Ask through
   https://github.com/cobhc95/TabForge/issues.
 
-## FFmpeg (optional external program)
+## FFmpeg (LGPL, a separate program in the Linux and macOS packages)
 
-TabForge can write video through an `ffmpeg` program that is already on the computer (on the PATH, next to TabForge, or named by the
-`TABFORGE_FFMPEG` variable). It is the video encoder on macOS and Linux, and an opt-in choice on Windows (Preferences > Video encoder:
-"FFmpeg (found at ...)", shown only when an ffmpeg is found). TabForge starts it as a separate process and pipes raw frames and sound to it;
-it links no FFmpeg code.
+On Linux and macOS TabForge writes video (Export video, Record video) and reads WMA files, and on Linux FLAC and M4A files too, through the `ffmpeg`
+program beside it. TabForge starts it as a separate process and pipes pictures and sound; it links no FFmpeg code. The Windows package has no FFmpeg:
+Windows does all of this itself, and an installed ffmpeg is an opt-in choice there (Preferences > Video encoder: "FFmpeg (found at ...)").
 
-The **standard release packages do not contain FFmpeg**. The Linux packager can include a separate BtbN `linux64-lgpl` build with
-`package-linux.sh --ffmpeg <folder>`; when it does, `ThirdParty/ffmpeg/LICENSE.txt` and `ThirdParty/ffmpeg/README.txt` ship beside the program and the
-written offer below applies.
-
-- Project: https://ffmpeg.org/ . Licence: LGPL-2.1-or-later, or GPL-2.0-or-later for builds with libx264; which one applies is a property of the
-  ffmpeg you install, not of TabForge. TabForge's own licence (GPL-3.0-or-later) is unaffected because it only runs the program.
-- Official sources and builds: https://ffmpeg.org/download.html (for example `brew install ffmpeg`, `apt install ffmpeg`, or the Windows builds linked there).
-- Written offer (only when a package includes the BtbN build): for at least three years from the date of that release we will give any third party,
-  on request, a complete machine-readable copy of the corresponding FFmpeg source, for a charge no more than the cost of physically performing the
-  distribution. Ask through https://github.com/cobhc95/TabForge/issues.
+- Linux package: the `linux64-lgpl` build of https://github.com/FFmpeg-Builds/FFmpeg-Builds, unmodified. Licence: LGPL-3.0-or-later for this build.
+- macOS package: FFmpeg 8.1.4, built unmodified by `tools/package-mac.sh` from https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz with only the parts TabForge
+  uses. Licence: LGPL-2.1-or-later. H.264 is encoded by Apple's VideoToolbox.
+- `ThirdParty/ffmpeg/` in both packages holds the licence text, the exact build and how to replace the program with your own (or name another one in the
+  `TABFORGE_FFMPEG` variable). Neither build contains GPL or nonfree parts; the packagers refuse one that does.
+- Written offer: for at least three years from the date of each TabForge release that includes FFmpeg we will give any third party, on request, a complete
+  machine-readable copy of the corresponding FFmpeg source, for a charge no more than the cost of physically performing the distribution. Ask through
+  https://github.com/cobhc95/TabForge/issues.
 
 ## Microsoft .NET runtime and packages (MIT)
 

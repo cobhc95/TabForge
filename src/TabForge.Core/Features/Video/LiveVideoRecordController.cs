@@ -86,9 +86,9 @@ internal sealed class LiveVideoRecordController
 
     private void Start()
     {
-        if (!VideoEncoderFactory.LiveRecordingSupported(TabForge.Audio.Contracts.Platform.HostSystem.Current))
+        if (!VideoEncoderFactory.LiveRecordingSupported(TabForge.Audio.Contracts.Platform.HostSystem.Current, TabForge.Audio.Contracts.Platform.FfmpegLocator.Find() is not null))
         {
-            _host.Notify(VideoEncoderFactory.LiveRecordingUnavailableText, null);
+            _host.Notify(VideoEncoderFactory.NoEncoderText, null);
             return;
         }
         var settings = _host.Settings;

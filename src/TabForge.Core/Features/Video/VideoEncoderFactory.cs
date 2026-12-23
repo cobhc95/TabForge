@@ -2,7 +2,7 @@ using TabForge.Audio.Contracts.Platform;
 
 namespace TabForge.Features.Video;
 
-// Owns: choosing the MP4 encoder for this OS and setting: Media Foundation (Windows, today's behaviour) or an external ffmpeg; the live-recording availability per OS.
+// Owns: choosing the MP4 encoder for this OS and setting: Media Foundation (Windows, today's behaviour) or an external ffmpeg; whether this system can write a video at all.
 // Does not own: either encoder (VideoEncoder, FfmpegVideoEncoder), finding ffmpeg (FfmpegLocator) or the stored choice (LiveVideoSettings).
 // Tests: VideoEncoderPortTests.
 public enum VideoEncoderKind { MediaFoundation, Ffmpeg, None }
@@ -55,10 +55,8 @@ public static class VideoEncoderFactory
         os == HostOs.Windows && options.Encoder == VideoEncoderChoices.Auto && options.HardwareProbe != VideoEncoderOptions.ProbePass ? options with { Encoder = VideoEncoderChoices.Software } : options;
 
     /// <summary>The "install ffmpeg" message with an install command for this OS (apt on Linux, brew elsewhere).</summary>
-    public static string NoEncoderText => $"Video export needs ffmpeg on this system. Install ffmpeg (for example '{(HostSystem.Current == HostOs.Linux ? "sudo apt install ffmpeg" : "brew install ffmpeg")}' or your package manager) or put the ffmpeg program next to TabForge, then try again.";
+    public static string NoEncoderText => $"Making a video needs ffmpeg on this system. Install ffmpeg (for example '{(HostSystem.Current == HostOs.Linux ? "sudo apt install ffmpeg" : "brew install ffmpeg")}' or your package manager) or put the ffmpeg program next to TabForge, then try again.";
 
-    public const string LiveRecordingUnavailableText = "Recording the screen to video is available on Windows only. Use Export video to make a video from the score instead.";
-
-    /// <summary>Whether the live Record video button works here: it needs the Windows screen capture.</summary>
-    public static bool LiveRecordingSupported(HostOs os) => os == HostOs.Windows;
+    /// <summary>Whether Record video can write its file: always on Windows, elsewhere once an ffmpeg is there (the packages carry one). The picture is TabForge's own window, drawn the same way on every OS.</summary>
+    public static bool LiveRecordingSupported(HostOs os, bool ffmpegFound) => Choose(null, os, ffmpegFound) != VideoEncoderKind.None;
 }

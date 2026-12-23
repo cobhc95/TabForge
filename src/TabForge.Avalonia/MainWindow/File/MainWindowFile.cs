@@ -22,7 +22,7 @@ using TabForge.Services.Project;
 namespace TabForge.Avalonia;
 
 // Owns: File > Open / Open in new tab (the open dialog, then DocumentController.Open for .tforge and Guitar Pro files, each result a new tab), File >
-//   Import > PDF or picture, File > Import > Drums to tab
+//   Import > PDF or picture, File > Import > Audio to drum tab
 //   (several files read one by one in the import worker under the import progress window, their notation read with the MIDI import's fingering and
 //   tuning settings, then the Import PDF prompt, where a PDF's TabForge song can be swapped for its printed pages, then a new song or the open song),
 //   File > Import > MIDI and a MIDI file opened any way (the Import MIDI question with its fingering and tuning, or the remembered choice, then the worker import),
@@ -151,7 +151,7 @@ public sealed class MainWindowFile
         finally { _opening = false; }
     }
 
-    /// <summary>File > Import > Drums to tab: the Drums to tab window (drop or browse a recording, the analysis, the preview, how it lands);
+    /// <summary>File > Import > Audio to drum tab: the Audio to drum tab window (drop or browse a recording, the analysis, the preview, how it lands);
     /// its import goes into the shown song as one undo step.</summary>
     public async Task ImportDrums()
     {

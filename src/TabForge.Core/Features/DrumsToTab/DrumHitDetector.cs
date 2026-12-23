@@ -198,13 +198,11 @@ public static class DrumHitDetector
     }
 
     /// <summary>Finds the hits in <paramref name="mono"/>. <paramref name="progress"/> gets 0..1. <see cref="DrumMethod.Neural"/> uses the
-    /// bundled network where it runs (Windows) and this class with its context network elsewhere; <see cref="DrumMethod.Classic"/> reads each
+    /// bundled network when its file ships, else this class with its context network; <see cref="DrumMethod.Classic"/> reads each
     /// onset on its own.</summary>
     public static List<DrumHit> Detect(float[] mono, int rate, IProgress<double>? progress = null, CancellationToken cancel = default, DrumMethod method = DrumMethod.Neural)
     {
-#if WINDOWS
         if (method == DrumMethod.Neural && DrumOnsetNet.IsAvailable) return DrumOnsetNet.Detect(mono, rate, progress, cancel);
-#endif
         var c = Candidates(mono, rate, progress, cancel);
         var hits = new List<DrumHit>();
         var seconds = c.Onsets.Select(o => o / c.Spec.FrameRate + c.Spec.LatencySec).ToArray();

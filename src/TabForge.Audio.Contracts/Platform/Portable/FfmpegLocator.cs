@@ -1,8 +1,8 @@
 
-namespace TabForge.Features.Video;
+namespace TabForge.Audio.Contracts.Platform;
 
-// Owns: finding an external ffmpeg executable (TABFORGE_FFMPEG, next to the app, then PATH). Nothing is bundled; a missing ffmpeg only switches the FFmpeg encoder off.
-// Does not own: running it (FfmpegVideoEncoder) or the command lines (FfmpegArguments).
+// Owns: finding the ffmpeg executable (TABFORGE_FFMPEG, next to the app, where the Linux and macOS packages put theirs, then PATH). The Windows package has none and does not need one.
+// Does not own: running it (FfmpegVideoEncoder, FfmpegAudioDecoder) or the command lines (FfmpegArguments).
 // Tests: VideoEncoderPortTests.
 /// <summary>Where ffmpeg lives on this machine, or null when it is not installed.</summary>
 public static class FfmpegLocator

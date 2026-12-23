@@ -271,7 +271,7 @@ public static partial class SettingsCatalog
 
         (Files, "Opening and saving", "general.openfromexplorer general.saveformat general.externalmedia general.collectlayout"),
         (Files, "Backups and recovery", "general.autosave"),
-        (Files, "Windows integration", "general.associate*"),
+        (Files, "System integration", "general.associate*"),
         (Files, "Linked audio", "audio.linkedmedia*"),
     };
 

@@ -33,18 +33,20 @@ public sealed class VideoEncoderPortTests
         Assert.Equal(expected, VideoEncoderFactory.Choose(choice, os, ffmpegFound));
 
     [Fact]
-    public void LiveRecordingIsWindowsOnly()
+    public void LiveRecordingWorksWhereverAVideoCanBeWritten()
     {
-        Assert.True(VideoEncoderFactory.LiveRecordingSupported(HostOs.Windows));
-        Assert.False(VideoEncoderFactory.LiveRecordingSupported(HostOs.Linux));
-        Assert.False(VideoEncoderFactory.LiveRecordingSupported(HostOs.MacOS));
-        Assert.Contains("Windows only", VideoEncoderFactory.LiveRecordingUnavailableText);
+        Assert.True(VideoEncoderFactory.LiveRecordingSupported(HostOs.Windows, ffmpegFound: false));
+        foreach (var os in new[] { HostOs.Linux, HostOs.MacOS })
+        {
+            Assert.True(VideoEncoderFactory.LiveRecordingSupported(os, ffmpegFound: true));
+            Assert.False(VideoEncoderFactory.LiveRecordingSupported(os, ffmpegFound: false));
+        }
     }
 
+#if WINDOWS
     [Fact]
     public void WindowsOpensTheMediaFoundationAdapter()
     {
-        if (!OperatingSystem.IsWindows()) { _output.WriteLine("not available: the Media Foundation adapter exists on Windows only"); return; }
         var path = Path.Combine(Path.GetTempPath(), "tf-port-" + Guid.NewGuid().ToString("N") + ".mp4");
         try
         {
@@ -54,6 +56,7 @@ public sealed class VideoEncoderPortTests
         }
         finally { if (File.Exists(path)) File.Delete(path); }
     }
+#endif
 
     [Fact]
     public void TheDefaultChoiceListIsUnchangedWithoutFfmpeg()

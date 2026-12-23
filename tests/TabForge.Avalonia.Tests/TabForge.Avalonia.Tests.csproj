@@ -41,7 +41,6 @@
     <Compile Remove="Plugins/FxChainNoEditorTests.cs" />
     <Compile Remove="Video/LiveVideoRecordTests.cs" />
     <Compile Remove="Video/Mp4ReadBack.cs" />
-    <Compile Remove="Video/VideoEncoderPortTests.cs" />
     <Compile Remove="Video/VideoExportCancelTests.cs" />
     <Compile Remove="Video/VideoEncoderFrameSizeTests.cs" />
   </ItemGroup>

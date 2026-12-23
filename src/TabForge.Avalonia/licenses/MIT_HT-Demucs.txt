@@ -1,4 +1,4 @@
-Drums to tab: drum separation model (drums-separator.onnx.br)
+Audio to drum tab: drum separation model (drums-separator.onnx.br)
 
 HT-Demucs (htdemucs) from Demucs 4.1.0, https://github.com/adefossez/demucs, exported to ONNX and
 quantised (transformer weights 4-bit, other weights 8-bit) for TabForge. Released under the MIT License:

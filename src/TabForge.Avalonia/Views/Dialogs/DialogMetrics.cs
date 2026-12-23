@@ -504,13 +504,13 @@ internal static class DialogMetrics
     /// <summary>Gives a footer action button the standard padding and minimum width.</summary>
     public static Button ActionButton(Button button) { button.Padding = ActionButtonPadding; button.MinWidth = DialogButtonMinWidth; return button; }
 
-    /// <summary>File > Import > Drums to tab: the window width (both steps), the drop zone's height and corner, the waveform's height and
+    /// <summary>File > Import > Audio to drum tab: the window width (both steps), the drop zone's height and corner, the waveform's height and
     /// width in the file row, the fact cards' corner, the preview's font size and its playhead width.</summary>
     public const double DrumsToTabWidth = 820, DrumsToTabImportWidth = 600, DrumsToTabDropHeight = 200, DrumsToTabCorner = 8, DrumsToTabWaveHeight = 34,
         DrumsToTabWaveWidth = 520, DrumsToTabFactValueSize = 18, DrumsToTabPreviewFontSize = 12, DrumsToTabPlayheadWidth = 2, DrumsToTabSelectWidth = 260,
         DrumsToTabBarSelectWidth = 70, DrumsToTabKindWidth = 96;
 
-    /// <summary>Drums to tab: the gap under the file row and the facts, between fact cards, inside a fact card and the preview, between option
+    /// <summary>Audio to drum tab: the gap under the file row and the facts, between fact cards, inside a fact card and the preview, between option
     /// cards, inside an option card, and above a choice row.</summary>
     public static readonly Thickness DrumsToTabRowGap = new(0, 0, 0, 10), DrumsToTabFactGap = new(0, 0, 8, 0), DrumsToTabFactInset = new(10, 6),
         DrumsToTabPreviewInset = new(10, 8), DrumsToTabOptionGap = new(0, 0, 0, 8), DrumsToTabOptionInset = new(12, 10), DrumsToTabChoiceGap = new(0, 12, 0, 4);

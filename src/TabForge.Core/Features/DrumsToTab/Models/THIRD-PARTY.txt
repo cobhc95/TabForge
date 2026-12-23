@@ -1,4 +1,4 @@
-Drums to tab: drum separation model (drums-separator.onnx.br)
+Audio to drum tab: drum separation model (drums-separator.onnx.br)
 
 HT-Demucs (htdemucs) from Demucs 4.1.0, https://github.com/adefossez/demucs, exported to ONNX and
 quantised (transformer weights 4-bit, other weights 8-bit) for TabForge. Released under the MIT License:
@@ -26,7 +26,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-Drums to tab: drum hit network (drums-onsets.onnx)
+Audio to drum tab: drum hit network (drums-onsets.onnx)
 
 TabForge's own network. Its making used, among other material, the Expanded Groove MIDI Dataset (E-GMD) by Google LLC, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). No part of the dataset is included.

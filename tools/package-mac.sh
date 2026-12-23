@@ -2,8 +2,9 @@
 # TabForge for macOS (Apple Silicon): publish osx-arm64 self-contained and wrap it as TabForge.app (+ a zip, and a dmg when hdiutil exists).
 # Experimental package. Run from a checkout on Apple Silicon with the SDK from global.json.
 #
-# Run on a Mac (needs the .NET 10 SDK; python3, sips-free: the icon comes from icon-from-ico.py). Usage:
-#   Source/tools/package-mac.sh [--out <folder>] [--tfportable <folder holding libtfportable.dylib>] [--tfvst3 <folder holding libtfvst3.dylib>]
+# macOS 14 or newer: ONNX Runtime 1.32 (the "Audio to drum tab" engine) asks for it.
+# Run on a Mac (needs the .NET 10 SDK, the Xcode command line tools; python3, sips-free: the icon comes from icon-from-ico.py). Usage:
+#   Source/tools/package-mac.sh [--out <folder>] [--tfportable <folder holding libtfportable.dylib>] [--tfvst3 <folder holding libtfvst3.dylib>] [--ffmpeg <ffmpeg program>]
 # The bundle is ad-hoc signed (no Apple account needed): macOS reports a downloaded app with no signature as damaged.
 # A Developer ID signature and notarising need YOUR Apple Developer ID: commented placeholders in the last section, fill the variables and uncomment.
 set -euo pipefail
@@ -17,6 +18,8 @@ OUT="${TABFORGE_PACKAGE_OUT:-$SRC/dist}/mac"
 SOUNDFONT="${TABFORGE_SOUNDFONT:-}"
 TFPORTABLE_DIR="${TABFORGE_TFPORTABLE:-}"
 TFVST3_DIR="${TABFORGE_TFVST3:-}"
+FFMPEG="${TABFORGE_FFMPEG_MAC:-}"
+MACOS_MIN="14.0"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -24,6 +27,7 @@ while [ $# -gt 0 ]; do
     --tfportable) TFPORTABLE_DIR="$2"; shift 2 ;;
     --tfvst3) TFVST3_DIR="$2"; shift 2 ;;
     --lame) TABFORGE_LAME="$2"; shift 2 ;;
+    --ffmpeg) FFMPEG="$2"; shift 2 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -63,7 +67,7 @@ fi
 # 2b. libtfportable (miniaudio audio + RtMidi MIDI, native/tfportable) built with CMake for this OS, unless a built one is given with --tfportable.
 if [ -z "$TFPORTABLE_DIR" ]; then
   command -v cmake >/dev/null 2>&1 || { echo "cmake not found: install it or pass --tfportable" >&2; exit 1; }
-  cmake -S "$SRC/native/tfportable" -B "$WORK/tfportable-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+  cmake -S "$SRC/native/tfportable" -B "$WORK/tfportable-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=$MACOS_MIN
   cmake --build "$WORK/tfportable-build" --config Release
   TFPORTABLE_DIR="$WORK/tfportable"
   cmake --install "$WORK/tfportable-build" --config Release --prefix "$TFPORTABLE_DIR"
@@ -83,7 +87,7 @@ TFVST3_LIB=""
 tfvst3_skip() { if [ "${TABFORGE_REQUIRE_TFVST3:-}" = 1 ]; then echo "ERROR: $1" >&2; exit 1; fi; echo "warning: $1; the package ships without the VST3 helper" >&2; }
 if [ -z "$TFVST3_DIR" ]; then
   if ! command -v cmake >/dev/null 2>&1; then tfvst3_skip "cmake not found (install it or pass --tfvst3)"
-  elif cmake -S "$SRC/native/tfvst3/posix" -B "$WORK/tfvst3-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0       ${TABFORGE_VST3SDK:+-DVST3SDK_DIR="$TABFORGE_VST3SDK"} && cmake --build "$WORK/tfvst3-build" --config Release; then
+  elif cmake -S "$SRC/native/tfvst3/posix" -B "$WORK/tfvst3-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=$MACOS_MIN       ${TABFORGE_VST3SDK:+-DVST3SDK_DIR="$TABFORGE_VST3SDK"} && cmake --build "$WORK/tfvst3-build" --config Release; then
     TFVST3_DIR="$(dirname "$(find "$WORK/tfvst3-build" -name 'libtfvst3.dylib' | head -n1)")"
   else tfvst3_skip "the VST3 helper did not build"
   fi
@@ -103,6 +107,28 @@ if [ -z "$LAME" ]; then
   for c in /opt/homebrew/lib/libmp3lame.0.dylib /opt/homebrew/lib/libmp3lame.dylib /usr/local/lib/libmp3lame.0.dylib; do [ -f "$c" ] && LAME="$c" && break; done
 fi
 
+# 2d. ffmpeg for video export, Record video and WMA files: a separate program next to TabForge (FfmpegLocator), built here from the official source release with only
+#     the parts TabForge uses. LGPL (nothing GPL or nonfree is switched on); H.264 comes from Apple's VideoToolbox. --ffmpeg <program> uses a built one instead.
+FFMPEG_VERSION="8.1.4"
+FFMPEG_SHA256="8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
+FFMPEG_CONFIG=(--arch=arm64 --cc=clang --disable-autodetect --disable-everything --disable-doc --disable-debug --disable-network --disable-ffplay --disable-ffprobe
+  --enable-videotoolbox --enable-protocol=file,pipe
+  --enable-demuxer=rawvideo,pcm_f32le,mov,asf,flac,mp3,ogg,wav --enable-muxer=mp4,ipod,wav,flac,asf
+  --enable-decoder=rawvideo,pcm_f32le,pcm_s16le,aac,alac,flac,mp3float,vorbis,opus,wmav1,wmav2,wmapro,wmalossless
+  --enable-encoder=h264_videotoolbox,aac,flac,wmav2,pcm_f32le --enable-parser=h264,aac,flac,mpegaudio,vorbis,opus
+  --enable-bsf=extract_extradata,h264_metadata,aac_adtstoasc --enable-filter=scale,format,null,aresample,aformat,anull)
+if [ -z "$FFMPEG" ]; then
+  curl -fsSL --retry 3 -o "$WORK/ffmpeg.tar.xz" "https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VERSION.tar.xz"
+  printf '%s  %s\n' "$FFMPEG_SHA256" "$WORK/ffmpeg.tar.xz" | shasum -a 256 -c -
+  tar -xf "$WORK/ffmpeg.tar.xz" -C "$WORK"
+  (cd "$WORK/ffmpeg-$FFMPEG_VERSION" && ./configure "${FFMPEG_CONFIG[@]}" --extra-cflags="-mmacosx-version-min=$MACOS_MIN" --extra-ldflags="-mmacosx-version-min=$MACOS_MIN" >"$WORK/ffmpeg-configure.log" \
+    || { tail -40 "$WORK/ffmpeg-configure.log" ffbuild/config.log >&2; exit 1; }
+   make -j"$(sysctl -n hw.ncpu)" ffmpeg >"$WORK/ffmpeg-make.log" 2>&1 || { tail -40 "$WORK/ffmpeg-make.log" >&2; exit 1; })
+  FFMPEG="$WORK/ffmpeg-$FFMPEG_VERSION/ffmpeg"
+fi
+lipo "$FFMPEG" -verify_arch arm64
+if "$FFMPEG" -hide_banner -buildconf 2>&1 | grep -E -- '--enable-(gpl|nonfree)'; then echo "Refusing a GPL/nonfree FFmpeg build" >&2; exit 1; fi
+
 # 3. The bundle.
 APP="$OUT/TabForge.app"
 rm -rf "$APP"
@@ -114,7 +140,24 @@ cp "$SRC/src/TabForge.Avalonia/licenses/GeneralUser-GS_LICENSE.txt" "$APP/Conten
 cp "$TFPORTABLE_LIB" "$APP/Contents/MacOS/"
 if [ -n "$TFVST3_LIB" ]; then cp "$TFVST3_LIB" "$APP/Contents/MacOS/"; fi       # Vst3Plugin loads it from the program folder (off on macOS for now)
 if [ -n "$LAME" ]; then cp "$LAME" "$APP/Contents/MacOS/libmp3lame.0.dylib"; else echo "warning: libmp3lame not found (brew install lame or --lame); MP3 export is off" >&2; fi
-chmod +x "$APP/Contents/MacOS/TabForge"
+cp "$FFMPEG" "$APP/Contents/MacOS/ffmpeg"
+strip -x "$APP/Contents/MacOS/ffmpeg" 2>/dev/null || true
+mkdir -p "$APP/Contents/MacOS/ThirdParty/ffmpeg"
+if [ -d "$WORK/ffmpeg-$FFMPEG_VERSION" ]; then
+  cp "$WORK/ffmpeg-$FFMPEG_VERSION/COPYING.LGPLv2.1" "$WORK/ffmpeg-$FFMPEG_VERSION/LICENSE.md" "$APP/Contents/MacOS/ThirdParty/ffmpeg/"
+fi
+printf '%s\n' "ffmpeg $FFMPEG_VERSION is shipped as the separate program 'ffmpeg' next to TabForge; TabForge only runs it as a process." \
+  "Built unmodified from https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VERSION.tar.xz (SHA-256 $FFMPEG_SHA256) by tools/package-mac.sh with:" \
+  "./configure ${FFMPEG_CONFIG[*]}" \
+  "Licence: LGPL-2.1-or-later; the text is COPYING.LGPLv2.1 beside this file." \
+  "Written offer: for at least three years from this release, TabForge will give any third party, on request, a complete" \
+  "machine-readable copy of the corresponding FFmpeg source, for no more than the cost of physically performing the distribution." \
+  "Ask through https://github.com/cobhc95/TabForge/issues." \
+  "Replace 'ffmpeg' with your own build, or set TABFORGE_FFMPEG, to use another one." > "$APP/Contents/MacOS/ThirdParty/ffmpeg/README.txt"
+chmod +x "$APP/Contents/MacOS/TabForge" "$APP/Contents/MacOS/ffmpeg"
+for f in libonnxruntime.dylib Models/drums-separator.onnx.br Models/drums-onsets.onnx Models/THIRD-PARTY.txt licenses/MIT_OnnxRuntime.txt licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt licenses/MIT_HT-Demucs.txt; do
+  [ -f "$APP/Contents/MacOS/$f" ] || { echo "ERROR: $f is missing from the package" >&2; exit 1; }
+done
 # Homebrew's libmp3lame is read-only (0444) and cp keeps that: codesign could not rewrite it, and a user's `xattr -cr` failed with Permission denied.
 chmod -R u+w "$APP"
 python3 -I "$HERE/icon-from-ico.py" "$SRC/src/TabForge.Avalonia/Assets/TabForge.ico" --png "$WORK/icon.png" --icns "$APP/Contents/Resources/TabForge.icns"
@@ -133,7 +176,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>@VERSION@</string>
   <key>CFBundleVersion</key><string>@VERSION@</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSMinimumSystemVersion</key><string>@MACOS_MIN@</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSMicrophoneUsageDescription</key><string>TabForge records audio from your instrument or microphone when you arm an audio track.</string>
@@ -171,9 +214,15 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
-sed -i.bak "s/@VERSION@/$VERSION/g" "$APP/Contents/Info.plist" && rm -f "$APP/Contents/Info.plist.bak"
+sed -i.bak -e "s/@VERSION@/$VERSION/g" -e "s/@MACOS_MIN@/$MACOS_MIN/g" "$APP/Contents/Info.plist" && rm -f "$APP/Contents/Info.plist.bak"
 plutil -lint "$APP/Contents/Info.plist"
-"$APP/Contents/MacOS/TabForge" --selftest "$OUT/selftest.log" --areas guitarpro --only TestSyntheticGuitarProFixture
+# The packaged program itself: a song is read, the drum models run on the shipped ONNX Runtime, compressed audio opens and a video is written with the shipped ffmpeg.
+if ! "$APP/Contents/MacOS/TabForge" --selftest "$OUT/selftest.log" --areas guitarpro,engine \
+    --only TestSyntheticGuitarProFixture,TestDrumSeparatorLoads,TestNetworksLoad,TestCompressedAudioReads,TestVideoFileWrites; then
+  cat "$OUT/selftest.log" >&2 || true
+  echo "ERROR: the packaged program failed its self-test" >&2; exit 1
+fi
+grep -E 'PASS|SKIP|self-test:' "$OUT/selftest.log"
 
 # Hardened-runtime entitlements: microphone / audio input, and loading plug-ins signed by other developers (VST3, CLAP) without library validation.
 cat > "$OUT/TabForge.entitlements" <<'ENT'

@@ -37,7 +37,7 @@ public static partial class DrumTranscriber
     }
 
     /// <summary>Finds the hits and grid of <paramref name="recording"/>. With <paramref name="fullSong"/> the drums are first separated from
-    /// the rest of the mix (Windows, when the model ships).</summary>
+    /// the rest of the mix (when the model ships).</summary>
     public static Result Analyse(Recording recording, bool fullSong, IProgress<(string Stage, double Fraction)>? progress, CancellationToken cancel,
         DrumMethod method = DrumMethod.Neural)
     {
@@ -74,16 +74,10 @@ public static partial class DrumTranscriber
     }
 
     /// <summary>True when full songs can have their drums separated first (the model ships with this build).</summary>
-#if WINDOWS
     public static bool CanSeparate => DrumSeparator.IsAvailable;
     /// <summary>True when less memory is free than separating a song needs, so the window can say it may be slow.</summary>
     public static bool SeparationLowMemory => DrumSeparator.LowMemory;
     private static float[] SeparateDrums(float[] mono, int rate, IProgress<double> progress, CancellationToken cancel) => DrumSeparator.Separate(mono, rate, progress, cancel);
-#else
-    public static bool CanSeparate => false;
-    public static bool SeparationLowMemory => false;
-    private static float[] SeparateDrums(float[] mono, int rate, IProgress<double> progress, CancellationToken cancel) => mono;
-#endif
 
     private static float[] Peaks(float[] mono, int count)
     {

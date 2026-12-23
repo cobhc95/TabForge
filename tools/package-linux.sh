@@ -19,7 +19,7 @@
 # The package (usr/bin of the AppDir, inside the tar.gz and the AppImage) contains:
 #   TabForge (+ the self-contained .NET runtime and Avalonia/Skia libraries), libtfportable.so (audio + MIDI), libtfvst3.so (VST3 host helper),
 #   libmp3lame.so.0 + libmpg123.so.0 (LAME and mpg123, both LGPL; only if found; RPATH $ORIGIN via patchelf, notice in ThirdParty/libmpg123/), ffmpeg + ThirdParty/ffmpeg/LICENSE.txt (LGPL build; only if --ffmpeg given),
-#   SoundFonts/GeneralUser-GS.sf2 + GeneralUser-GS-LICENSE.txt, and the ThirdParty notices that the publish output carries.
+#   libonnxruntime.so + Models/ ("Audio to drum tab": the separation model and the hit network, with their notices), SoundFonts/GeneralUser-GS.sf2 + GeneralUser-GS-LICENSE.txt, and the ThirdParty notices that the publish output carries.
 #   With --wine: wine/ (pinned runtime) and the four Windows helper files plus ThirdParty/wine/.
 # The user must NOT need to install: .NET, a SoundFont, ffmpeg, LAME, a newer libstdc++/libgcc (both native libs link them
 # statically), a VST3 helper or Wine.
@@ -239,8 +239,8 @@ if [ -n "$LAME" ]; then
     > "$APPDIR/usr/bin/ThirdParty/lame/README.txt"
 else echo "warning: libmp3lame not found (apt install libmp3lame0 or --lame); MP3 export is off" >&2; fi
 
-# 2d. ffmpeg (LGPL-3 static build, a separate program FfmpegLocator finds next to TabForge) for Video export. Give the extracted BtbN "linux64-lgpl" folder
-#     (holding bin/ffmpeg and LICENSE.txt) with --ffmpeg <folder> or TABFORGE_FFMPEG_DIR. Source: https://github.com/BtbN/FFmpeg-Builds (build scripts) and https://ffmpeg.org/download.html.
+# 2d. ffmpeg (LGPL-3 static build, a separate program FfmpegLocator finds next to TabForge) for video export, Record video and reading FLAC, M4A and WMA. Give the extracted FFmpeg-Builds "linux64-lgpl" folder
+#     (holding bin/ffmpeg and LICENSE.txt) with --ffmpeg <folder> or TABFORGE_FFMPEG_DIR. Source: https://github.com/FFmpeg-Builds/FFmpeg-Builds (build scripts) and https://ffmpeg.org/download.html.
 FFMPEG_DIR="${TABFORGE_FFMPEG_DIR:-}"
 if [ -n "$FFMPEG_DIR" ] && [ -f "$FFMPEG_DIR/bin/ffmpeg" ]; then
   mkdir -p "$APPDIR/usr/bin/ThirdParty/ffmpeg"
@@ -248,9 +248,9 @@ if [ -n "$FFMPEG_DIR" ] && [ -f "$FFMPEG_DIR/bin/ffmpeg" ]; then
   chmod +x "$APPDIR/usr/bin/ffmpeg"
   cp "$FFMPEG_DIR/LICENSE.txt" "$APPDIR/usr/bin/ThirdParty/ffmpeg/LICENSE.txt"
   if [ -f "$FFMPEG_DIR/BUILD_PROVENANCE.txt" ]; then cp "$FFMPEG_DIR/BUILD_PROVENANCE.txt" "$APPDIR/usr/bin/ThirdParty/ffmpeg/BUILD_PROVENANCE.txt"; fi
-  FFMPEG_VERSION="$("$FFMPEG_DIR/bin/ffmpeg" -version 2>/dev/null | sed -n '1p' || echo 'BtbN linux64-lgpl build')"
+  FFMPEG_VERSION="$("$FFMPEG_DIR/bin/ffmpeg" -version 2>/dev/null | sed -n '1p' || echo 'FFmpeg-Builds linux64-lgpl build')"
   printf '%s\n' "ffmpeg ($FFMPEG_VERSION) is shipped unmodified as the separate program 'ffmpeg' next to TabForge; TabForge only runs it as a process." \
-    "Build: BtbN/FFmpeg-Builds linux64-lgpl. Build scripts and source: https://github.com/BtbN/FFmpeg-Builds and https://ffmpeg.org/download.html" \
+    "Build: FFmpeg-Builds linux64-lgpl. Build scripts and source: https://github.com/FFmpeg-Builds/FFmpeg-Builds and https://ffmpeg.org/download.html" \
     "Licence: LGPL-3.0-or-later for this build; the text is LICENSE.txt beside this file." \
     "Written offer: for at least three years from this release, TabForge will give any third party, on request, a complete" \
     "machine-readable copy of the corresponding FFmpeg source, for no more than the cost of physically performing the distribution." \
@@ -261,7 +261,7 @@ else
     echo "ERROR: this release requires the pinned LGPL FFmpeg bundle (--ffmpeg <folder>)" >&2
     exit 1
   fi
-  echo "warning: ffmpeg not given (--ffmpeg <folder> or TABFORGE_FFMPEG_DIR); Video export needs ffmpeg installed on the system" >&2
+  echo "warning: ffmpeg not given (--ffmpeg <folder> or TABFORGE_FFMPEG_DIR); video export, Record video and FLAC, M4A and WMA files need ffmpeg installed on the system" >&2
 fi
 chmod +x "$APPDIR/usr/bin/TabForge"
 python3 -I "$HERE/icon-from-ico.py" "$SRC/src/TabForge.Avalonia/Assets/TabForge.ico" --png "$APPDIR/usr/share/icons/hicolor/256x256/apps/tabforge.png"
@@ -303,6 +303,7 @@ required=(
   licenses/MIT_Avalonia.txt licenses/MIT_SkiaSharp.txt licenses/MIT_HarfBuzzSharp.txt
   licenses/THIRD-PARTY-NOTICES_SkiaSharp.txt licenses/MIT_Tmds.DBus.Protocol.txt licenses/MIT_MicroCom.Runtime.txt
   licenses/OFL-1.1_Inter.txt licenses/OFL-1.1_JetBrainsMono.txt
+  licenses/MIT_OnnxRuntime.txt licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt licenses/MIT_HT-Demucs.txt Models/THIRD-PARTY.txt
   SoundFonts/GeneralUser-GS-LICENSE.txt
 )
 for f in "${required[@]}"; do [ -f "$APPDIR/usr/bin/$f" ] || { echo "ERROR: licence file missing from the package: $f" >&2; exit 1; }; done
@@ -335,6 +336,9 @@ row() {
   row "tfvst64.exe" "tfvst64.exe" "original TabForge helper; MIT"
   row "SoundTouch.Net.dll" "SoundTouch.Net.dll" "SoundTouch.Net 2.3.2, unmodified NuGet package; LGPL-2.1-or-later; source offer in THIRD_PARTY.md"
   row "GeneralUser-GS.sf2" "SoundFonts/GeneralUser-GS.sf2" "GeneralUser GS v2.0.3; free-use licence in SoundFonts/GeneralUser-GS-LICENSE.txt"
+  row "libonnxruntime.so" "libonnxruntime.so" "ONNX Runtime 1.32.0, unmodified NuGet package; MIT; notices in licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt"
+  row "drums-separator.onnx.br" "Models/drums-separator.onnx.br" "HT-Demucs (Demucs 4.1.0), exported and quantised; MIT; see Models/THIRD-PARTY.txt"
+  row "drums-onsets.onnx" "Models/drums-onsets.onnx" "original TabForge network; see Models/THIRD-PARTY.txt"
   row "libmp3lame.so.0" "libmp3lame.so.0" "LAME ${LAME_VERSION:-system build}; LGPL-2.0; separate replaceable library"
   row "libmpg123.so.0" "libmpg123.so.0" "mpg123 ${MPG_VERSION:-system build}; LGPL-2.1-or-later; separate replaceable library"
   row "ffmpeg" "ffmpeg" "${FFMPEG_VERSION:-not shipped}; LGPL build when present; separate program"
@@ -390,7 +394,7 @@ while IFS= read -r f; do
   v="$(objdump -T "$f" 2>/dev/null | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/GLIBC_//' | sort -V | tail -n1 || true)"
   if [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$GLIBC_MAX" "$v" | sort -V | tail -n1)" = "$v" ]; then GLIBC_MAX="$v"; fi
 done < <(find "$APPDIR/usr/bin" -type f)
-for lib in libtfportable.so libtfvst3.so; do [ -f "$APPDIR/usr/bin/$lib" ] || { echo "ERROR: $lib is missing from the package" >&2; BAD=1; }; done
+for lib in libtfportable.so libtfvst3.so libonnxruntime.so Models/drums-separator.onnx.br Models/drums-onsets.onnx; do [ -f "$APPDIR/usr/bin/$lib" ] || { echo "ERROR: $lib is missing from the package" >&2; BAD=1; }; done
 if [ -n "$WINE_ROOT" ]; then
   [ -x "$APPDIR/usr/bin/wine/bin/wine" ] || { echo "ERROR: wine/bin/wine is missing or not executable in the package" >&2; BAD=1; }
   [ -x "$APPDIR/usr/bin/wine/bin/wineserver" ] || { echo "ERROR: wine/bin/wineserver is missing or not executable in the package" >&2; BAD=1; }
@@ -420,6 +424,16 @@ if [ -n "$private_hits" ]; then
   exit 1
 fi
 echo "$GLIBC_MAX" > "$OUT/MIN_GLIBC.txt"
+
+# 5b. The packaged program itself: a song is read, the drum models run on the shipped ONNX Runtime, and with the shipped ffmpeg compressed audio opens and a video is written.
+SELFTESTS="TestSyntheticGuitarProFixture,TestDrumSeparatorLoads,TestNetworksLoad"
+[ -f "$APPDIR/usr/bin/ffmpeg" ] && SELFTESTS="$SELFTESTS,TestCompressedAudioReads,TestVideoFileWrites"
+SCREEN=(); if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null 2>&1; then SCREEN=(xvfb-run -a); fi
+if ! "${SCREEN[@]}" "$APPDIR/usr/bin/TabForge" --selftest "$OUT/selftest.log" --areas guitarpro,engine --only "$SELFTESTS"; then
+  cat "$OUT/selftest.log" >&2 || true
+  echo "ERROR: the packaged program failed its self-test" >&2; exit 1
+fi
+grep -E 'PASS|SKIP|self-test:' "$OUT/selftest.log"
 
 # 4. The packages. Fast compression on every core: release time matters more than a slightly smaller download.
 GZIP_TOOL="$(command -v pigz || command -v gzip)"
