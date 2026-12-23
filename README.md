@@ -75,7 +75,7 @@ For Apple Silicon Macs (M1 or newer) on macOS 14 or later: the disk image ([`Tab
 - **MIDI processing before every plug-in:** arpeggiator, step sequencer, humaniser, drum trigger and more, with articulation maps for sample libraries.
 - **Yours to arrange:** remappable shortcuts with a command palette, dockable panes, and songs as tabs that move between windows.
 - **Plug-in safety:** plug-ins outside Program Files load only once approved, and all run outside the editor; one that crashes is switched off.
-- **Three systems, one program:** Windows is the supported platform; the experimental Linux and macOS packages have the same features and bring what they need. The Linux packages include Wine, so Windows plug-ins can load there too.
+- **Three systems, one program:** Windows is the supported platform; the experimental Linux and macOS packages have the same features, apart from a few [plug-in differences](#plug-ins), and bring what they need. The Linux packages include Wine, so Windows plug-ins can load there too.
 
 ## Writing tab and notation
 

@@ -10,7 +10,8 @@ The command pushes `main` and the `v<version>` tag to the public repository. The
 ## What is checked
 
 - The basic self-test (about 5 seconds) runs on the exact Windows folder that gets packaged.
-- The macOS packager runs a headless Guitar Pro import and export smoke test from the app bundle before creating the ZIP and DMG.
+- The Linux and macOS packagers run the packaged program before they create the downloads: a Guitar Pro import and export, the drum engine, compressed audio files and a video. A failure stops the package.
+- After a change to plug-in hosting, run the `mac-plugins` workflow by hand: it opens real plug-ins on a Mac and keeps screenshots.
 - Packaging refuses to continue if native helper hashes, licence files or the demo song are wrong or missing.
 - `tools\SHIP.cmd` refuses to push if you are not on `main`, there are uncommitted changes, the notes are missing, the tag already exists, the version is lower than an existing tag or private files are tracked. The update check compares each part of a version as a whole number (0.8.75 is higher than 0.8.8), so a lower number would never be offered to anyone on the higher one.
 
