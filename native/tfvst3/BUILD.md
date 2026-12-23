@@ -139,6 +139,6 @@ The checked-in DLL has no Authenticode signature.
 `posix/CMakeLists.txt` builds `libtfvst3.so` (Linux) or `libtfvst3.dylib` (macOS) from the same `tfvst3.cpp` and `tfvst3.h`, unchanged, and the same
 pinned SDK commit. `posix/compat/windows.h` stands in for `<windows.h>`; `posix/module_linux.cpp` (dlopen, `ModuleEntry` / `ModuleExit`) and
 `posix/module_mac.mm` (CFBundle, `bundleEntry` / `bundleExit`) load the `.vst3` bundle; `posix/tfvst3_posix.cpp` exports `tfv3_list_classes` and
-`tfv3_create` with the plug-in path as UTF-16, as the C# side passes it. Editors are not hosted on these systems yet. Build with
-`cmake -S Source/native/tfvst3/posix -B build/tfvst3 && cmake --build build/tfvst3` (the `native-ci` workflow does this on Ubuntu and macOS).
-These files have not been compiled on the machine they were written on (Windows); the workflow is their first build.
+`tfv3_create` with the plug-in path as UTF-16, as the C# side passes it. Views attach to an X11 window id
+on Linux and to an NSView on macOS. Build with
+`cmake -S Source/native/tfvst3/posix -B build/tfvst3 && cmake --build build/tfvst3`; the Linux and macOS packaging jobs do this for every release.

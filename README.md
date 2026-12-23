@@ -1,10 +1,10 @@
 # TabForge 0.9.17
 
-**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, transcribes drum recordings, imports MIDI files and printed music (tab and notation PDFs, scans, photos and pictures), and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
+**A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, turns songs and drum recordings into drum tab, imports MIDI files and printed music (tab and notation PDFs, scans, photos and pictures), and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, seven built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
 
 [![TabForge with a drum plug-in](docs/media/screenshots/github-main.jpg)](docs/media/screenshots/github-main.jpg)
 
-**🥁 New in 0.9.17** · [Drums to tab](#drums-to-tab) now works on real recordings: a new neural network of TabForge’s own scores **98.9% F1** for hits on 12 metal recordings, up from 84.7%, and **90.6% F1** on 23 real drum recordings, up from 69.1%. Also new: plug-in folders are searched by themselves, songs with many clips, the piano roll and MIDI quantize respond much faster, and song files can no longer reach network folders through the IR Loader. [Full release notes](https://github.com/cobhc95/TabForge/releases/tag/v0.9.17)
+**🥁 New in 0.9.17** · [Audio to drum tab](#audio-to-drum-tab) (earlier *Drums to tab*) now works on real recordings: a new neural network of TabForge’s own scores **98.9% F1** for hits on 12 metal recordings, up from 84.7%, and **90.6% F1** on 23 real drum recordings, up from 69.1%. **Linux and macOS catch up with Windows**: the same drum engine and song separation, FLAC, M4A and WMA files, Record video, and VST3 plug-ins with their own windows on a Mac. Also new: plug-in folders are searched by themselves, the piano roll opens in **4 ms** instead of 202, and song files can no longer reach network folders through the IR Loader. [Full release notes](https://github.com/cobhc95/TabForge/releases/tag/v0.9.17)
 
 ## Download
 
@@ -20,7 +20,7 @@ Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify 
 
 ### Linux packages (experimental)
 
-The main Linux download is the AppImage ([`TabForge-0.9.17-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.17-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video export and a General MIDI SoundFont, so sound works on first run.
+The main Linux download is the AppImage ([`TabForge-0.9.17-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.17-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video and compressed audio files, the drum transcription models and a General MIDI SoundFont, so everything works on first run.
 
 ```bash
 chmod +x TabForge-*-linux-x86_64.AppImage
@@ -33,7 +33,7 @@ chmod +x TabForge-*-linux-x86_64.AppImage
 
 ### macOS packages (experimental)
 
-For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`TabForge-0.9.17-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.17-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries and a General MIDI SoundFont.
+For Apple Silicon Macs (M1 or newer) on macOS 14 or later: the disk image ([`TabForge-0.9.17-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.17-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries, FFmpeg, the drum transcription models and a General MIDI SoundFont.
 
 **First launch.** TabForge has no Apple Developer ID signature or notarization, so macOS may block it the first time or say *"TabForge is damaged and can't be opened"*. To open it:
 
@@ -48,7 +48,7 @@ For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`Tab
 - **If the `.dmg` itself won't open:** use the `.zip` instead, or run `xattr -cr ~/Downloads/TabForge-*-osx-arm64.dmg` first.
 - You need to do this once per version: an update downloaded later asks again.
 - **On a Mac:** Cmd takes the place of Ctrl in every shortcut (Cmd+S saves) and menus show ⌘. Songs open from Finder or by dropping them on the Dock icon, and Preferences is ⌘, in the TabForge menu.
-- **How far it has been tested:** each release is built and checked by opening and saving a Guitar Pro file on automated Apple Silicon machines. It has not been tested by hand on a real Mac, VST3 plug-ins cannot load there yet, other plug-in support is not confirmed and Intel Macs are not supported. Please report what you find.
+- **How far it has been tested:** each release is built and checked on automated Apple Silicon machines, where it opens and saves a Guitar Pro file, runs the drum engine, reads FLAC, M4A and WMA files and writes a video. VST3 and CLAP plug-ins have been loaded, played and shown there too. It has not been tested by hand on a real Mac, and Intel Macs are not supported. Please report what you find.
 
 ### See it in action
 
@@ -68,13 +68,14 @@ For Apple Silicon Macs (M1 or newer) on macOS 13 or later: the disk image ([`Tab
 - **A real-looking fretboard:** layered wood, true fret spacing, drawn wound strings, material inlays, full and partial capos, scale highlights and a left-handed mode.
 - **Band view and Keyboard mode:** every track on its own instrument following playback, or falling notes with play-along scoring and *Wait for me*.
 - **Live input:** one button plays a guitar or MIDI keyboard through an FX chain, with no track and no recording.
+- **Audio to drum tab:** drop in a full song or a drum recording and get an editable drum track, with the drums separated, the hits found and the tempo and bar lines worked out on your own computer.
 - **Import from paper:** tab and notation PDFs, scans, photos and pictures become songs you can edit and play, with the unsure bars flagged.
 - **Video from the score:** export a self-playing MP4, or record the score with the sound you hear.
-- **Effects included, plug-ins welcome:** six built-in effects, plus VST2, VST3 and CLAP. 32-bit VST2 and VST3 plug-ins work too, through a helper process.
+- **Effects included, plug-ins welcome:** seven built-in effects, plus VST2, VST3 and CLAP. 32-bit VST2 and VST3 plug-ins work too, through a helper process.
 - **MIDI processing before every plug-in:** arpeggiator, step sequencer, humaniser, drum trigger and more, with articulation maps for sample libraries.
 - **Yours to arrange:** remappable shortcuts with a command palette, dockable panes, and songs as tabs that move between windows.
 - **Plug-in safety:** plug-ins outside Program Files load only once approved, and all run outside the editor; one that crashes is switched off.
-- **Windows first, Linux and macOS coming:** experimental Linux packages include Wine, so Windows plug-ins can load there too. Experimental macOS packages run on Apple Silicon.
+- **Three systems, one program:** Windows is the supported platform; the experimental Linux and macOS packages have the same features and bring what they need. The Linux packages include Wine, so Windows plug-ins can load there too.
 
 ## Writing tab and notation
 
@@ -101,6 +102,7 @@ Type frets with the keyboard; standard notation and tab update together. Click a
 - **30+ techniques**: bends, slides, hammer-ons, harmonics, palm mute, vibrato, tapping, slap and more.
 - **Free rhythm entry**: a note can run past the end of the bar and the bar turns red instead of refusing (a strict mode exists). **Check bars (F4)** lists every bar that does not add up.
 - **Edits during playback** are heard from the next bar.
+- **Notation-to-tab spacing** is yours to set, from 10 to 140% (Settings > Score & Notation > *Spacing and size*).
 - **Tools menu**: Transpose, Chord finder, Song stats, Scale finder and the Tuner.
 - **Tuning label**: the tuning's name ("D standard", "Drop C") with a chip when the whole tuning is shifted ("1 step down"), and the strings low to high.
 - **Screen-reader support**: the tab editor announces track, bar, beat, string, fret and note name as the cursor moves.
@@ -108,7 +110,7 @@ Type frets with the keyboard; standard notation and tab update together. Click a
 <details><summary>More details</summary>
 
 - **Techniques**: bends with curves, slides, hammer-ons/pull-offs, palm mute, let ring, vibrato and wide vibrato, natural/artificial/pinch/tapped harmonics, dead and ghost notes, tremolo picking, trills, fades, accents, staccato, tenuto, grace notes, arpeggio/brush strokes, tapping, slap and pop.
-- **Edits during playback** are heard from the next bar. Bars you edit stay complete (*Fill incomplete bars with rests*, on by default); typing on a rest writes your remembered duration; the cursor stays on the note just written (*Move to the next note after writing*, off by default, moves it on).
+- **While editing**, bars stay complete (*Fill incomplete bars with rests*, on by default); typing on a rest writes your remembered duration; the cursor stays on the note just written (*Move to the next note after writing*, off by default, moves it on).
 - **Tidy bars:** with "Add rests automatically to fill bars" on, changing a note's length moves the notes after it along, and the rests at the end of the bar take up the change.
 - **Delete in the score:** a bar left without notes becomes one whole-bar rest.
 - **32nd and 64th notes** typed back to back beam together, and a bar holds 32 or 64 of them.
@@ -127,7 +129,7 @@ A fretboard, keyboard or drum map matches each track, lights up as the song play
 
 [![The default Rosewood fretboard](docs/media/screenshots/0.9.0/fretboard.png)](docs/media/screenshots/0.9.0/fretboard.png)
 
-Strings in the track's own tuning. The sounding note glows, the next notes are outlined and a line shows where the hand moves. The neck is drawn to real proportions, with true fret spacing, layered wood, shaded binding, material inlays and drawn wound strings that stay sharp at any size.
+Strings in the track's own tuning. The sounding note glows and the next notes are outlined. The neck is drawn to real proportions, with true fret spacing, layered wood, shaded binding, material inlays and drawn wound strings that stay sharp at any size.
 
 <table>
 <tr>
@@ -144,7 +146,7 @@ Strings in the track's own tuning. The sounding note glows, the next notes are o
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="docs/media/screenshots/0.9.0/fretboard-settings-look.png"><img src="docs/media/screenshots/0.9.0/fretboard-settings-look.png" alt="Fretboard settings, Look page" width="400"></a><br><b>Build your own look</b><br>Five presets, or mix any of nine woods, ten bindings, five inlay shapes and ten inlay materials. Open it with <b>Modify</b> under the Scales button, or right-click &gt; <i>Fretboard settings</i>.</td>
-<td width="50%" valign="top"><a href="docs/media/screenshots/0.9.0/fretboard-settings-notes.png"><img src="docs/media/screenshots/0.9.0/fretboard-settings-notes.png" alt="Fretboard settings, Notes and markers page" width="400"></a><br><b>Notes and markers</b><br>Look-ahead notes, a faint trail of previous notes, fret numbers or note names, and the brightness and size of the markers.</td>
+<td width="50%" valign="top"><a href="docs/media/screenshots/0.9.0/fretboard-settings-notes.png"><img src="docs/media/screenshots/0.9.0/fretboard-settings-notes.png" alt="Fretboard settings, Notes and markers page" width="400"></a><br><b>Notes and markers</b><br>Upcoming notes, a faint trail of previous notes, fret numbers or note names, and the brightness and size of the markers. The line to the next note is off until you turn it on.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="docs/media/screenshots/0.9.0/partial-capo.png"><img src="docs/media/screenshots/0.9.0/partial-capo.png" alt="Track properties with a partial capo on strings 2 to 4" width="400"></a><br><b>Capos and tuning</b><br>A full capo plus up to four partial capos, added and dragged on the fretboard or in Track properties (F6). Notes, playback and score labels follow. Tune 3 to 10 strings, with All -1 and All +1 and your own saved tunings.</td>
@@ -156,6 +158,7 @@ Strings in the track's own tuning. The sounding note glows, the next notes are o
 - **Board:** brightness for the neck and notes on their own, 12 or 24 frets, Compact, Natural or Wide string spacing, and a Black, Bronze or Steel capo. A tall pane centres the board and a narrow one scales the drawing instead of squeezing the frets.
 - **Scale highlight:** emphasise the root, dim the notes outside the scale, or show it only on the frets in view.
 - **Scale finder:** the **Scales** button, right-click > *Find scale…* or Tools > Scale finder. It offers detected scales, scale families, a searchable list of every scale in all 12 keys, and a pick that sticks to the section and track.
+- **Glow and written notes:** set how strongly the playing note glows (50% by default) under *Fretboard settings > Strings and capo*. When playback is stopped, the notes at the cursor show as hollow rings.
 - **Techniques on the board:** the dot follows a slide to the fret it lands on, slide targets show in Next and Upcoming, whammy, feedback harmonic, pick slide and slide in/out have their own labels, and dead notes show as X.
 
 - **Fretboard Legend** puts Scales and Modify side by side with an **Animate techniques** switch just below. When the score pane is short, the combined notation and tab view centres the tablature. Scroll up for notation.
@@ -164,9 +167,13 @@ Strings in the track's own tuning. The sounding note glows, the next notes are o
 
 ### Keyboard, drums and instruments
 
+[![The 3D piano keyboard with the shared Legend](docs/media/screenshots/0.9.16/piano-keyboard.png)](docs/media/screenshots/0.9.16/piano-keyboard.png)
+
+The piano has raised black keys, shaded side walls and keys that travel down as they sound. It shares its Legend and note colours with the fretboard, and **Follow upcoming notes** outlines the keys to play next.
+
 <table>
 <tr>
-<td width="33%" valign="top"><a href="docs/media/screenshots/0.9.0/instrument-keyboard.png"><img src="docs/media/screenshots/0.9.0/instrument-keyboard.png" alt="Keyboard view" width="215"></a><br><b>Keyboard</b><br>An 88-key keyboard, or 76, 61, 49, 37 or 25 keys, for keyboard tracks.</td>
+<td width="33%" valign="top"><a href="docs/media/screenshots/0.9.0/instrument-keyboard.png"><img src="docs/media/screenshots/0.9.0/instrument-keyboard.png" alt="Keyboard view" width="215"></a><br><b>Keyboard</b><br>An 88-key keyboard, or 76, 61, 49, 37 or 25 keys, for keyboard tracks. Keys move as they play; click one to hear and write its note.</td>
 <td width="33%" valign="top"><a href="docs/media/screenshots/0.9.0/instrument-drums.png"><img src="docs/media/screenshots/0.9.0/instrument-drums.png" alt="Drum view" width="215"></a><br><b>Drum map</b><br>A percussion map for drum tracks; the pieces light up as they are hit.</td>
 <td width="33%" valign="top"><a href="docs/media/screenshots/instrument-picker.png"><img src="docs/media/screenshots/instrument-picker.png" alt="Instrument picker" height="150"></a><br><b>Instrument picker</b><br>The full General MIDI set with pictures, categories and search.</td>
 </tr>
@@ -356,7 +363,7 @@ Compact mode gives the score the room. It hides the track rows and the menu row,
 
 ## Sound
 
-Every track has level, pan, mute, solo, a level meter and an FX chain, with six built-in effects, your own plug-ins and MIDI processing in front of every plug-in. For plug-in formats and Linux, see [Plug-ins](#plug-ins).
+Every track has level, pan, mute, solo, a level meter and an FX chain, with seven built-in effects, your own plug-ins and MIDI processing in front of every plug-in. For plug-in formats and Linux, see [Plug-ins](#plug-ins).
 
 <table>
 <tr>
@@ -372,7 +379,7 @@ Every track has level, pan, mute, solo, a level meter and an FX chain, with six 
 <tr>
 <td width="33%" valign="top"><a href="docs/media/screenshots/0.9.0/plugin-wiring.png"><img src="docs/media/screenshots/0.9.0/plugin-wiring.png" alt="Audio and MIDI pin routing" height="150"></a><br><b>Wiring</b><br>Audio channels, MIDI source and channel filter, sidechain, and MIDI forwarding to another track.</td>
 <td width="33%" valign="top"><a href="docs/media/screenshots/fx-allow-again.png"><img src="docs/media/screenshots/fx-allow-again.png" alt="Allow again" width="215"></a><br><b>Plug-in approval</b><br>Plug-ins under Program Files load without asking by default; others need your approval. A plug-in that crashes or freezes is named and switched off until you allow it again.</td>
-<td width="33%" valign="top"><a href="docs/media/screenshots/prefs-audio.png"><img src="docs/media/screenshots/prefs-audio.png" alt="Preferences, audio" height="150"></a><br><b>Audio output</b><br>On Windows: WASAPI (shared or exclusive), ASIO or DirectSound. On Linux: ALSA, PulseAudio, PipeWire or JACK. With device, sample rate and buffer size.</td>
+<td width="33%" valign="top"><a href="docs/media/screenshots/prefs-audio.png"><img src="docs/media/screenshots/prefs-audio.png" alt="Preferences, audio" height="150"></a><br><b>Audio output</b><br>On Windows: WASAPI (shared or exclusive), ASIO or DirectSound. On Linux: ALSA, PulseAudio, PipeWire or JACK. On a Mac: Core Audio. With device, sample rate and buffer size.</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="docs/media/screenshots/0.9.0/midi-processing-overview.png"><img src="docs/media/screenshots/0.9.0/midi-processing-overview.png" alt="MIDI processing chain" width="215"></a><br><b>MIDI processing</b><br>Processors run top to bottom before the plug-in, on the song, live keys and tracks routed to it.</td>
@@ -385,7 +392,7 @@ Every track has level, pan, mute, solo, a level meter and an FX chain, with six 
 </tr>
 </table>
 
-- **Built-in effects:** IR Loader (cabinet, room or speaker correction, with no added latency), EQ, Compressor, Limiter, Delay and Noise Gate. They are listed first in the Add plug-in window and work on tracks, group buses, the master and Monitor FX, on Windows and Linux.
+- **Built-in effects:** IR Loader (cabinet, room or speaker correction, with no added latency), EQ, Compressor, Limiter, Reverb, Delay and Noise Gate. They are listed first in the Add plug-in window and work on tracks, group buses, the master and Monitor FX, on every system.
 - **Master FX and Monitor FX:** the Master row has an FX chain, pan and volume over the whole mix. The headphones button in the title bar runs a Monitor FX chain, kept for every song, that is heard live only and is never rendered or exported. It lights only when a plug-in really plays on the current device.
 - **Active on:** set a plug-in or container to play only for a chosen driver type and output device.
 - **Fallback sound:** with effects but no VST instrument, the track's General MIDI sound plays through the effects; if a VST instrument stops, the track falls back to it.
@@ -401,7 +408,7 @@ Every track has level, pan, mute, solo, a level meter and an FX chain, with six 
 <details><summary>More details: plug-ins, mixer and the MIDI processors</summary>
 
 - With effects but no VST instrument, the track's own General MIDI sound plays through the effects (rendered from Windows' own sound bank); a *MIDI sound* switch turns it off.
-- **Audio output** device, sample rate and buffer size are in **Settings > Audio & Plug-ins**. Plug-in folders are added by browsing (no automatic scan unless you turn it on). Changing the audio device or its settings fades the sound out and back in, so speakers do not pop (Protect speakers from pops when audio settings change, on by default).
+- **Audio output** device, sample rate and buffer size are in **Settings > Audio & Plug-ins**. The usual plug-in folders are searched by themselves; add others by browsing. Changing the audio device or its settings fades the sound out and back in, so speakers do not pop (Protect speakers from pops when audio settings change, on by default).
 - **Wiring** selects audio input channels, the MIDI source/channel filter, sidechain input (VST2 with four or more inputs) and MIDI output forwarding to another track.
 - **Serial MIDI chain:** MIDI flows through the plug-in list in order; instruments add their audio, effects process everything before them.
 - **Per-plug-in MIDI processors** run right before their plug-in: note mapping, transposition, velocity, humanisation, delay, CC tools, scale/chord tools, arpeggiator, randomizers, LFOs, step sequencer, audio-to-MIDI drum trigger and loopers. Each has an "Applies to" note filter; whole-list presets (with built-ins) and a search that indexes every parameter; all saved with the song.
@@ -425,20 +432,20 @@ Every track has level, pan, mute, solo, a level meter and an FX chain, with six 
 
 ## Plug-ins
 
-Add instruments and effects from the Add plug-in window. Plug-in folders are added by browsing, and there is no automatic scan unless you turn it on.
+Add instruments and effects from the Add plug-in window. The usual VST folders are searched by themselves (*Also scan the standard VST folders*), and a folder you add is searched the next time the window opens. The list is remembered; **Rescan** looks again.
 
-| Plug-in | On Windows | On Linux (experimental) |
-|---|---|---|
-| Built-in effects | Included | Included |
-| VST3, 64-bit | Loads natively | Linux builds load natively; Windows builds through Wine |
-| VST3, 32-bit | Through a helper, shown as *32-bit (bridged)* | Windows builds through Wine |
-| VST2, 64-bit | Loads natively | Windows builds through Wine, shown as *64-bit (bridged)* |
-| VST2, 32-bit | Through a helper, shown as *32-bit (bridged)* | Windows builds through Wine |
-| CLAP (opt-in) | Loads natively | Loads natively, not yet confirmed |
+| Plug-in | On Windows | On Linux (experimental) | On macOS (experimental) |
+|---|---|---|---|
+| Built-in effects | Included | Included | Included |
+| VST3, 64-bit | Loads natively | Linux builds load natively; Windows builds through Wine | Apple Silicon and universal builds load natively |
+| VST3, 32-bit | Through a helper, shown as *32-bit (bridged)* | Windows builds through Wine | Not possible on macOS |
+| VST2, 64-bit | Loads natively | Windows builds through Wine, shown as *64-bit (bridged)* | Not supported |
+| VST2, 32-bit | Through a helper, shown as *32-bit (bridged)* | Windows builds through Wine | Not possible on macOS |
+| CLAP (opt-in) | Loads natively | Loads natively, not yet confirmed | Loads natively |
 
 Turn CLAP on with *Also list CLAP plug-ins (new)* in Settings > Audio & Plug-ins.
 
-On macOS (experimental) the built-in effects are included; VST3 plug-ins cannot load there yet, and other third-party plug-ins have not been confirmed.
+On Linux and macOS a plug-in's own editor opens in a separate window; on Windows it can also sit inside the FX window. macOS has no Wine in the package, so Windows plug-ins do not load there.
 
 - **32-bit plug-ins:** they load through a small helper process beside `TabForge.exe`, with audio, MIDI input, parameters, state and their own editor. If one crashes, TabForge writes a short report and switches it off. The rest of your session carries on.
 - **Crash protection:** plug-ins run in an audio engine process that starts only when a track uses them. *Run each plug-in separately* in Settings isolates each one, at a little more CPU and memory. The exception is a faulty native 64-bit VST2 plug-in, which can still end the audio engine.
@@ -457,16 +464,15 @@ This is experimental. The audio route has been measured on automated test machin
 - A bridged plug-in's own preset menu has ended its helper, for a cause not yet known. Reload the plug-in if that happens.
 - A plug-in that needs a copy-protection driver may refuse to load. TabForge says why rather than failing silently, and does the same for a missing Wine or a broken Wine setup.
 
-
 ## Import and export
 
-### Drums to tab
+### Audio to drum tab
 
-**File → Import → Drums to tab** turns a drum recording into an editable track. On Windows you can also drop in a full song and let the bundled HT-Demucs model isolate the drums. Preview two bars, listen, then add a track or replace bars in an existing drum part. Keep the song’s tempo or import the detected tempo and time signatures.
+**File → Import → Audio to drum tab** (Ctrl+Alt+K) turns audio into an editable drum track. It works with full songs and with drum-only recordings: for a song, the bundled HT-Demucs model first separates the drums from the mix. Drop in a WAV, MP3, FLAC, OGG, AIFF, M4A or WMA file, preview two bars, listen, then add a track or replace bars in an existing drum part. Keep the song’s tempo or import the detected tempo and time signatures.
 
-TabForge’s own drum transcription networks find the hits, follow tempo changes, locate beats and bar lines, and choose written note lengths. Analysis runs locally. The hit finder for real recordings is a new network on Windows; Linux and macOS use the earlier ones. The **Classic** option uses hand-tuned rules.
+TabForge’s own drum transcription networks find the hits, follow tempo changes, locate beats and bar lines, and choose written note lengths. Every piece is written as its number in the tab, the kick included. Everything runs on your own computer, the same on Windows, Linux and macOS. Separating a full song takes roughly a quarter of its playing time and up to 3 GB of memory. The **Classic** option uses hand-tuned rules.
 
-| What we measured (Windows) | F1 |
+| What we measured | F1 |
 | --- | ---: |
 | 12 metal recordings, single hits within 50 ms | **98.9%** |
 | 23 real drum recordings, single hits within 30 ms | **90.6%** |
@@ -477,7 +483,7 @@ TabForge’s own drum transcription networks find the hits, follow tempo changes
 
 None of this music was used to train the networks, and the 175 General MIDI renders were kept aside for one final test. F1 balances missed hits against extra ones. A hit counts when its drum family (kick, snare, toms, cymbals) is right in the real recordings, and its exact drum in the General MIDI renders. In those renders the tempo was within 1% of the reference for 75.6% of the playing time, or 94.1% allowing half or double time.
 
-Kick and snare are the most reliable. Toms, crash against ride, and drums separated from a full mix need the closest check. Listen for extra or missing hits and check the first downbeat, fills and tempo changes before editing. A missed bar line can put correctly detected hits in the wrong place. Linux and macOS use the earlier networks, which suit General MIDI recordings better than real ones.
+Kick and snare are the most reliable. Toms, crash against ride, and drums separated from a full mix need the closest check. Listen for extra or missing hits and check the first downbeat, fills and tempo changes before editing. A missed bar line can put correctly detected hits in the wrong place.
 
 **98% fewer incomplete bars.** The drum writer now puts rests before, between and after hits, including triplets. Across 14,818 bars, red warnings fell from 3,308 to 67. All 190,559 written hits kept their positions, velocities and note lengths. Playback note-on events matched exactly. Gaps too short to write safely still show a warning. Existing scores and the editor’s timing checks are unchanged.
 
@@ -507,7 +513,8 @@ Kick and snare are the most reliable. Toms, crash against ride, and drums separa
 
 - **PDF and picture import:** File > Import > PDF or picture… reads tab and notation from Guitar Pro tab PDFs (frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes), typeset PDFs from other programs, PDFs made of page pictures, and PNG, JPEG, GIF and SVG pictures (frets or pitches, rhythm, tuning, capo, tempo, time signatures). Notation-only sheets are fingered for you and drum tabs become drum tracks.
 - **Scans, photos and handwriting:** pages are cleaned and straightened before reading; curved handwritten staves and old letter tablature are read too.
-- **Picture import is experimental.** Low-resolution images and two-handed piano scores can give substantially wrong notes and rhythms. Use a clear, full-size original and check both hands against the source. Work is underway to improve recognition and playback.
+- **How well it reads:** of 61 public sample sheets of every kind, 59 import (the other two have no music on them). About **78%** of the notes come out right, and about **67%** are right and in time. Clean tab PDFs read much better than photos and piano scores.
+- **Picture import is experimental.** Low-resolution images and two-handed piano scores can give substantially wrong notes and rhythms. Use a clear, full-size original and check both hands against the source. A small neural network tells noteheads from other marks in sheet music and small pictures.
 - **Import PDF window:** choose several files at once; each track found gets a name, a sound and a place (a new track or replacing one), in a new song or the open one. A progress window shows each file as it is read, with Cancel.
 - **Song inside a PDF:** a PDF exported with *Include the song* brings back that song's notes, tracks, names and sounds; you can read the printed pages instead.
 - **MIDI import:** File > Open or File > Import > MIDI… asks whether to make tab and notation tracks or MIDI tracks. Tab tracks get playable fingerings over the whole phrase and a detected tuning (drop tunings, 7 and 8 strings, 5-string bass) by default, or the lowest fret and standard tuning.
@@ -515,7 +522,7 @@ Kick and snare are the most reliable. Toms, crash against ride, and drums separa
 - **PDF** gives engraved notation and tab on white pages. The Export PDF window picks the current track, a band score of several tracks or each track as its own part, one file or one file per track, and the page size. **Print** and **Print preview** are in the File menu.
 - **MIDI export:** File > Export > MIDI picks the tracks and range, plays the song through each track's MIDI processors, and can apply articulation maps.
 - **Video layouts**: one track with its fretboard, keyboard or drums; score only; Band view; or score and Band view. Choose the range (whole song, selection, bars or a section), the tracks, and dark or light.
-- **Recording** covers the score, Band view, the whole window, or score with instrument. A red REC time shows in the status bar; stopping saves the file in Videos\TabForge.
+- **Recording** covers the score, Band view, the whole window, or score with instrument. A red REC time shows in the status bar; stopping saves the file in the TabForge folder of your Videos (Movies on a Mac). It works on Windows, Linux and macOS.
 - Score-only export is about twice as fast, and the progress bar shows the phase and time left.
 
 <details><summary>More details</summary>
@@ -524,7 +531,7 @@ Drum parts import from every format, including `.gpx` extended articulations and
 
 A `.gp` saved by TabForge follows the `.gp` file format **and** carries the complete TabForge project inside it (an extra entry other readers can ignore), so reopening it in TabForge loses nothing: drum map, section sizes, score styles, mix points. Saved `.gp` files carry correct zip checksums and keep the album, copyright, tab author, music, words and instructions fields.
 
-**File > Render…** exports the master mix, track stems or both, for the full song, a selection or a custom range, with tail length, file-name wildcards and WAV 16/24/32-bit float; MP3 bit rates are offered when Windows has an encoder. Rendering shows progress and can be cancelled. PDF export gives engraved notation and tab in the page size you choose.
+**File > Render…** exports the master mix, track stems or both, for the full song, a selection or a custom range, with tail length, file-name wildcards and WAV 16/24/32-bit float; MP3 has bit rates from 128 to 320 kbps. Rendering shows progress and can be cancelled. PDF export gives engraved notation and tab in the page size you choose.
 
 </details>
 
@@ -533,7 +540,7 @@ A `.gp` saved by TabForge follows the `.gp` file format **and** carries the comp
 <table>
 <tr>
 <td width="33%" valign="top"><a href="docs/media/screenshots/0.9.0/main-window.jpg"><img src="docs/media/screenshots/0.9.0/main-window.jpg" alt="Main window" width="215"></a><br><b>Dockable panes</b><br>Drag any pane by its tab to dock, tab, split or float it. Layouts are remembered; Compose, Practice and Mix are on Ctrl+1/2/3.</td>
-<td width="33%" valign="top"><a href="docs/media/screenshots/0.9.0/main-window-light.jpg"><img src="docs/media/screenshots/0.9.0/main-window-light.jpg" alt="Light theme" width="215"></a><br><b>Themes</b><br>Dark, Light and System, with every colour adjustable. One click sets interface, accent, icons and score page together.</td>
+<td width="33%" valign="top"><a href="docs/media/screenshots/0.9.0/main-window-light.jpg"><img src="docs/media/screenshots/0.9.0/main-window-light.jpg" alt="Light theme" width="215"></a><br><b>Themes</b><br>Dark, Light and System, with every colour adjustable. One click sets interface, accent, icons and score page together, and every colour picker has an opacity slider.</td>
 <td width="33%" valign="top"><a href="docs/media/screenshots/command-palette.png"><img src="docs/media/screenshots/command-palette.png" alt="Command palette" height="150"></a><br><b>Command palette</b><br>Ctrl+Shift+A searches every command by name, shows its key and runs it with Enter.</td>
 </tr>
 <tr>
@@ -550,6 +557,8 @@ A `.gp` saved by TabForge follows the `.gp` file format **and** carries the comp
 - **Document tabs in the title bar**: several songs open at once and several tabs can play at the same time; drag a tab to reorder, out to a new window, or onto another TabForge window.
 - **Top bar icons** are grouped by kind and can be dragged into another order.
 - **Message boxes** follow the light or dark theme.
+- **Import and export shortcuts** can be changed like any other: Ctrl+Alt+I for a PDF or picture, Ctrl+Alt+K for audio to drum tab, Ctrl+Alt+M for MIDI, and Ctrl+Alt+R, Ctrl+Alt+Shift+V and Ctrl+Alt+Shift+P to export audio, video and PDF.
+- **Playback colours:** the bar, beat and note highlights can each have a colour, or all follow one with *Follow playback highlight*.
 - Settings import and export as one file; **Reset all** and **Import** cover every section, and a second TabForge window follows settings changed in the first.
 
 **Preferences pages** (F12)
@@ -600,9 +609,9 @@ An **Insert** menu gathers everything you can add, Effects are grouped into subm
 - **Drag any panel by its tab**; the landing place is highlighted in blue. Drop on the middle of a panel to add a tab there, near an edge to split, or outside the window to float it (drag back to re-dock). Resize splits by dragging; hide panels from the View menu; **Reset all panels to original positions** (View menu) restores everything.
 - **Themes**: one click sets interface, accent, icons, transport buttons and score page together (the light theme is a soft grey). Score paper, notation, staff lines, playback colours and fonts can still be changed (Settings > Appearance & colours).
 - A "Classic" shortcut preset is included; every command shows its shortcut, and every shortcut can be changed.
-- **Themes**: dark, light and system presets or fully custom colours; interface scale applies live; score fonts per text area.
+- **Interface scale** applies live, and each kind of score text has its own font.
 - **Help > About** shows the version, the independent-project notice and a **Licences** button.
-- **Windows integration**: turn "Open .gp and .tforge files with TabForge" is on by default for your Windows account; turn it off in Settings > General.
+- **System integration**: *Open .gp, .tg and .tforge files with TabForge* is on by default for your account on Windows and Linux; turn it off in Settings > General. On a Mac, Finder offers TabForge for these files by itself.
 - Shift+F10 or the Menu key opens the right-click menu in the score, timeline and fretboard.
 
 </details>
@@ -630,9 +639,10 @@ An **Insert** menu gathers everything you can add, Effects are grouped into subm
 - **Audio stays with the song:** *Copy audio with this song* copies outside audio into one song folder (or a Media folder beside it); *Find missing audio* relinks missing clips from a folder you choose.
 - **Safe saving:** files are written to a temporary file and swapped in atomically; a `.gp` plus `.tfaudio` pair is restored to its last complete state if a save is interrupted.
 - **Untrusted input:** every file, clipboard paste and settings file is size-checked and validated before use.
+- **No reaching out through a song:** an impulse response on a network folder loads only after you choose it yourself in the IR Loader, so a song, preset or FX chain cannot make TabForge contact another computer.
 - **Plug-ins** outside Program Files load only after you scan or approve them, and only while the file is the one you approved. Plug-ins installed under Program Files load without asking by default (Preferences > Audio & plug-ins: "Load installed plug-ins without asking").
 - **No telemetry, no auto-updates, no analytics.** The update check is the only network access TabForge starts on its own: one anonymous HTTPS GET, at most once a day, to `https://api.github.com/repos/cobhc95/TabForge/releases?per_page=10`. Switch it off in **Settings > General > Updates**; Help > *Check for updates…* checks now. The optional *Download SoundFont…* button fetches one file only when you click it.
-- **Windows integration** ("Open .gp and .tforge files with TabForge") applies to your account only and can be turned off in Settings > General, which removes its entries.
+- **System integration** ("Open .gp, .tg and .tforge files with TabForge") applies to your account only and can be turned off in Settings > General, which removes its entries.
 - **Command line:** `TabForge.exe song.gp5 [more files]` opens files as tabs; `--theme dark|light|system` starts with that theme.
 
 <details><summary>Security and privacy in full</summary>
@@ -679,11 +689,12 @@ TabForge treats every file, clipboard paste and settings file as **untrusted inp
   Diagnostics are opt-in, size-capped and never include your music.
 - **Download SoundFont… (optional)**: only when you click it, TabForge fetches the GeneralUser GS SoundFont (about 32 MB) from
   its GitHub project once and checks it against a fixed SHA-256 before using it.
-- **Windows integration is per-account and reversible**: it writes only TabForge's own per-user entries
-  (`HKCU\Software\Classes\TabForge.*` and TabForge in each extension's *Open with* list), never takes over a
+- **System integration is per-account and reversible**: it writes only TabForge's own per-user entries
+  (on Windows `HKCU\Software\Classes\TabForge.*` and TabForge in each extension's *Open with* list; on Linux a desktop entry and
+  file types under `~/.local/share`), never takes over a
   file type another program already owns, and turning it off (or uninstalling) removes exactly those entries.
 - **Minimal supply chain**: a small, listed set of dependencies (alphaTab, NAudio, MeltySynth, SoundTouch.Net, a native VST3
-  bridge built from the Steinberg VST3 SDK, the original native 32-bit and 64-bit VST2 helpers, and on Linux a pinned Wine and FFmpeg; see [THIRD_PARTY.md](docs/THIRD_PARTY.md)), pinned with lock files, restored
+  bridge built from the Steinberg VST3 SDK, the original native 32-bit and 64-bit VST2 helpers, ONNX Runtime for the drum models, FFmpeg on Linux and macOS, and on Linux a pinned Wine; see [THIRD_PARTY.md](docs/THIRD_PARTY.md)), pinned with lock files, restored
   in locked mode and checked by NuGet's vulnerability audit on every build.
 
 </details>
@@ -704,6 +715,8 @@ TabForge is built to stay light while you write and play:
 - Adjustable in Settings: smooth-scroll frame-rate cap, follow mode (off / jump / smooth), playhead smoothness
   (redraw at half or a third of the display rate), pausing the audio stream when idle in the background,
   fretboard and highlight effects, and panels you do not need can be hidden.
+- **0.9.17 on a 9-track, 242-bar song:** redrawing the arrangement with 24 clips takes **6 ms** (29 before), opening the piano roll **4 ms** (202 before)
+  and quantizing a 500-note take **4 ms** (498 before). A large `.gp` file imports in **677 ms** (918 before).
 - In normal use on a modern CPU it typically uses **~150–250 MB RAM and ~1–2% CPU**.
 
 </details>
@@ -718,7 +731,7 @@ Every command can be found in the menus, the command palette and the shortcut se
 - **New** (Ctrl+N, a new tab), **Open**, **Open in new tab**, **Save**, **Save as**, **Close tab**, **Duplicate tab**, Exit.
 - **Templates**: File > *New from template* (built-in and your own) and *Save as template* (your templates live in `%APPDATA%\TabForge\Templates`).
 
-- **Import**: File > Import > *PDF or picture…* (tab and notation from PDFs, scans, photos and pictures) and *MIDI…* (fingering and tuning chosen for you), into the current tab like Open.
+- **Import**: File > Import > *PDF or picture…* (tab and notation from PDFs, scans, photos and pictures), *Audio to drum tab…* (from a full song or a drum recording) and *MIDI…* (fingering and tuning chosen for you), into the current tab like Open.
 - **Export**: Standard MIDI, ASCII tab, **PDF** (engraved notation and tab in the page size you choose, no printer needed), **MusicXML** (`.musicxml`, one part per track with a tab staff), clean **`.gp`**, **Render to audio** (File > Export > Audio file…, WAV / MP3, master and stems), **video export** (MP4) and **record video** (Ctrl+Alt+V).
 - **Print** and **Print preview**; **Score information** (F5).
 - **Command palette** (Ctrl+Shift+A): fuzzy-search every command by name, see its key, press Enter to run it.
@@ -776,7 +789,7 @@ Every command can be found in the menus, the command palette and the shortcut se
 - **Clip commands** (bindable): delete, deselect, move (coarse and fine), move between lanes, copy, cut, paste, duplicate, mute, properties (F2), **Snap** on/off (Alt+S).
 
 #### Plug-ins and audio engine
-- **Built-in effects** (IR Loader, EQ, Compressor, Limiter, Delay, Noise Gate); **VST2 / VST3** instruments and effects, with 32-bit plug-ins through a helper process and optional **CLAP** ([details](#plug-ins)); serial chains, wiring window, MIDI processing (many processors, presets, search), **articulation maps**, **group bus FX**, **master FX** and **Monitor FX** chains, plug-in trust and *Review* prompts, crash isolation with a per-plug-in process option, automatic pitch matching, startup tracks.
+- **Built-in effects** (IR Loader, EQ, Compressor, Limiter, Reverb, Delay, Noise Gate); **VST2 / VST3** instruments and effects, with 32-bit plug-ins through a helper process and optional **CLAP** ([details](#plug-ins)); serial chains, wiring window, MIDI processing (many processors, presets, search), **articulation maps**, **group bus FX**, **master FX** and **Monitor FX** chains, plug-in trust and *Review* prompts, crash isolation with a per-plug-in process option, automatic pitch matching, startup tracks.
 - **Audio output**: WASAPI, ASIO, DirectSound (ALSA, PulseAudio, PipeWire or JACK on Linux; Core Audio on macOS); Windows MIDI latency (a typed delay in ms); every song plays through the audio engine by default (a Settings toggle).
 
 - **Render window**: range, stems checklist, tail length, file names, WAV / MP3, progress and cancel.
@@ -857,9 +870,10 @@ them. Releases built by the GitHub Actions release workflow from the tagged sour
 (`gh attestation verify <file> --repo cobhc95/TabForge`), so you can verify that a
 download matches that build.
 
-Each release attaches the Windows installer (`TabForge-<version>-win-setup.exe`), the portable ZIP (`TabForge-<version>-win-x64-portable.zip`) the two Linux packages and the two macOS packages (`.dmg` and `.zip`). The installer offers a Start menu entry, an optional desktop icon and an optional *"Open .gp and .tforge files with TabForge"* association, for every user of the PC. Songs double-clicked in Explorer open as a new tab in the running TabForge (or a new window; see Settings > General).
+Each release attaches the Windows installer (`TabForge-<version>-win-setup.exe`), the portable ZIP (`TabForge-<version>-win-x64-portable.zip`), the two Linux packages and the two macOS packages (`.dmg` and `.zip`). The installer offers a Start menu entry, an optional desktop icon and an optional *"Open .gp and .tforge files with TabForge"* association, for every user of the PC. Songs double-clicked in Explorer open as a new tab in the running TabForge (or a new window; see Settings > General).
 
 A `licenses/` folder beside `TabForge.exe` (portable zip and installer) holds the full licence texts of every bundled component. SoundTouch.Net (LGPL-2.1) ships as a separate, replaceable `SoundTouch.Net.dll`; its source is linked in [THIRD_PARTY.md](docs/THIRD_PARTY.md).
+
 ## Building from source
 
 Requires the .NET 10 SDK (the version in `global.json`).

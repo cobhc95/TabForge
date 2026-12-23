@@ -4,7 +4,9 @@ TabForge is actively developed; please report anything odd on the Issues page.
 
 ## 0.9.17
 
-### 🥁 Drums to tab: a new hit finder for real recordings (Windows)
+### 🥁 Audio to drum tab: a new hit finder for real recordings
+
+*Drums to tab* is now called **Audio to drum tab**, because it takes full songs as well as drum recordings. It is still under File > Import (Ctrl+Alt+K).
 
 The 0.9.15 hit finder did very well on General MIDI drums and much worse on real ones. A new neural network of TabForge's own replaces it. It was measured on music never used to train it, against reference notes:
 
@@ -16,13 +18,24 @@ The 0.9.15 hit finder did very well on General MIDI drums and much worse on real
 | 175 General MIDI drum renders | **98.9%** | 96.6% |
 | The same 175, finished tab played back | 90.3% | **90.7%** |
 
-F1 balances missed hits against extra ones; a hit counts when the drum (kick, snare, tom or cymbal family) is right and it falls within 30 ms (50 ms for the metal songs). Finer names, such as crash against ride, and toms in General MIDI recordings are harder and will need a check; for a General MIDI recording **Classic** may be the better choice. Classic still uses the earlier rules, and Linux and macOS keep the earlier networks.
+F1 balances missed hits against extra ones; a hit counts when the drum (kick, snare, tom or cymbal family) is right and it falls within 30 ms (50 ms for the metal songs). Finer names, such as crash against ride, and toms in General MIDI recordings are harder and will need a check; for a General MIDI recording **Classic** may be the better choice. Classic still uses the earlier rules.
 
 - **On the beat.** The grid could sit up to 25 ms early in a busy song; it now locks to the sixteenths or triplets themselves.
 - **No empty first bar.** A recording that starts on the beat no longer gets an empty bar in front, which put every bar number one too high.
 - **Every drum shows.** A new drum track gets six lines including the kick (36), so all pieces are written as numbers in the tab.
 - **Toms keep their names.** All toms of a song are named together by pitch, so one drum keeps one name and higher drums get the higher one.
-- The Windows package grows by 2.7 MB (the network, `Models\drums-onsets.onnx`). It runs on the ONNX Runtime that is already included; nothing is downloaded or sent.
+- **The same on every system.** Linux and macOS now have the new network and the song separation too. Nothing is downloaded or sent. The Windows package grows by 2.7 MB; the Linux one by about 65 MB and the macOS one by about 78 MB before compression (ONNX Runtime and the models).
+
+### 🐧 🍎 Linux and macOS catch up with Windows
+
+- **Audio to drum tab** is complete there: the new hit network, drum separation from a full song, and Listen.
+- **FLAC, M4A and WMA** files open on Linux, and WMA on macOS. On macOS, FLAC and M4A files opened but played as silence; fixed.
+- **Record video** works on Linux and macOS, and the macOS package now brings its own FFmpeg for it.
+- **VST3 plug-ins on a Mac** are switched on, and VST3 and CLAP plug-ins show their own editor windows there.
+- **Open with TabForge** can be switched on for `.gp`, `.tg` and `.tforge` files on Linux, as on Windows. The setting is now called *System integration*.
+- macOS 14 is now the oldest version the package runs on (13 before); the drum engine needs it.
+- Every Linux and macOS package is now checked on a build machine by running its drum engine, reading compressed audio and writing a video.
+- Still different: a plug-in's editor sits inside the FX window on Windows only, Windows plug-ins need Windows or Linux (Wine), and each system has its own audio drivers.
 
 ### 🔌 Plug-in folders
 

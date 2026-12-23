@@ -19,6 +19,11 @@ Both libraries are fetched by CMake at pinned commits (see `CMakeLists.txt`) and
 
 The Linux and macOS packages (Stage 5) put the library next to the program.
 
-## Status (Stage 3)
+## macOS editor windows
 
-Built and exercised on Windows only (miniaudio null device and WinMM through RtMidi). The Linux (ALSA) and macOS (Core MIDI / Core Audio) builds are written but have not been compiled yet: the first run of `.github/workflows/portable-ci.yml` with a native step is their test.
+`tfwindow_mac.mm` (macOS builds only) opens the windows plug-in editors live in and runs the Cocoa event loop; `AudioEngine/Editors/MacEditorHost.cs` uses it.
+
+## Status
+
+The Linux and macOS libraries are built for every release by their packaging jobs. `portable-ci.yml` runs the null-device and RtMidi tests on both systems, and
+`mac-plugins.yml` opens real plug-in editors on a Mac.
