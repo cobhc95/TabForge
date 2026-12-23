@@ -24,7 +24,7 @@ F1 balances missed hits against extra ones; a hit counts when the drum (kick, sn
 - **No empty first bar.** A recording that starts on the beat no longer gets an empty bar in front, which put every bar number one too high.
 - **Every drum shows.** A new drum track gets six lines including the kick (36), so all pieces are written as numbers in the tab.
 - **Toms keep their names.** All toms of a song are named together by pitch, so one drum keeps one name and higher drums get the higher one.
-- **The same on every system.** Linux and macOS now have the new network and the song separation too. Nothing is downloaded or sent. The Windows package grows by 2.7 MB; the Linux one by about 65 MB and the macOS one by about 78 MB before compression (ONNX Runtime and the models).
+- **The same on every system.** Linux and macOS now have the new network and the song separation too. Nothing is downloaded or sent. The Windows download grows by about 3 MB; the Linux and macOS downloads grow by about 50 MB each (ONNX Runtime, the drum models and, on macOS, FFmpeg).
 
 ### 🐧 🍎 Linux and macOS catch up with Windows
 

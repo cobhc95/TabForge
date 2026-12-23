@@ -4,8 +4,6 @@
 name: mac-plugins
 
 on:
-  push:
-    branches: [parity-0.9.17]
   workflow_dispatch:
 
 permissions:
