@@ -235,6 +235,11 @@ ENT
 adhoc_sign() {
   find "$APP/Contents/MacOS" -type f ! -path "$APP/Contents/MacOS/TabForge" -print0 |
     while IFS= read -r -d '' f; do
+      # Preserve valid embedded signatures. Re-signing libonnxruntime can
+      # fail with a timestamp mismatch on macOS runners.
+      if [[ "$f" == *.dylib ]] && codesign --verify --strict --all-architectures "$f" 2>/dev/null; then
+        continue
+      fi
       codesign --force --sign - --timestamp=none "$f"
     done
   codesign --force --sign - --timestamp=none "$APP"
