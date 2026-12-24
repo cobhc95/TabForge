@@ -145,6 +145,24 @@ public sealed class AvaloniaPlaybackSession : IDisposable
         if (wasActive) Anchor(false, sec);
     }
 
+    /// <summary>Moves the playhead to an exact point, <paramref name="fraction"/> (0 to 1) through <paramref name="bar"/>, off the grid (snapping is off): the song plays on, or starts, right there. UI thread only.</summary>
+    public void SeekExact(int bar, double fraction)
+    {
+        ThrowIfDisposed();
+        _afterCountIn = null;   // a moved start invalidates the take second a waiting recording was given
+        _performedSeekSec = null;
+        _transport.SeekExact(_project(), bar, fraction);
+        _clock.Update(_transport);
+        PlayheadBarChanged?.Invoke();
+        if (_transport.IsPlaying && !_transport.StartPending)
+            AnchorSeek(Services.Timeline.AudioClipTimelineRules.SecondsAtBar(_project(), Math.Max(0, bar), Math.Clamp(fraction, 0, 1)));
+    }
+
+    /// <summary>Where the next Play starts: the bar and how far through it (0 to 1) the playhead was last put; null before any seek.</summary>
+    public (int Bar, double Fraction)? StartPoint =>
+        _transport.SeekPosition is not { } at ? null
+        : (at.Bar, _transport.SeekFraction ?? Math.Clamp(at.Cell / (double)Math.Max(1, Services.Music.MusicTime.BarSlots(_project(), at.Bar)), 0, 1));
+
     public void Seek(int bar, int cell)
     {
         ThrowIfDisposed();

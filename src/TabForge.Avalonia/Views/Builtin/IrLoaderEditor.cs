@@ -91,14 +91,18 @@ public sealed partial class IrLoaderEditor : UserControl
 
     private void WireControls()
     {
-        _mix.ValueChanged += (_, e) => { _mixValue.Text = $"{e.NewValue:0} %"; if (!_applying) Send(IrLoaderEffect.MixId, e.NewValue); };
-        _gain.ValueChanged += (_, e) => { _gainValue.Text = $"{e.NewValue:+0.0;-0.0;0.0} dB"; if (!_applying) Send(IrLoaderEffect.GainId, e.NewValue); };
+        _mix.ValueChanged += (_, e) => { _mixValue.Text = MixText(e.NewValue); if (!_applying) Send(IrLoaderEffect.MixId, e.NewValue); };
+        _gain.ValueChanged += (_, e) => { _gainValue.Text = GainText(e.NewValue); if (!_applying) Send(IrLoaderEffect.GainId, e.NewValue); };
         _autoLevel.IsCheckedChanged += (_, _) => { if (!_applying) Send(IrLoaderEffect.AutoLevelId, _autoLevel.IsChecked == true ? 1 : 0); };
         _trim.IsCheckedChanged += (_, _) => { if (!_applying) Send(IrLoaderEffect.TrimId, _trim.IsChecked == true ? 1 : 0); };
         _separate.IsCheckedChanged += (_, _) => { ShowMode(); if (!_applying) Send(IrLoaderEffect.SeparateId, _separate.IsChecked == true ? 1 : 0); };
         _ab.IsCheckedChanged += (_, _) => { _ab.Content = _ab.IsChecked == true ? "A/B: dry" : "A/B: IR on"; if (!_applying) Send(IrLoaderEffect.BypassId, _ab.IsChecked == true ? 1 : 0); };
         _autoLevel.IsChecked = true;
         _mix.Value = 100;
+        AvaloniaSliderReset.OnDoubleTap(_mix, 100);
+        AvaloniaSliderReset.OnDoubleTap(_gain, 0);
+        SliderNumberEntry.Attach(_mixValue, _mix, MixText);
+        SliderNumberEntry.Attach(_gainValue, _gain, GainText);
         _gainValue.Text = "0.0 dB";
         ShowMode();
         DragDrop.SetAllowDrop(this, true);
@@ -170,6 +174,10 @@ public sealed partial class IrLoaderEditor : UserControl
     }
 
     private static TextBlock PathText(string name) => new() { Name = name, Text = "(none)", VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.PrefixCharacterEllipsis };
+
+    private static string MixText(double v) => $"{v:0} %";
+
+    private static string GainText(double v) => $"{v:+0.0;-0.0;0.0} dB";
 
     private static TextBlock Value(string name) => new() { Name = name, VerticalAlignment = VerticalAlignment.Center };
 

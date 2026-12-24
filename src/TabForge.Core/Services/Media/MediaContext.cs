@@ -28,7 +28,7 @@ public sealed class MediaContext
     /// <summary>For code with no document (headless probes): no base directory, no approvals can be given, relative paths are refused.</summary>
     public static MediaContext Anonymous { get; } = new(isAnonymous: true);
 
-    private readonly Func<AudioSettings?> _settings;
+    private volatile Func<AudioSettings?> _settings;
     private readonly Action<MediaContext>? _persist;
     private readonly object _gate = new();
     private readonly HashSet<string> _sessionFolders = new(StringComparer.OrdinalIgnoreCase);
@@ -50,6 +50,13 @@ public sealed class MediaContext
     {
         IsAnonymous = isAnonymous;
         _settings = () => null;
+    }
+
+    /// <summary>The window that shows the song gives it the app's approvals store (a song is made before a window takes it).</summary>
+    public void UseApprovals(Func<AudioSettings?> settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (!IsAnonymous) _settings = settings;
     }
 
     public bool IsAnonymous { get; }

@@ -69,6 +69,14 @@ public sealed partial class TimelineView
         return barLeft + (_boundaries[bar + 1] - barLeft) * Math.Clamp(fraction, 0, 1);
     }
 
+    /// <summary>How far through <paramref name="bar"/> (0 to 1) the x is, or null when it is not in that bar.</summary>
+    internal double? FractionOfBarAt(int bar, double x)
+    {
+        if (bar < 0 || bar >= BarCount || !double.IsFinite(x)) return null;
+        double left = BarX(bar), width = _boundaries[bar + 1] - left;
+        return width > 0 && x >= left && x <= left + width ? (x - left) / width : null;
+    }
+
     /// <summary>Whether the [ ] brackets mark the section that holds the playhead (the "section brackets" option, on by default).</summary>
     public bool ShowSectionBrackets { get => _showSectionBrackets; set => Redraw(ref _showSectionBrackets, value); }
     private bool _showSectionBrackets = true;

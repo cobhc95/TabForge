@@ -52,6 +52,7 @@ public sealed class ClipPropertiesWindow : Window
             var shown = new TextBlock { Text = spec.Format(value), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
             slider.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) shown.Text = spec.Format(slider.Value); };
             AvaloniaSliderReset.OnDoubleTap(slider, spec.Reset);
+            SliderNumberEntry.Attach(shown, slider, spec.Format);
             Row(spec.Label, slider, shown);
             return slider;
         }

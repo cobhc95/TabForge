@@ -33,6 +33,17 @@ internal static class RasterPhoto
         return Even(Squared(image, corners, context), context);
     }
 
+    /// <summary>The upright part of <paramref name="image"/> the page stands in, or null when no page stands out.</summary>
+    public static GreyImage? Sheet(GreyImage image)
+    {
+        if (Corners(image) is not { } corners) return null;
+        int left = Math.Max(0, (int)corners.Min(c => c.X)), right = Math.Min(image.Width, (int)Math.Ceiling(corners.Max(c => c.X)) + 1);
+        int top = Math.Max(0, (int)corners.Min(c => c.Y)), bottom = Math.Min(image.Height, (int)Math.Ceiling(corners.Max(c => c.Y)) + 1);
+        var part = new byte[(right - left) * (bottom - top)];
+        for (var y = top; y < bottom; y++) image.Pixels.AsSpan(y * image.Width + left, right - left).CopyTo(part.AsSpan((y - top) * (right - left)));
+        return new GreyImage(right - left, bottom - top, part);
+    }
+
     /// <summary>The page's corners in the picture (top left, top right, bottom right, bottom left), or null when no page stands out.</summary>
     internal static (double X, double Y)[]? Corners(GreyImage image)
     {

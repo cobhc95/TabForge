@@ -8,9 +8,16 @@ public sealed class TimelineZoomGesture
     /// <summary>The factor one wheel notch multiplies the zoom by (a half notch from a touchpad takes the square root).</summary>
     public double NotchRatio { get; init; } = 1.15;
 
+    /// <summary>The factor a notch multiplies the zoom by beyond <see cref="TimelineZoomRules.OverviewMaxFactor"/>, where the range is much longer.</summary>
+    public double DeepNotchRatio { get; init; } = 1.3;
+
     /// <summary>The factor after <paramref name="notches"/> wheel notches (positive zooms in) from <paramref name="current"/>, kept inside the allowed range.</summary>
-    public double Wheel(double current, double notches) =>
-        TimelineZoomRules.Clamp(TimelineZoomRules.Clamp(current) * Math.Pow(NotchRatio, double.IsFinite(notches) ? notches : 0));
+    public double Wheel(double current, double notches)
+    {
+        var factor = TimelineZoomRules.Clamp(current);
+        var deep = factor > TimelineZoomRules.OverviewMaxFactor || (factor == TimelineZoomRules.OverviewMaxFactor && notches > 0);
+        return TimelineZoomRules.Clamp(factor * Math.Pow(deep ? DeepNotchRatio : NotchRatio, double.IsFinite(notches) ? notches : 0));
+    }
 
     /// <summary>The factor after a pinch whose finger spread changed by <paramref name="scale"/> (1 = unchanged), kept inside the allowed range.</summary>
     public double Pinch(double current, double scale) =>

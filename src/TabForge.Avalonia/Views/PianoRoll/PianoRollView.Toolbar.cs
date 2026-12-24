@@ -200,13 +200,18 @@ public sealed partial class PianoRollView
 
     private Control BuildQuantizePanel()
     {
-        var editing = _host.Editing();
+        static string Percent(double v) => (int)Math.Round(v) + "%";
+        var (editing, usual) = (_host.Editing(), new EditingSettings());
         var strength = new Slider { Minimum = 0, Maximum = 100, Value = editing.PianoRollQuantizeStrength, MinWidth = PopupSize / 2 };
         var strengthText = new TextBlock { Text = editing.PianoRollQuantizeStrength + "%", VerticalAlignment = VerticalAlignment.Center };
-        strength.ValueChanged += (_, e) => { _host.Editing().PianoRollQuantizeStrength = (int)Math.Round(e.NewValue); strengthText.Text = (int)Math.Round(e.NewValue) + "%"; };
+        strength.ValueChanged += (_, e) => { _host.Editing().PianoRollQuantizeStrength = (int)Math.Round(e.NewValue); strengthText.Text = Percent(e.NewValue); };
+        AvaloniaSliderReset.OnDoubleTap(strength, usual.PianoRollQuantizeStrength);
+        SliderNumberEntry.Attach(strengthText, strength, Percent);
         var swing = new Slider { Minimum = 0, Maximum = 100, Value = editing.PianoRollQuantizeSwing, MinWidth = PopupSize / 2 };
         var swingText = new TextBlock { Text = editing.PianoRollQuantizeSwing + "%", VerticalAlignment = VerticalAlignment.Center };
-        swing.ValueChanged += (_, e) => { _host.Editing().PianoRollQuantizeSwing = (int)Math.Round(e.NewValue); swingText.Text = (int)Math.Round(e.NewValue) + "%"; };
+        swing.ValueChanged += (_, e) => { _host.Editing().PianoRollQuantizeSwing = (int)Math.Round(e.NewValue); swingText.Text = Percent(e.NewValue); };
+        AvaloniaSliderReset.OnDoubleTap(swing, usual.PianoRollQuantizeSwing);
+        SliderNumberEntry.Attach(swingText, swing, Percent);
         var starts = new CheckBox { Content = "Starts", IsChecked = editing.PianoRollQuantizeStarts };
         starts.IsCheckedChanged += (_, _) => _host.Editing().PianoRollQuantizeStarts = starts.IsChecked == true;
         var ends = new CheckBox { Content = "Ends", IsChecked = editing.PianoRollQuantizeEnds };

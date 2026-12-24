@@ -244,7 +244,7 @@ public static partial class SettingsCatalog
         (Editing, "Converting tracks", "editing.convertmidi"),
         (Editing, "Clips", "editing.trimemptybars editing.sectionaudio editing.clipoverlap editing.emptylane editing.composerdrumdrop"),
         (Editing, "Sections", "editing.sectionstretch editing.sectionstretchback"),
-        (Editing, "Copy and paste", "editing.paste.beats* editing.paste.octave* editing.paste.bars* editing.paste.barsettings* editing.paste.drums*"),
+        (Editing, "Copy and paste", "editing.paste.beats* editing.paste.octave* editing.paste.bars* editing.paste.barsettings* editing.paste.drums* editing.paste.mixmarks*"),
         (Editing, "Piano roll", "editing.pianoroll.needle"),
 
         (Playback, "Scrolling and following", "follow.playback follow.resume follow.mode follow.horizontal follow.vertical follow.anticipation* follow.verticaltrigger* follow.margin* " +

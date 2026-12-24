@@ -349,8 +349,8 @@ public sealed class MixTableWindow : Window
                 var readout = MixTableRows.Readout();
                 var slider = MixTableRows.Scale(isPan ? MixTablePresenter.PanMin : MixTablePresenter.ScaleMin, isPan ? MixTablePresenter.PanMax : MixTablePresenter.ScaleMax,
                     field.Value, readout, isPan ? MixTableRows.PanText : MixTablePresenter.ValueText);
-                // Pan's centre and the effects' off are 0; the volume has no fixed default (it is the track's own), so it keeps none.
-                if (label != MixTablePresenter.VolumeLabel) AvaloniaSliderReset.OnDoubleTap(slider, 0);
+                // Pan's centre and the effects' off are 0; the volume has no fixed default, so it goes back to the one the window opened with.
+                AvaloniaSliderReset.OnDoubleTap(slider, label == MixTablePresenter.VolumeLabel ? field.Value : 0);
                 var check = new CheckBox { Content = label };
                 rows.Add(MixTableRows.Row(check, slider, readout, field.On));
                 _scales.Add((check, slider));

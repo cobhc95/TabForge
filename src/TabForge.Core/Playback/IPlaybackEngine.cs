@@ -34,6 +34,8 @@ public interface IPlaybackEngine : IDisposable
     void Seek(SongProject project, int bar, int cell);
     /// <summary>Seeks to the <paramref name="occurrence"/>-th performance of the bar (the pass-aware seek); an engine that only knows bars ignores it.</summary>
     void Seek(SongProject project, int bar, int cell, int? occurrence) => Seek(project, bar, cell);
+    /// <summary>Seeks to an exact point of the bar (<paramref name="fraction"/> 0 to 1), which lies in <paramref name="cell"/>; an engine that only knows cells goes to the cell.</summary>
+    void SeekExact(SongProject project, int bar, int cell, double fraction) => Seek(project, bar, cell);
     /// <summary>The bars that start a section (the song's markers), which a start counts in before when count-in sections is on.</summary>
     void SetSectionStarts(IEnumerable<int> bars) { }
     /// <summary>Turns looping on or off for the running playback and the next start.</summary>

@@ -9,7 +9,7 @@ namespace TabForge.Services.Clips;
 public static class ClipSplitGlue
 {
     /// <summary>The shortest piece a split may leave on either side, in seconds of timeline.</summary>
-    public const double MinPieceSec = 0.01;
+    public const double MinPieceSec = 0.001;
     private const double Tolerance = 0.005;
 
     /// <summary>True when <paramref name="sec"/> lies inside the clip with at least <see cref="MinPieceSec"/> on both sides.</summary>

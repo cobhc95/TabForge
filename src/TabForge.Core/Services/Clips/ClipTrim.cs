@@ -12,7 +12,7 @@ namespace TabForge.Services.Clips;
 public static class ClipTrim
 {
     /// <summary>The shortest a clip may be trimmed to, in seconds of source.</summary>
-    public const double MinSourceSec = 0.05;
+    public const double MinSourceSec = 0.001;
     /// <summary>The longest a clip may be, in seconds of source (the project validator's limit).</summary>
     public const double MaxSourceSec = 86_400;
 

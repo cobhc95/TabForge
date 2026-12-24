@@ -6,10 +6,13 @@ namespace TabForge.Services.Timeline;
 public static class TimelineZoomRules
 {
     /// <summary>The zoom factors the timeline steps through, ascending (1 = the bar width the timeline had before it could zoom).</summary>
-    public static readonly IReadOnlyList<double> Steps = new[] { 0.25, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0 };
+    public static readonly IReadOnlyList<double> Steps = new[] { 0.25, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512 };
 
     /// <summary>The factor a timeline starts at.</summary>
     public const double DefaultFactor = 1.0;
+
+    /// <summary>The deepest zoom that still shows whole bars. Beyond it the timeline shows the audio in detail, down to about 0.13 ms a pixel at 120 BPM.</summary>
+    public const double OverviewMaxFactor = 4.0;
 
     public static double MinFactor => Steps[0];
     public static double MaxFactor => Steps[^1];

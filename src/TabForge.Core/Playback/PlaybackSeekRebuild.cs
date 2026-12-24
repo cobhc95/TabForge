@@ -117,6 +117,7 @@ internal sealed class PlaybackSeekRebuild
         !older.Cancellation.IsCancellationRequested && older.Failure is null &&
         ReferenceEquals(older.Project, newer.Project) && ReferenceEquals(older.Snapshot, newer.Snapshot) &&
         older.Options.StartBar == newer.Options.StartBar && older.Options.StartCell == newer.Options.StartCell &&
+        older.Options.StartBarFraction == newer.Options.StartBarFraction &&
         older.Options.CompilesSameAs(newer.Options);
 
     /// <summary>Drops the pending request (a stop, or a seek the schedule reuses): its compile is cancelled and its result is ignored.</summary>
@@ -188,11 +189,11 @@ internal sealed class PlaybackSeekRebuild
     }
 
     /// <summary>The song ms the held playhead shows until the rebuilt timeline arrives: the target bar's start on the timeline on screen, else the position it holds now.</summary>
-    internal static double ProvisionalMs(ScoreTimeline? timeline, int bar, int cell, double heldMs)
+    internal static double ProvisionalMs(ScoreTimeline? timeline, int bar, int cell, double? fraction, double heldMs)
     {
         if (timeline is null || !TryFindBar(timeline, bar, out var scoreBar)) return heldMs;
         var slots = Math.Max(1, scoreBar.Slots);
-        return scoreBar.MsAtFraction((double)Math.Clamp(cell, 0, slots - 1) / slots);
+        return scoreBar.MsAtFraction(fraction ?? (double)Math.Clamp(cell, 0, slots - 1) / slots);
     }
 
     /// <summary>The first performed bar with source index <paramref name="bar"/>; false when the timeline has none.</summary>
@@ -216,6 +217,7 @@ internal sealed class PlaybackSeekRebuild
         if (options.StartBar < loopStart || options.StartBar > loopEnd)
         {
             options.StartBar = loopStart;
+            options.StartBarFraction = null;
             options.StartOccurrence = null;   // the moved start is the loop's own first performance
         }
     }
@@ -255,6 +257,7 @@ internal sealed class PlaybackSeekRebuild
     internal static double LoopEntryMs(SongProject project, ScoreTimeline timeline, PlaybackOptions options, int loopCompileStart, double fallbackMs)
     {
         if (loopCompileStart < 0 || !TryFindBar(timeline, options.StartBar, out var playBar)) return fallbackMs;
+        if (options.StartBarFraction is { } fraction) return playBar.MsAtFraction(fraction);
         var slots = Math.Max(1, MusicTime.BarSlots(project, options.StartBar));
         var cell = Math.Clamp(options.StartCell, 0, slots - 1);
         return playBar.StartMs + (playBar.EndMs - playBar.StartMs) * cell / slots;

@@ -8,7 +8,7 @@ namespace TabForge.Avalonia.Views;
 
 // Owns: the snap targets of an audio clip drag on the arrangement, in pixels: the grid line of the bar under the pointer (the grid setting
 //       sets the step, straight or triplet, through the shared SnapCore), the start and end of the other clips (not the dragged pass's own take group, whose passes share its times), and the
-//       playhead. The nearest target within the snap distance wins (the grid at any distance when that setting is on). With snapping off, or
+//       playhead. The nearest target within the snap distance wins (the grid at any distance when that setting is on and the view is not zoomed in to the audio). With snapping off, or
 //       Alt held, nothing snaps.
 // Does not own: the drag (TimelineClipGestureController), the snap settings (TransportBarView holds them; the timeline reads them), the snap
 //       window and the drawing.
@@ -41,7 +41,9 @@ internal static class TimelineClipSnap
                 }
         if (snap.ToPlayhead && view.PlayheadBar >= 0 && view.PlayheadBar < view.BarCount)
             Consider(BarFractionX(view, view.PlayheadBar, view.PlayheadFraction), snap.DistancePx);
-        if (snap.ToGrid) Consider(GridX(view, x, snap.Grid), snap.GridAtAnyDistance ? double.PositiveInfinity : snap.DistancePx);
+        // Zoomed in to the audio, the next grid line can be thousands of pixels away: it then only catches an edge near it, so an edge can go exactly where it is put.
+        var anyDistance = snap.GridAtAnyDistance && view.ZoomFactor <= TabForge.Services.Timeline.TimelineZoomRules.OverviewMaxFactor;
+        if (snap.ToGrid) Consider(GridX(view, x, snap.Grid), anyDistance ? double.PositiveInfinity : snap.DistancePx);
         distancePx = bestDistance;
         return best;
     }

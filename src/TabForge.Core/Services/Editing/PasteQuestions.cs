@@ -3,7 +3,7 @@ using TabForge.Services.Settings;
 namespace TabForge.Services.Editing;
 
 /// <summary>The questions a paste can ask.</summary>
-public enum PasteQuestion { BeatsOntoNotes, Octave, BarsOntoNotes, BarSettings, Drums }
+public enum PasteQuestion { BeatsOntoNotes, Octave, BarsOntoNotes, BarSettings, Drums, MixMarks }
 
 /// <summary>Q1: pasting beats onto existing notes.</summary>
 public enum BeatsOntoNotesAnswer { Replace, Insert, ReplaceBar }
@@ -15,6 +15,8 @@ public enum BarsOntoNotesAnswer { Overwrite, InsertBefore, InsertAfter }
 public enum BarSettingsAnswer { CopySettings, KeepTarget }
 /// <summary>Q5: pitched instrument onto a drum track (or the reverse).</summary>
 public enum DrumsAnswer { RhythmOntoOneSound, DontPaste }
+/// <summary>Q6: the copied notes carry Mix Table marks (instrument, volume, pan, effects).</summary>
+public enum MixMarksAnswer { CopyMarks, LeaveOut }
 
 /// <summary>
 /// What the user chose. Only the questions that were asked have an answer (null otherwise); the matching
@@ -25,7 +27,8 @@ public sealed record PasteAnswers(
     OctaveAnswer? Octave = null, bool RememberOctave = false,
     BarsOntoNotesAnswer? BarsOntoNotes = null, bool RememberBarsOntoNotes = false,
     BarSettingsAnswer? BarSettings = null, bool RememberBarSettings = false,
-    DrumsAnswer? Drums = null, bool RememberDrums = false)
+    DrumsAnswer? Drums = null, bool RememberDrums = false,
+    MixMarksAnswer? MixMarks = null, bool RememberMixMarks = false)
 {
     public bool IsRemembered(PasteQuestion question) => question switch
     {
@@ -33,6 +36,7 @@ public sealed record PasteAnswers(
         PasteQuestion.Octave => RememberOctave,
         PasteQuestion.BarsOntoNotes => RememberBarsOntoNotes,
         PasteQuestion.BarSettings => RememberBarSettings,
+        PasteQuestion.MixMarks => RememberMixMarks,
         _ => RememberDrums,
     };
 
@@ -42,6 +46,7 @@ public sealed record PasteAnswers(
         PasteQuestion.Octave => Octave is not null,
         PasteQuestion.BarsOntoNotes => BarsOntoNotes is not null,
         PasteQuestion.BarSettings => BarSettings is not null,
+        PasteQuestion.MixMarks => MixMarks is not null,
         _ => Drums is not null,
     };
 
@@ -51,7 +56,8 @@ public sealed record PasteAnswers(
         other.Octave ?? Octave, other.Octave is null ? RememberOctave : other.RememberOctave,
         other.BarsOntoNotes ?? BarsOntoNotes, other.BarsOntoNotes is null ? RememberBarsOntoNotes : other.RememberBarsOntoNotes,
         other.BarSettings ?? BarSettings, other.BarSettings is null ? RememberBarSettings : other.RememberBarSettings,
-        other.Drums ?? Drums, other.Drums is null ? RememberDrums : other.RememberDrums);
+        other.Drums ?? Drums, other.Drums is null ? RememberDrums : other.RememberDrums,
+        other.MixMarks ?? MixMarks, other.MixMarks is null ? RememberMixMarks : other.RememberMixMarks);
 }
 
 /// <summary>Asks the user the given questions in one dialog. Returns null when the user cancels the paste.</summary>
@@ -79,7 +85,8 @@ public static class PasteQuestionInfo
         PasteQuestion.BeatsOntoNotes => "Pasting beats onto existing notes",
         PasteQuestion.Octave => "Pasting between instruments of different range",
         PasteQuestion.BarsOntoNotes => "Pasting whole bars onto bars that have notes",
-        PasteQuestion.BarSettings => "The copied bars carry bar settings (time signature, key, tempo and similar)",
+        PasteQuestion.BarSettings => "The copied bars have different bar settings (time signature, key, tempo and similar)",
+        PasteQuestion.MixMarks => "The copied notes carry Mix Table marks (instrument, volume, pan and effects)",
         _ => "Pasting a pitched instrument onto a drum track (or the reverse)",
     };
 
@@ -108,6 +115,11 @@ public static class PasteQuestionInfo
             new(nameof(BarSettingsAnswer.CopySettings), "Copy the bar settings"),
             new(nameof(BarSettingsAnswer.KeepTarget), "Keep the target's settings"),
         },
+        PasteQuestion.MixMarks => new PasteOption[]
+        {
+            new(nameof(MixMarksAnswer.CopyMarks), "Copy the Mix Table marks"),
+            new(nameof(MixMarksAnswer.LeaveOut), "Leave them out"),
+        },
         _ => new PasteOption[]
         {
             new(nameof(DrumsAnswer.RhythmOntoOneSound), "Paste the rhythm onto one drum sound"),
@@ -121,6 +133,7 @@ public static class PasteQuestionInfo
         PasteQuestion.Octave => "editing.paste.octave",
         PasteQuestion.BarsOntoNotes => "editing.paste.bars",
         PasteQuestion.BarSettings => "editing.paste.barsettings",
+        PasteQuestion.MixMarks => "editing.paste.mixmarks",
         _ => "editing.paste.drums",
     };
 
@@ -131,6 +144,7 @@ public static class PasteQuestionInfo
         PasteQuestion.Octave => s.PasteOctave,
         PasteQuestion.BarsOntoNotes => s.PasteBarsOntoNotes,
         PasteQuestion.BarSettings => s.PasteBarSettings,
+        PasteQuestion.MixMarks => s.PasteMixMarks,
         _ => s.PasteDrums,
     };
 
@@ -144,6 +158,7 @@ public static class PasteQuestionInfo
             case PasteQuestion.Octave: s.PasteOctave = v; break;
             case PasteQuestion.BarsOntoNotes: s.PasteBarsOntoNotes = v; break;
             case PasteQuestion.BarSettings: s.PasteBarSettings = v; break;
+            case PasteQuestion.MixMarks: s.PasteMixMarks = v; break;
             default: s.PasteDrums = v; break;
         }
     }
@@ -168,6 +183,7 @@ public static class PasteQuestionInfo
         PasteQuestion.Octave => a.Octave?.ToString(),
         PasteQuestion.BarsOntoNotes => a.BarsOntoNotes?.ToString(),
         PasteQuestion.BarSettings => a.BarSettings?.ToString(),
+        PasteQuestion.MixMarks => a.MixMarks?.ToString(),
         _ => a.Drums?.ToString(),
     };
 
@@ -181,7 +197,8 @@ public static class PasteQuestionInfo
             Pick<OctaveAnswer>(PasteQuestion.Octave), remember(PasteQuestion.Octave),
             Pick<BarsOntoNotesAnswer>(PasteQuestion.BarsOntoNotes), remember(PasteQuestion.BarsOntoNotes),
             Pick<BarSettingsAnswer>(PasteQuestion.BarSettings), remember(PasteQuestion.BarSettings),
-            Pick<DrumsAnswer>(PasteQuestion.Drums), remember(PasteQuestion.Drums));
+            Pick<DrumsAnswer>(PasteQuestion.Drums), remember(PasteQuestion.Drums),
+            Pick<MixMarksAnswer>(PasteQuestion.MixMarks), remember(PasteQuestion.MixMarks));
     }
 
     /// <summary>The questions of <paramref name="needed"/> that are not yet remembered in the settings, in display order.</summary>

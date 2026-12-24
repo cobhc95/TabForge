@@ -271,6 +271,7 @@ internal static class FretboardArtist
         var glint = s.Ink("FretboardStringGlint");
         var start = l.Board.X - FretboardRealRules.NutWidthPx(l.FretWidth, FretboardSizeRules.FretCellMm(s.Bass)) + 0.5;
         var middle = (FretboardGeometryRules.StringY(l, 0) + FretboardGeometryRules.StringY(l, l.Strings - 1)) / 2;
+        var reach = FretboardStringRing.Reach(l.Strings, s.Bass);
         for (var i = 0; i < l.Strings; i++)
         {
             var y = FretboardGeometryRules.StringY(l, i);
@@ -295,8 +296,8 @@ internal static class FretboardArtist
                 MovedLine(d, new UiStroke(castSoft, w * 2.3, RoundCaps: true), shape, y + drop, anchor, 0);
                 MovedLine(d, new UiStroke(castHard, w * 0.75, RoundCaps: true), shape, y + drop * 0.8, anchor, 0);
             }
-            if (sounding.Blur > 0) RingBlur(d, body, anchor, l.LeftHanded ? start : wood.Right, y + shape.Bend / 2, sounding.Blur);
-            var offset = sounding.Offset;
+            if (sounding.Blur > 0) RingBlur(d, body, anchor, l.LeftHanded ? start : wood.Right, y + shape.Bend / 2, sounding.Blur * reach);
+            var offset = sounding.Offset * reach;
             StringRun(d, new UiStroke(body, w), shape, start, wood.Right, y, anchor, offset, l.LeftHanded);
             if (wound)
             {

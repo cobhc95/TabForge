@@ -96,9 +96,8 @@ internal static partial class TimelineAudioClips
                 var span = Math.Max(1e-9, slice.EndSec - slice.StartSec);
                 DrawMidiNotes(d, view, clip, rect, WaveColour(view, colour, nameInk), seconds => rect.X + (seconds - slice.StartSec) / span * rect.Width);
             }
-            else view.Waveforms.Draw(d, SliceProxy(clip, i, slice), rect, WaveColour(view, colour, nameInk), fillOpacity, width, nameInk);
-            if (i == 0 && rect.Width > MinNameWidth)
-                d.DrawText(d.Text(clip.Name, TimelineView.Font, NameFontSize, nameInk, d.PixelsPerDip, weight: NameWeight), rect.X + NameInset, rect.Y + LanePadding);
+            else DrawWave(d, view, SliceProxy(clip, i, slice), rect, fillColour, nameInk, fillOpacity, width);
+            if (i == 0) DrawName(d, view, clip, rect, nameInk);
             if (slice.IsPart)
             {
                 var label = d.Text((slice.PartIndex + 1).ToString(CultureInfo.InvariantCulture), TimelineView.Font, NameFontSize,
@@ -112,7 +111,7 @@ internal static partial class TimelineAudioClips
         DrawSkippedPasses(d, view, slices, laneTop, ink, spanFrom, spanWidth);
         var box = FoldBox(view, slices, laneTop);
         if (view.IsClipSelected(clip))
-            d.Rect(null, new UiStroke(ink("Accent"), SelectionStrokeWidth), box.X, box.Y, box.Width, box.Height, ClipCornerRadius);
+            d.Rect(null, new UiStroke(ink("OverlayInk"), SelectionStrokeWidth), box.X, box.Y, box.Width, box.Height, ClipCornerRadius);
         if (ShowsFadeHandles(view, clip, row, index)) DrawFadeHandles(d, view, clip, box, nameInk, background, clampToBox: true);
     }
 
@@ -143,10 +142,10 @@ internal static partial class TimelineAudioClips
                 var span = Math.Max(1e-9, slice.EndSec - slice.StartSec);
                 DrawMidiNotes(d, view, clip, rect, WaveColour(view, colour, nameInk), seconds => rect.X + (seconds - slice.StartSec) / span * rect.Width);
             }
-            else view.Waveforms.Draw(d, SliceProxy(clip, i, slice), rect, WaveColour(view, colour, nameInk), fillOpacity, width, nameInk);
+            else DrawWave(d, view, SliceProxy(clip, i, slice), rect, fillColour, nameInk, fillOpacity, width);
             if (!named && rect.Width > MinNameWidth)
             {
-                d.DrawText(d.Text(clip.Name, TimelineView.Font, NameFontSize, nameInk, d.PixelsPerDip, weight: NameWeight), rect.X + NameInset, rect.Y + LanePadding);
+                DrawName(d, view, clip, rect, nameInk);
                 named = true;
             }
             if (slice.IsPart && !full)
@@ -168,7 +167,7 @@ internal static partial class TimelineAudioClips
         }
         var box = FoldBox(view, slices, laneTop);
         if (view.IsClipSelected(clip))
-            d.Rect(null, new UiStroke(ink("Accent"), SelectionStrokeWidth), box.X, box.Y, box.Width, box.Height, ClipCornerRadius);
+            d.Rect(null, new UiStroke(ink("OverlayInk"), SelectionStrokeWidth), box.X, box.Y, box.Width, box.Height, ClipCornerRadius);
         if (ShowsFadeHandles(view, clip, row, index)) DrawFadeHandles(d, view, clip, box, nameInk, background, clampToBox: true);
     }
 

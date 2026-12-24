@@ -317,9 +317,11 @@ public class InstrumentPanelViewTests
         var on = PreviewPanel(InstrumentPanelKind.Keyboard, previewOn: true);
         on.ShowPlayback(PreviewNotes(), 1200);
         Assert.Equal(new[] { 67, 64, 69, 62 }, on.LitMidis().ToArray());
+        // The next note is see-through (60%), so its white key shows through it.
+        var onAKey = ThemeColours.Blend(AvaloniaPalette.Get(on.Look.WhiteKeyKey, false), next, FretNoteColours.DefaultOpacity(FretNoteRole.Next));
         var onDraw = new InstrumentFretNumberTests.RecordingDrawContext();
         on.Draw(onDraw, light: false);
-        Assert.Contains(onDraw.Rects, r => r.Fill == next);
+        Assert.Contains(onDraw.Rects, r => r.Fill == onAKey);
 
         var off = PreviewPanel(InstrumentPanelKind.Keyboard, previewOn: false);
         off.ShowPlayback(PreviewNotes(), 1200);

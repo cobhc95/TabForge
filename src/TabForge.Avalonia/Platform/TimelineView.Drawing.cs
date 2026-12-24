@@ -293,6 +293,7 @@ public sealed partial class TimelineView
             d.Line(edge, Math.Round(x) + 0.5, RulerHeight - 6, Math.Round(x) + 0.5, RulerHeight - 0.5);
             d.Line(edge, Math.Round(x) + 0.5, RulerHeight + SectionHeight, Math.Round(x) + 0.5, Bounds.Height);
         }
+        DrawRulerDetail(d, ink, edge, firstBar, endBar);
         DrawMixChangeMarks(d, ink, firstBar, endBar, barWidth);
         DrawGhostRuler(d, ink, edge);
         d.Line(edge, 0, RulerHeight - 0.5, width, RulerHeight - 0.5);

@@ -78,7 +78,7 @@ internal sealed partial class RecordingPresenter
             // Play, and record, from the take's first bar; a later pass uses the S4a pass-aware seek so the transport
             // and the take both start at the same performed second. Pass 1 keeps the unchanged bar/cell seek.
             if (position is { Pass: > 1 } passStart) session.Seek(passStart);
-            else session.Seek(start.Bar, start.Cell);
+            else SeekToStart(session, start);
             session.PlayOrPause();
         }
         // Record while the song already plays: one bar of count-in is held at the playhead first, when count-in is on (the scheduler plays
@@ -99,7 +99,7 @@ internal sealed partial class RecordingPresenter
             ? startAtPass.LoopStart
             : wasPlaying
                 ? toSong(session.SchedulerSec)
-                : TakeStartSec(song.Project, position, start.Bar, start.Cell);
+                : TakeStartSec(song.Project, position, start.Bar, start.Cell, start.Fraction);
         var context = new CaptureStart(recording, session, song, showStatus, start, hooks, loop, playback, punch, capture, captureTracks, wasPlaying, wasPaused, toSong, takeSec, loopRange, performed);
         // From a stop with the count-in on, the start's count-in is a pre-roll: the take begins, and capture starts, only when the
         // scheduler has finished it at the take's first second. Capturing during it would write the clicks into the take's file (its
@@ -178,7 +178,15 @@ internal sealed partial class RecordingPresenter
             start.Cell = Math.Clamp((int)Math.Round(fraction * slots), 0, slots);
             start.String = song.CursorString;
         }
+        // A playhead placed off the grid is where the take begins, not the cell it lies in.
+        start.Fraction = !wasPlaying && punch is null && position is not { Pass: > 1 } && session.Transport.SeekPosition?.Bar == start.Bar ? session.Transport.SeekFraction : null;
         return (wasPlaying, wasPaused);
+    }
+
+    private static void SeekToStart(AvaloniaPlaybackSession session, RecordStart start)
+    {
+        if (start.Fraction is { } fraction) session.SeekExact(start.Bar, fraction);
+        else session.Seek(start.Bar, start.Cell);
     }
 
     /// <summary>Everything the start of a capture needs, so it can run at once or when the count-in has ended.</summary>
@@ -210,7 +218,7 @@ internal sealed partial class RecordingPresenter
         {
             // The capture was refused after playback started: put the transport back where Record was pressed.
             session.Stop();
-            session.Seek(start.Bar, start.Cell);
+            SeekToStart(session, start);
         }
         else if (wasPaused) session.PlayOrPause();   // refused while paused: pause again, as Record found the transport
         }
@@ -220,7 +228,7 @@ internal sealed partial class RecordingPresenter
     /// The performed (song) second a take starts at: the playhead's pass-aware position when one was given (the single source,
     /// <see cref="RepeatMap.ToPerformed"/>), else the old bar+cell first-occurrence second. Used by the start and its take alike.
     /// </summary>
-    internal static double TakeStartSec(SongProject project, RepeatPosition? position, int bar, int cell)
+    internal static double TakeStartSec(SongProject project, RepeatPosition? position, int bar, int cell, double? fraction = null)
     {
         // Pass 1 (or no repeat position) keeps the old bar+cell seconds and never touches the repeat map.
         if (position is { Pass: > 1 } at)
@@ -229,7 +237,7 @@ internal sealed partial class RecordingPresenter
             if (!double.IsNaN(sec)) return sec;
         }
         var slots = Math.Max(1, MusicTime.BarSlots(project, Math.Max(0, bar)));
-        return AudioClipTimelineRules.SecondsAtBar(project, Math.Max(0, bar), Math.Clamp(cell, 0, slots) / (double)slots);
+        return AudioClipTimelineRules.SecondsAtBar(project, Math.Max(0, bar), fraction ?? Math.Clamp(cell, 0, slots) / (double)slots);
     }
 
     /// <summary>

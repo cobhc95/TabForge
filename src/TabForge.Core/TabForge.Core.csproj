@@ -30,6 +30,8 @@
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
     <!-- The models (27.8 MB Brotli and 2.7 MB) and their notices, copied next to the app as Models\. -->
     <None Include="Features\DrumsToTab\Models\*" Link="Models\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The sheet reader's three networks (4.3 MB). -->
+    <None Include="Services\Import\Pdf\Net\Models\*" Link="Models\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Platform\Theme\Looks\*.json" />

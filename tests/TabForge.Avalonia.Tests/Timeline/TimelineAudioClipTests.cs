@@ -120,7 +120,7 @@ public class TimelineAudioClipTests
     }
 
     [AvaloniaFact]
-    public void ClipFillMatchesTheWpfFillAndNarrowClipsShowNoName()
+    public void AnAudioClipIsSolidWithItsNameOnAStripAndANarrowOneShowsNoName()
     {
         var song = DemoSongFactory.Create();
         var track = NewTrackFactory.CreateTrack(song, TrackKind.Audio);
@@ -133,9 +133,12 @@ public class TimelineAudioClipTests
         TimelineAudioClips.DrawRow(draw, key => AvaloniaPalette.Get(key, false), view, track, song.Tracks.Count - 1,
             view.LaneBandTopOf(song.Tracks.Count - 1), AvaloniaPalette.Get("InstrumentAccent", false));
 
-        // The fill (0.34): the same-colour waveform stays readable over it.
-        var expectedAlpha = (byte)Math.Round(255 * 0.34);
-        Assert.Contains(draw.Rects, r => r.Fill is { } fill && fill.A == expectedAlpha);
+        // Solid track colour, so the near-black waveform stands out, with the name on a darker strip along its top.
+        var box = TimelineAudioClips.ClipBounds(view, track, clip);
+        var strip = Assert.Single(draw.Rects, r => r.Fill is { A: 255 } && r.X == box.X && r.Y == box.Y && r.Height < box.Height / 2);
+        var body = Assert.Single(draw.Rects, r => r.Fill is { A: 255 } && r.X == box.X && r.Y == box.Y && r.Height == box.Height);
+        Assert.True(ThemeColours.Contrast(ThemeColours.InkLight, strip.Fill!.Value) >= 4.5);
+        Assert.True(ThemeColours.Contrast(TimelineAudioClips.AudioInk(default, body.Fill!.Value, 1), body.Fill!.Value) >= 3);
         Assert.Contains(draw.Texts, t => t.Text == "Take");
 
         var narrow = new InstrumentFretNumberTests.RecordingDrawContext();

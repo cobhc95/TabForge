@@ -147,7 +147,7 @@ printf '%s\n' "ffmpeg $FFMPEG_VERSION is shipped as the separate program 'ffmpeg
   "Ask through https://github.com/cobhc95/TabForge/issues." \
   "Replace 'ffmpeg' with your own build, or set TABFORGE_FFMPEG, to use another one." > "$APP/Contents/MacOS/ThirdParty/ffmpeg/README.txt"
 chmod +x "$APP/Contents/MacOS/TabForge" "$APP/Contents/MacOS/ffmpeg"
-for f in libonnxruntime.dylib Models/drums-separator.onnx.br Models/drums-onsets.onnx Models/THIRD-PARTY.txt licenses/MIT_OnnxRuntime.txt licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt licenses/MIT_HT-Demucs.txt; do
+for f in libonnxruntime.dylib Models/drums-separator.onnx.br Models/drums-onsets.onnx Models/sheet-page.onnx Models/sheet-reader.onnx Models/sheet-words.onnx Models/THIRD-PARTY.txt licenses/MIT_OnnxRuntime.txt licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt licenses/MIT_HT-Demucs.txt; do
   [ -f "$APP/Contents/MacOS/$f" ] || { echo "ERROR: $f is missing from the package" >&2; exit 1; }
 done
 # Homebrew's libmp3lame is read-only (0444) and cp keeps that: codesign could not rewrite it, and a user's `xattr -cr` failed with Permission denied.

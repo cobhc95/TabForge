@@ -26,7 +26,7 @@ public class TimelineFollowTests
         var window = new Window { Width = 800, Height = 500, Content = view };
         window.Show();
         var timeline = view.Timeline;
-        timeline.ZoomFactor = 8;
+        timeline.ZoomFactor = 4;
         window.UpdateLayout();
         var sideways = timeline.GetVisualAncestors().OfType<ScrollViewer>().First();
         Assert.Equal(0, sideways.Offset.X, 3);
@@ -49,7 +49,7 @@ public class TimelineFollowTests
         var window = new Window { Width = 800, Height = 500, Content = view };
         window.Show();
         var timeline = view.Timeline;
-        timeline.ZoomFactor = 8;
+        timeline.ZoomFactor = 1;
         window.UpdateLayout();
         var sideways = timeline.GetVisualAncestors().OfType<ScrollViewer>().First();
         var viewport = sideways.Viewport.Width;

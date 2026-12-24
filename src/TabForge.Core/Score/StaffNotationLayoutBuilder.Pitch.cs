@@ -6,7 +6,7 @@ using static TabForge.Score.StaffNotationArcs;
 namespace TabForge.Score;
 
 // Owns: the accidental resolution, key alterations and pitch spelling steps of the staff layout (partial of StaffNotationLayoutBuilder).
-// Tests: no dedicated test class.
+// Tests: AccidentalAfterTieTests.
 
 internal static partial class StaffNotationLayoutBuilder
 {
@@ -20,7 +20,9 @@ internal static partial class StaffNotationLayoutBuilder
             var signatureAlteration = keyAlterations[note.Letter];
             var key = (note.Letter, note.Octave);
             var current = state.TryGetValue(key, out var prior) ? prior : signatureAlteration;
-            if (!note.Source.Tied && !beat.Cell.IsTied && note.Alteration != current)
+            // A tied note keeps the sign it had before the bar line, for itself only: the next note there needs its own.
+            if (note.Source.Tied || beat.Cell.IsTied) continue;
+            if (note.Alteration != current)
                 note.Accidental = note.Alteration switch { > 0 => "♯", < 0 => "♭", _ => "♮" };
             state[key] = note.Alteration;
         }

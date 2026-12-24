@@ -91,6 +91,30 @@ public static class BeatMix
         return (program, volume, pan);
     }
 
+    /// <summary>
+    /// Gives <paramref name="copy"/>, a copy of bar <paramref name="bar"/> of one track, the marks other tracks set there for all tracks, as marks of its own:
+    /// copied alone, the bar keeps the sound it plays with. A beat's own mark wins; a mark between two beats goes to the beat before it.
+    /// </summary>
+    public static void TakeShared(SongProject project, int trackIndex, int bar, MeasureModel copy)
+    {
+        if (copy.Cells.Count == 0) return;
+        for (var t = 0; t < project.Tracks.Count; t++)
+        {
+            if (t == trackIndex || bar >= project.Tracks[t].Measures.Count) continue;
+            var cells = project.Tracks[t].Measures[bar].Cells;
+            if (!cells.Any(c => c.Mix is { IsEmpty: false, AllTracks: true })) continue;
+            var starts = MusicTime.Onsets(cells);
+            for (var c = 0; c < cells.Count; c++)
+            {
+                if (cells[c].Mix is not { IsEmpty: false, AllTracks: true } shared) continue;
+                var target = copy.Cells[CellAt(copy, starts[c])];
+                if (target.Mix is { IsEmpty: false }) continue;
+                target.Mix = shared.Clone();
+                target.Mix.AllTracks = false;
+            }
+        }
+    }
+
     private static MixChange? CellMix(SongProject project, int track, int bar, int cell)
     {
         if (track < 0 || track >= project.Tracks.Count || bar >= project.Tracks[track].Measures.Count) return null;

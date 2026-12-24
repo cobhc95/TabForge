@@ -39,14 +39,14 @@ public sealed partial class ArrangementView
         else global::Avalonia.Threading.Dispatcher.UIThread.Post(callback, global::Avalonia.Threading.DispatcherPriority.Render);
     }
 
-    /// <summary>A wheel zoom of <paramref name="notches"/> (positive in) around the viewport x <paramref name="anchorX"/>: queued for the next frame, which previews every tick that arrived since with one relayout; the settle timer restarts.</summary>
+    /// <summary>A wheel zoom of <paramref name="notches"/> (positive in) around the playhead (<paramref name="anchorX"/>, the pointer's viewport x, only when there is none): queued for the next frame, which previews every tick that arrived since with one relayout; the settle timer restarts.</summary>
     internal void ZoomByWheel(double notches, double anchorX)
     {
         _pendingNotches += notches;
         QueueZoom(anchorX);
     }
 
-    /// <summary>A pinch step whose finger spread changed by <paramref name="scale"/> (1 = unchanged) around the viewport x <paramref name="anchorX"/>: joins the wheel's frame-driven path (one relayout per frame, one settle).</summary>
+    /// <summary>A pinch step whose finger spread changed by <paramref name="scale"/> (1 = unchanged) around the playhead, as the wheel does: joins the wheel's frame-driven path (one relayout per frame, one settle).</summary>
     internal void ZoomByPinch(double scale, double anchorX)
     {
         if (!double.IsFinite(scale) || scale <= 0) return;
@@ -128,7 +128,7 @@ public sealed partial class ArrangementView
         OnTimelineWheel(e);
     }
 
-    // Over the timeline a wheel zooms around the pointer; Shift + wheel scrolls the bars sideways. Track rows scroll from the header column instead.
+    // Over the timeline a wheel zooms around the playhead; Shift + wheel scrolls the bars sideways. Track rows scroll from the header column instead.
     // Alt + wheel over an N>=4 repeat region steps its shown pass (clamped, no wrap) and is consumed; plain wheel and Ctrl/Shift keep their behaviour.
     private void OnTimelineWheel(PointerWheelEventArgs e)
     {
@@ -160,7 +160,8 @@ public sealed partial class ArrangementView
     }
 
     /// <summary>
-    /// Sets the timeline's bar zoom and scrolls so the bar under <paramref name="anchorX"/> (the timeline viewport's x; the middle when null) stays under it.
+    /// Sets the timeline's bar zoom around the playhead, playing or not: it keeps its place on screen, and one outside the view comes to the middle.
+    /// Without a playhead the bar under <paramref name="anchorX"/> (the timeline viewport's x; the middle when null) stays under it.
     /// </summary>
     public void SetTimelineZoom(double factor, double? anchorX = null)
     {
@@ -168,19 +169,29 @@ public sealed partial class ArrangementView
         if (!_zoomPreviewing) Timeline.SetWaveZooming(false);
     }
 
-    // One relayout at the new factor, then the scroll that keeps the bar under the anchor. Cached waveform outlines draw scaled (SetWaveZooming) until the settle.
+    // The content x a zoom keeps in place: the drawn playhead, or after a stop the point the song starts from; NaN before there is either.
+    private double ZoomPointX()
+    {
+        var drawn = Timeline.PlayheadX();
+        return double.IsNaN(drawn) && _playback?.StartPoint is { } start ? Timeline.XAt(start.Bar, start.Fraction) : drawn;
+    }
+
+    // One relayout at the new factor, then the scroll that keeps the playhead (or the bar under the anchor) in place. Cached waveform outlines draw scaled (SetWaveZooming) until the settle.
     // True when the factor changed (a relayout ran); a clamped step changes nothing.
     private bool ApplyZoom(double factor, double? anchorX)
     {
         var before = Timeline.ZoomFactor;
         var width = Timeline.BarsWidth;
         var viewport = _sideways.Viewport.Width;
-        var anchor = Math.Clamp(anchorX ?? viewport / 2, 0, viewport);
         var offset = _sideways.Offset.X;
+        var point = ZoomPointX() - offset;
+        var onPlayhead = !double.IsNaN(point);
+        var anchor = !onPlayhead ? Math.Clamp(anchorX ?? viewport / 2, 0, viewport) : point >= 0 && point <= viewport ? point : viewport / 2;
         Timeline.SetWaveZooming(true);
         Timeline.ZoomFactor = factor;
         _sideways.UpdateLayout();
-        _sideways.Offset = new Vector(_zoomGesture.AnchoredOffset(offset, anchor, width, Timeline.BarsWidth), _sideways.Offset.Y);
+        var next = onPlayhead ? Math.Max(0, ZoomPointX() - anchor) : _zoomGesture.AnchoredOffset(offset, anchor, width, Timeline.BarsWidth);
+        if (Timeline.ZoomFactor != before) _sideways.Offset = new Vector(next, _sideways.Offset.Y);
         return Timeline.ZoomFactor != before;
     }
 }

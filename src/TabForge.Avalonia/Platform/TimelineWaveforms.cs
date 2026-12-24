@@ -13,7 +13,7 @@ namespace TabForge.Avalonia.Platform;
 
 /// <summary>
 /// The waveform outline drawn inside an audio clip of the arrangement timeline: the peak level of the clip's file, as one filled shape across the
-/// clip box, centred on the lane. The outline is built once per clip and replayed on every frame until the file, offset, length,
+/// clip box, centred in it; zoomed in to milliseconds, the wave itself (its highest and lowest sample per pixel). The outline is built once per clip and replayed on every frame until the file, offset, length,
 /// width, height, gain or visible span changes. Until the file has been read the clip shows its status (loading stripe, lock, warning); the timeline redraws when it is ready.
 /// Files are read in the shown document media scope (the same as import and playback), so an approved folder shows its waveform.
 /// Owns: the per-clip outline cache (keyed by clip and held weakly, so a closed timeline frees it) and the redraw request when a file finishes reading.
@@ -22,19 +22,21 @@ namespace TabForge.Avalonia.Platform;
 /// </summary>
 public sealed partial class TimelineWaveforms
 {
-    private const double OutlineFillOpacity = 0.9;
-    private const double HalfHeightMargin = 6;
-    private const double CentreShift = 4;
+    private const double OutlineFillOpacity = 0.95;
+    private const double HalfHeightMargin = 2;
+    private const double CentreLineOpacity = 0.35;
     private const double MinEdge = 0.5;
     private const double ColumnCentre = 0.5;
 
     private sealed class Outline
     {
         // The waveform service is the sole long-lived owner of peak arrays. An outline must not defeat its eviction budget.
-        public WeakReference<float[]>? Peaks;
-        public bool HasPeaks(float[] peaks) => Peaks is not null && Peaks.TryGetTarget(out var target) && ReferenceEquals(target, peaks);
+        public WeakReference<object>? Peaks;
+        public bool HasPeaks(object peaks) => Peaks is not null && Peaks.TryGetTarget(out var target) && ReferenceEquals(target, peaks);
         public double Offset, Length, Width, Height, Gain, BoxX, From, To;
         public IUiPath? Path;
+        /// <summary>The path's own x origin: its points stay small numbers, so they are exact however far along a zoomed-in song the clip lies.</summary>
+        public double OriginX;
     }
 
     /// <summary>The zoom-scale range a cached outline stretches over instead of rebuilding; a step beyond it rebuilds (0.2-5x).</summary>
@@ -99,15 +101,21 @@ public sealed partial class TimelineWaveforms
         if (span.To <= span.From) return;
         var gain = Gain.FromDb(clip.GainDb);
         var outline = _outlines.GetOrCreateValue(clip);
-        if (TryDrawScaled(d, outline, peaks, clip, box, gain, colour, opacity, span)) return;
-        if (!IsCurrent(outline, peaks, clip, box, gain, span)) Build(d, outline, peaks, clip, box, gain, span);
-        d.PushTranslate(0, box.Y + box.Height / 2 + CentreShift);
+        // A pixel shorter than a peak asks for the fine outline; the coarse one shows until it is read.
+        var detail = clip.SourceLengthSec / Math.Max(1, box.Width) < WaveformService.SecondsPerPeak ? _service.GetDetail(clip.File, media) : null;
+        object source = detail is null ? peaks : detail;
+        var middle = box.Y + box.Height / 2;
+        var (lineFrom, lineTo) = _viewWidth > 0 ? (Math.Max(box.X, _viewFrom), Math.Min(box.Right, _viewFrom + _viewWidth)) : (box.X, box.Right);
+        if (lineTo > lineFrom) d.Rect(colour.WithOpacity(CentreLineOpacity * opacity), null, lineFrom, middle - 0.5, lineTo - lineFrom, 1);
+        if (TryDrawScaled(d, outline, source, clip, box, gain, colour, opacity, span)) return;
+        if (!IsCurrent(outline, source, clip, box, gain, span)) Build(d, outline, source, clip, box, gain, span);
+        d.PushTranslate(outline.OriginX, middle);
         d.Path(colour.WithOpacity(OutlineFillOpacity * opacity), null, outline.Path!);
         d.Pop();
     }
 
     /// <summary>Draws the cached outline stretched along x while zooming (the swell stays readable; the settled redraw rebuilds it sharp).</summary>
-    private bool TryDrawScaled(IDrawContext d, Outline outline, float[] peaks, AudioClip clip, Rect box, double gain, UiColor colour, double opacity, WaveSpan span)
+    private bool TryDrawScaled(IDrawContext d, Outline outline, object peaks, AudioClip clip, Rect box, double gain, UiColor colour, double opacity, WaveSpan span)
     {
         if (!_zooming || outline.Path is null || !outline.HasPeaks(peaks) || outline.Offset != clip.OffsetSec ||
             outline.Length != clip.SourceLengthSec || outline.Height != box.Height || outline.Gain != gain ||
@@ -117,44 +125,61 @@ public sealed partial class TimelineWaveforms
         var cachedFrom = box.X + (outline.From - outline.BoxX) * scaleX;
         var cachedTo = box.X + (outline.To - outline.BoxX) * scaleX;
         if (cachedFrom > span.From || cachedTo < span.To) return false;
-        d.PushTranslate(box.X, box.Y + box.Height / 2 + CentreShift);
+        d.PushTranslate(box.X, box.Y + box.Height / 2);
         d.PushScale(scaleX, 1);
-        d.PushTranslate(-outline.BoxX, 0);
+        d.PushTranslate(outline.OriginX - outline.BoxX, 0);
         d.Path(colour.WithOpacity(OutlineFillOpacity * opacity), null, outline.Path);
         d.Pop(); d.Pop(); d.Pop();
         return true;
     }
 
-    private static bool IsCurrent(Outline outline, float[] peaks, AudioClip clip, Rect box, double gain, WaveSpan span) =>
+    // With a known viewport the outline holds as long as it covers what is shown: a scroll inside its margins builds nothing.
+    private bool IsCurrent(Outline outline, object peaks, AudioClip clip, Rect box, double gain, WaveSpan span) =>
         outline.Path is not null && outline.HasPeaks(peaks) && outline.Offset == clip.OffsetSec && outline.Length == clip.SourceLengthSec &&
-        outline.Width == box.Width && outline.Height == box.Height && outline.Gain == gain && outline.BoxX == box.X && outline.From == span.From && outline.To == span.To;
+        outline.Width == box.Width && outline.Height == box.Height && outline.Gain == gain && outline.BoxX == box.X &&
+        (_viewWidth > 0 ? outline.From <= Math.Max(span.From, _viewFrom) && outline.To >= Math.Min(span.To, _viewFrom + _viewWidth) : outline.From == span.From && outline.To == span.To);
 
-    private void Build(IDrawContext d, Outline outline, float[] peaks, AudioClip clip, Rect box, double gain, WaveSpan span)
+    private void Build(IDrawContext d, Outline outline, object source, AudioClip clip, Rect box, double gain, WaveSpan span)
     {
         var half = box.Height / 2 - HalfHeightMargin;
         var loops = ClipLoop.Loops(clip);
         var period = ClipLoop.PeriodSec(clip);
         var columns = ClipGesturePresenter.WaveColumns(span);
+        var peaks = source as float[];
+        var detail = source as WaveDetail;
+        var (step, count) = detail is null ? (WaveformService.SecondsPerPeak, peaks!.Length) : (detail.SecondsPerStep, detail.Count);
         var heights = new double[columns];
+        var depths = detail is null ? heights : new double[columns];
+        double HeightOf(float level)
+        {
+            var height = Math.Sqrt(Math.Clamp(level * gain, 0, 1)) * half;
+            return height < MinEdge ? 0 : height;
+        }
         for (var i = 0; i < columns; i++)
         {
             var (first, end) = ClipGesturePresenter.PeakRange(span.From + i, box.X, box.Width, clip.SourceLengthSec, clip.OffsetSec, loops, period,
-                WaveformService.SecondsPerPeak, peaks.Length);
+                step, count);
+            if (detail is not null)
+            {
+                var (high, low) = detail.Range(first, end);
+                (heights[i], depths[i]) = (HeightOf(high), HeightOf(-low));
+                continue;
+            }
             var peak = 0f;
-            for (var p = first; p < end; p++) peak = Math.Max(peak, peaks[p]);
-            var height = Math.Sqrt(Math.Clamp(peak * gain, 0, 1)) * half;
-            heights[i] = height < MinEdge ? 0 : height;
+            for (var p = first; p < end; p++) peak = Math.Max(peak, peaks![p]);
+            heights[i] = HeightOf(peak);
         }
         // One filled shape (top edge left to right, bottom edge back) rather than a line per column.
         outline.Path = d.Paths.BuildUncachedPath(sink =>
         {
-            sink.BeginFigure(new UiPoint(span.From + ColumnCentre, -heights[0]), true, true);
-            for (var i = 1; i < columns; i++) sink.LineTo(new UiPoint(span.From + i + ColumnCentre, -heights[i]));
-            for (var i = columns - 1; i >= 0; i--) sink.LineTo(new UiPoint(span.From + i + ColumnCentre, Math.Max(MinEdge, heights[i])));
+            sink.BeginFigure(new UiPoint(ColumnCentre, -heights[0]), true, true);
+            for (var i = 1; i < columns; i++) sink.LineTo(new UiPoint(i + ColumnCentre, -heights[i]));
+            for (var i = columns - 1; i >= 0; i--) sink.LineTo(new UiPoint(i + ColumnCentre, Math.Max(MinEdge, depths[i])));
         });
         WaveColumnsBuilt = columns;
-        if (outline.Peaks is null) outline.Peaks = new WeakReference<float[]>(peaks);
-        else outline.Peaks.SetTarget(peaks);
+        if (outline.Peaks is null) outline.Peaks = new WeakReference<object>(source);
+        else outline.Peaks.SetTarget(source);
+        outline.OriginX = span.From;
         outline.Offset = clip.OffsetSec; outline.Length = clip.SourceLengthSec; outline.Width = box.Width; outline.Height = box.Height;
         outline.Gain = gain; outline.BoxX = box.X; outline.From = span.From; outline.To = span.To;
         OutlinesBuilt++;

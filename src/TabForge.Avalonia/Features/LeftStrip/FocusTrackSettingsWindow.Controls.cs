@@ -65,6 +65,8 @@ public sealed partial class FocusTrackSettingsWindow
             valueBadge[!Border.BorderBrushProperty] = new DynamicResourceExtension("BorderSoftBrush");
 
             _slider.ValueChanged += (_, _) => { if (_loading) return; _value.Text = Text(); Changed?.Invoke(); };
+            AvaloniaSliderReset.OnDoubleTap(_slider, UsualAmount);
+            SliderNumberEntry.Attach(_value, _slider, Text);
             var amount = new DockPanel { LastChildFill = true }.WithMargin(DialogMetrics.FocusSectionTop);
             DockPanel.SetDock(valueBadge, Dock.Right);
             amount.Children.Add(valueBadge);
@@ -170,11 +172,20 @@ public sealed partial class FocusTrackSettingsWindow
             _value.Text = Text();
         }
 
-        public FocusBoost Read() => new(_mode, Math.Clamp(_slider.Value, 0, MaxOf(_mode)));
+        public FocusBoost Read() => At(_slider.Value);
+
+        private FocusBoost At(double amount) => new(_mode, Math.Clamp(amount, 0, MaxOf(_mode)));
 
         private double MaxOf(FocusBoostMode mode) => _lower && mode == FocusBoostMode.Percent ? 100 : Modes.First(m => m.Mode == mode).Max;
 
-        private string Text() => _lower ? LowerSummary(Read()) : Summary(Read());
+        private string Text() => Text(_slider.Value);
+
+        private string Text(double amount) => _lower ? LowerSummary(At(amount)) : Summary(At(amount));
+
+        /// <summary>The amount a mode starts with, and a double-click on the slider goes back to.</summary>
+        private double UsualAmount() => _lower
+            ? _mode switch { FocusBoostMode.Decibels => 3, FocusBoostMode.Percent => 30, _ => FocusBoost.MaxLevel * 0.6 }
+            : _mode switch { FocusBoostMode.Decibels => 6, FocusBoostMode.Percent => 50, _ => FocusBoost.MaxLevel * 0.8 };
 
         // The segments show the chosen mode; the slider takes the mode's range (and, on a change of mode by the user, its usual starting amount).
         private void Sync(bool resetAmount)
@@ -186,9 +197,7 @@ public sealed partial class FocusTrackSettingsWindow
             _slider.SmallChange = info.Step;
             _slider.TickFrequency = info.Step;
             _slider.IsSnapToTickEnabled = true;
-            if (resetAmount) _slider.Value = _lower
-                ? _mode switch { FocusBoostMode.Decibels => 3, FocusBoostMode.Percent => 30, _ => FocusBoost.MaxLevel * 0.6 }
-                : _mode switch { FocusBoostMode.Decibels => 6, FocusBoostMode.Percent => 50, _ => FocusBoost.MaxLevel * 0.8 };
+            if (resetAmount) _slider.Value = UsualAmount();
             for (var i = 0; i < _segments.Length; i++)
                 _segments[i].IsChecked = Modes[i].Mode == _mode;
             _loading = wasLoading;

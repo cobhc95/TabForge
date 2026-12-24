@@ -271,6 +271,14 @@ public class FretboardStyleTests
         Assert.Equal(0, FretboardStringRing.Blur(100, 2000, 0));
     }
 
+    [Theory]
+    [InlineData(6, false, 1)]
+    [InlineData(8, false, 1)]
+    [InlineData(6, true, 1)]
+    [InlineData(5, true, 1.25)]
+    public void ABassStringSwingsWiderByHowFarApartItsStringsLie(int strings, bool bass, double reach) =>
+        Assert.Equal(reach, FretboardStringRing.Reach(strings, bass));
+
     [Fact]
     public void TheStringBarelyMoves() =>
         Assert.True(Enumerable.Range(0, 1000).Max(ms => System.Math.Abs(FretboardStringRing.Motion(ms, 3))) <= 3 * FretboardStringRing.MotionShare);

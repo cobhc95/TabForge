@@ -23,6 +23,7 @@ public sealed partial class PlaybackEngine
         {
             position.Bar = CurrentBar;
             position.Cell = CurrentCell;
+            position.BarFraction = _options?.StartBarFraction ?? position.BarFraction;
         }
         return position;
     }
@@ -51,6 +52,7 @@ public sealed partial class PlaybackEngine
                 var held = PlayheadMapper.MapInto(frame, timeline, Volatile.Read(ref _currentStreamMs), CurrentBar, CurrentCell);
                 held.Bar = CurrentBar;
                 held.Cell = CurrentCell;
+                held.BarFraction = _options?.StartBarFraction ?? held.BarFraction;
                 return held;
             }
             // A start holds the playhead at its start until the scheduler anchors the clock there (after the device reset and any count-in before

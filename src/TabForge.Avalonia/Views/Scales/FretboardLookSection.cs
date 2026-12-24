@@ -177,6 +177,7 @@ public sealed class FretboardLookSection
             coalesced.SliderChanged();
         };
         slider.Released += () => coalesced.Flush();
+        SliderNumberEntry.Attach(amount, slider, v => (int)Math.Round(v) + "%");
         DockPanel.SetDock(amount, Dock.Right);
         rows.Add(new DockPanel { Children = { amount, slider } });
     }

@@ -262,6 +262,7 @@ public static partial class MusicXmlExportService
                 case Clefs.Treble:
                 case "G2":   // the plain treble clef under alphaTab's own name
                     xml.WriteElementString("sign", "G"); xml.WriteElementString("line", "2");
+                    if (GuitarProExporter.WrittenOctaveUpByStaff(track, drums)) xml.WriteElementString("clef-octave-change", "-1");
                     break;
                 default:
                     xml.WriteElementString("sign", "G"); xml.WriteElementString("line", "2");

@@ -216,6 +216,21 @@ public sealed class MusicXmlRoundTripTests : IDisposable
     }
 
     [Fact]
+    public void AGuitarWithPlainTrebleClefsIsWrittenAnOctaveUp()
+    {
+        var song = new SongProject { Title = "Clefs", Tempo = 90 };
+        var t = Guitar("Lead", 2);
+        foreach (var m in t.Measures) m.Clef = Clefs.Treble;
+        for (var bar = 0; bar < 2; bar++) Beat(t, bar, 0).Notes.Add(Note(t, 2, bar));
+        song.Tracks.Add(t);
+
+        var back = RoundTrip(song).Tracks[0];
+
+        Assert.All(back.Measures, m => Assert.Equal(Clefs.Guitar, m.Clef));                 // the same signs on the same lines, now with the octave said
+        Assert.Equal(Note(t, 2, 1).MidiValue, back.Measures[1].Cells[0].Notes[0].MidiValue);
+    }
+
+    [Fact]
     public void JumpsDoubleBarsPickupBarsClefsAndSwingSurvive()
     {
         var song = new SongProject { Title = "Marks", Tempo = 90 };

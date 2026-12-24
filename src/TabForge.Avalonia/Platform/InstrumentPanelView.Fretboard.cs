@@ -176,16 +176,18 @@ public sealed partial class InstrumentPanelView
                 if (FretboardMovementRules.Repeats(_playing.Now, _playing.NowFrets, n)) continue;
                 var role = _look.NextFollowUpcoming ? PlaybackMarkerRole.Upcoming : PlaybackMarkerRole.Next;
                 var g = MarkerGeometry(role, layout);
-                if (_look.NextFollowUpcoming) FretboardPlaybackMarkers.DrawUpcoming(d, ink, layout, n.StringIndex, n.Fret, LabelOf(n.StringIndex, n.Fret), g, NumberSize(role, g), 1.0, _look.RingDots);
+                if (_look.NextFollowUpcoming) FretboardPlaybackMarkers.DrawUpcoming(d, ink, layout, n.StringIndex, n.Fret,
+                    LabelOf(n.StringIndex, n.Fret), g, NumberSize(role, g), 1.0, _look.RingDots, "InstrumentNext");
                 else FretboardPlaybackMarkers.DrawNext(d, ink, layout, n.StringIndex, n.Fret, LabelOf(n.StringIndex, n.Fret), g, NumberSize(role, g), _look.RingDots);
-                if (_look.TechniqueTags) FretboardPlaybackMarkers.DrawTag(d, ink, layout, n, n.Fret, g, _look.FretNumberScale, ink(_look.NextFollowUpcoming ? "InstrumentAccent" : "InstrumentNext"));
+                if (_look.TechniqueTags) FretboardPlaybackMarkers.DrawTag(d, ink, layout, n, n.Fret, g, _look.FretNumberScale, ink("InstrumentNext"));
             }
             foreach (var cue in _playing.Cues)
             {
                 if (cue.Depth != 0) continue;
                 var role = _look.NextFollowUpcoming ? PlaybackMarkerRole.Upcoming : PlaybackMarkerRole.Next;
                 var g = MarkerGeometry(role, layout);
-                if (_look.NextFollowUpcoming) FretboardPlaybackMarkers.DrawUpcoming(d, ink, layout, cue.String, cue.Fret, LabelOf(cue.String, cue.Fret), g, NumberSize(role, g), 1.0, _look.RingDots);
+                if (_look.NextFollowUpcoming) FretboardPlaybackMarkers.DrawUpcoming(d, ink, layout, cue.String, cue.Fret,
+                    LabelOf(cue.String, cue.Fret), g, NumberSize(role, g), 1.0, _look.RingDots, "InstrumentNext");
                 else FretboardPlaybackMarkers.DrawNext(d, ink, layout, cue.String, cue.Fret, LabelOf(cue.String, cue.Fret), g, NumberSize(role, g), _look.RingDots);
             }
         }
@@ -212,7 +214,10 @@ public sealed partial class InstrumentPanelView
 
     /// <summary>The radius and size factor of a role's marker on this board, from the number scale and the marker size setting.</summary>
     private FretboardPlaybackMarkers.Geometry MarkerGeometry(PlaybackMarkerRole role, FretboardGeometryRules.Layout layout) =>
-        FretboardPlaybackMarkers.GeometryOf(role, layout.FretWidth, _look.FretNumberScale, FretboardMarkerSizeRules.Scale(_look.MarkerSizePercent), layout.StringGap);
+        FretboardPlaybackMarkers.GeometryOf(role, layout.FretWidth, _look.FretNumberScale, FretboardMarkerSizeRules.Scale(_look.MarkerSizePercent), layout.StringGap)
+            with { Wood = Grey(FretboardStyles.WoodLightness(_look.Style.Wood)) };
+
+    private static UiColor Grey(byte lightness) => new(255, lightness, lightness, lightness);
 
     private double NumberSize(PlaybackMarkerRole role, FretboardPlaybackMarkers.Geometry g) => FretboardPlaybackMarkers.NumberSizeOf(role, g, _look.FretNumberScale);
 
@@ -234,19 +239,21 @@ public sealed partial class InstrumentPanelView
     private Func<string, UiColor>? _baseNoteInk, _adjustedNoteInk;
     private Func<string, UiColor> NoteInk(Func<string, UiColor> ink)
     {
-        if (_look.NoteBrightness == 100 && !_look.HasNoteColours && !_look.NextFollowUpcoming) return ink;
         _baseNoteInk = ink;
         return _adjustedNoteInk ??= AdjustedNoteColour;
     }
 
-    // The person's own note colours replace the theme's role colours (the legend and every dot read them here), then the note brightness applies.
+    // The person's own note colours replace the theme's role colours (the legend and every dot read them here), a default colour takes its role's default
+    // opacity, then the note brightness applies. A next note that follows the upcoming colour takes only the colour: its opacity stays its own.
     private UiColor AdjustedNoteColour(string key)
     {
         var own = key switch
         {
             "InstrumentCurrent" or "FretNow" => _look.NowColour,
-            "InstrumentNext" => _look.NextFollowUpcoming ? (_look.UpcomingColour ?? _baseNoteInk!("InstrumentAccent")) : _look.NextColour,
-            "InstrumentAccent" => _look.UpcomingColour,
+            "InstrumentNext" when _look.NextFollowUpcoming =>
+                ThemeColours.WithAlpha(_look.UpcomingColour ?? _baseNoteInk!("InstrumentAccent"), _look.NextColour?.A ?? Alpha(FretNoteRole.Next)),
+            "InstrumentNext" => _look.NextColour ?? ThemeColours.WithAlpha(_baseNoteInk!(key), Alpha(FretNoteRole.Next)),
+            "InstrumentAccent" => _look.UpcomingColour ?? ThemeColours.WithAlpha(_baseNoteInk!(key), Alpha(FretNoteRole.Upcoming)),
             _ => null,
         };
         var colour = own ?? _baseNoteInk!(key);
@@ -256,6 +263,8 @@ public sealed partial class InstrumentPanelView
         if (_look.NoteBrightness >= 100) return ThemeColours.Brighten(colour, alpha);
         return new UiColor(colour.A, (byte)Math.Round(colour.R * (1 - alpha)), (byte)Math.Round(colour.G * (1 - alpha)), (byte)Math.Round(colour.B * (1 - alpha)));
     }
+
+    private static byte Alpha(FretNoteRole role) => (byte)Math.Round(255 * FretNoteColours.DefaultOpacity(role));
 
     /// <summary>A neutral hollow ring for notes written at the score cursor when stopped or paused (distinct from live-playing colours).</summary>
     private void MarkWrittenRing(IDrawContext d, Func<string, UiColor> ink, FretboardGeometryRules.Layout layout, int stringIndex, int fret, double radius)

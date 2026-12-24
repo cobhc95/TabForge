@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 using TabForge.Presenters;
 using TabForge.Platform.Theme;
@@ -36,6 +37,7 @@ internal static class MixTableRows
         var slider = new Slider { Minimum = min, Maximum = max, Value = value, IsSnapToTickEnabled = true, TickFrequency = 1, VerticalAlignment = VerticalAlignment.Center };
         readout.Text = show(value);
         slider.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) readout.Text = show(slider.Value); };
+        SliderNumberEntry.Attach(readout, slider, show);
         return slider;
     }
 

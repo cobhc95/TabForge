@@ -175,4 +175,9 @@ public static class ChromeMetrics
 
     /// <summary>The generic plug-in parameter panel: the name and value columns of a row, the gap beside parts, the search box width, the slider's least width and how often (ms) the values are read while the panel is open.</summary>
     public const double ParamNameWidth = 190, ParamValueWidth = 110, ParamGap = 6, ParamSearchWidth = 240, ParamSliderMinWidth = 120, ParamPollMs = 500, BuiltinPollMs = 33;
+
+    /// <summary>The name strip along the top of an audio clip on the timeline, and the lowest clip box that has one.</summary>
+    public const double ClipNameStripHeight = 16, ClipStripMinBoxHeight = 34;
+    /// <summary>The narrowest beat and sixteenth a zoomed-in timeline ruler marks.</summary>
+    public const double RulerMinBeatWidth = 40, RulerMinSixteenthWidth = 10;
 }

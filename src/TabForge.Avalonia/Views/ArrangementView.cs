@@ -83,7 +83,22 @@ public sealed partial class ArrangementView : UserControl
             TimelineFollowScroll.PageForEdgeBar(_sideways, Timeline, bar);
         }
         Input.BarSeekRequested += SeekToBar;
-        if (contextMenus is not null) contextMenus.MovePlayhead = SeekToBar;   // the ruler menu's Move playhead here
+        // With snapping off the playhead goes exactly where it was pointed. That point is in view already, so nothing pages.
+        void SeekToPoint(int bar, double fraction)
+        {
+            if (!Transport.Recording) _playback?.SeekExact(bar, fraction);
+        }
+        Input.ExactSeekRequested += SeekToPoint;
+        if (contextMenus is not null)
+        {
+            contextMenus.MovePlayhead = SeekToBar;
+            contextMenus.MovePlayheadToX = (bar, x) =>   // the ruler menu's Move playhead here
+            {
+                if (Timeline.Snap is not { Enabled: false } || Timeline.FractionOfBarAt(bar, x) is not { } fraction) return false;
+                SeekToPoint(bar, fraction);
+                return true;
+            };
+        }
         // A pass-aware click seeks the repeat pass; pass 1 keeps the old bar/cell seek, so that path is byte-identical.
         Input.PositionSeekRequested += position =>
         {

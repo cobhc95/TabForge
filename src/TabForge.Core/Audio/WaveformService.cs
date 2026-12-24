@@ -50,6 +50,8 @@ public sealed partial class WaveformService : IDisposable
         public string? Path;   // canonical file the request resolved to (once allowed)
         public MediaVerdict? Verdict;   // how the worker classified it: later permission checks reuse it (no file-system call on the draw path or under the lock)
         public float[]? Peaks;
+        public WaveDetail? Detail;   // read only once a timeline is zoomed in far enough to need it
+        public bool WantsDetail;
         public WaveState State = WaveState.Loading;
         public string? Message;
         public long Size = -1, Ticks;
@@ -114,7 +116,7 @@ public sealed partial class WaveformService : IDisposable
                     // Still the same slot and still Ready: downgrade to approval; otherwise another thread already handled it.
                     if (Slots.TryGetValue(s.Key, out var current) && ReferenceEquals(current, s) && s.State == WaveState.Ready)
                     {
-                        s.State = WaveState.NeedsApproval; s.Message = "not loaded (approve to load)"; s.Peaks = null;
+                        s.State = WaveState.NeedsApproval; s.Message = "not loaded (approve to load)"; s.Peaks = null; s.Detail = null; s.WantsDetail = false;
                         revokedRaws.Add(s.Raw);
                     }
                 }
@@ -147,6 +149,21 @@ public sealed partial class WaveformService : IDisposable
         return new WaveStatus(s.State, s.Message);
     }
 
+    /// <summary>
+    /// The fine outline of <paramref name="file"/> (about 0.2 ms a step), for a timeline zoomed in past <see cref="SecondsPerPeak"/>; null while it is not read. The first
+    /// request reads the file once more in the background; the coarse outline (<see cref="Get"/>) shows until then.
+    /// </summary>
+    public WaveDetail? GetDetail(string file, MediaContext context)
+    {
+        var s = Touch(file, context);
+        lock (Gate)
+        {
+            if (s.State != WaveState.Ready) return null;
+            if (s.Detail is null && !s.WantsDetail) { s.WantsDetail = true; Enqueue(s); }
+            return s.Detail;
+        }
+    }
+
     private Slot Touch(string file, MediaContext context)
     {
         var key = KeyOf(file, context);
@@ -176,7 +193,7 @@ public sealed partial class WaveformService : IDisposable
             {
                 s.State = denied.State == MediaAccessState.Refused ? WaveState.Failed : WaveState.NeedsApproval;
                 s.Message = denied.State == MediaAccessState.Refused ? denied.Message : "not loaded (approve to load)";
-                s.Peaks = null;
+                s.Peaks = null; s.Detail = null; s.WantsDetail = false;
             }
             if (!s.Queued && s.State != WaveState.Loading && now - s.LastChecked > RecheckMs) { s.LastChecked = now; Enqueue(s); }
             return s;
@@ -222,7 +239,7 @@ public sealed partial class WaveformService : IDisposable
         lock (Gate)
         {
             if (WasCancelled(s)) return;
-            s.State = WaveState.Failed; s.Message = message; s.Peaks = null;
+            s.State = WaveState.Failed; s.Message = message; s.Peaks = null; s.Detail = null; s.WantsDetail = false;
             EnforceTerminalCapLocked();
         }
     }
@@ -271,7 +288,7 @@ public sealed partial class WaveformService : IDisposable
         {
             lock (Gate)
             {
-                var was = s.State; s.State = WaveState.NeedsApproval; s.Message = "not loaded (approve to load)"; s.Peaks = null;
+                var was = s.State; s.State = WaveState.NeedsApproval; s.Message = "not loaded (approve to load)"; s.Peaks = null; s.Detail = null; s.WantsDetail = false;
                 EnforceTerminalCapLocked();
                 return was != WaveState.NeedsApproval;
             }
@@ -298,17 +315,34 @@ public sealed partial class WaveformService : IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { Fail(s, "file not readable"); return true; } // Not logged: file state: reported as the entry's state
         // Same file as last time (size and last-write unchanged): nothing to read again. A replaced file changes either.
         float[]? shared = null;
+        bool detailOnly;
         lock (Gate)
         {
             s.Path = path;
             s.Verdict = decision.Verdict;
-            if (s.State is WaveState.Ready or WaveState.Failed && s.Size == size && s.Ticks == ticks && OpenOverride is null) return false;
-            if (s.State != WaveState.Loading && s.State != WaveState.Ready) s.State = WaveState.Loading;
+            var same = s.State is WaveState.Ready or WaveState.Failed && s.Size == size && s.Ticks == ticks;
+            detailOnly = same && s is { State: WaveState.Ready, WantsDetail: true, Detail: null };
+            if (same && OpenOverride is null && !detailOnly) return false;
+            if (!same) { s.Detail = null; s.WantsDetail = false; }
+            if (!detailOnly && s.State != WaveState.Loading && s.State != WaveState.Ready) s.State = WaveState.Loading;
             // Another document already decoded this very file (same size and last write): this document was just allowed to read it, so reuse the peaks.
-            if (size > 0 || StatOverride is not null)
+            if (!detailOnly && (size > 0 || StatOverride is not null))
                 shared = Slots.Values.FirstOrDefault(x => !ReferenceEquals(x, s) && x.State == WaveState.Ready && x.Peaks is not null && x.Size == size && x.Ticks == ticks
                     && string.Equals(x.Path, path, StringComparison.OrdinalIgnoreCase))?.Peaks;
             if (shared is not null) { s.Size = size; s.Ticks = ticks; s.State = WaveState.Ready; s.Message = null; s.Peaks = shared; return true; }
+        }
+        if (detailOnly)
+        {
+            var detail = DecodeDetail(path, token);
+            if (detail is null || token.IsCancellationRequested || !context.IsCurrent(s.Revision) || MediaAccess.Evaluate(s.Raw, context) is { Allowed: false }) return false;
+            lock (Gate)
+            {
+                if (WasCancelled(s) || s.State != WaveState.Ready) return false;
+                s.Detail = detail;
+                EvictDetail(s);
+                Evict(s);
+            }
+            return true;
         }
         var peaks = Decode(path, token, out var error);
         if (token.IsCancellationRequested) return false;
@@ -317,14 +351,14 @@ public sealed partial class WaveformService : IDisposable
         if (!context.IsCurrent(s.Revision)) { DropSlot(s); return false; }
         if (MediaAccess.Evaluate(s.Raw, context) is { Allowed: false })
         {
-            lock (Gate) { s.State = WaveState.NeedsApproval; s.Message = "not loaded (approve to load)"; s.Peaks = null; EnforceTerminalCapLocked(); }
+            lock (Gate) { s.State = WaveState.NeedsApproval; s.Message = "not loaded (approve to load)"; s.Peaks = null; s.Detail = null; s.WantsDetail = false; EnforceTerminalCapLocked(); }
             return true;
         }
         lock (Gate)
         {
             if (WasCancelled(s)) return false;
             s.Size = size; s.Ticks = ticks;
-            if (peaks is null) { s.State = WaveState.Failed; s.Message = error; s.Peaks = null; EnforceTerminalCapLocked(); }
+            if (peaks is null) { s.State = WaveState.Failed; s.Message = error; s.Peaks = null; s.Detail = null; s.WantsDetail = false; EnforceTerminalCapLocked(); }
             else { s.State = WaveState.Ready; s.Message = null; s.Peaks = peaks; Evict(s); }
         }
         return true;
@@ -348,11 +382,12 @@ public sealed partial class WaveformService : IDisposable
             if (!(seconds <= MaxSecondsOverride)) { error = "audio too long (limit 2 hours)"; return null; }
             var channels = Math.Max(1, reader.Channels);
             var rate = Math.Max(1, reader.SampleRate);
-            var perPeak = Math.Max(1, (int)(rate * SecondsPerPeak)) * channels;
-            var buffer = new float[perPeak * 64];
+            // Each peak ends on its exact time: a rounded peak length would drift by most of a second over a 22 or 11 kHz song.
+            long EdgeOf(long peak) => Math.Max(peak, (long)Math.Round(peak * rate * SecondsPerPeak)) * channels;
+            var buffer = new float[Math.Max(1, (int)(rate * SecondsPerPeak)) * channels * 64];
             var maxSamples = (long)((MaxSecondsOverride * 1.05 + 1) * rate * channels);   // a little slack: MP3 length estimates are not exact
             var peaks = new List<float>(Math.Clamp((int)(seconds / SecondsPerPeak) + 2, 16, 1_000_000));   // sized from the length: no repeated doubling of a long file's list
-            var current = 0f; var inPeak = 0; long total = 0;
+            var current = 0f; long at = 0, edge = EdgeOf(1); long total = 0;
             var clock = Stopwatch.StartNew();
             int read;
             while ((read = reader.Read(buffer, 0, buffer.Length)) > 0)
@@ -364,11 +399,11 @@ public sealed partial class WaveformService : IDisposable
                 for (var i = 0; i < read; i++)
                 {
                     current = Math.Max(current, Math.Abs(buffer[i]));
-                    if (++inPeak >= perPeak) { peaks.Add(current); current = 0; inPeak = 0; }
+                    if (++at >= edge) { peaks.Add(current); current = 0; edge = EdgeOf(peaks.Count + 1); }
                 }
             }
             if (token.IsCancellationRequested) return null;
-            if (inPeak > 0) peaks.Add(current);
+            if (at > EdgeOf(peaks.Count)) peaks.Add(current);
             return peaks.ToArray();
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or ArgumentException or FormatException or NotSupportedException) // Not logged: file state: reported as the entry's state
@@ -377,6 +412,36 @@ public sealed partial class WaveformService : IDisposable
             return null;
         }
         finally { reader?.Dispose(); }
+    }
+
+    /// <summary>Reads the fine outline; null when the file cannot be read any more or the token was cancelled (the coarse outline stays).</summary>
+    private WaveDetail? DecodeDetail(string path, CancellationToken token)
+    {
+        try
+        {
+            using var reader = OpenOverride?.Invoke(path) ?? new NAudioMediaSource(path);
+            return WaveDetail.Read(reader, MaxSecondsOverride, MaxDecodeTime, token);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException
+            or ArgumentException or FormatException or NotSupportedException)
+        {
+            return null;   // Not logged: the coarse outline stays, and the next open of the file reports a broken one
+        }
+    }
+
+    /// <summary>Fine outlines kept at most (bytes), beside the coarse ones.</summary>
+    internal long DetailBudgetBytes = 48L << 20;
+
+    /// <summary>Drops the least recently drawn fine outlines until they fit their budget (the one just read stays); they are read again when zoomed in on. Called under the lock.</summary>
+    private void EvictDetail(Slot keep)
+    {
+        var total = Slots.Values.Sum(x => x.Detail?.Bytes ?? 0);
+        foreach (var victim in Slots.Values.Where(x => !ReferenceEquals(x, keep) && x.Detail is not null).OrderBy(x => x.LastUsed).ToList())
+        {
+            if (total <= DetailBudgetBytes) break;
+            total -= victim.Detail!.Bytes;
+            victim.Detail = null; victim.WantsDetail = false;
+        }
     }
 
     /// <summary>Drops the least recently drawn outlines until the peak data fits the budget (the one just read stays). Called under the lock.</summary>

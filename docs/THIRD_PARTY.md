@@ -185,6 +185,11 @@ ASIO is a trademark and software of Steinberg Media Technologies GmbH.
 material, the Expanded Groove MIDI Dataset (E-GMD) by Google LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/);
 no part of the dataset is included. Source: https://magenta.tensorflow.org/datasets/e-gmd
 
+## Sheet networks (TabForge's own)
+
+`Models\sheet-page.onnx` (0.6 MB), `Models\sheet-reader.onnx` (3.2 MB) and `Models\sheet-words.onnx` (0.5 MB) read printed music for
+"PDF or picture" import: the staves on a page, the music on a staff and the text around it. The networks are TabForge's own work.
+
 ## MeltySynth (MIT)
 
 The audio engine uses the `MeltySynth` NuGet package (2.4.1) to render a track's General MIDI sound when effects

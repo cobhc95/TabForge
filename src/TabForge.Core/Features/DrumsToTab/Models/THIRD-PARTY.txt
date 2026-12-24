@@ -31,3 +31,8 @@ Audio to drum tab: drum hit network (drums-onsets.onnx)
 TabForge's own network. Its making used, among other material, the Expanded Groove MIDI Dataset (E-GMD) by Google LLC, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). No part of the dataset is included.
 https://magenta.tensorflow.org/datasets/e-gmd
+
+
+PDF and picture import: sheet networks (sheet-page.onnx, sheet-reader.onnx, sheet-words.onnx)
+
+TabForge's own networks: they find the staves on a page, read the music on a staff and read the text around it.

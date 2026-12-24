@@ -98,7 +98,7 @@ public sealed partial class TransportBarView : Border
     public static readonly Item TuningItem = new("Global tuning", "Global tuning: click to open the tuning window · double-click to type a semitone shift · right-click for quick options (tune up or down a semitone, back to original)", null, "tuning_fork", "PlaybarSurface", "PlaybarBorder", false);
 
     /// <summary>The snap magnet after the tuning fork, lit while snapping is on; right-click opens the snap settings.</summary>
-    public static readonly Item SnapItem = new("Snap", "Snapping: clips snap to the grid, other clips and the playhead. Hold Alt while dragging to bypass. Right-click for the snap settings.", "Timeline.Snap", "snap_magnet", "PlaybarSurface", "PlaybarBorder", true);
+    public static readonly Item SnapItem = new("Snap", "Snapping: clips snap to the grid, other clips and the playhead, and a click puts the playhead at the start of the bar. Off: both go exactly where you point. Hold Alt while dragging to bypass. Right-click for the snap settings.", "Timeline.Snap", "snap_magnet", "PlaybarSurface", "PlaybarBorder", true);
 
     /// <summary>The playback commands a bound session answers, by button name; the other buttons stay disabled.</summary>
     private static readonly IReadOnlyDictionary<string, Action<AvaloniaPlaybackSession>> WiredCommands = new Dictionary<string, Action<AvaloniaPlaybackSession>>

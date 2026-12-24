@@ -77,10 +77,9 @@ public sealed partial class InstrumentPanelView : Control
     private const double TraceWeight = 0.16;
     private const double RecentFloor = 0.06;
     private const double RecentCeiling = 0.7;
-    /// <summary>Upcoming movements fade by depth from this brightness, never below the floor.</summary>
-    private const double UpcomingStart = 0.78;
-    private const double UpcomingStep = 0.17;
-    private const double UpcomingFloor = 0.16;
+    /// <summary>The first upcoming movement (depth 1) shows its colour's full opacity; each one after it fades by this share, never below the floor.</summary>
+    private const double UpcomingStep = 0.28;
+    private const double UpcomingFloor = 0.26;
 
 
     private readonly AvaloniaDrawContext _draw = new();
@@ -327,7 +326,7 @@ public sealed partial class InstrumentPanelView : Control
         return _midiRole[midi] switch
         {
             MidiRoleNow => ink("InstrumentCurrent"),
-            MidiRoleNext => ink(_look.NextFollowUpcoming ? "InstrumentAccent" : "InstrumentNext"),
+            MidiRoleNext => ink("InstrumentNext"),   // the note ink gives it the upcoming colour while it follows that
             MidiRoleUpcoming => ink("InstrumentAccent").WithOpacity(UpcomingBrightness(_midiUpcomingDepth[midi])),
             MidiRoleRecent when _midiRecentNote[midi] is { } recent => ink("InstrumentPast").WithOpacity(RecentBrightness(recent)),
             _ => null,

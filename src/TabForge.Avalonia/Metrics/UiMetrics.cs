@@ -65,6 +65,18 @@ public static class UiMetrics
         return control;
     }
 
+    /// <summary>The least width of the box a slider's value is typed in (DIPs).</summary>
+    private const double SliderEntryMinWidth = 48;
+
+    /// <summary>Gives the box a slider's value is typed in the place of the number it replaces: the same margin, at least its width, a small inset.</summary>
+    public static TextBox InPlaceOf(this TextBox box, TextBlock number)
+    {
+        box.Margin = number.Margin;
+        box.Padding = new Thickness(4, 1);
+        box.Width = Math.Max(SliderEntryMinWidth, number.Bounds.Width);
+        return box;
+    }
+
     /// <summary>Removes the outer margin of <paramref name="control"/> (a control a canvas places, which the button look's margin would shift) and returns it.</summary>
     public static T WithNoMargin<T>(this T control) where T : Layoutable
     {

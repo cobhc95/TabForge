@@ -92,7 +92,7 @@ public static partial class SettingsCatalog
             Int(Editing, "Navigation", "editing.scorewheel", "Mouse-wheel scroll distance", v => ed.ScoreWheelScrollPixels = v, () => ed.ScoreWheelScrollPixels, SettingRanges.ScoreWheelScrollPixelsMin, SettingRanges.ScoreWheelScrollPixelsMax,
                 "How far the score moves for each step of the mouse wheel (in pixels; higher = faster).", "score wheel page mouse wheel scroll pixels", "px"),
 
-            // Copy and paste: one row per paste question that is still asked (Q2..Q5); beats onto notes always insert in the bar (Paste special offers the rest).
+            // Copy and paste: one row per paste question that is still asked (Q2..Q6); beats onto notes always insert in the bar (Paste special offers the rest).
             PasteRow(ed, PasteQuestion.Octave, "Pastes between instruments of different range, such as guitar and bass: keep the exact pitch, or shift by an octave automatically.",
                 "paste copy octave pitch range guitar bass shift instrument"),
             PasteRow(ed, PasteQuestion.BarsOntoNotes, "Pastes of whole bars onto bars that already have notes: overwrite them, or insert before or after.",
@@ -101,6 +101,8 @@ public static partial class SettingsCatalog
                 "paste copy bar settings time signature key tempo keep target"),
             PasteRow(ed, PasteQuestion.Drums, "Pastes between a pitched instrument and a drum track: put the rhythm onto one drum sound, or do not paste.",
                 "paste copy drums drum sound rhythm pitched track"),
+            PasteRow(ed, PasteQuestion.MixMarks, "Whether pasted notes bring the Mix Table marks (instrument, volume, pan and effects) that were on the copied beats, or leave them out.",
+                "paste copy mix table marks instrument program volume pan effects automation"),
 
             Bool(Editing, "Piano roll", "editing.pianoroll.needle", "Playback needle", v => ed.PianoRollPlaybackNeedle = v, () => ed.PianoRollPlaybackNeedle,
                 "On (default): a thin green line runs down the piano roll from the playback marker in the ruler, through the notes and the velocity lane, and follows playback. Off: only the marker in the ruler shows. The piano roll's right-click menu has the same switch.",

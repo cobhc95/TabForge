@@ -198,6 +198,7 @@ public sealed class TransportPopupFrame
         slider.AddHandler(InputElement.PointerReleasedEvent, (_, _) => coalesced.Flush(),
             global::Avalonia.Interactivity.RoutingStrategies.Tunnel | global::Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         if (defaultValue is { } reset) AvaloniaSliderReset.OnDoubleTap(slider, reset);
+        SliderNumberEntry.Attach(amount, slider, v => PercentText((int)Math.Round(v)));
         Rows.Children.Add(slider);
         return slider;
     }

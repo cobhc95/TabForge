@@ -26,6 +26,8 @@ public static class VibratoEditorWindow
         var kind = new OrnamentEditorWindows.ChoiceField("Type", new[] { ("Normal", 0), ("Wide", 1) }, wide ? 1 : 0);
         var depthRow = Row("Depth", DepthMin, DepthMax, depth, v => v.ToString("0.00", CultureInfo.InvariantCulture) + " st", out var depthSlider);
         var speedRow = Row("Speed", SpeedMin, SpeedMax, speed, v => v.ToString("0.0", CultureInfo.InvariantCulture) + " Hz", out var speedSlider);
+        AvaloniaSliderReset.OnDoubleTap(depthSlider, () => kind.Value == 1 ? wideDefault : normalDefault);
+        AvaloniaSliderReset.OnDoubleTap(speedSlider, speedDefault);
         var hint = new TextBlock { Text = "Per note (right-click) or global default (Settings)" };
         DialogMetrics.SpaceVibratoHint(hint);
         hint.UseMutedText();
@@ -48,6 +50,7 @@ public static class VibratoEditorWindow
         AutomationProperties.SetName(made, label);
         text.Text = format(made.Value);
         made.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) text.Text = format(made.Value); };
+        SliderNumberEntry.Attach(text, made, format);
         slider = made;
         var name = new TextBlock { Text = label, Width = DialogMetrics.VibratoNameWidth, VerticalAlignment = VerticalAlignment.Center };
         var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { name, made, text } };

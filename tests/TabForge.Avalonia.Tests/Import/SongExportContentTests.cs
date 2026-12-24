@@ -123,6 +123,23 @@ public sealed class SongExportContentTests : IDisposable
         Assert.Equal(4, imported.TimeSignatureDenominator);
     }
 
+    [Theory]
+    [InlineData(Clefs.Treble, Clefs.Treble)]
+    [InlineData(Clefs.Guitar, Clefs.Guitar)]
+    [InlineData(Clefs.Treble, Clefs.Guitar)]
+    public void Gp_GuitarAndBassAreWrittenAnOctaveAboveTheirSoundJustOnce(string first, string second)
+    {
+        var song = BuildSong();
+        for (var b = 0; b < song.Tracks[0].Measures.Count; b++) song.Tracks[0].Measures[b].Clef = b == 0 ? first : second;
+        foreach (var m in song.Tracks[1].Measures) m.Clef = Clefs.Bass;
+        var score = AlphaTab.Importer.ScoreLoader.LoadScoreFromBytes(GuitarProExporter.ToBytes(song, false), new AlphaTab.Settings());
+        foreach (var staff in score.Tracks.Select(t => t.Staves[0]))
+        {
+            var marked = staff.Bars.Count(b => b.ClefOttava == AlphaTab.Model.Ottavia._8vb);
+            Assert.True(staff.DisplayTranspositionPitch == (marked == 0 ? -12 : 0), $"{staff.DisplayTranspositionPitch} with {marked} marked clefs");
+        }
+    }
+
     [Fact]
     public void Gp_TempoAndChangeBarSurviveRoundTrip()
     {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TabForge.Audio;
 using TabForge.Audio.Contracts;
+using TabForge.Documents;
 using TabForge.Models;
 using TabForge.Playback;
 using TabForge.Services.Settings;
@@ -47,7 +48,7 @@ public sealed class AvaloniaEngineRouting
     }
 
     /// <summary>Brings the engine in line with the document; the routes change only when a MIDI output is given.</summary>
-    /// <param name="owner">The document that owns the engine now.</param>
+    /// <param name="owner">The document that owns the engine now; its media context says where the song's relative audio paths lead and which linked folders are approved.</param>
     /// <param name="skippedPlugins">The owning document's plug-ins skipped for now ("Disable it" after a very slow load); null: none.</param>
     public static void Apply(SongProject project, IPlaybackMidiRouting? routing, AudioEngineClient engine, PluginSettings settings, int masterPercent, object owner,
         ICollection<string>? skippedPlugins = null, PracticeFocus? focus = null)
@@ -58,7 +59,8 @@ public sealed class AvaloniaEngineRouting
         foreach (var track in project.Tracks) MixerGroups.ApplyAutoGm(track, engine.Mixer);
         EnforceNoDoubleSound(project, "sync");   // safety net: runs at every sync, so also when playback starts
         engine.LiveInput.SetMaster(masterPercent, project.Mixer.MasterPan);
-        engine.Sync(project.Tracks, settings, EngineMixLevels.Levels(project, masterPercent, engine.LiveInput.Solo, focus), project, owner, skippedPlugins: skippedPlugins);
+        engine.Sync(project.Tracks, settings, EngineMixLevels.Levels(project, masterPercent, engine.LiveInput.Solo, focus), project, owner,
+            (owner as SongDocument)?.Media, skippedPlugins);
         if (routing is null) return;
         var routes = RoutesFor(project, engine);
         routing.SetRoutes(routes, engine.IsRunning && project.Tracks.Any(t => engine.SlotOf(t) >= 0));

@@ -152,8 +152,12 @@ public static class FretboardStyles
     public static Look? OfPreset(string? name) => Presets.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).Look;
 
     /// <summary>The list's own spelling of <paramref name="value"/> (any case), else <paramref name="fallback"/>.</summary>
-    public static string Pick(IReadOnlyList<string> list, string? value, string fallback) =>
-        list.FirstOrDefault(v => string.Equals(v, value, StringComparison.OrdinalIgnoreCase)) ?? fallback;
+    public static string Pick(IReadOnlyList<string> list, string? value, string fallback)
+    {
+        for (var i = 0; i < list.Count; i++)   // no lambda: the fretboard asks on every playback frame, which must not allocate
+            if (string.Equals(list[i], value, StringComparison.OrdinalIgnoreCase)) return list[i];
+        return fallback;
+    }
 
     /// <summary>The look the settings hold.</summary>
     public static Look LookOf(EditingSettings e) => new(e.FretboardWood, e.FretboardBinding, e.FretboardInlayShape, e.FretboardInlayMaterial, e.FretboardCapoLook, e.FretboardStringLook);
@@ -173,6 +177,17 @@ public static class FretboardStyles
         return new Look(Pick(Woods, look.Wood, d.Wood), Pick(Bindings, look.Binding, d.Binding), Pick(InlayShapes, look.InlayShape, d.InlayShape),
             Pick(InlayMaterials, look.InlayMaterial, d.InlayMaterial), Pick(CapoLooks, look.CapoLook, d.CapoLook), Pick(StringLooks, look.StringLook, d.StringLook));
     }
+
+    /// <summary>How light a wood's picture is on average (0 black to 255 white), so a number on a see-through dot is inked for the wood under it.</summary>
+    public static byte WoodLightness(string? wood) => Pick(Woods, wood, DefaultLook.Wood) switch
+    {
+        "Birdseye maple" or "Flame maple" => 190,
+        "Roasted maple" => 105,
+        "Pau ferro" => 85,
+        "Walnut" => 75,
+        "Rosewood" => 55,
+        _ => 40,
+    };
 
     /// <summary>The peak sideways swing of a sounding string in DIPs for a level: 0 off, 1 mild (the long-standing look), 1.8 medium, 3 strong.</summary>
     public static double VibrationPeak(string? level) => Pick(VibrationLevels, level, "Mild") switch

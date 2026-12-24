@@ -198,6 +198,8 @@ public sealed partial class TimelineInputController
 
     /// <summary>Raised when a press on the ruler, a section or a lane lands on a bar and no clip or section drag takes it; the arrangement seeks playback to that bar.</summary>
     public event Action<int>? BarSeekRequested;
+    /// <summary>Raised in place of <see cref="BarSeekRequested"/> while snapping is off: the pressed bar and how far through it (0 to 1) the pointer was.</summary>
+    public event Action<int, double>? ExactSeekRequested;
     /// <summary>Raised with the pass-aware position when a press on a folded clip lands inside a repeat with a pass above 1 (RV12); the arrangement seeks that pass, else the old <see cref="BarSeekRequested"/> bar path.</summary>
     public event Action<RepeatPosition>? PositionSeekRequested;
     /// <summary>Raised when a section strip is clicked without dragging: the sorted index of the section and whether Ctrl was held. The arrangement jumps to the section.</summary>
@@ -244,6 +246,13 @@ public sealed partial class TimelineInputController
             if (TimelineAudioClips.SliceRect(_view, slice, laneTop).Contains(point))
                 return slice.IsPart ? new RepeatPosition(bar, fraction, slice.PartIndex + 1) : new RepeatPosition(bar, fraction, 1);
         return new RepeatPosition(bar, fraction, 1);
+    }
+
+    // With snapping on the playhead goes to the start of the pressed bar; with it off, exactly under the pointer.
+    private void SeekPress(int bar)
+    {
+        if (_view.Snap is { Enabled: false } && bar == _pressBar) ExactSeekRequested?.Invoke(bar, FractionAtX(bar, _pressPoint.X));
+        else BarSeekRequested?.Invoke(bar);
     }
 
     private double FractionAtX(int bar, double x)
@@ -468,10 +477,10 @@ public sealed partial class TimelineInputController
             else if (clip is not null)
             {
                 var seekBar = _pressBar >= 0 && _pressBar < _view.BarCount ? _pressBar : clipBar;   // the bar under the pointer, not the clip start
-                if (!ctrl && !_pressShift && seekBar >= 0 && seekBar < _view.BarCount) BarSeekRequested?.Invoke(seekBar);
+                if (!ctrl && !_pressShift && seekBar >= 0 && seekBar < _view.BarCount) SeekPress(seekBar);
             }
             else if (ctrl && TabCellAt(_pressPoint) is not null) { }   // Ctrl+click on a tab cell only toggles it: the playhead and the score cursor stay
-            else if (_pressBar >= 0 && _pressBar < _view.BarCount) BarSeekRequested?.Invoke(_pressBar);
+            else if (_pressBar >= 0 && _pressBar < _view.BarCount) SeekPress(_pressBar);
             if (_dragSlot < 0 && !(_pressOnRuler && alt)) ClickSelect(clip, clipBar, ctrl);
         }
     }

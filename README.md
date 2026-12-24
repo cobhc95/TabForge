@@ -1,17 +1,17 @@
-# TabForge 0.9.17
+# TabForge 0.9.18
 
 **A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, turns songs and drum recordings into drum tab, imports MIDI files and printed music (tab and notation PDFs, scans, photos and pictures), and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, seven built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
 
 [![TabForge with a drum plug-in](docs/media/screenshots/github-main.jpg)](docs/media/screenshots/github-main.jpg)
 
-**🥁 New in 0.9.17** · [Audio to drum tab](#audio-to-drum-tab) (earlier *Drums to tab*) now works on real recordings: a new neural network of TabForge’s own scores **98.9% F1** for hits on 12 metal recordings, up from 84.7%, and **90.6% F1** on 23 real drum recordings, up from 69.1%. **Linux and macOS catch up with Windows**: the same drum engine and song separation, FLAC, M4A and WMA files, Record video, and VST3 plug-ins with their own windows on a Mac. Also new: plug-in folders are searched by themselves, the piano roll opens in **4 ms** instead of 202, and song files can no longer reach network folders through the IR Loader. [Full release notes](https://github.com/cobhc95/TabForge/releases/tag/v0.9.17)
+**📄 New in 0.9.18** · [Printed music to tab](#import-and-export) has a new reader for pictures, scans, photos and picture PDFs: on 43 free sheets from the internet it now gets **96.6%** of the notes right, up from 71.5%, and **88.9%** right and in time, up from 34.0%. The **timeline** zooms in to single milliseconds, around the playhead, with clearer waveforms, and with Snap off the playhead goes exactly where you click. Also new: type a number beside any slider or double-click the slider to reset it, a paste asks before it copies Mix Table marks or removes a tempo, and saved songs play their audio again after reopening. [Full release notes](https://github.com/cobhc95/TabForge/releases/tag/v0.9.18)
 
 ## Download
 
 > [!TIP]
-> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-win-setup.exe)** · installs for all users, one administrator prompt
+> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-win-setup.exe)** · installs for all users, one administrator prompt
 >
-> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-win-x64-portable.zip)** · extract and run `TabForge.exe`
+> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-win-x64-portable.zip)** · extract and run `TabForge.exe`
 
 Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify your download](#verify-your-download). Older versions: [Releases](https://github.com/cobhc95/TabForge/releases).
 
@@ -20,7 +20,7 @@ Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify 
 
 ### Linux packages (experimental)
 
-The main Linux download is the AppImage ([`TabForge-0.9.17-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.17-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video and compressed audio files, the drum transcription models and a General MIDI SoundFont, so everything works on first run.
+The main Linux download is the AppImage ([`TabForge-0.9.18-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.18-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video and compressed audio files, the drum transcription models and a General MIDI SoundFont, so everything works on first run.
 
 ```bash
 chmod +x TabForge-*-linux-x86_64.AppImage
@@ -33,7 +33,7 @@ chmod +x TabForge-*-linux-x86_64.AppImage
 
 ### macOS packages (experimental)
 
-For Apple Silicon Macs (M1 or newer) on macOS 14 or later: the disk image ([`TabForge-0.9.17-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.17-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries, FFmpeg, the drum transcription models and a General MIDI SoundFont.
+For Apple Silicon Macs (M1 or newer) on macOS 14 or later: the disk image ([`TabForge-0.9.18-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.18-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries, FFmpeg, the drum transcription models and a General MIDI SoundFont.
 
 **First launch.** TabForge has no Apple Developer ID signature or notarization, so macOS may block it the first time or say *"TabForge is damaged and can't be opened"*. To open it:
 
@@ -233,6 +233,8 @@ One block per bar and track, with coloured sections across the top. Sections, ba
 - **Delete on bars** opens one prompt: clear (leave a gap), remove (close the gap) or insert a gap before or after, for all tracks or this track; Ctrl+Delete closes the gap, Ctrl+Shift+Space inserts a gap.
 - **Add-track lane**: a strip under the last track (click it, or drop files on it); hide it in Preferences > Timeline & Tracks.
 - **Sections carry their clips**: moving, copying or duplicating a section takes the clips inside it; the song grows to fit clips that run past its end.
+- **Zoom** with the mouse wheel, a pinch or the + and - buttons, from the whole song down to single milliseconds. It zooms around the playhead, playing or stopped.
+- **Playhead:** a click puts it at the start of the bar, or exactly under the pointer with Snap off; playback and recording start right there.
 - **S** splits the selected clip at the edit cursor, **Ctrl+Shift+G** glues, fade handles sit at the top corners. **Snap** aligns clips to a beat grid, the playhead or other clip edges; MIDI clips can be written into the track's notation.
 - A live preview shows where a dropped file lands; overlaps open a new lane, and a MIDI groove lands on the song's bar grid. Drag a clip to another lane or track (Ctrl+drag copies it).
 - **Clip edges extend past the media**: dragging an end beyond the source repeats it inside the clip (a dashed line marks each pass), and the song grows to hold it. With the snap magnet on, edges jump to beats.
@@ -511,10 +513,10 @@ Kick and snare are the most reliable. Toms, crash against ride, and drums separa
 
 <table><tr><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-pdf.png"><img src="docs/media/screenshots/0.9.14/import-pdf.png" alt="The Import PDF window: two PDFs, each track with its name, sound and place" width="215"></a><br><b>Import PDF</b><br>Several PDFs or pictures at once; each track gets a name, a sound and a place.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/import-midi.png"><img src="docs/media/screenshots/0.9.14/import-midi.png" alt="The Import MIDI question with the Strings and frets and Tuning choices" width="215"></a><br><b>Import MIDI</b><br>Playable fingering and detected tuning by default.</td><td width="33%" valign="top"><a href="docs/media/screenshots/0.9.14/export-pdf.png"><img src="docs/media/screenshots/0.9.14/export-pdf.png" alt="The Export PDF window with Include the song ticked" width="215"></a><br><b>Export PDF</b><br>Band score or parts, page size, and the song inside the PDF.</td></tr></table>
 
-- **PDF and picture import:** File > Import > PDF or picture… reads tab and notation from Guitar Pro tab PDFs (frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes), typeset PDFs from other programs, PDFs made of page pictures, and PNG, JPEG, GIF and SVG pictures (frets or pitches, rhythm, tuning, capo, tempo, time signatures). Notation-only sheets are fingered for you and drum tabs become drum tracks.
+- **PDF and picture import:** File > Import > PDF or picture… reads tab and notation from Guitar Pro tab PDFs (frets, rhythm from the notation staff, ties, tuning, tempo, sections and palm mutes), typeset PDFs from other programs, PDFs made of page pictures, and PNG, JPEG, GIF and SVG pictures (frets or pitches, rhythm, playing marks, tuning, capo, tempo, time signatures). Notation-only sheets are fingered for you, drum tabs become drum tracks, and a score with several parts becomes several tracks.
 - **Scans, photos and handwriting:** pages are cleaned and straightened before reading; curved handwritten staves and old letter tablature are read too.
-- **How well it reads:** of 61 public sample sheets of every kind, 59 import (the other two have no music on them). About **78%** of the notes come out right, and about **67%** are right and in time. Clean tab PDFs read much better than photos and piano scores.
-- **Picture import is experimental.** Low-resolution images and two-handed piano scores can give substantially wrong notes and rhythms. Use a clear, full-size original and check both hands against the source. A small neural network tells noteheads from other marks in sheet music and small pictures.
+- **How well it reads:** on 43 free sheets from the internet, checked by hand, **96.6%** of the notes come out right and **88.9%** are also in time. Clean tab reaches **99.9%** for both, clean notation **99.1%** and **97.7%**, scans **98.3%** and **81.3%**.
+- **Picture import is experimental.** Three small neural networks of TabForge's own read the pages on your computer. Poor scans of tab, real handwriting, very small pictures and photos from far away can still give wrong notes and rhythms, and playing marks are right less often than the notes. Use a clear, full-size original and check the result against it.
 - **Import PDF window:** choose several files at once; each track found gets a name, a sound and a place (a new track or replacing one), in a new song or the open one. A progress window shows each file as it is read, with Cancel.
 - **Song inside a PDF:** a PDF exported with *Include the song* brings back that song's notes, tracks, names and sounds; you can read the printed pages instead.
 - **MIDI import:** File > Open or File > Import > MIDI… asks whether to make tab and notation tracks or MIDI tracks. Tab tracks get playable fingerings over the whole phrase and a detected tuning (drop tunings, 7 and 8 strings, 5-string bass) by default, or the lowest fret and standard tuning.

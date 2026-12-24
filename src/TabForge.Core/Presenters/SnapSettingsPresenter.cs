@@ -12,7 +12,7 @@ public static class SnapSettingsPresenter
 {
     public const string Title = "Snap / grid settings";
     public const string EnableLabel = "Enable snapping";
-    public const string EnableTip = "Clips snap while you move or trim them. Hold Alt while dragging to bypass.";
+    public const string EnableTip = "Clips snap while you move or trim them, and a click puts the playhead at the start of the bar. Off: both go exactly where you point. Hold Alt while dragging to bypass.";
     public const string GridSizeLabel = "Grid size";
     public const string GridSizeTip = "Grid line spacing: a whole bar, or a note value (1/4 is a beat in 4/4)";
     public const string SnapToHeading = "Snap to";

@@ -6,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
+using TabForge.Avalonia.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Services.Files;
 
@@ -40,7 +41,8 @@ public static class ViewTempoPopups
     public static Control Tempo(Func<int> getTempo, Action<int> setTempo)
     {
         var panel = Row();
-        var set = Tuner(panel, InputLimits.MinTempo, InputLimits.MaxTempo, "", () => getTempo(), v => setTempo((int)Math.Round(v)), true);
+        // A tempo has no fixed default, so a double-click on the slider goes back to the one the popup opened with.
+        var set = Tuner(panel, InputLimits.MinTempo, InputLimits.MaxTempo, "", () => getTempo(), v => setTempo((int)Math.Round(v)), true, getTempo());
         panel.Children.Add(Push("−", "One beat per minute slower", () => set(getTempo() - 1)));
         panel.Children.Add(Push("+", "One beat per minute faster", () => set(getTempo() + 1)));
         return Frame(panel);
@@ -86,7 +88,7 @@ public static class ViewTempoPopups
         slider.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty && !syncing) box.Text = Text(slider.Value); };
         slider.AddHandler(InputElement.PointerReleasedEvent, (_, _) => Set(slider.Value), global::Avalonia.Interactivity.RoutingStrategies.Tunnel | global::Avalonia.Interactivity.RoutingStrategies.Bubble, true);
         slider.KeyUp += (_, _) => Set(slider.Value);
-        if (defaultValue is { } reset) slider.DoubleTapped += (_, _) => Set(reset);
+        if (defaultValue is { } reset) AvaloniaSliderReset.OnDoubleTap(slider, reset, () => Set(reset));
         box.KeyDown += (_, e) =>
         {
             if (e.Key != Key.Enter) return;

@@ -22,7 +22,7 @@ public class TimelineZoomTests
         Assert.Equal(TimelineZoomRules.MaxFactor, TimelineZoomRules.Step(TimelineZoomRules.MaxFactor, 1));
         Assert.Equal(TimelineZoomRules.MinFactor, TimelineZoomRules.Step(TimelineZoomRules.MinFactor, -1));
         Assert.Equal(TimelineZoomRules.DefaultFactor, TimelineZoomRules.Clamp(double.NaN));
-        Assert.Equal(TimelineZoomRules.MaxFactor, TimelineZoomRules.Clamp(99));
+        Assert.Equal(TimelineZoomRules.MaxFactor, TimelineZoomRules.Clamp(9999));
     }
 
     [AvaloniaFact]

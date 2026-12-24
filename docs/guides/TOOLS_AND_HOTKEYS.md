@@ -446,6 +446,10 @@ Presets are stored as *differences* from the defaults (`HotkeyPresets` in `Servi
 ## Track volume / pan
 - .gp5-style 0-16 volume and -8..+8 pan sliders with the value on the handle; double-click resets (volume 13, pan 0). Settings > Timeline & Tracks > Track list: slider or knob.
 
+## Sliders (control behaviour, not bindable commands)
+- Double-click the slider: back to its default.
+- Double-click the number beside it: type a value ("60", "-6 dB", "2.5 kHz"; comma decimals). Enter or clicking away applies, Esc cancels. Sliders that print the value on the handle have no separate number to type in.
+
 ## Rotary knobs (control behaviour, not bindable commands)
 - Drag (circular or up/right), mouse wheel, arrow keys: change the value. Shift = fine.
 - Double-click, right-click, or F2 / Enter on a focused knob: type an exact value ("2.1", "-6 dB", "75%", "2:1", "100 ms"; comma decimals). Enter or clicking away applies, Esc cancels, a red outline marks an invalid entry. A knob with its own right-click menu has "Type value…" as the first item.

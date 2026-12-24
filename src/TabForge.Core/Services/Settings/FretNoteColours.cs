@@ -9,7 +9,7 @@ namespace TabForge.Services.Settings;
 public enum FretNoteRole { Now, Next, Upcoming }
 
 // Owns: the fretboard note colours' one master table: each role's name, the theme palette keys its default comes from (now green, next amber,
-//   upcoming blue, per theme), the rule that a stored colour is empty while it is the default (so the theme still decides), reading and writing
+//   upcoming blue, per theme) and its default opacity, the rule that a stored colour is empty while it is the default (so the theme still decides), reading and writing
 //   the three EditingSettings values by role, each role's Preferences row key, and the dot styles (Fill, Ring).
 // Does not own: the drawing (Avalonia FretboardPlaybackMarkers, InstrumentPanelView), the colour picker (ColourButton) or loading and
 //   validating settings (SettingsValidator).
@@ -47,8 +47,15 @@ public static class FretNoteColours
         _ => "InstrumentAccent",
     };
 
-    /// <summary>The role's default colour in the theme, as "#RRGGBB".</summary>
-    public static string DefaultHex(FretNoteRole role, bool light) => Palette.Hex(PaletteKey(role, light), light);
+    /// <summary>How strongly the role's default colour shows: the sounding note is solid, the next note lighter, the notes after it lighter still.</summary>
+    public static double DefaultOpacity(FretNoteRole role) => role switch { FretNoteRole.Now => 1, FretNoteRole.Next => 0.6, _ => 0.5 };
+
+    /// <summary>The role's default colour in the theme at its default opacity, as "#RRGGBB" or, when it is see-through, "#AARRGGBB".</summary>
+    public static string DefaultHex(FretNoteRole role, bool light)
+    {
+        var hex = Palette.Hex(PaletteKey(role, light), light);
+        return ColourHex.TryParse(hex, out var c) ? ColourHex.FormatAuto(new Rgba(c.R, c.G, c.B, (byte)Math.Round(c.A * DefaultOpacity(role)))) : hex;
+    }
 
     /// <summary>
     /// The value to store for a picked colour: empty when it is not a colour or is the role's default in either theme (the theme keeps

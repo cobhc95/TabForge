@@ -13,14 +13,18 @@ namespace TabForge.Services.Editing;
 // Does not own: the paste pipeline the result comes from (EditCommands.cs and its other partials) or the paste dialog (Views/). Tests: no dedicated test class.
 /// <summary>The paste choices after remembered answers and the dialog, with the recommended option for anything not asked.</summary>
 public sealed record ResolvedPaste(BeatPasteMode Beats, OctavePolicy Octave, BarsOntoNotesAnswer Bars, bool CopyBarSettings, DrumPastePolicy Drums,
-    PasteMappingMode Mapping = PasteMappingMode.KeepPitch, int OctaveSemitones = 0)
+    PasteMappingMode Mapping = PasteMappingMode.KeepPitch, int OctaveSemitones = 0, MixMarksAnswer? MixMarks = null)
 {
     public static ResolvedPaste From(PasteAnswers a) => new(
         a.BeatsOntoNotes switch { BeatsOntoNotesAnswer.Insert => BeatPasteMode.Insert, BeatsOntoNotesAnswer.ReplaceBar => BeatPasteMode.ReplaceBar, _ => BeatPasteMode.Replace },
         a.Octave == OctaveAnswer.ShiftOctave ? OctavePolicy.ShiftByOctave : OctavePolicy.KeepExactPitch,
         a.BarsOntoNotes ?? BarsOntoNotesAnswer.Overwrite,
         a.BarSettings != BarSettingsAnswer.KeepTarget,
-        a.Drums == DrumsAnswer.DontPaste ? DrumPastePolicy.DontPaste : DrumPastePolicy.RhythmOnOneSound);
+        a.Drums == DrumsAnswer.DontPaste ? DrumPastePolicy.DontPaste : DrumPastePolicy.RhythmOnOneSound,
+        MixMarks: a.MixMarks);
+
+    /// <summary>Whether Mix Table marks come along: as answered, else (nobody was asked) only within the track they were set on.</summary>
+    public bool CopiesMix(bool sameTrack) => MixMarks is { } answer ? answer == MixMarksAnswer.CopyMarks : sameTrack;
 }
 
 /// <summary>Takes the recommended answers without asking (headless use).</summary>
@@ -113,6 +117,7 @@ public static partial class PasteCommands
         var needed = MapperQuestions(from, to, beats);
         var onSelection = explicitChoice is null && target.EndBar >= 0;
         if (onSelection) needed.Add(PasteQuestion.BeatsOntoNotes);
+        if (CarriesMix(beats)) needed.Add(PasteQuestion.MixMarks);
         // As GP5 (quiet runs l6, l6b): beats pasted onto written notes are inserted before the cursor beat inside the same bar, without a question.
         // Paste Special still chooses Replace or the song-wide Insert explicitly.
         var inBar = appendAt is null && explicitChoice is null && target.EndBar < 0 && HasNotesInSpan(p, target.TrackIndex, voice, anchor, anchor + length);
@@ -123,7 +128,7 @@ public static partial class PasteCommands
         if (mapped.Report.Kind == NoteMapKind.Refused || mapped.Beats.Count != beats.Count)
             return new PasteOutcome { Status = RefusedText(from, to), Needed = needed, Asked = asked, Mapping = mapped.Report };
         var sameTrack = source.SourceTrackId != Guid.Empty && source.SourceTrackId == track.Id;
-        var run = new BeatRun(source.Events.Select((e, i) => new ClipBeat(e.OffsetSlots, Prepare(mapped.Beats[i], sameTrack))).ToList(), length);
+        var run = new BeatRun(source.Events.Select((e, i) => new ClipBeat(e.OffsetSlots, Prepare(mapped.Beats[i], choice.CopiesMix(sameTrack)))).ToList(), length);
         var cursorCell = -1;
         var local = explicitChoice is null && appendAt is null && !inBar && BarLocalPaste.Applies(p, target, anchor, run, onSelection) ? BarLocalPaste.For(p, target, voice, run, choice.Beats, onSelection) : null;
         var placed = appendAt is { } end ? BarLocalPaste.AppendInBar(p, target, voice, end, run)
@@ -231,7 +236,10 @@ public static partial class PasteCommands
             needed.AddRange(MapperQuestions(InstrumentLayout.Of(source.ToTrackModel()), InstrumentLayout.Of(p.Tracks[index]),
                 source.Bars.SelectMany(b => b.Cells.Concat(b.Voice2Cells))));
         if (forced is null && pairs.Any(x => TargetBarsHaveNotes(p, x.Target, at, count))) needed.Add(PasteQuestion.BarsOntoNotes);
-        if (CarriesOtherSettings(p, clip, at, count)) needed.Add(PasteQuestion.BarSettings);
+        var overwrites = (forced ?? BarsOntoNotesAnswer.Overwrite) == BarsOntoNotesAnswer.Overwrite;
+        var erasesTempo = overwrites && ErasesTempo(p, clip, at, count);
+        if (erasesTempo || CarriesOtherSettings(p, clip, at, count)) needed.Add(PasteQuestion.BarSettings);
+        if (pairs.Any(x => CarriesMix(x.Source.Bars.SelectMany(b => b.Cells.Concat(b.Voice2Cells))))) needed.Add(PasteQuestion.MixMarks);
         needed = needed.Distinct().OrderBy(q => (int)q).ToList();
         if (!Resolve(needed, settings, asker, explicitChoice, out var choice, out var asked))
             return new PasteOutcome { Cancelled = true, Status = "Paste cancelled", Needed = needed, Asked = asked };
@@ -246,6 +254,8 @@ public static partial class PasteCommands
             var to = InstrumentLayout.Of(p.Tracks[index]);
             var sameTrack = source.SourceTrackId != Guid.Empty && source.SourceTrackId == p.Tracks[index].Id;
             var bars = source.Bars.Select(ProjectService.CloneMeasure).ToList();
+            // A remembered "copy the settings" was not asked about this tempo mark: the target keeps it.
+            if (erasesTempo && mode == BarsOntoNotesAnswer.Overwrite && explicitChoice is null && !asked.Contains(PasteQuestion.BarSettings)) KeepTempo(p, bars, at);
             var refused = false;
             for (var voice = 0; voice < 2 && !refused; voice++)
             {
@@ -258,7 +268,7 @@ public static partial class PasteCommands
                 foreach (var bar in bars)
                 {
                     var list = bar.CellsForVoice(voice);
-                    for (var i = 0; i < list.Count; i++) list[i] = Prepare(mapped.Beats[n++], sameTrack);
+                    for (var i = 0; i < list.Count; i++) list[i] = Prepare(mapped.Beats[n++], choice.CopiesMix(sameTrack));
                 }
             }
             if (refused)
@@ -325,6 +335,29 @@ public static partial class PasteCommands
         return false;
     }
 
+    /// <summary>True when overwriting with the clip's bar settings would take away a tempo mark: the target bar has one, the copied bar none.</summary>
+    private static bool ErasesTempo(SongProject p, ScoreClip clip, int at, int count)
+    {
+        var bars = clip.Tracks[0].Bars;
+        var measures = p.MasterBarTrack?.Measures;
+        for (var i = 0; i < count && i < bars.Count && at + i < (measures?.Count ?? 0); i++)
+            if (LosesTempo(bars[i], measures![at + i])) return true;
+        return false;
+    }
+
+    private static bool LosesTempo(MeasureModel copied, MeasureModel target) =>
+        copied.TempoChange is null && copied.MidBarTempos is not { Count: > 0 } && (target.TempoChange is not null || target.MidBarTempos is { Count: > 0 });
+
+    /// <summary>Gives each copied bar with no tempo mark the mark of the bar it will overwrite.</summary>
+    private static void KeepTempo(SongProject p, List<MeasureModel> bars, int at)
+    {
+        var measures = p.MasterBarTrack?.Measures;
+        for (var i = 0; i < bars.Count && at + i < (measures?.Count ?? 0); i++)
+            if (LosesTempo(bars[i], measures![at + i])) (bars[i].TempoChange, bars[i].MidBarTempos) = (measures[at + i].TempoChange, measures[at + i].MidBarTempos?.ToList());
+    }
+
+    private static bool CarriesMix(IEnumerable<TabCell> cells) => cells.Any(c => c.Mix is { IsEmpty: false });
+
     // ---------- shared ----------
 
     /// <summary>NoteMapper's own question flags -> the dialog's questions (Q2 octave, Q5 drums).</summary>
@@ -366,11 +399,11 @@ public static partial class PasteCommands
         Octave = c.Octave, Drums = c.Drums, Mode = c.Mapping, OctaveSemitones = c.OctaveSemitones
     };
 
-    /// <summary>Lyrics never travel; mix-table changes only within the same track (they carry that track's program/volume/pan).</summary>
-    private static TabCell Prepare(TabCell cell, bool sameTrack)
+    /// <summary>Lyrics never travel; Mix Table marks as chosen (<see cref="ResolvedPaste.CopiesMix"/>).</summary>
+    private static TabCell Prepare(TabCell cell, bool keepMix)
     {
         cell.Lyrics = "";
-        if (!sameTrack) cell.Mix = null;
+        if (!keepMix) cell.Mix = null;
         return cell;
     }
 

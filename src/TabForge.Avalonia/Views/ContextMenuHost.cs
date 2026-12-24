@@ -16,6 +16,9 @@ namespace TabForge.Avalonia.Views;
 /// <param name="UnreadableClip">The audio clip under the last timeline right-click when its file could not be read (the Retry row reads it), else null.</param>
 public sealed record MenuTarget(int Bar, int Track, int Lane, double Sec, int Section, TabForge.Models.AudioClip? UnreadableClip)
 {
+    /// <summary>The x of a right-click on the timeline, in its coordinates; NaN when the click was elsewhere.</summary>
+    public double X { get; init; } = double.NaN;
+
     /// <summary>Nothing clicked yet.</summary>
     public static readonly MenuTarget None = new(-1, -1, -1, 0, -1, null);
 }
@@ -50,6 +53,16 @@ public sealed class ContextMenuHost
 
     /// <summary>Moves the playhead (the transport) to a bar; the arrangement sets it, so the ruler menu's Move playhead here seeks the playback.</summary>
     public Action<int>? MovePlayhead { get; set; }
+
+    /// <summary>Moves the playhead to the exact x inside a bar; false when snapping is on, so the bar's start is used. The arrangement sets it.</summary>
+    public Func<int, double, bool>? MovePlayheadToX { get; set; }
+
+    /// <summary>Moves the playhead to where the menu was opened: that very point with snapping off, else the start of its bar.</summary>
+    public void MovePlayheadToClick()
+    {
+        if (Target.Bar < 0 || MovePlayheadToX?.Invoke(Target.Bar, Target.X) == true) return;
+        MovePlayhead?.Invoke(Target.Bar);
+    }
 
     /// <summary>The bars a hovered menu row outlines on the timeline (null when none); set by the menu, shown by the timeline.</summary>
     public (int First, int Last)? HoverBars

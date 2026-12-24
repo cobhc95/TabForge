@@ -228,6 +228,7 @@ public sealed class ClipboardService
             {
                 var bar = ProjectService.CloneMeasure(track.Measures[m]);
                 foreach (var cell in bar.Cells.Concat(bar.Voice2Cells)) cell.Lyrics = "";
+                if (trackIndices.Count == 1) BeatMix.TakeShared(project, index, m, bar);
                 clipTrack.Bars.Add(bar);
             }
             clip.Tracks.Add(clipTrack);

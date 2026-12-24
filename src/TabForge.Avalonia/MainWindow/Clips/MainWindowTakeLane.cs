@@ -141,7 +141,7 @@ public static class MainWindowTakeLane
         var (track, _, _) = hit;
         document.TrackIndex = document.Project.Tracks.IndexOf(track);
         if (!track.RecordArm) arm();
-        if (menus.Target.Bar >= 0) menus.MovePlayhead?.Invoke(menus.Target.Bar);
+        menus.MovePlayheadToClick();
     }
 
     /// <summary>Shows the clicked lane in the piano roll (its first MIDI clip, whose lane the roll edits); an empty MIDI lane opens its track in the piano roll.</summary>

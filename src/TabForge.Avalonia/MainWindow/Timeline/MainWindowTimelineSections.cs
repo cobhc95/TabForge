@@ -70,7 +70,7 @@ public static class MainWindowTimelineSections
         commands.Add(ContextMenuRows.SectionDuplicateId, () => Edit(songs.Active, menus, notice, (p, m) => SectionMenuEdits.Duplicate(p, m) is not null, "Duplicated section", label: "Duplicate section"));
         commands.Add(ContextMenuRows.SectionRemoveLabelId, () => Edit(songs.Active, menus, notice, SectionMenuEdits.RemoveLabel, "Removed label of section", label: "Remove section label"));
         commands.Add(ContextMenuRows.SectionDeleteId,() => _ = DeleteAsync(songs.Active, menus, notice, prompts));
-        commands.Add(ContextMenuRows.MovePlayheadHereId, () => { if (menus.Target.Bar < 0) return; menus.MovePlayhead?.Invoke(menus.Target.Bar); moveToBar?.Invoke(menus.Target.Bar); });
+        commands.Add(ContextMenuRows.MovePlayheadHereId, () => { if (menus.Target.Bar < 0) return; menus.MovePlayheadToClick(); moveToBar?.Invoke(menus.Target.Bar); });
         commands.Add(ContextMenuRows.SectionGoToId, () => { if (Clicked(songs.Active, menus) is { } marker) moveToBar?.Invoke(marker.MeasureIndex); });
         commands.Add(ContextMenuRows.SectionAddHereId, () => _ = AddHereAsync(songs.Active, menus.Target.Bar, notice, prompts));
         commands.Add(ContextMenuRows.SectionRenameId, () => { if (Clicked(songs.Active, menus) is { } marker) _ = RenameAsync(songs.Active, marker, prompts); });

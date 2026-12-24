@@ -156,6 +156,9 @@ public sealed class FxParameterPanel : DockPanel
         slider.AddHandler(PointerPressedEvent, (_, _) => _gesture = (info.Id, _model.ValueOf(info)), RoutingStrategies.Tunnel, handledEventsToo: true);
         slider.AddHandler(PointerReleasedEvent, (_, _) => EndGesture(), RoutingStrategies.Bubble, handledEventsToo: true);
         slider.PointerCaptureLost += (_, _) => EndGesture();
+        AvaloniaSliderReset.OnDoubleTap(slider, info.Default);
+        var plain = info with { Text = "" };   // the plug-in's own text belongs to one value only; the typed number is the parameter's
+        SliderNumberEntry.Attach(value, slider, v => FxParameterModel.ValueText(plain, v));
         var grid = new Grid { ColumnDefinitions = ColumnDefinitions.Parse($"{ChromeMetrics.ParamNameWidth},*,{ChromeMetrics.ParamValueWidth}"), Tag = info.Id, Name = "ParameterRow" };
         Grid.SetColumn(slider, 1);
         Grid.SetColumn(value, 2);

@@ -18,7 +18,7 @@ namespace TabForge.Avalonia.Tests;
 
 /// <summary>
 /// Owns: the smoothness of the timeline zoom: a wheel zoom only relays the bars out (never reloads), one relayout per display frame however many ticks arrived, one settle event for the save,
-///   the pointer anchor, the 0.25-4.0 clamp, the discrete button steps and that a structure edit still reloads.
+///   the pointer anchor, the clamp to the zoom range, the discrete button steps and that a structure edit still reloads.
 /// Tests: ArrangementView.ZoomByWheel, TimelineView.Relayout, TimelineZoomGesture.
 /// </summary>
 public class TimelineZoomPerfTests
@@ -99,9 +99,10 @@ public class TimelineZoomPerfTests
     }
 
     [AvaloniaFact]
-    public void BarUnderThePointerStaysWithinOnePixelAfterTenSteps()
+    public void WithoutAPlayheadTheBarUnderThePointerStaysWithinOnePixelAfterTenSteps()
     {
         var rig = Open();
+        rig.View.Timeline.SetPlayhead(-1, 0);
         var timeline = rig.View.Timeline;
         var sideways = timeline.GetVisualAncestors().OfType<ScrollViewer>().First();
         const double anchor = 300;
@@ -119,6 +120,7 @@ public class TimelineZoomPerfTests
     public void PinchStepsWithinOneFrameMakeOneRelayoutAnchoredAndSettleOnce()
     {
         var rig = Open();
+        rig.View.Timeline.SetPlayhead(-1, 0);
         var timeline = rig.View.Timeline;
         var sideways = timeline.GetVisualAncestors().OfType<ScrollViewer>().First();
         const double centre = 400;
@@ -145,7 +147,7 @@ public class TimelineZoomPerfTests
     {
         var rig = Open();
         rig.View.ZoomByWheel(100, 300); rig.Frame();
-        Assert.Equal(4.0, rig.View.Timeline.ZoomFactor, 9);
+        Assert.Equal(TimelineZoomRules.MaxFactor, rig.View.Timeline.ZoomFactor, 9);
         rig.View.ZoomByWheel(-100, 300); rig.Frame();
         Assert.Equal(0.25, rig.View.Timeline.ZoomFactor, 9);
         rig.Window.Close();
@@ -215,7 +217,7 @@ public class TimelineZoomPerfTests
     public void AClampedZoomStepIsNotCountedAsAnAppliedFrame()
     {
         var rig = Open();
-        rig.View.Timeline.ZoomFactor = 4;
+        rig.View.Timeline.ZoomFactor = TimelineZoomRules.MaxFactor;
         rig.View.ZoomByWheel(5, 300);
         rig.Frame();
         Assert.Equal(0, rig.View.ZoomFramesApplied);

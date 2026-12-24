@@ -90,6 +90,8 @@ public sealed class ScoreTextStyleWindow : Window
         // Double-click restores the default: 100 percent size, outline off.
         AvaloniaSliderReset.OnDoubleTap(_size, 100);
         AvaloniaSliderReset.OnDoubleTap(_outline, 0);
+        SliderNumberEntry.Attach(_sizeText, _size, ScoreTextStylePresenter.SizeLabel);
+        SliderNumberEntry.Attach(_outlineText, _outline, ScoreTextStylePresenter.OutlineLabel);
         _bold.IsCheckedChanged += (_, _) => Changed();
         _italic.IsCheckedChanged += (_, _) => Changed();
         _colour.Picked += hex => Apply(hex, c => _presenter.SetColour(c));

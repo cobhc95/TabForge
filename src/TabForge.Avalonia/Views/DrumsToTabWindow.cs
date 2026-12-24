@@ -231,7 +231,7 @@ public sealed class DrumsToTabWindow : Window
             if (cancel.IsCancellationRequested) return;
             ShowResults(file, found);
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { /* the user stopped it */ }
         catch (Exception ex) { if (!cancel.IsCancellationRequested) Failed(file, ex); }
         finally
         {

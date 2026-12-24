@@ -48,7 +48,7 @@ public class RenderParityTests
             var stems = project.Tracks.Select((t, i) => (t, i)).ToDictionary(x => x.t, x => Path.Combine(outDir, $"{x.i + 1:00} {Sanitize(x.t.Name)}.wav"));
             var plan = new RenderPlan(timeline, startMs, endMs, Path.Combine(outDir, MixFile), stems);
             var settings = new RenderSettings { Format = 2, TailMode = 1, TailMs = TailMs, SampleRate = 0, Mono = false, SafetyLimiter = true };
-            var request = AvaloniaRenderRunner.Request(project, plan, settings, plugins, 100, restore: null, confirmIncomplete: _ => System.Threading.Tasks.Task.FromResult(true));
+            var request = AvaloniaRenderRunner.Request(project, plan, settings, plugins, 100, restore: null, confirmIncomplete: _ => System.Threading.Tasks.Task.FromResult(true), media: null);
             var job = RenderJob.RunAsync(request, null, CancellationToken.None, client);
             Assert.Same(job, await System.Threading.Tasks.Task.WhenAny(job, System.Threading.Tasks.Task.Delay(RenderTimeout)));   // else the render did not finish in time
             await job;

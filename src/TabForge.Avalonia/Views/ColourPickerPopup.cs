@@ -105,6 +105,9 @@ public sealed class ColourPickerPopup
             ShowState(keepCode: true);
             Publish();
         };
+        // A double-click on the slider goes back to the opacity of the colour the Default button answers.
+        AvaloniaSliderReset.OnDoubleTap(_opacity, ColourHex.TryParse(defaultValue, out var usual) ? usual.A * 100 / 255.0 : 100);
+        SliderNumberEntry.Attach(_opacityValue, _opacity, OpacityText);
         _panel.AddHandler(InputElement.KeyDownEvent, KeyPressed, RoutingStrategies.Tunnel);
         ShowState();
     }
@@ -167,6 +170,8 @@ public sealed class ColourPickerPopup
         _more.IsVisible = true;
         _moreLink.IsVisible = false;
     }
+
+    private static string OpacityText(double percent) => $"{Math.Round(percent):0}%";
 
     private static TextBlock Heading(string text)
     {
@@ -239,6 +244,7 @@ public sealed class ColourPickerPopup
 
     private void KeyPressed(object? sender, KeyEventArgs e)
     {
+        if (SliderNumberEntry.Owns(e.Source)) return;
         if (e.Key == Key.Escape) Cancel();
         else if (e.Key == Key.Enter && e.Source is not Button) Use();
         else return;
@@ -291,7 +297,7 @@ public sealed class ColourPickerPopup
         _square.Place(_presenter.SaturationPercent / 100, 1 - _presenter.BrightnessPercent / 100);
         _hue.Place(0.5, _presenter.Hue / 359);
         _opacity.Value = _presenter.OpacityPercent;
-        _opacityValue.Text = $"{Math.Round(_presenter.OpacityPercent):0}%";
+        _opacityValue.Text = OpacityText(_presenter.OpacityPercent);
         if (!keepCode) _code.Text = _presenter.CodeText;
         _error.Text = _presenter.CodeError;
         _error.IsVisible = _presenter.CodeError is not null;

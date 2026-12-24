@@ -155,5 +155,5 @@ public sealed partial class InstrumentPanelView
     }
 
     /// <summary>How bright an upcoming movement is: its depth past the next movement fades it.</summary>
-    private static double UpcomingBrightness(int depth) => Math.Max(UpcomingFloor, UpcomingStart - depth * UpcomingStep);
+    private static double UpcomingBrightness(int depth) => Math.Clamp(1 - (depth - 1) * UpcomingStep, UpcomingFloor, 1);
 }

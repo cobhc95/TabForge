@@ -176,6 +176,8 @@ public sealed class ScorePdfExportWindow : Window
     {
         _size.Value = _presenter.Size;
         _size.ValueChanged += (_, _) => { if (!_syncing) Change(() => _presenter.Size = (int)Math.Round(_size.Value)); };
+        AvaloniaSliderReset.OnDoubleTap(_size, ScorePdfExportPresenter.DefaultSize);
+        SliderNumberEntry.Attach(_sizeValue, _size, v => ScorePdfExportPresenter.SizeText((int)Math.Round(v)));
         var small = new TextBlock { Text = "A", FontSize = DialogMetrics.PdfSizeGlyphSmall, VerticalAlignment = VerticalAlignment.Center }.WithMargin(DialogMetrics.PdfExportColumnGap);
         var large = new TextBlock { Text = "A", FontSize = DialogMetrics.PdfSizeGlyphLarge, VerticalAlignment = VerticalAlignment.Center }.WithMargin(DialogMetrics.PdfExportColumnGap);
         DockPanel.SetDock(small, Dock.Left);

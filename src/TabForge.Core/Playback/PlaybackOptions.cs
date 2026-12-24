@@ -11,12 +11,16 @@ public enum PlaybackState { Stopped, Playing, Paused }
 
 /// <summary>
 /// Everything the playback compiler needs to know about *how* to play.
-/// Positions are bar/cell (editor grid), never milliseconds, so a seek is deterministic.
+/// Positions are bar/cell (editor grid) or a share of a bar, never milliseconds, so a seek is deterministic.
 /// </summary>
 public sealed class PlaybackOptions
 {
     public int StartBar { get; set; }
-    public int StartCell { get; set; }
+    /// <summary>The grid cell to start on. Setting it clears <see cref="StartBarFraction"/>, so a restart by cell never keeps an older exact point.</summary>
+    public int StartCell { get => _startCell; set { _startCell = value; StartBarFraction = null; } }
+    private int _startCell;
+    /// <summary>The exact start inside <see cref="StartBar"/>, 0 to 1 of the bar as played (a playhead placed with snapping off); null starts on <see cref="StartCell"/>.</summary>
+    public double? StartBarFraction { get; set; }
     /// <summary>
     /// Which performance of <see cref="StartBar"/> to start on (1-based, the pass over a repeat), or null for today's
     /// first performance at or after <see cref="StartBar"/>. A value above 1 compiles a fresh schedule (never reuses one).

@@ -24,7 +24,11 @@ namespace TabForge.Avalonia.Platform;
 internal static partial class TimelineAudioClips
 {
     private const double LanePadding = 2;
-    // A clip's fill, name and wave: a 0.34 fill keeps the same-colour waveform readable, the 10pt name sits above it.
+    // An audio clip is solid track colour with a near-black waveform and its name on a darker strip above it; a MIDI clip's fill stays at 0.34 so its same-colour notes read.
+    private static readonly UiColor AudioWaveInk = new(0xFF, 0x10, 0x13, 0x18);
+    /// <summary>The least contrast the near-black waveform needs on the clip; a darker clip (a black track colour, a muted clip) takes the light ink.</summary>
+    private const double MinWaveContrast = 3;
+    private const double NameStripDarken = 0.45;
     private const double ClipFillOpacity = 0.34;
     // A muted clip fades to about half its playing fill, the same ratio as a muted tab block (0.16 of 0.30), so it reads greyed on the dark theme too.
     private const double MutedClipOpacity = 0.18;
@@ -112,7 +116,8 @@ internal static partial class TimelineAudioClips
             if (IsLiftedByDrag(view, clip)) continue;   // a move drag shows this clip on its landing lane (DrawClipDragPreview): its own spot stays empty
             var laneTop = top + Math.Max(0, clip.Lane) * ClipLanes.AudioLaneHeight;
             var fillOpacity = FillOpacityOf(light, ClipLanes.Audible(track, clip), trackDimmed, view.MutedTrackDimPercent);
-            var nameInk = ClipInk(surface, colour, fillOpacity);
+            if (!clip.IsMidi) fillOpacity = AudioOpacityOf(light, fillOpacity);
+            var nameInk = clip.IsMidi ? ClipInk(surface, colour, fillOpacity) : AudioInk(surface, colour, fillOpacity);
             if (FoldOf(view, clip) is { } slices)
             {
                 DrawFoldedClip(d, view, row, index, clip, slices, laneTop, width, colour, nameInk, background, ink, fillOpacity, spanFrom, spanWidth);
@@ -136,6 +141,35 @@ internal static partial class TimelineAudioClips
         return trackDimmed ? playing + (muted - playing) * Math.Clamp(mutedTrackDimPercent, 0, 100) / 100.0 : playing;
     }
 
+    /// <summary>An audio clip's fill for a clip style of <paramref name="fillOpacity"/> (see <see cref="FillOpacityOf"/>): solid while it plays, faded by the same share when it does not.</summary>
+    internal static double AudioOpacityOf(bool light, double fillOpacity) => Math.Min(1, fillOpacity / (light ? LightClipFillOpacity : ClipFillOpacity));
+
+    /// <summary>The waveform ink of an audio clip: near black, or the light ink on a clip too dark for it.</summary>
+    internal static UiColor AudioInk(UiColor lane, UiColor colour, double fillOpacity)
+    {
+        var body = ThemeColours.Blend(lane, colour, fillOpacity);
+        return ThemeColours.Contrast(AudioWaveInk, body) >= MinWaveContrast ? AudioWaveInk : ThemeColours.InkOn(body);
+    }
+
+    /// <summary>The waveform of an audio clip in its box: under the name strip, which this draws, or over the whole of a low box.</summary>
+    private static void DrawWave(IDrawContext d, TimelineView view, AudioClip clip, Rect box, UiColor fill, UiColor ink, double fillOpacity, double width)
+    {
+        var strip = HasNameStrip(clip, box) ? ChromeMetrics.ClipNameStripHeight : 0;
+        if (strip > 0) d.Rect(ThemeColours.Darken(fill, NameStripDarken).WithOpacity(fillOpacity), null, box.X, box.Y, box.Width, strip, ClipCornerRadius);
+        view.Waveforms.Draw(d, clip, new Rect(box.X, box.Y + strip, box.Width, box.Height - strip), ink, 1, width, ink);
+    }
+
+    /// <summary>The low boxes of a repeat's stacked passes have no name strip.</summary>
+    private static bool HasNameStrip(AudioClip clip, Rect box) => !clip.IsMidi && box.Height >= ChromeMetrics.ClipStripMinBoxHeight;
+
+    /// <summary>The clip's name at the box's left edge, or at the view's when the box starts left of it (a zoomed-in clip keeps its name in sight).</summary>
+    private static void DrawName(IDrawContext d, TimelineView view, AudioClip clip, Rect box, UiColor ink)
+    {
+        if (box.Width <= MinNameWidth) return;
+        var left = double.IsNaN(view.VisibleSpan.From) ? box.X : Math.Max(box.X, view.VisibleSpan.From);
+        d.DrawText(d.Text(clip.Name, TimelineView.Font, NameFontSize, HasNameStrip(clip, box) ? ThemeColours.InkLight : ink, d.PixelsPerDip, weight: NameWeight), left + NameInset, box.Y + LanePadding);
+    }
+
     /// <summary>The name and wave ink for a clip: the better of light/dark on the clip's fill as composited (<paramref name="fillOpacity"/> of the track colour over the lane).</summary>
     internal static UiColor ClipInk(UiColor lane, UiColor colour, double fillOpacity) => ThemeColours.InkOn(ThemeColours.Blend(lane, colour, fillOpacity));
 
@@ -155,13 +189,12 @@ internal static partial class TimelineAudioClips
         FillClip(d, view, rect, fillColour, colour, fillOpacity);
         d.PushClip(rect.X, rect.Y, rect.Width, rect.Height);
         if (clip.IsMidi) DrawMidiNotes(d, view, clip, rect, WaveColour(view, colour, nameInk));
-        else view.Waveforms.Draw(d, clip, rect, WaveColour(view, colour, nameInk), fillOpacity, width, nameInk);
-        if (rect.Width > MinNameWidth)
-            d.DrawText(d.Text(clip.Name, TimelineView.Font, NameFontSize, nameInk, d.PixelsPerDip, weight: NameWeight), rect.X + NameInset, rect.Y + LanePadding);
+        else DrawWave(d, view, clip, rect, fillColour, nameInk, fillOpacity, width);
+        DrawName(d, view, clip, rect, nameInk);
         DrawFadeShades(d, view, clip, rect, ink);
         d.Pop();
         if (view.IsClipSelected(clip))
-            d.Rect(null, new UiStroke(ink("Accent"), SelectionStrokeWidth), rect.X, rect.Y, rect.Width, rect.Height, ClipCornerRadius);
+            d.Rect(null, new UiStroke(ink("OverlayInk"), SelectionStrokeWidth), rect.X, rect.Y, rect.Width, rect.Height, ClipCornerRadius);
         if (ShowsFadeHandles(view, clip, row, index)) DrawFadeHandles(d, view, clip, rect, nameInk, background);
     }
 

@@ -11,6 +11,7 @@ Paths below start in `Source/src/TabForge.Core/` or `Source/src/TabForge.Avaloni
 | Wrong bar after seek or playback | `ScorePreviewView.cs` → `RevealBar` or `FollowPlayhead` | `ScorePlayheadFollower` applies Core `FollowScrollPolicy`. Check `ScorePreviewFirstSystemTests` and `ScoreCursorSightTests`. |
 | Drum import | Avalonia `Views/DrumsToTabWindow.cs` → Core `Features/DrumsToTab/DrumTranscriber.cs` | `DrumHitDetector` → `DrumGrid` → `DrumNotation`. Preview text lives in `DrumTranscriber.Preview.cs`. `DrumImport` edits the song. `DrumRests` fills gaps after duration prediction. Check `DrumRestTests` before changing the model. |
 | Picture import | Core `Services/Import/Pdf/Raster/RasterPageReader.cs` → `Measure`, `ReadSheet` | `.Frets.cs` handles fret glyphs. `RasterRhythm` reads durations. `.Write.cs` maps pixels into PDF coordinates and review items. |
+| Sheet reader (networks) | Core `Services/Import/Pdf/Net/SheetReader.cs` → `Read` | Tried first for pages that are pictures. `RasterPhoto.Sheet` cuts a far-away sheet of paper out of a photo, `SheetLevel` turns a tilted page level, `SheetPageFinder` finds staves and text (`SheetTextCut` parts the text into lines, `Closeup` reads a picture of a few bars again at page size), `SheetSnap` lays them on their lines, `SheetApart` takes out what hangs from the staff next to it, `SheetStrips` cuts them flat, `SheetNets` runs the networks, `SheetJoin` sees the lines that join staves and `SheetParts` sorts the staves of several parts or a piano, `SheetDecoder` and `SheetValues` make bars that add up (`DropFaintLines` takes out a bar line that is none), `SheetVoices` keeps two voices on one staff in step, `SheetHeader` reads tuning and tempo, `SheetSongBuilder` writes the song. The older picture import takes over when it finds nothing it can read. |
 | Model fails to load | Search `SelfTests` for the model class | Check the feature layout against the training harness before inspecting generated data. |
 
 ## Layers and processes
@@ -206,6 +207,7 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 | `Source/src/TabForge.Core/Services/Hotkeys/` | Command key catalogue and bindings |
 | `Source/src/TabForge.Core/Services/Import/` | File routes and format readers |
 | `Source/src/TabForge.Core/Services/Import/Pdf/` | Tab PDF reader (File > Import > PDF, in the import worker); shares the Import namespace |
+| `Source/src/TabForge.Core/Services/Import/Pdf/Net/` | The sheet reader: three small networks (`Models/sheet-*.onnx`, run by ONNX Runtime) and the rules around them |
 | `Source/src/TabForge.Core/Services/Import/Pdf/Raster/` | Picture pages: cleanup, staff finding and the reading networks (digits, heads, rhythm, techniques, legato, denoise) |
 | `Source/src/TabForge.Core/Services/Instruments/` | Sound banks, instruments and mappings |
 | `Source/src/TabForge.Core/Services/Log/` | Trace routing and logging |
@@ -248,6 +250,7 @@ Paths are in the repository checkout. The list covers folders with C# or Avaloni
 ## Built-in networks
 
 - Audio to drum tab and the PDF picture reader use small networks whose weights are generated files (the drum ones embedded from `Features/DrumsToTab/Networks/*.bin`, the PDF ones in `*NetWeights.cs`): never edit them by hand. They are trained by private training tools kept outside this repository: the drum ones in TinyNet format (means, scales, then two dense layers, little-endian float32), the PDF ones as int8 with a magic and a scale. The tools read Core internals through InternalsVisibleTo.
+- The three sheet networks (`sheet-page.onnx`, `sheet-reader.onnx`, `sheet-words.onnx`) and the drum hit network run in ONNX Runtime and are read from the app's Models folder. Without the sheet networks the picture reader and its small networks do the whole job, so `SheetNets.Available` is checked first. The order of the reader's answers is `SheetAnswer`'s; its training tool must use the same.
 - A network's input layout is defined once, in its own class (FeatureCount and the feature function); the harness calls that same code. A weights file for another layout loads as null and that stage falls back (the hit finder then finds nothing), so TestNetworksLoad fails the self-test on any mismatch. Retrain after any layout change.
 - Accuracy is measured only by those tools on rendered tabs (never in the app); choose a change by its validation sets, report sealed sets once.
 - Full-song drum separation ships HT-Demucs (`Models/drums-separator.onnx.br`, Brotli) on ONNX Runtime with telemetry off; TestDrumSeparatorLoads runs it from the published folder.

@@ -1,5 +1,6 @@
 ﻿using System;
 using TabForge.Models;
+using TabForge.Services.Music;
 
 namespace TabForge.Playback;
 
@@ -29,6 +30,7 @@ public sealed class PlaybackTransport : IDisposable
     private int _startBar;
     private int _startCell;
     private int? _startOccurrence;   // the pass-aware start's occurrence of _startBar; null is the unchanged start
+    private double? _startFraction;   // the exact point inside _startBar (a playhead placed with snapping off); null starts on _startCell
     private (int Bar, int Cell)? _seekPosition;
     private PlaybackLoop _loop = PlaybackLoop.Off;   // the loop as the owner (SelectionLoopLink, from SelectionModel) last pushed it; UI thread only
     private bool _metronome;
@@ -59,6 +61,9 @@ public sealed class PlaybackTransport : IDisposable
     /// <summary>The bar and cell of the latest <see cref="Seek"/> (where a stopped song starts from), or null before any seek.</summary>
     public (int Bar, int Cell)? SeekPosition => _seekPosition;
 
+    /// <summary>The exact point of the <see cref="SeekPosition"/> bar (0 to 1) after a <see cref="SeekExact"/>; null when the latest seek went to a cell.</summary>
+    public double? SeekFraction => _startFraction;
+
     /// <summary>The song time the playhead shows, in milliseconds.</summary>
     public double PlayheadMs { get; private set; }
     /// <summary>The bar the playhead is in, or -1 when nothing plays.</summary>
@@ -79,7 +84,9 @@ public sealed class PlaybackTransport : IDisposable
     public void Play(SongProject project)
     {
         if (StartPending) return;
-        BeginStart(project, StartOptions(project, _startBar, _startCell, _countIn), startPaused: false);
+        var options = StartOptions(project, _startBar, _startCell, _countIn);
+        options.StartBarFraction = _startFraction;
+        BeginStart(project, options, startPaused: false);
     }
 
     private PlaybackOptions StartOptions(SongProject project, int bar, int cell, bool countIn)
@@ -146,11 +153,28 @@ public sealed class PlaybackTransport : IDisposable
         _startCell = Math.Max(0, cell);
         // T1: an active loop compiles whole passes and enters by bar/cell, so a pass-aware occurrence does not apply there.
         _startOccurrence = occurrence is > 1 && !_loop.On ? occurrence : null;
+        _startFraction = null;
         _seekPosition = (_startBar, _startCell);
         if (_engine.IsPlaying) _engine.Seek(project, _startBar, _startCell, _startOccurrence);
         PlayheadBar = _startBar;
         PlayheadCell = _startCell;
         PlayheadFraction = 0;
+    }
+
+    /// <summary>Moves the playhead to an exact point, <paramref name="fraction"/> (0 to 1) through <paramref name="bar"/>, between the grid's cells: playback goes on, or starts, right there.</summary>
+    public void SeekExact(SongProject project, int bar, double fraction)
+    {
+        _startBar = Math.Max(0, bar);
+        var slots = Math.Max(1, MusicTime.BarSlots(project, _startBar));
+        var at = Math.Clamp(double.IsFinite(fraction) ? fraction : 0, 0, 1);
+        _startCell = Math.Min(slots - 1, (int)(at * slots));
+        _startOccurrence = null;
+        _startFraction = at;
+        _seekPosition = (_startBar, _startCell);
+        if (_engine.IsPlaying) _engine.SeekExact(project, _startBar, _startCell, at);
+        PlayheadBar = _startBar;
+        PlayheadCell = _startCell;
+        PlayheadFraction = at;
     }
 
     /// <summary>

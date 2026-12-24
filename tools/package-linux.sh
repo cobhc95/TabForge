@@ -339,6 +339,7 @@ row() {
   row "libonnxruntime.so" "libonnxruntime.so" "ONNX Runtime 1.32.0, unmodified NuGet package; MIT; notices in licenses/THIRD-PARTY-NOTICES_OnnxRuntime.txt"
   row "drums-separator.onnx.br" "Models/drums-separator.onnx.br" "HT-Demucs (Demucs 4.1.0), exported and quantised; MIT; see Models/THIRD-PARTY.txt"
   row "drums-onsets.onnx" "Models/drums-onsets.onnx" "original TabForge network; see Models/THIRD-PARTY.txt"
+  row "sheet-page.onnx, sheet-reader.onnx, sheet-words.onnx" "Models/sheet-*.onnx" "original TabForge networks; see Models/THIRD-PARTY.txt"
   row "libmp3lame.so.0" "libmp3lame.so.0" "LAME ${LAME_VERSION:-system build}; LGPL-2.0; separate replaceable library"
   row "libmpg123.so.0" "libmpg123.so.0" "mpg123 ${MPG_VERSION:-system build}; LGPL-2.1-or-later; separate replaceable library"
   row "ffmpeg" "ffmpeg" "${FFMPEG_VERSION:-not shipped}; LGPL build when present; separate program"
@@ -394,7 +395,7 @@ while IFS= read -r f; do
   v="$(objdump -T "$f" 2>/dev/null | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/GLIBC_//' | sort -V | tail -n1 || true)"
   if [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$GLIBC_MAX" "$v" | sort -V | tail -n1)" = "$v" ]; then GLIBC_MAX="$v"; fi
 done < <(find "$APPDIR/usr/bin" -type f)
-for lib in libtfportable.so libtfvst3.so libonnxruntime.so Models/drums-separator.onnx.br Models/drums-onsets.onnx; do [ -f "$APPDIR/usr/bin/$lib" ] || { echo "ERROR: $lib is missing from the package" >&2; BAD=1; }; done
+for lib in libtfportable.so libtfvst3.so libonnxruntime.so Models/drums-separator.onnx.br Models/drums-onsets.onnx Models/sheet-page.onnx Models/sheet-reader.onnx Models/sheet-words.onnx; do [ -f "$APPDIR/usr/bin/$lib" ] || { echo "ERROR: $lib is missing from the package" >&2; BAD=1; }; done
 if [ -n "$WINE_ROOT" ]; then
   [ -x "$APPDIR/usr/bin/wine/bin/wine" ] || { echo "ERROR: wine/bin/wine is missing or not executable in the package" >&2; BAD=1; }
   [ -x "$APPDIR/usr/bin/wine/bin/wineserver" ] || { echo "ERROR: wine/bin/wineserver is missing or not executable in the package" >&2; BAD=1; }

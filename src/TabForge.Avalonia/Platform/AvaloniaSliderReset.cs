@@ -12,12 +12,15 @@ namespace TabForge.Avalonia.Platform;
 public static class AvaloniaSliderReset
 {
     /// <summary>A double-click sets the slider to <paramref name="defaultValue"/> and starts no drag; <paramref name="beforeReset"/> runs first (an undo step, say).</summary>
-    public static void OnDoubleTap(Slider slider, double defaultValue, Action? beforeReset = null) =>
+    public static void OnDoubleTap(Slider slider, double defaultValue, Action? beforeReset = null) => OnDoubleTap(slider, () => defaultValue, beforeReset);
+
+    /// <summary>The same for a default that depends on another choice, read at the double-click.</summary>
+    public static void OnDoubleTap(Slider slider, Func<double> defaultValue, Action? beforeReset = null) =>
         slider.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
         {
             if (e.ClickCount != 2 || !e.GetCurrentPoint(slider).Properties.IsLeftButtonPressed) return;
             beforeReset?.Invoke();
-            slider.Value = defaultValue;
+            slider.Value = defaultValue();
             e.Handled = true;
         }, RoutingStrategies.Tunnel);
 }

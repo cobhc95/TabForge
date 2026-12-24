@@ -16,6 +16,8 @@ internal sealed partial class RecordingPresenter
     {
         public int Bar { get; set; }
         public int Cell { get; set; }
+        /// <summary>The exact point of the bar (0 to 1) when the playhead was placed off the grid (snapping off); null starts on <see cref="Cell"/>.</summary>
+        public double? Fraction { get; set; }
         public int String { get; set; }
     }
 

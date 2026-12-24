@@ -22,6 +22,7 @@ public static class MainWindowTimelineZoom
     {
         var fallback = new TimelineSettings();
         TimelineSettings Current() => settings?.Settings.Timeline ?? fallback;
+        Current().ZoomFactor = System.Math.Min(Current().ZoomFactor, TimelineZoomRules.OverviewMaxFactor);   // the app never opens on a few milliseconds of the song
         // The buttons and hotkeys keep the discrete steps and the middle of the view; the wheel is continuous (ArrangementView.ZoomByWheel).
         void Zoom(int direction)
         {

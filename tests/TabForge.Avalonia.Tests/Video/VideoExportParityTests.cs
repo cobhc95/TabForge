@@ -75,7 +75,7 @@ public class VideoExportParityTests
             var mp4 = Path.Combine(folder, "song.mp4");
             var plan = new VideoExportPlan(timeline, start, end, spec, mp4, fps);
             var ui = AvaloniaUiThread.ForApplication();
-            var result = await Within(VideoExportFlow.RunAsync(AvaloniaVideoExporter.Request(project, settings, client, plan, ui, null, _ => Task.FromResult(true), plugins), null, CancellationToken.None));
+            var result = await Within(VideoExportFlow.RunAsync(AvaloniaVideoExporter.Request(project, settings, client, plan, ui, null, _ => Task.FromResult(true), null, plugins), null, CancellationToken.None));
 
             var wav = Path.Combine(folder, "song.wav");   // the phase-2 render of the same range, with the settings the flow renders with
             var render = new RenderSettings { Format = 2, TailMode = 0, TailMs = 0, SampleRate = Rate, Mono = false, SafetyLimiter = settings.Render.SafetyLimiter };
@@ -115,7 +115,7 @@ public class VideoExportParityTests
             var plan = new VideoExportPlan(timeline, start, end, new VideoViewSpec { Layout = VideoLayout.ScoreOnly }, target, CancelFps);
             using var cancelled = new CancellationTokenSource();
             cancelled.Cancel();
-            var request = AvaloniaVideoExporter.Request(project, new AppSettings(), client, plan, AvaloniaUiThread.ForApplication(), null, null, new PluginSettings { Driver = "Null" });
+            var request = AvaloniaVideoExporter.Request(project, new AppSettings(), client, plan, AvaloniaUiThread.ForApplication(), null, null, null, new PluginSettings { Driver = "Null" });
             await Assert.ThrowsAnyAsync<Exception>(() => VideoExportFlow.RunAsync(request, null, cancelled.Token));
             Assert.Equal(before, File.ReadAllBytes(target));
             Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(target)!, "." + Path.GetFileNameWithoutExtension(target) + "*"));   // no staging file left

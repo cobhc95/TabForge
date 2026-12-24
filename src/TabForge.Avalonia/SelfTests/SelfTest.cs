@@ -95,6 +95,7 @@ public static partial class SelfTest
         Guard(TestEngineOwnerIdLifecycle);
         Guard(TestPeHeaderReaders);
         Guard(TestDrumSeparatorLoads);
+        Guard(TestSheetReaderLoads);
         Guard(TestCompressedAudioReads);
         Guard(TestVideoFileWrites);
         Guard(TestNetworksLoad);
@@ -178,7 +179,8 @@ public static partial class SelfTest
         ["TestChildProcessGuardPort"] = "architecture", ["TestEveryTestHasAnArea"] = "architecture", ["TestCommandIdsAreInTheCatalogue"] = "architecture", ["TestArchitectureFileLineBudget"] = "architecture",
         ["TestHeadlessDeviceReconfigure"] = "engine", ["TestSharedRingProducers"] = "engine", ["TestEngineExitCleanupOnUi"] = "engine", ["TestPluginLoadUnloadLoop"] = "engine", ["TestClipChurnWhileStreaming"] = "engine",
         ["TestAudioTrackAddDuringPlayback"] = "engine", ["TestDiskStreamerIdle"] = "engine", ["TestEngineOwnerTransports"] = "engine", ["TestEngineOwnerIdLifecycle"] = "engine",
-        ["TestPeHeaderReaders"] = "engine", ["TestDrumSeparatorLoads"] = "engine", ["TestCompressedAudioReads"] = "engine", ["TestVideoFileWrites"] = "engine", ["TestNetworksLoad"] = "engine", ["TestEngineMessagesRoundTrip"] = "engine", ["TestEngineMessagesGolden"] = "engine", ["TestClapRealPlugin"] = "engine",
+        ["TestPeHeaderReaders"] = "engine", ["TestDrumSeparatorLoads"] = "engine", ["TestSheetReaderLoads"] = "engine", ["TestCompressedAudioReads"] = "engine", ["TestVideoFileWrites"] = "engine",
+        ["TestNetworksLoad"] = "engine", ["TestEngineMessagesRoundTrip"] = "engine", ["TestEngineMessagesGolden"] = "engine", ["TestClapRealPlugin"] = "engine",
         ["TestPresetFolderStoreNoOverwrite"] = "persistence", ["TestNumberedSiblingCeiling"] = "persistence", ["TestSaveClaimAtomic"] = "persistence", ["TestSiblingNameFinder"] = "persistence", ["TestUndoRedoRestoreOrder"] = "persistence", ["TestAutosaveCopies"] = "persistence",
         ["TestPairSaveEveryStage"] = "persistence", ["TestPairMarkerIsUntrusted"] = "persistence", ["TestDirectTforgeOpenRecovers"] = "persistence", ["TestTforgeCompression"] = "persistence",
         ["TestScoreClipRejectsUntrustedInput"] = "persistence", ["TestClipboardCopyPasteBytes"] = "persistence",

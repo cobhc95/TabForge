@@ -91,15 +91,21 @@ public sealed partial class PlaybackEngine : IDisposable
     /// Moves playback to the <paramref name="occurrence"/>-th performance of a bar (1-based; null/1 is the unchanged start).
     /// A pass-aware seek outside a loop always compiles a fresh schedule because it changes the performed order itself.
     /// </summary>
-    public void Seek(SongProject project, int bar, int cell, int? occurrence)
+    public void Seek(SongProject project, int bar, int cell, int? occurrence) => Seek(project, bar, cell, occurrence, null);
+
+    /// <summary>Moves playback to an exact point of a bar: <paramref name="fraction"/> (0 to 1) through it, inside <paramref name="cell"/>.</summary>
+    public void SeekExact(SongProject project, int bar, int cell, double fraction) => Seek(project, bar, cell, null, fraction);
+
+    private void Seek(SongProject project, int bar, int cell, int? occurrence, double? fraction)
     {
-        if (ReseekPendingStart(project, Math.Max(0, bar), Math.Max(0, cell), occurrence)) return;
+        if (ReseekPendingStart(project, Math.Max(0, bar), Math.Max(0, cell), occurrence, fraction)) return;
         var opts = _options;
         if (opts is null) return;
         var targetBar = Math.Max(0, bar);
         var targetCell = Math.Max(0, cell);
         opts.StartBar = targetBar;
         opts.StartCell = targetCell;
+        opts.StartBarFraction = fraction;
         // T1: a loop compiles whole passes and enters by bar/cell, so a pass-aware occurrence does not apply there.
         opts.StartOccurrence = occurrence is > 1 && !opts.Loop ? occurrence : null;
         bool wasPaused;
@@ -159,7 +165,7 @@ public sealed partial class PlaybackEngine : IDisposable
         lock (_gate)
         {
             var requestId = ++_seekRequestId;
-            var targetMs = PlaybackSeekRebuild.ProvisionalMs(_timeline, bar, cell, Volatile.Read(ref _currentStreamMs));
+            var targetMs = PlaybackSeekRebuild.ProvisionalMs(_timeline, bar, cell, opts.StartBarFraction, Volatile.Read(ref _currentStreamMs));
             _pendingSeek = new PendingPlaybackSeek(bar, cell, targetMs, requestId);
             _hasPendingSeek = true;
             _anchorMs = targetMs;

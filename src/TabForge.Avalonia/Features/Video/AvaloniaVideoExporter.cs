@@ -14,6 +14,7 @@ using TabForge.Presenters;
 using TabForge.Features.Video;
 
 using TabForge.Avalonia.Views;
+using TabForge.Services.Media;
 using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Features.Video;
@@ -43,9 +44,9 @@ public sealed class AvaloniaVideoExporter
 
     /// <summary>The request for <paramref name="plan"/>, drawn by the Avalonia frame source on <paramref name="ui"/>.</summary>
     public static VideoExportRequest Request(SongProject project, AppSettings settings, AudioEngineClient engine, VideoExportPlan plan, IUiThread ui,
-        Action? restore, Func<IReadOnlyList<string>, Task<bool>>? confirmIncomplete, PluginSettings? plugins = null) => new()
+        Action? restore, Func<IReadOnlyList<string>, Task<bool>>? confirmIncomplete, MediaContext? media, PluginSettings? plugins = null) => new()
     {
-        Project = project, Settings = settings, Engine = engine, Timeline = plan.Timeline, StartMs = plan.StartMs, EndMs = plan.EndMs, Spec = plan.Spec,
+        Project = project, Media = media, Settings = settings, Engine = engine, Timeline = plan.Timeline, StartMs = plan.StartMs, EndMs = plan.EndMs, Spec = plan.Spec,
         Path = plan.Path, Fps = plan.Fps, Encoder = plan.Encoder, Ui = ui, Plugins = plugins, Restore = restore, ConfirmIncomplete = confirmIncomplete,
         OpenFrames = () => new AvaloniaVideoFrameSource(project, plan.Timeline, plan.Spec, settings.Appearance),
     };
@@ -57,7 +58,7 @@ public sealed class AvaloniaVideoExporter
         _playback.Existing(document)?.Stop();
         var plugins = _settings.Plugins;
         var request = Request(document.Project, _settings, engine, plan, AvaloniaUiThread.ForApplication(), () => _playback.SyncEngine(document, plugins),
-            missing => AskExportWithout(owner, missing));
+            missing => AskExportWithout(owner, missing), document.Media);
         return VideoExportFlow.RunAsync(request, progress, cancel);
     }
 

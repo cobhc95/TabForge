@@ -71,8 +71,7 @@ internal static class PdfScoreImport
         page.Images.Add(PdfImageRef.ForFile(raw, Path.GetExtension(path)));
         set.Pages.Add(page);
         var review = new List<PdfReviewItem>();
-        RasterPageReader.Read(set, context, review);
-        return FromPages(set, review, path, context, PictureFileKind);
+        return FromPictures(set, review, path, context, PictureFileKind);
     });
 
     /// <summary>An SVG drawing: painted (VectorPainter) and read as a picture, since no program's SVG carries the music as such.</summary>
@@ -81,8 +80,7 @@ internal static class PdfScoreImport
         var set = SvgPage.Read(raw, context);
         var review = new List<PdfReviewItem>();
         if (!Paint(set, context)) throw new InvalidDataException(NoTabStaff);
-        RasterPageReader.Read(set, context, review);
-        return FromPages(set, review, path, context, SvgKind);
+        return FromPictures(set, review, path, context, SvgKind);
     }
 
     private static PdfImportResult Guarded(ImportContext context, Func<PdfImportResult> read)
@@ -114,8 +112,7 @@ internal static class PdfScoreImport
         {
             try
             {
-                RasterPageReader.Read(set, context, review);
-                return FromPages(set, review, path, context, PicturesKind);
+                return FromPictures(set, review, path, context, PicturesKind);
             }
             catch (InvalidDataException ex)
             {
@@ -135,8 +132,7 @@ internal static class PdfScoreImport
                 if (!Paint(set, context)) throw;
                 try
                 {
-                    RasterPageReader.Read(set, context, review);
-                    return FromPages(set, review, path, context, PaintedKind);
+                    return FromPictures(set, review, path, context, PaintedKind);
                 }
                 catch (InvalidDataException painted) when (painted.Message is NoStaffInPictures or PicturesOnly)
                 {
@@ -145,8 +141,7 @@ internal static class PdfScoreImport
                 }
             }
         }
-        RasterPageReader.Read(set, context, review);
-        return FromPages(set, review, path, context, PicturesKind);
+        return FromPictures(set, review, path, context, PicturesKind);
     }
 
     /// <summary>Gives every drawn page its painting (VectorPainter, made when the picture reader decodes it) as its one page picture; false when no page draws anything.</summary>
@@ -190,6 +185,32 @@ internal static class PdfScoreImport
         if (bars.All(b => b.Beats.All(beats => beats is null || beats.All(beat => beat.IsRest))))
             throw new InvalidDataException(!pictured ? NoFrets : set.Pages.All(p => p.Raster?.Blank != false) ? EmptyStavesInPictures : NoFretsInPictures);
         return PdfSongBuilder.Build(set, systems, bars, review, path, context, kind);
+    }
+
+    private const double AsMany = .95;
+
+    private static int Notes(PdfImportResult song) => song.Project.Tracks.Sum(t => t.Measures.Sum(m => m.Cells.Concat(m.Voice2Cells).Sum(c => c.Notes.Count)));
+
+    /// <summary>A song from page pictures: read by the sheet networks when they ship with this build and the pages hold one part they can read, else by
+    /// the picture reader (pianos, scores of several parts, letter tablature).</summary>
+    private static PdfImportResult FromPictures(PdfPageSet set, List<PdfReviewItem> review, string path, ImportContext context, string kind)
+    {
+        var read = SheetImport.Read(set, path, context, kind, out var unsure);
+        if (read is not null && unsure == 0) return read;
+        var report = (context.PdfNotice, context.PdfReview, context.PdfFacts);
+        try
+        {
+            RasterPageReader.Read(set, context, review);
+            var other = FromPages(set, review, path, context, kind);
+            // Fewer bars in doubt are no gain when notes were left out of them.
+            if (read is null || context.PdfFacts!.FlaggedBars < unsure * other.Project.Tracks.Max(t => t.Measures.Count) && Notes(other) >= AsMany * Notes(read)) return other;
+        }
+        catch (InvalidDataException ex) when (read is not null)
+        {
+            Log.Trace.Error(Log.Trace.Import, "Picture reader: " + ex.Message + " The sheet networks' reading stays.");
+        }
+        (context.PdfNotice, context.PdfReview, context.PdfFacts) = report;
+        return read;
     }
 
     /// <summary>The catalogue key of the song a TabForge PDF export attaches: the same text as Score.ScorePdfWriter.SongKey (that namespace is not referenced here).</summary>

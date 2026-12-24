@@ -262,6 +262,8 @@ public static partial class GuitarProExporter
         var staff = new Staff { IsPercussion = drums, Capo = source.Capo, ShowTablature = !drums, ShowStandardNotation = true };
         if (!drums && source.StringTunings.Count > 0)
             staff.StringTuning = new Tuning("", source.StringTunings.Select(v => (double)(v + (tuningShift ? transpose : 0))).ToList(), false);
+        // Guitar and bass are written an octave above their sound: by the small 8 of a bar's clef, or where no bar has one by the staff, as Guitar Pro does.
+        if (WrittenOctaveUpByStaff(source, drums)) staff.DisplayTranspositionPitch = -12;
         track.AddStaff(staff);
         // Drums: one GP articulation per GM sound used (GP7 writes drum notes as articulations).
         var articulations = new Dictionary<int, int>();

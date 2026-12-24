@@ -4,6 +4,7 @@ using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using TabForge.Audio.Contracts.Builtin;
+using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Views.Dialogs;
 
 namespace TabForge.Avalonia.Views.Builtin;
@@ -52,7 +53,8 @@ public sealed class ParamSlider : Grid, IParamControl
             _value.Text = _text(value);
             if (!_setting) send(parameter.Id, value);
         };
-        _slider.DoubleTapped += (_, _) => { Show(parameter.Default, force: true); send(parameter.Id, parameter.Default); };
+        AvaloniaSliderReset.OnDoubleTap(_slider, ToSlider(parameter.Default));
+        SliderNumberEntry.Attach(_value, _slider, x => _text(FromSlider(x)));
         Show(parameter.Default, force: true);
     }
 

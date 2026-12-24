@@ -160,6 +160,7 @@ public static class ContextMenuRows
     /// <summary>The timeline's menu at <paramref name="at"/>: a section's menu on its bracket band, else the bar menu.</summary>
     public static IEnumerable<MenuSpec> TimelineAt(TimelineView timeline, Point at)
     {
+        Aim(timeline, t => t with { X = at.X });   // Move playhead here goes to this very point while snapping is off
         var song = timeline.Song;
         var key = Shortcuts();
         var canPaste = timeline.ContextMenus.CanPaste;

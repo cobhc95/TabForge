@@ -83,7 +83,9 @@ internal static partial class TimelineAudioClips
         var light = view.FrameLight;
         var background = ink("TimelineRow");
         var fillOpacity = FillOpacityOf(light, true, false, 0);
-        var nameInk = ClipInk(light ? ink("TimelineLane") : background, colour, fillOpacity);
+        if (!clip.IsMidi) fillOpacity = AudioOpacityOf(light, fillOpacity);
+        var surface = light ? ink("TimelineLane") : background;
+        var nameInk = clip.IsMidi ? ClipInk(surface, colour, fillOpacity) : AudioInk(surface, colour, fillOpacity);
         var (spanFrom, spanWidth) = view.VisibleSpan;
         var row = Math.Max(0, view.Song.Tracks.IndexOf(ghost.Source));
         if (FoldOf(view, clip) is { } slices)

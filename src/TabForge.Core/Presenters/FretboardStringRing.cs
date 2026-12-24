@@ -14,6 +14,12 @@ public static class FretboardStringRing
     /// <summary>The share of the vibration level's peak the string really moves: a real string moves too fast to follow, so the blur carries the look.</summary>
     public const double MotionShare = 0.2;
 
+    /// <summary>
+    /// How much wider a string swings than on a six-string neck of the same height: a bass has fewer strings, so they lie further apart and are thicker,
+    /// and a swing of the same size would look about half as strong there. 1 for a guitar of any string count.
+    /// </summary>
+    public static double Reach(int strings, bool bass) => bass && strings > 1 ? Math.Max(1, 5.0 / (strings - 1)) : 1;
+
     /// <summary>The blur's fade time as a share of the note's length, and its limits in milliseconds.</summary>
     private const double FadeShare = 0.55, MinFadeMs = 90, MaxFadeMs = 1500;
 

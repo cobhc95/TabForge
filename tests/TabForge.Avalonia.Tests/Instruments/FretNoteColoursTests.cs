@@ -7,6 +7,7 @@ using Avalonia.LogicalTree;
 using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views;
+using TabForge.Platform;
 using TabForge.Platform.Theme;
 using TabForge.Services.Settings;
 using Xunit;
@@ -14,7 +15,7 @@ using Xunit;
 namespace TabForge.Avalonia.Tests;
 
 /// <summary>
-/// Owns: the fretboard note colours: the defaults are the theme colours the dots used before (so nothing changes until a colour is picked), a
+/// Owns: the fretboard note colours: the defaults are the theme colours at the role's opacity (now 100%, next 60%, upcoming 50%), a
 ///   picked default is stored as empty, the dot style falls back to Fill, an older settings file without the keys loads with the defaults, the
 ///   panel look carries a picked colour and the Ring style, and the Fretboard settings card offers the shared colour button for each role,
 ///   Reset colours and the dot style, and the Preferences rows reset to the defaults, keep an unchanged colour empty and are found by search.
@@ -24,12 +25,25 @@ namespace TabForge.Avalonia.Tests;
 public class FretNoteColoursTests
 {
     [Theory]
-    [InlineData(FretNoteRole.Now, false, "InstrumentCurrent")]
-    [InlineData(FretNoteRole.Now, true, "FretNow")]
-    [InlineData(FretNoteRole.Next, false, "InstrumentNext")]
-    [InlineData(FretNoteRole.Upcoming, true, "InstrumentAccent")]
-    public void TheDefaultsAreTheThemeColoursTheDotsUsedBefore(FretNoteRole role, bool light, string key) =>
-        Assert.Equal(Palette.Hex(key, light), FretNoteColours.DefaultHex(role, light), ignoreCase: true);
+    [InlineData(FretNoteRole.Now, false, "InstrumentCurrent", "")]
+    [InlineData(FretNoteRole.Now, true, "FretNow", "")]
+    [InlineData(FretNoteRole.Next, false, "InstrumentNext", "99")]        // 60%
+    [InlineData(FretNoteRole.Upcoming, true, "InstrumentAccent", "80")]   // 50%
+    public void TheDefaultsAreTheThemeColoursAtTheRolesOpacity(FretNoteRole role, bool light, string key, string opacity) =>
+        Assert.Equal("#" + opacity + Palette.Hex(key, light)[1..], FretNoteColours.DefaultHex(role, light), ignoreCase: true);
+
+    [Fact]
+    public void ANumberOnASeeThroughDotIsInkedForTheWoodUnderIt()
+    {
+        UiColor InkOver(string wood)
+        {
+            var tone = FretboardStyles.WoodLightness(wood);
+            var dot = AvaloniaPalette.Get("InstrumentAccent", light: true) with { A = 128 };
+            return ThemeColours.InkOn(FretboardPlaybackMarkers.Over(dot, new UiColor(255, tone, tone, tone)));
+        }
+        Assert.Equal(ThemeColours.InkLight, InkOver("Dark rosewood"));   // also in the light theme, whose own board colour is pale
+        Assert.Equal(ThemeColours.InkDark, InkOver("Birdseye maple"));
+    }
 
     [Fact]
     public void APickedDefaultOrNonColourIsStoredEmptyAndAnOwnColourAsHex()

@@ -66,7 +66,9 @@ public static class MediaAccess
     public static event Action? Resolved;
 
     private static readonly ConcurrentQueue<(string File, string Folder)> ResolveQueue = new();
-    private static readonly ConcurrentDictionary<(string, string), byte> Queued = new();
+    // The value: somebody was answered null for this path, so Resolved must follow even when another reader (the waveform worker) filled the cache
+    // first; else the engine never hears of its clip.
+    private static readonly ConcurrentDictionary<(string, string), bool> Queued = new();
     private static int _resolverRunning;
 
     /// <summary>
@@ -83,13 +85,15 @@ public static class MediaAccess
             if (Environment.TickCount64 - hit.Tick >= 3000) QueueResolve(key);   // stale: keep using it, refresh in the background
             return Decide(hit.Verdict, context);
         }
-        QueueResolve(key);
+        QueueResolve(key, awaited: true);
         return null;
     }
 
-    private static void QueueResolve((string File, string Folder) key)
+    private static void QueueResolve((string File, string Folder) key, bool awaited = false)
     {
-        if (Queued.Count > 4096 || !Queued.TryAdd(key, 0)) return;
+        if (Queued.Count > 4096) return;
+        while (!Queued.TryAdd(key, awaited))
+            if (!awaited || Queued.TryUpdate(key, true, false) || Queued.TryGetValue(key, out var told) && told) return;   // queued, the wait on record; else just taken off: again
         ResolveQueue.Enqueue(key);
         if (Interlocked.CompareExchange(ref _resolverRunning, 1, 0) == 0) _ = Task.Run(ResolveLoop);
     }
@@ -107,11 +111,10 @@ public static class MediaAccess
                     if (Cache.Count > 4096) Cache.Clear();
                     var had = Cache.TryGetValue((key.File, key.Folder), out var old);
                     Cache[(key.File, key.Folder)] = (verdict, Environment.TickCount64);
-                    if (!had || !old.Verdict.Equals(verdict)) changed = true;
+                    if (Queued.TryRemove(key, out var awaited) && awaited || !had || !old.Verdict.Equals(verdict)) changed = true;   // after the cache holds it: whoever asks from here on finds it
                 }
-                catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "media access: check path: " + ex.Message);
+                catch (Exception ex) { Queued.TryRemove(key, out _); Services.Log.Trace.Error(Services.Log.Trace.Import, "media access: check path: " + ex.Message);
                     /* an unreadable path stays unresolved: asked again on the next sync */ }
-                finally { Queued.TryRemove(key, out _); }
             }
             if (changed) { try { Resolved?.Invoke(); } catch (Exception ex) { Services.Log.Trace.Error(Services.Log.Trace.Import, "media access: resolved handler: " + ex.Message); } }
             Volatile.Write(ref _resolverRunning, 0);

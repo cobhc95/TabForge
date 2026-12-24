@@ -28,6 +28,11 @@ public static partial class GuitarProExporter
         return (Clef.G2, Ottavia.Regular);
     }
 
+    /// <summary>True for a guitar or bass track none of whose clefs carries an octave mark (a plain treble clef, as most Guitar Pro files have).</summary>
+    internal static bool WrittenOctaveUpByStaff(TrackModel source, bool drums) =>
+        !drums && source.Kind is (TrackKind.Guitar or TrackKind.Bass) && source.StringTunings.Count > 0
+        && source.Measures.All(m => GpClef(m.Clef, source.Kind == TrackKind.Bass).Ottava == Ottavia.Regular);
+
     /// <summary>True when a guitar or bass track's transpose is written as a shifted tuning (every string, frets unchanged): the shifted
     /// strings must stay between C0 (12) and 127. Otherwise (keys, extreme shifts) the notes are moved on string + fret instead.</summary>
     internal static bool TuningCarriesTranspose(TrackModel source, int semitones) =>

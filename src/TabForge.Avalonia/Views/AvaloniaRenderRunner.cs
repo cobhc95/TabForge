@@ -13,6 +13,7 @@ using TabForge.Platform;
 using TabForge.Presenters;
 using TabForge.Rendering;
 using TabForge.Playback;
+using TabForge.Services.Media;
 using TabForge.Services.Settings;
 
 namespace TabForge.Avalonia.Views;
@@ -43,9 +44,9 @@ public sealed class AvaloniaRenderRunner
 
     /// <summary>The request the dialog builds for the same song, plan and settings (master level from the audio settings).</summary>
     public static RenderRequest Request(SongProject project, RenderPlan plan, RenderSettings settings, PluginSettings plugins, int masterPercent,
-        Action? restore, Func<IReadOnlyList<string>, Task<bool>>? confirmIncomplete) => new()
+        Action? restore, Func<IReadOnlyList<string>, Task<bool>>? confirmIncomplete, MediaContext? media) => new()
     {
-        Project = plan.Project ?? project, Plugins = plugins, MasterPercent = masterPercent, Settings = settings, Timeline = plan.Timeline,
+        Project = plan.Project ?? project, Media = media, Plugins = plugins, MasterPercent = masterPercent, Settings = settings, Timeline = plan.Timeline,
         StartMs = plan.StartMs, EndMs = plan.EndMs, MasterFile = plan.MasterFile, Stems = plan.Stems, Restore = restore, ConfirmIncomplete = confirmIncomplete,
     };
 
@@ -56,7 +57,7 @@ public sealed class AvaloniaRenderRunner
         _playback.Existing(document)?.Stop();
         var plugins = _settings.Plugins;
         var request = Request(document.Project, plan, settings, plugins, _settings.Audio.MasterVolume, () => _playback.SyncEngine(document, plugins),
-            missing => AskRenderWithout(owner, missing));
+            missing => AskRenderWithout(owner, missing), document.Media);
         return RenderJob.RunAsync(request, progress, cancel, engine);
     }
 

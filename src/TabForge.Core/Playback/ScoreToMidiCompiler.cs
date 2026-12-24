@@ -102,7 +102,10 @@ internal sealed partial class ScoreToMidiCompiler
 
         var firstBarMs = MusicTime.BarMs(_project, order[0], _speedScale);
         var firstSlots = Math.Max(1, MusicTime.BarSlots(_project, order[0]));
-        var startSlot = Math.Clamp(_opt.StartCell, 0, firstSlots - 1);
+        double startSlot = Math.Clamp(_opt.StartCell, 0, firstSlots - 1);
+        // An exact start is a share of the bar as it is played, which an incomplete bar ends early.
+        if (_opt.StartBarFraction is { } fraction && firstBarMs > 0)
+            startSlot = Math.Clamp(fraction, 0, 1) * firstSlots * PerformedBarMs(order[0], firstSlots, firstBarMs, contentCache, out _) / firstBarMs;
         _timeline.PlayFromMs = cursorMs + FermataSpan.Warp(
             FermataTime.Spans(_project, order[0], _speedScale, MusicTime.TempoAt(_project, order[0])), startSlot * (firstBarMs / firstSlots));
 
@@ -188,7 +191,7 @@ internal sealed partial class ScoreToMidiCompiler
     }
 
     /// <summary>Emits the performed bar for every sounding track; a simile bar repeats the notes of the bar one or two before it.</summary>
-    private void EmitBarOfEveryTrack(Dictionary<TrackModel, int> trackIndexByTrack, int barIndex, double barStart, double barMs, int slots, int skipSlots)
+    private void EmitBarOfEveryTrack(Dictionary<TrackModel, int> trackIndexByTrack, int barIndex, double barStart, double barMs, int slots, double skipSlots)
     {
         foreach (var track in _players)
         {
@@ -248,7 +251,7 @@ internal sealed partial class ScoreToMidiCompiler
     /// <summary>The performed bar's fermata holds (null when none), in the bar's own unheld milliseconds.</summary>
     private FermataSpan[]? _barHolds;
 
-    private void EmitMeasure(TrackModel track, int trackIndex, int playBar, int sourceBar, double barStart, double barMs, int slots, int skipSlots)
+    private void EmitMeasure(TrackModel track, int trackIndex, int playBar, int sourceBar, double barStart, double barMs, int slots, double skipSlots)
     {
         if (sourceBar < 0 || sourceBar >= track.Measures.Count) return;
         var measure = track.Measures[sourceBar];

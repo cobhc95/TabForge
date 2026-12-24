@@ -316,6 +316,7 @@ public sealed class MainWindowTabs : IDisposable
         // another window keeps the paper it already has).
         if (!song.PaperSet) song.ApplyDefaultPaper(DefaultPaperIsDark);
         if (FxDefaultChains.Apply(_settings.Plugins, song)) song.HoldPluginsUntilNeeded = true;   // heavy default instruments wait until the song needs them
+        song.Media.UseApprovals(() => _settings.Audio);   // every way a song is opened or made ends here: its "Allow" for linked folders is stored, and found again when it is reopened
         _songs.Insert(index, song);
         song.DisplayStateChanged += OnDisplayStateChanged;
     }

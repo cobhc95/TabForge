@@ -152,6 +152,7 @@ public sealed class EditingSettings
     public string PasteBarsOntoNotes { get; set; } = PasteQuestionInfo.Ask;
     public string PasteBarSettings { get; set; } = PasteQuestionInfo.Ask;
     public string PasteDrums { get; set; } = PasteQuestionInfo.Ask;
+    public string PasteMixMarks { get; set; } = PasteQuestionInfo.Ask;
     /// <summary>What Delete does on bars selected on the timeline: "Ask" (default, opens the choice prompt) or a remembered <see cref="BarRangeAction"/> name.</summary>
     public string BarRangeDelete { get; set; } = "Ask";
     /// <summary>What Copy, Cut, Delete and Paste act on when the timeline highlight and a selection both exist: one of <see cref="EditTargetRule.Choices"/> (default: whichever was clicked last).</summary>

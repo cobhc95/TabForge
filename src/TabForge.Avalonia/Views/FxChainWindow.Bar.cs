@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
+using TabForge.Avalonia.Platform;
 using TabForge.Avalonia.Platform.Controls;
 using TabForge.Avalonia.Views.Presets;
 using TabForge.Documents;
@@ -88,6 +89,8 @@ public sealed partial class FxChainWindow
         _bar.Children.Add(new TextBlock { Text = "Volume", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, KnobLabelGap, 0), [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("TextMuted") });
         _bar.Children.Add(_volume);
         _bar.Children.Add(_volumeText);
+        _volumeText.Background = AvaloniaPalette.TransparentBrush;
+        _volumeText.DoubleTapped += (_, _) => _volume.BeginTypeValue();   // the knob types its own value
         _bar.Children.Add(_bypass);
         _ = PresetRows.Attach(_presetBox,
             () => Selected is { } slot ? PresetFolderStore.Plugin(slot) : null,

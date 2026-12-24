@@ -47,7 +47,7 @@ public sealed class PlaybackScoreQueryGateTests
         ["PlaybackEngine.ChannelState.cs"] = (3, "PushLiveChannelState and its worker: owner-thread API taking the live song as a parameter"),
         ["PlaybackEngine.ProgramPreview.cs"] = (3, "Begin/EndProgramPreview and their channel push: owner-thread API taking the live song as a parameter"),
         ["PlaybackEngine.Resume.cs"] = (1, "TryRestartInPlace: owner-thread restart entry point"),
-        ["PlaybackEngine.Transport.cs"] = (5, "Seek/SetSpeed/restart entry points: owner thread, the live song is an identity key"),
+        ["PlaybackEngine.Transport.cs"] = (7, "Seek/SeekExact/SetSpeed/restart entry points: owner thread, the live song is an identity key"),
         ["PlaybackEngine.TrackOrder.cs"] = (2, "LiveTrackOf and SwapAudibleMask take the live song as an owner-thread parameter of the mix push; the remap the scheduler runs takes only track ids"),
         ["PlaybackScheduleReuse.cs"] = (8, "the live song as identity key, the route stamps and the snapshot copy at Capture: owner thread"),
         ["PlaybackEngine.Scheduler.cs"] = (1, "Publish: the live song is the identity key of the seek-reuse check, never read there"),

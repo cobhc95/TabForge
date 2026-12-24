@@ -106,7 +106,8 @@ public sealed partial class PlaybackEngine
     /// <summary>While a start compiles, the playhead holds at its bar and cell; otherwise <paramref name="position"/> is returned as it is.</summary>
     private PlaybackPosition HeldForPendingStart(PlaybackPosition position)
     {
-        if (Volatile.Read(ref _pendingStart) is null) return position;
+        if (Volatile.Read(ref _pendingStart) is not { } pending) return position;
+        position.BarFraction = pending.Options.StartBarFraction ?? position.BarFraction;
         position.Bar = CurrentBar;
         position.Cell = CurrentCell;
         return position;
@@ -135,10 +136,11 @@ public sealed partial class PlaybackEngine
     }
 
     /// <summary>A seek before the compile is ready: the start is begun again at the new bar and cell (and pass occurrence). False when no start is pending.</summary>
-    private bool ReseekPendingStart(SongProject project, int bar, int cell, int? occurrence) => ChangePendingStart(project, options =>
+    private bool ReseekPendingStart(SongProject project, int bar, int cell, int? occurrence, double? fraction) => ChangePendingStart(project, options =>
     {
         options.StartBar = bar;
         options.StartCell = cell;
+        options.StartBarFraction = fraction;
         options.StartOccurrence = occurrence is > 1 && !options.Loop ? occurrence : null;
     }, forceRestart: true);
 
