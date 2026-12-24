@@ -35,18 +35,18 @@ chmod +x TabForge-*-linux-x86_64.AppImage
 
 For Apple Silicon Macs (M1 or newer) on macOS 14 or later: the disk image ([`TabForge-0.9.17-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.17-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.17/TabForge-0.9.17-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries, FFmpeg, the drum transcription models and a General MIDI SoundFont.
 
-**First launch.** TabForge has no Apple Developer ID signature or notarization, so macOS may block it the first time or say *"TabForge is damaged and can't be opened"*. To open it:
+**First launch.** TabForge uses an ad-hoc signature. Apple has not verified the publisher or notarized the app. macOS may block each new download.
 
-1. Open the `.dmg` and drag **TabForge** into **Applications**. (If you downloaded the `.zip`, double-click it and drag the **TabForge** app it unpacks into **Applications**.)
-2. Open **Terminal** (press **⌘ + Space**, type `Terminal`, press **Enter**) and run:
+1. Open the DMG or extract the ZIP with Archive Utility. Drag **TabForge** into **Applications**.
+2. Try opening **TabForge**. If you trust the release, use **System Settings > Privacy & Security > Open Anyway** when available.
+3. If macOS reports that the app is damaged, compare the original download's SHA-256 with the digest shown for that asset on the official GitHub release. If they differ, discard the download. If they match and you trust the publisher, run these commands in Terminal. They check the bundle before removing the download quarantine flag for TabForge only.
    ```bash
-   xattr -cr /Applications/TabForge.app
+   codesign --verify --deep --strict /Applications/TabForge.app &&
+     xattr -dr com.apple.quarantine /Applications/TabForge.app &&
+     open /Applications/TabForge.app
    ```
-3. Open **TabForge** from **Applications**. If macOS still asks, open **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**.
+   If signature verification fails, try a fresh copy from the DMG and report the error to the project.
 
-- **"Permission denied" in step 2** (TabForge 0.9.13 and older): run `sudo xattr -cr /Applications/TabForge.app` and type your Mac password when asked. Nothing appears while you type; press **Enter** at the end.
-- **If the `.dmg` itself won't open:** use the `.zip` instead, or run `xattr -cr ~/Downloads/TabForge-*-osx-arm64.dmg` first.
-- You need to do this once per version: an update downloaded later asks again.
 - **On a Mac:** Cmd takes the place of Ctrl in every shortcut (Cmd+S saves) and menus show ⌘. Songs open from Finder or by dropping them on the Dock icon, and Preferences is ⌘, in the TabForge menu.
 - **How far it has been tested:** each release is built and checked on automated Apple Silicon machines, where it opens and saves a Guitar Pro file, runs the drum engine, reads FLAC, M4A and WMA files and writes a video. VST3 and CLAP plug-ins have been loaded, played and shown there too. It has not been tested by hand on a real Mac, and Intel Macs are not supported. Please report what you find.
 
