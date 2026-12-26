@@ -23,6 +23,7 @@ namespace TabForge.Avalonia;
 /// <summary>The window's save commands. UI thread only.</summary>
 public sealed class MainWindowSaving
 {
+    internal Action<string>? ScoreSaved { get; set; }
     /// <summary>The menu command ids this class handles (registered in MainWindow).</summary>
     public static readonly IReadOnlyList<string> Commands = new[] { "File.ExportGuitarPro", "File.ExportGp5", "File.ExportGp4", "File.ExportGp3" };
 
@@ -248,7 +249,11 @@ public sealed class MainWindowSaving
             if (outcome.Message.Length > 0) { if (!outcome.Saved && !outcome.Cancelled) _report.Error(outcome.Message); else _report(outcome.Message); }
             if (outcome.Saved) _media?.AfterSave(document);
             // A file the person chose to write while degraded is not asked about again; a failed write confirms nothing.
-            if (outcome.Saved) _degraded().ConfirmOverwrite(path);
+            if (outcome.Saved)
+            {
+                _degraded().ConfirmOverwrite(path);
+                ScoreSaved?.Invoke(path);
+            }
             return outcome.Saved;
         }
         catch (Exception ex)
