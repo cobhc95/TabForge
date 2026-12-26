@@ -59,6 +59,8 @@ public sealed class MainWindowFile
     private readonly Func<string, MidiImportPreview, Task<MidiImportAnswer?>>? _askMidi;
     private readonly Func<PdfImportPromptPresenter, Func<System.Threading.CancellationToken, Task<IReadOnlyList<PdfImportSource>>>, Task<PdfImportPlan?>>? _askPdf;
     private bool _opening;
+    internal RecentScores Recent { get; init; } = new();
+    internal Task<bool> OpenRecent(string path) => OpenPath(path, _tabs.OpenReplacesActive);
 
     /// <param name="dialogs">Asks which files to open and where to export.</param>
     /// <param name="owner">The window the dialogs belong to.</param>
@@ -291,6 +293,7 @@ public sealed class MainWindowFile
             song.MarkClean();
             if (replaceActive) { if (!await _tabs.ReplaceActive(song)) return false; }
             else _tabs.Open(song);
+            Recent.Remember(path);
             // The tab that appears is the confirmation; only a notice (a damaged file, merged duplicates) is worth a status line, and never the song's name.
             if (opened.Notice is { Length: > 0 } notice) _report((opened.ImportedFromGuitarPro ? "Imported: " : "Opened: ") + notice);
             // An open leaves far more garbage than song: once it has settled and nothing plays, one full collection hands the memory back.
