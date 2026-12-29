@@ -146,7 +146,7 @@ public sealed partial class MainWindow
         var menu = MainWindowMenu.Build(state.Commands, this, new DockViewMenus(state.Dock, state.Settings, this,
             state.StatusBar.ShowTransient,
             realLayout: () => state.LearnMode?.RealLayout, mode: state.FretboardMode),
-            state.Settings?.Settings.Hotkeys ?? new HotkeySettings(), state.EditorPane.Pills);
+            state.Settings?.Settings.Hotkeys ?? new HotkeySettings(), state.EditorPane.Pills, state.File);
         if (state.Settings is { } iconSettings)
         {
             // Icon size: the menu row's icons are built once, so each applied size resizes them in place.

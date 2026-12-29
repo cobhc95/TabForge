@@ -101,6 +101,9 @@ public sealed class AppSettings
     public List<EffectPresetEntry> EffectPresets { get; set; } = new();
     /// <summary>The person's own string-tuning presets (high to low MIDI); built-in tunings are not stored.</summary>
     public List<TuningUserPresetEntry> TuningUserPresets { get; set; } = new();
+    /// <summary>Recently opened or saved scores, newest first.</summary>
+    public string[] RecentScores { get; set; } = [];
+
     /// <summary>Preferred score layout for newly opened tabs; existing tabs retain their own view state.</summary>
     /// <summary>The folder each open, save and browse dialog last used, by its key (see DialogKeys): the dialog starts there.</summary>
     public Dictionary<string, string> RememberedFolders { get; set; } = new();

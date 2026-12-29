@@ -259,7 +259,11 @@ public sealed partial class MainWindow
         var score = compose.Score;
         var commands = compose.Commands;
         var showStatus = shared.ShowStatus;
-        var files = new MainWindowFile(dialogs, this, songs, showStatus, () => settings?.Settings.Tabs, () => settings?.SaveSettings());
+        var files = new MainWindowFile(dialogs, this, songs, showStatus, () => settings?.Settings.Tabs, () => settings?.SaveSettings())
+        {
+            Recent = new RecentScores(settings),
+        };
+        saving.ScoreSaved = files.Recent.Remember;
         compose.File = files;
         compose.Media.Bind(songs, panes);
         compose.Media.Register(commands, compose.ContextMenus);

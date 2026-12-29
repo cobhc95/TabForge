@@ -40,7 +40,7 @@ public static class MainWindowMenu
     /// <param name="viewMenus">The Layouts and Panels items the View menu holds, before its Reset all panels row.</param>
     /// <param name="hotkeys">The hotkeys whose gesture text the rows show.</param>
     /// <returns>The menu row: the menu on the left, the layout toggles (MenuRowToggles) docked right.</returns>
-    public static Control Build(MainWindowCommands commands, Window owner, DockViewMenus viewMenus, HotkeySettings hotkeys, Control? modePills = null)
+    public static Control Build(MainWindowCommands commands, Window owner, DockViewMenus viewMenus, HotkeySettings hotkeys, Control? modePills = null, MainWindowFile? files = null)
     {
         var groups = MainMenuTable.Groups;
         var unknown = groups.Select(g => g.Menu).Distinct().Except(TopLevelOrder).ToList();
@@ -75,12 +75,42 @@ public static class MainWindowMenu
             {
                 if (row.CommandId == ResetPanelsCommandId) foreach (var item in viewMenus.Items) top.Items.Add(item);
                 top.Items.Add(ToElement(row, commands, hotkeys));
+                if (row.CommandId == "File.OpenInNewTab" && files is not null)
+                {
+                    var recent = new MenuItem { Header = "Open Recent" };
+                    top.Items.Add(recent);
+                    top.SubmenuOpened += (_, e) =>
+                    {
+                        if (e.Source == top) RefreshRecent(recent, files);
+                    };
+                }
             }
             // Gesture text is re-read from the live hotkeys (the window's HotkeyTip source) each time the menu opens, so a changed shortcut shows at once.
             top.SubmenuOpened += (_, _) => { RefreshGestures(top, Platform.Controls.HotkeyTip.GetSource(top)?.Invoke() ?? hotkeys); RefreshChecks(top, commands); };
             menu.Items.Add(top);
         }
         return menuRow;
+    }
+
+    internal static void RefreshRecent(MenuItem menu, MainWindowFile files)
+    {
+        menu.Items.Clear();
+        var paths = files.Recent.Paths;
+        menu.IsEnabled = paths.Count > 0;
+        foreach (var path in paths)
+        {
+            var name = System.IO.Path.GetFileName(path);
+            var duplicate = paths.Any(other => other != path && System.IO.Path.GetFileName(other) == name);
+            var item = new MenuItem { Header = (duplicate ? path : name).Replace("_", "__") };
+            ToolTip.SetTip(item, path);
+            item.Click += (_, _) => _ = files.OpenRecent(path);
+            menu.Items.Add(item);
+        }
+        if (!menu.IsEnabled) return;
+        menu.Items.Add(new Separator());
+        var clear = new MenuItem { Header = "Clear Recent Files" };
+        clear.Click += (_, _) => files.Recent.Clear();
+        menu.Items.Add(clear);
     }
 
     /// <summary>The gesture a menu item shows beside its caption: the hotkey's display text as a key gesture (display only; the window's keyboard runs the key).</summary>

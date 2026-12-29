@@ -44,6 +44,42 @@ public sealed class MainWindowDocumentsTests : IDisposable
     private static MainWindowTabs Tabs() => new(MainWindowTabs.NewSong(), _ => Task.FromResult(PromptButton.Cancel), _ => Task.FromResult(false));
 
     [AvaloniaFact]
+    public async Task RecentScoresReopenInCurrentTabAndIgnoreFailedOpens()
+    {
+        var path = Path.Combine(_folder, "riff_1.tforge");
+        await new DocumentController().SaveToFileAsync(MainWindowTabs.NewSong(), path);
+        var tabs = Tabs();
+        var files = new MainWindowFile(new Dialogs(), null, tabs, _ => { });
+        Assert.True(await files.OpenPath(path, replaceActive: true));
+        Assert.False(await files.OpenRecent(Path.Combine(_folder, "missing.tforge")));
+        Assert.Equal(path, Assert.Single(files.Recent.Paths));
+        var previous = tabs.Active;
+        Assert.True(await files.OpenRecent(path));
+        Assert.NotSame(previous, tabs.Active);
+        Assert.Single(tabs.Songs);
+        Assert.Equal(path, Assert.Single(files.Recent.Paths));
+    }
+
+    [AvaloniaFact]
+    public void RecentMenuLimitsReordersAndClearsHistory()
+    {
+        var files = new MainWindowFile(new Dialogs(), null, Tabs(), _ => { });
+        var menu = new MenuItem();
+        for (var i = 0; i <= 10; i++) files.Recent.Remember(Path.Combine(_folder, $"{i}.gp"));
+        files.Recent.Remember(Path.Combine(_folder, "1.gp"));
+        MainWindowMenu.RefreshRecent(menu, files);
+        var items = menu.Items.OfType<MenuItem>().ToArray();
+        Assert.Equal(11, items.Length);
+        Assert.Equal("1.gp", items[0].Header);
+        Assert.Equal("10.gp", items[1].Header);
+        Assert.Equal("Clear Recent Files", items[^1].Header);
+        items[^1].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        MainWindowMenu.RefreshRecent(menu, files);
+        Assert.Empty(menu.Items);
+        Assert.False(menu.IsEnabled);
+    }
+
+    [AvaloniaFact]
     public async Task OpenIgnoresReentryAndAllowsRetryAfterCancellationAndPickerFailure()
     {
         var pending = new TaskCompletionSource<string[]?>();
