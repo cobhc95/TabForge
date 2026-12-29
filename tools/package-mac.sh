@@ -230,17 +230,22 @@ cat > "$OUT/TabForge.entitlements" <<'ENT'
 </plist>
 ENT
 
-# 4. Ad-hoc signature (free, no identity): every file of the program folder first, then the bundle, so the seal covers what is inside.
-#    Without any signature Apple Silicon calls a downloaded copy "damaged"; with this one Gatekeeper asks instead, and Open Anyway works.
-#    No hardened runtime here: that belongs with the Developer ID signature below.
-#    The main executable is left to the bundle step: signed on its own it seals the bundle and fails on any file not yet signed.
+# 4. Sign nested files first. Non-Mach-O files in Contents/MacOS carry
+# signatures in extended attributes, which must survive packaging.
 adhoc_sign() {
-  find "$APP/Contents/MacOS" -type f ! -path "$APP/Contents/MacOS/TabForge" -print0 | while IFS= read -r -d '' f; do codesign --force --sign - --timestamp=none "$f" || exit 1; done || return 1
-  codesign --force --sign - --timestamp=none "$APP" && codesign --verify --deep --strict "$APP"
+  find "$APP/Contents/MacOS" -type f ! -path "$APP/Contents/MacOS/TabForge" -print0 |
+    while IFS= read -r -d '' f; do
+      # Preserve valid embedded signatures. Re-signing libonnxruntime can
+      # fail with a timestamp mismatch on macOS runners.
+      if [[ "$f" == *.dylib ]] && codesign --verify --strict --all-architectures "$f" 2>/dev/null; then
+        continue
+      fi
+      codesign --force --sign - --timestamp=none "$f"
+    done
+  codesign --force --sign - --timestamp=none "$APP"
+  codesign --verify --deep --strict "$APP"
 }
-SIGNED="ad-hoc signed: Gatekeeper asks before the first launch until the Developer ID section is filled in"
-# A failed signature must not cost the release its Mac package: say so loudly and ship it as before.
-if ! adhoc_sign; then SIGNED="NOT SIGNED: macOS will call a downloaded copy damaged"; echo "::warning::ad-hoc signing failed; the macOS package is unsigned" >&2; fi
+adhoc_sign
 
 # 5. Developer ID signing and notarising replace the ad-hoc signature. They need an Apple Developer ID (about 99 USD a year) that only the owner has: placeholders, not run.
 #    export DEVELOPER_ID="Developer ID Application: Your Name (TEAMID)"
@@ -253,7 +258,10 @@ if ! adhoc_sign; then SIGNED="NOT SIGNED: macOS will call a downloaded copy dama
 #    xcrun stapler staple "$APP"
 #    spctl --assess --type execute --verbose "$APP"
 
-ditto -c -k --keepParent "$APP" "$OUT/TabForge-$VERSION-$RID.zip"
+ZIP="$OUT/TabForge-$VERSION-$RID.zip"
+ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+ditto -x -k "$ZIP" "$WORK/unpacked"
+codesign --verify --deep --strict "$WORK/unpacked/TabForge.app"
 if command -v hdiutil >/dev/null 2>&1; then
   # The disk image shows the app beside an Applications link, so "drag TabForge into Applications" works in the window that opens.
   DMGROOT="$WORK/dmg"
@@ -265,6 +273,14 @@ if command -v hdiutil >/dev/null 2>&1; then
     echo "hdiutil create failed (try $try of 5); trying again" >&2; sleep $((try * 5))
   done
   [ "$made" = 1 ] || { echo "error: hdiutil could not create the disk image" >&2; exit 1; }
+  # Detach even when verification fails, before the outer trap removes WORK.
+  (
+    mountpoint="$WORK/mounted"
+    mkdir "$mountpoint"
+    hdiutil attach -readonly -nobrowse -mountpoint "$mountpoint" "$OUT/TabForge-$VERSION-$RID.dmg" >/dev/null
+    trap 'hdiutil detach "$mountpoint" >/dev/null' EXIT
+    codesign --verify --deep --strict "$mountpoint/TabForge.app"
+  )
   #   codesign --force --sign "$DEVELOPER_ID" "$OUT/TabForge-$VERSION-$RID.dmg" && xcrun notarytool submit "$OUT/TabForge-$VERSION-$RID.dmg" --keychain-profile "$NOTARY_PROFILE" --wait && xcrun stapler staple "$OUT/TabForge-$VERSION-$RID.dmg"
 fi
-echo "done: $OUT ($SIGNED)"
+echo "done: $OUT (ad-hoc signed and verified, not notarized)"
