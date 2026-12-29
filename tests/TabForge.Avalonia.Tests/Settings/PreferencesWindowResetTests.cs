@@ -47,7 +47,7 @@ public class PreferencesWindowResetTests
         nameof(AppSettings.MixerWindowWidth), nameof(AppSettings.MixerWindowHeight), nameof(AppSettings.MixerRules),
         nameof(AppSettings.MidiExport), nameof(AppSettings.ScorePdf), nameof(AppSettings.Video), nameof(AppSettings.TrackMeter), nameof(AppSettings.Workspace),
         nameof(AppSettings.WorkspaceBeforeSideHide), nameof(AppSettings.SavedLayouts), nameof(AppSettings.LastLayout),
-        nameof(AppSettings.EffectPresets), nameof(AppSettings.TuningUserPresets), nameof(AppSettings.RememberedFolders),
+        nameof(AppSettings.EffectPresets), nameof(AppSettings.TuningUserPresets), nameof(AppSettings.RememberedFolders), nameof(AppSettings.RecentScores),
         nameof(AppSettings.HelpWindowWidth), nameof(AppSettings.HelpWindowHeight), nameof(AppSettings.InnerWindowSizesVersion), nameof(AppSettings.LeftStrip),
     };
 

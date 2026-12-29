@@ -2,6 +2,11 @@
 
 TabForge is actively developed; please report anything odd on the Issues page.
 
+## 0.9.19
+
+- **Open Recent.** File now has an Open Recent menu with your last 10 songs, and Clear Recent Files.
+- **Mac downloads are signed again.** The 0.9.18 Mac files went out unsigned, so macOS could call them damaged. The package is now ad-hoc signed and checked inside both the ZIP and the DMG. It is still not notarized, so macOS may ask before the first launch.
+
 ## 0.9.18
 
 ### 📄 Printed music to tab
