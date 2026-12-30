@@ -1,17 +1,17 @@
-# TabForge 0.9.18
+# TabForge 0.9.19
 
 **A keyboard-driven tablature and notation editor for Windows, with experimental Linux and macOS packages.** Opens .gp3, .gp4, .gp5, .gpx, .gp and TuxGuitar (.tg) files, turns songs and drum recordings into drum tab, imports MIDI files and printed music (tab and notation PDFs, scans, photos and pictures), and saves .gp, .tg and its own .tforge projects. Write, import and play back guitar, bass, drum and keyboard parts, with a live fretboard or keyboard, a piano roll, an arrangement timeline, audio and MIDI recording, a mixer, seven built-in effects, VST2, VST3 and CLAP plug-ins (32-bit and 64-bit VST), and offline audio and video rendering.
 
 [![TabForge with a drum plug-in](docs/media/screenshots/github-main.jpg)](docs/media/screenshots/github-main.jpg)
 
-**📄 New in 0.9.18** · [Printed music to tab](#import-and-export) has a new reader for pictures, scans, photos and picture PDFs: on 43 free sheets from the internet it now gets **96.6%** of the notes right, up from 71.5%, and **88.9%** right and in time, up from 34.0%. The **timeline** zooms in to single milliseconds, around the playhead, with clearer waveforms, and with Snap off the playhead goes exactly where you click. Also new: type a number beside any slider or double-click the slider to reset it, a paste asks before it copies Mix Table marks or removes a tempo, and saved songs play their audio again after reopening. [Full release notes](https://github.com/cobhc95/TabForge/releases/tag/v0.9.18)
+**🎸 New in 0.9.19** · **File > Open Recent** lists your last 10 songs, with **Clear Recent Files** to empty the list. The Mac downloads are signed again, though still not verified by Apple. [Full release notes](https://github.com/cobhc95/TabForge/releases/tag/v0.9.19)
 
 ## Download
 
 > [!TIP]
-> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-win-setup.exe)** · installs for all users, one administrator prompt
+> **[Setup installer](https://github.com/cobhc95/TabForge/releases/download/v0.9.19/TabForge-0.9.19-win-setup.exe)** · installs for all users, one administrator prompt
 >
-> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-win-x64-portable.zip)** · extract and run `TabForge.exe`
+> **[Portable ZIP](https://github.com/cobhc95/TabForge/releases/download/v0.9.19/TabForge-0.9.19-win-x64-portable.zip)** · extract and run `TabForge.exe`
 
 Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify your download](#verify-your-download). Older versions: [Releases](https://github.com/cobhc95/TabForge/releases).
 
@@ -20,7 +20,7 @@ Windows 10 or 11, 64-bit, nothing else to install. Not code-signed: see [Verify 
 
 ### Linux packages (experimental)
 
-The main Linux download is the AppImage ([`TabForge-0.9.18-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.18-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video and compressed audio files, the drum transcription models and a General MIDI SoundFont, so everything works on first run.
+The main Linux download is the AppImage ([`TabForge-0.9.19-linux-x86_64.AppImage`](https://github.com/cobhc95/TabForge/releases/download/v0.9.19/TabForge-0.9.19-linux-x86_64.AppImage)). The archive ([`TabForge-0.9.19-linux-x64.tar.gz`](https://github.com/cobhc95/TabForge/releases/download/v0.9.19/TabForge-0.9.19-linux-x64.tar.gz)) is the fallback. Both include Wine 9.21 for Windows plug-ins, FFmpeg for video and compressed audio files, the drum transcription models and a General MIDI SoundFont, so everything works on first run.
 
 ```bash
 chmod +x TabForge-*-linux-x86_64.AppImage
@@ -33,7 +33,7 @@ chmod +x TabForge-*-linux-x86_64.AppImage
 
 ### macOS packages (experimental)
 
-For Apple Silicon Macs (M1 or newer) on macOS 14 or later: the disk image ([`TabForge-0.9.18-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.18-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.18/TabForge-0.9.18-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries, FFmpeg, the drum transcription models and a General MIDI SoundFont.
+For Apple Silicon Macs (M1 or newer) on macOS 14 or later: the disk image ([`TabForge-0.9.19-osx-arm64.dmg`](https://github.com/cobhc95/TabForge/releases/download/v0.9.19/TabForge-0.9.19-osx-arm64.dmg)) or the ZIP ([`TabForge-0.9.19-osx-arm64.zip`](https://github.com/cobhc95/TabForge/releases/download/v0.9.19/TabForge-0.9.19-osx-arm64.zip)). Drag TabForge to Applications. Both include the .NET runtime, the audio and MIDI libraries, FFmpeg, the drum transcription models and a General MIDI SoundFont.
 
 **First launch.** TabForge uses an ad-hoc signature. Apple has not verified the publisher or notarized the app. macOS may block each new download.
 
