@@ -121,11 +121,11 @@ public class MainWindowMenuTests
         main.Close();
     }
 
-    // One menu level against its table rows: the same submenus (by caption) and the same command rows (by tag), in order; the View menu's dock items are not table rows.
+    // One menu level against its table rows: the same submenus (by caption) and the same command rows (by tag), in order; the View menu's dock items and File's Open Recent are not table rows.
     private static void AssertSameTree(IReadOnlyList<MainMenuRow> rows, MenuItem menu)
     {
         var expected = rows.Where(r => !r.IsSeparator).ToList();
-        var shown = menu.Items.OfType<MenuItem>().Where(i => !((string?)i.Header is "Panels" or "Layouts")).ToList();
+        var shown = menu.Items.OfType<MenuItem>().Where(i => !((string?)i.Header is "Panels" or "Layouts" or "Open Recent")).ToList();
         Assert.Equal(expected.Select(r => r.CommandId ?? r.Header), shown.Select(i => (string?)i.Tag ?? (string?)i.Header));
         foreach (var (row, item) in expected.Zip(shown))
             if (row.IsSubmenu) AssertSameTree(row.Children!, item);
